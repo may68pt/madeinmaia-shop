@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 
 const headers = { "Cache-Control": "no-store" };
 const MAX = 40_000_000; // photos ride inline in the alpha
-const COLS = ["quests", "completions", "events", "messages", "achs", "claims", "votes", "tree", "rewards", "redemptions", "memories", "ledger", "profiles"] as const;
+const COLS = ["quests", "completions", "events", "messages", "achs", "claims", "votes", "tree", "rewards", "redemptions", "memories", "ledger", "profiles", "shopCats", "shopProds", "lists", "listItems"] as const;
 
 type Item = { id: string; u?: number; [k: string]: unknown };
 type State = Record<(typeof COLS)[number], Item[]>;

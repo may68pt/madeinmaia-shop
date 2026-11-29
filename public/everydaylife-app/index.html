@@ -54,7 +54,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-he
 .sync.remote{color:var(--lime)}.sync.local{color:var(--mute)}.sync.locked,.sync.offline{color:var(--org)}
 /* nav */
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:3px;background:#000;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav button{flex:1;max-width:76px;background:var(--panel);font-size:6px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+nav button{flex:1;max-width:70px;background:var(--panel);font-size:6px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
 nav button span{font-size:19px;font-family:system-ui,sans-serif;line-height:1}
 nav button.on{background:var(--gold);color:#1a1c2c}
 .badge{position:absolute;top:-4px;right:2px;background:var(--red);color:#fff;border:2px solid #000;font-size:7px;padding:2px 4px}
@@ -171,6 +171,36 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .subtabs{display:flex;gap:6px;margin:10px 0}
 .subtabs button{flex:1;font-size:8px;background:var(--panel)}.subtabs button.on{background:var(--cyan);color:#000}
 .note{font-size:17px;color:var(--mute);padding:4px}
+/* shopping */
+.si{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:6px 0;border-left:8px solid var(--c)}
+.si .tap{flex:1;display:flex;gap:10px;align-items:center;background:none;border:0;box-shadow:none;padding:4px 0;text-align:left;font-family:'VT323',monospace;font-size:22px;color:var(--ink);min-width:0}
+.si .tap:active{transform:none}
+.si .ic{font-size:26px;font-family:system-ui;width:34px;flex:0 0 34px;text-align:center}
+.si .nm{flex:1;min-width:0;overflow-wrap:anywhere}.si .nm small{display:block;font-size:16px}
+.si .q{font-family:'Press Start 2P';font-size:9px;color:var(--honey);white-space:nowrap}
+.si .box{width:26px;height:26px;flex:0 0 26px;border:3px solid #000;background:#12131f;display:flex;align-items:center;justify-content:center;color:var(--lime);font-size:16px}
+.si.done{opacity:.55}.si.done .nm{text-decoration:line-through}
+.shead{display:flex;align-items:center;gap:6px;font-family:'Press Start 2P';font-size:8px;color:var(--cyan);margin:16px 4px 4px;text-shadow:2px 2px 0 #000}
+.shead span{font-size:18px;font-family:system-ui}
+.bigadd{width:100%;font-size:11px;padding:14px;margin:6px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 4px;background:var(--panel);font-family:'VT323',monospace;font-size:18px;line-height:1;position:relative;min-height:92px;text-align:center}
+.tile .ic{font-size:30px;font-family:system-ui}
+.tile.on{background:var(--deep);outline:3px solid var(--gold)}
+.tile.new{background:#12131f;color:var(--honey)}
+.tile .n{position:absolute;top:-6px;right:-4px;background:var(--gold);color:#1a1c2c;border:2px solid #000;font-family:'Press Start 2P';font-size:8px;padding:3px 4px}
+.tile.man{outline:2px dashed var(--cyan)}
+.phead{display:flex;gap:6px;align-items:center;margin-bottom:8px}.phead h2{flex:1;margin:0;font-size:10px}
+.phead button{padding:6px 8px}
+.mrow{display:flex;align-items:center;gap:8px;padding:8px;margin:6px 0;cursor:pointer}
+.mrow .ic{font-size:22px;font-family:system-ui;width:30px;text-align:center}
+.mrow div{flex:1;min-width:0;overflow-wrap:anywhere}
+.edl{font-family:'Press Start 2P';font-size:7px;color:var(--mute);margin:4px 0 -2px}
+.gear{font-family:system-ui;font-size:15px;padding:2px 7px;line-height:1}
+.qt,.ev>div,.rw>div{cursor:pointer}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.hub button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;background:var(--panel);font-size:8px}
+.hub button span{font-size:26px;font-family:system-ui}.hub button small{font-family:'VT323';font-size:15px}
 </style>
 </head>
 <body>
@@ -186,7 +216,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.1.0-alpha';
+const VERSION='0.2.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -209,7 +239,7 @@ const CATS={
   learn:{n:'Aprender',i:'📚',c:'#3b5dc9',t:['Estudantes','Eruditos','Sábios']},
   mind:{n:'Mente',i:'🧘',c:'#73eff7',t:['Calma','Foco','Zen']}
 };
-const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles'];
+const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems'];
 const TREE_COST=[3,10,25], TREE_BONUS=[0,2,5,10], VOTES_PER_SEASON=5, SEASON_GOAL=10;
 const TITLES=['Larva','Abelha Obreira','Forrageira','Mestre do Mel','Construtor de Favos','Guarda da Colmeia','Geleia Real','Lenda das Abelhas','Monarca da Colmeia'];
 
@@ -236,7 +266,7 @@ function hashPin(user,pin){let h=5381;const s='everyday:'+user+':'+pin;for(let i
 function blank(){const o={};COLS.forEach(k=>o[k]=[]);return o;}
 function normalize(j){const o=blank();if(j)COLS.forEach(k=>{if(Array.isArray(j[k]))o[k]=j[k].filter(x=>x&&x.id)});return o;}
 function load(){try{const j=JSON.parse(localStorage.getItem(LS));if(j)return normalize(j);}catch(e){}return blank();}
-function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){toast('⚠ Memória do telemóvel cheia — exporta uma cópia em Colmeia › Definições');}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){toast('⚠ Memória do telemóvel cheia — exporta uma cópia em ⚙ Definições');}}
 function mergeState(a,b){const out={};for(const k of COLS){const m=new Map();for(const it of (a[k]||[]))m.set(it.id,it);for(const it of (b[k]||[])){const x=m.get(it.id);if(!x||(it.u||0)>(x.u||0))m.set(it.id,it);}out[k]=[...m.values()];}return out;}
 function sig(s){return COLS.map(k=>{let mx=0;for(const x of s[k])if((x.u||0)>mx)mx=x.u;return s[k].length+':'+mx;}).join('|');}
 function put(col,item){item.u=Math.max(now(),...S[col].filter(x=>x.id===item.id).map(x=>(x.u||0)+1));const a=S[col];const i=a.findIndex(x=>x.id===item.id);if(i>=0)a[i]=Object.assign({},a[i],item);else a.push(item);save();Sync.dirty();}
@@ -245,6 +275,7 @@ const live=col=>S[col].filter(x=>!x.del);
 
 let S=load();
 let me=localStorage.getItem('everyday.me');if(!USERS[me])me=null;
+let shopList='l_super',pCat=null,pQ='',pManage=false,back=null;
 let tab='quests',questFilter='daily',calCursor=new Date(),calSel=ymd(),hiveSub='shop',vaultFilter='all',wallFilter='all';
 
 function seedPT(){const T={"Make the bed": "Fazer a cama", "Good-morning kiss": "Beijo de bom dia", "30 min of movement": "30 min de exercício", "Drink 2L of water": "Beber 2L de água", "Read 10 pages": "Ler 10 páginas", "Plan the week together": "Planear a semana juntos", "Deep-clean the kitchen": "Limpeza a fundo da cozinha", "Make something with our hands": "Fazer algo com as nossas mãos", "Date night out": "Saída a dois à noite", "Money check-in & savings": "Ponto das contas e poupanças", "Day trip somewhere new": "Passeio de um dia a um sítio novo", "Travel to a new country": "Viajar para um país novo", "Learn a new skill together": "Aprender algo novo juntos", "Buy our own home": "Comprar a nossa casa", "Run a half-marathon": "Correr uma meia maratona", "Movie night — I pick": "Noite de cinema — eu escolho", "Breakfast in bed": "Pequeno-almoço na cama", "Skip one chore": "Saltar uma tarefa", "30-min massage": "Massagem de 30 min", "Surprise date planned by partner": "Encontro surpresa planeado pelo par", "Pastel de nata run": "Ida aos pastéis de nata"};for(const col of ['quests','rewards'])for(const x of S[col])if(x.id.startsWith('seed')&&T[x.title])put(col,{id:x.id,title:T[x.title]});}
@@ -266,6 +297,12 @@ function seed(){
     r(4,'Massagem de 30 min','💆',80),r(5,'Encontro surpresa planeado pelo par','🌹',150),r(6,'Ida aos pastéis de nata','🥮',20));
   save();
 }
+
+const SHOP_SEED={cats:[{"id":"sc_fruta","name":"Frutas e Legumes","icon":"🥬","c":"#38b764","o":1},{"id":"sc_pao","name":"Padaria e Pastelaria","icon":"🥖","c":"#ffcd75","o":2},{"id":"sc_talho","name":"Talho","icon":"🥩","c":"#b13e53","o":3},{"id":"sc_peixe","name":"Peixaria","icon":"🐟","c":"#41a6f6","o":4},{"id":"sc_charc","name":"Charcutaria e Queijos","icon":"🧀","c":"#f4b41b","o":5},{"id":"sc_lact","name":"Laticínios e Ovos","icon":"🥛","c":"#73eff7","o":6},{"id":"sc_merc","name":"Mercearia","icon":"🍝","c":"#ef7d57","o":7},{"id":"sc_cong","name":"Congelados","icon":"🧊","c":"#3b5dc9","o":8},{"id":"sc_beb","name":"Bebidas","icon":"🥤","c":"#5d275d","o":9},{"id":"sc_snack","name":"Snacks e Doces","icon":"🍿","c":"#a7f070","o":10},{"id":"sc_hig","name":"Higiene e Beleza","icon":"🧴","c":"#94b0c2","o":11},{"id":"sc_limp","name":"Limpeza e Casa","icon":"🧽","c":"#566c86","o":12},{"id":"sc_anim","name":"Animais","icon":"🐾","c":"#ef7d57","o":13}],prods:[{"id":"sp_fruta_0","cat":"sc_fruta","name":"Bananas","icon":"🍌"},{"id":"sp_fruta_1","cat":"sc_fruta","name":"Maçãs","icon":"🍎"},{"id":"sp_fruta_2","cat":"sc_fruta","name":"Laranjas","icon":"🍊"},{"id":"sp_fruta_3","cat":"sc_fruta","name":"Limões","icon":"🍋"},{"id":"sp_fruta_4","cat":"sc_fruta","name":"Morangos","icon":"🍓"},{"id":"sp_fruta_5","cat":"sc_fruta","name":"Uvas","icon":"🍇"},{"id":"sp_fruta_6","cat":"sc_fruta","name":"Pêras","icon":"🍐"},{"id":"sp_fruta_7","cat":"sc_fruta","name":"Kiwis","icon":"🥝"},{"id":"sp_fruta_8","cat":"sc_fruta","name":"Abacate","icon":"🥑"},{"id":"sp_fruta_9","cat":"sc_fruta","name":"Tomate","icon":"🍅"},{"id":"sp_fruta_10","cat":"sc_fruta","name":"Alface","icon":"🥬"},{"id":"sp_fruta_11","cat":"sc_fruta","name":"Cebola","icon":"🧅"},{"id":"sp_fruta_12","cat":"sc_fruta","name":"Alho","icon":"🧄"},{"id":"sp_fruta_13","cat":"sc_fruta","name":"Batatas","icon":"🥔"},{"id":"sp_fruta_14","cat":"sc_fruta","name":"Batata-doce","icon":"🍠"},{"id":"sp_fruta_15","cat":"sc_fruta","name":"Cenouras","icon":"🥕"},{"id":"sp_fruta_16","cat":"sc_fruta","name":"Brócolos","icon":"🥦"},{"id":"sp_fruta_17","cat":"sc_fruta","name":"Pepino","icon":"🥒"},{"id":"sp_fruta_18","cat":"sc_fruta","name":"Courgette","icon":"🥒"},{"id":"sp_fruta_19","cat":"sc_fruta","name":"Pimentos","icon":"🫑"},{"id":"sp_fruta_20","cat":"sc_fruta","name":"Cogumelos","icon":"🍄"},{"id":"sp_fruta_21","cat":"sc_fruta","name":"Espinafres","icon":"🍃"},{"id":"sp_fruta_22","cat":"sc_fruta","name":"Coentros","icon":"🌿"},{"id":"sp_fruta_23","cat":"sc_fruta","name":"Salsa","icon":"🌿"},{"id":"sp_pao_0","cat":"sc_pao","name":"Pão","icon":"🥖"},{"id":"sp_pao_1","cat":"sc_pao","name":"Pão de forma","icon":"🍞"},{"id":"sp_pao_2","cat":"sc_pao","name":"Broa","icon":"🫓"},{"id":"sp_pao_3","cat":"sc_pao","name":"Croissants","icon":"🥐"},{"id":"sp_pao_4","cat":"sc_pao","name":"Pastéis de nata","icon":"🥮"},{"id":"sp_pao_5","cat":"sc_pao","name":"Bolo","icon":"🍰"},{"id":"sp_pao_6","cat":"sc_pao","name":"Bolachas","icon":"🍪"},{"id":"sp_pao_7","cat":"sc_pao","name":"Tostas","icon":"🥨"},{"id":"sp_talho_0","cat":"sc_talho","name":"Frango","icon":"🍗"},{"id":"sp_talho_1","cat":"sc_talho","name":"Peito de peru","icon":"🦃"},{"id":"sp_talho_2","cat":"sc_talho","name":"Carne picada","icon":"🥩"},{"id":"sp_talho_3","cat":"sc_talho","name":"Bifes","icon":"🥩"},{"id":"sp_talho_4","cat":"sc_talho","name":"Lombo de porco","icon":"🥓"},{"id":"sp_talho_5","cat":"sc_talho","name":"Entrecosto","icon":"🍖"},{"id":"sp_talho_6","cat":"sc_talho","name":"Hambúrgueres","icon":"🍔"},{"id":"sp_talho_7","cat":"sc_talho","name":"Salsichas","icon":"🌭"},{"id":"sp_talho_8","cat":"sc_talho","name":"Chouriço","icon":"🌭"},{"id":"sp_peixe_0","cat":"sc_peixe","name":"Bacalhau","icon":"🐟"},{"id":"sp_peixe_1","cat":"sc_peixe","name":"Salmão","icon":"🍣"},{"id":"sp_peixe_2","cat":"sc_peixe","name":"Pescada","icon":"🐟"},{"id":"sp_peixe_3","cat":"sc_peixe","name":"Dourada","icon":"🐠"},{"id":"sp_peixe_4","cat":"sc_peixe","name":"Sardinhas","icon":"🐟"},{"id":"sp_peixe_5","cat":"sc_peixe","name":"Camarão","icon":"🦐"},{"id":"sp_peixe_6","cat":"sc_peixe","name":"Polvo","icon":"🐙"},{"id":"sp_peixe_7","cat":"sc_peixe","name":"Lulas","icon":"🦑"},{"id":"sp_charc_0","cat":"sc_charc","name":"Fiambre","icon":"🥓"},{"id":"sp_charc_1","cat":"sc_charc","name":"Presunto","icon":"🍖"},{"id":"sp_charc_2","cat":"sc_charc","name":"Queijo flamengo","icon":"🧀"},{"id":"sp_charc_3","cat":"sc_charc","name":"Queijo fresco","icon":"🧀"},{"id":"sp_charc_4","cat":"sc_charc","name":"Mozzarella","icon":"🧀"},{"id":"sp_charc_5","cat":"sc_charc","name":"Queijo ralado","icon":"🧀"},{"id":"sp_charc_6","cat":"sc_charc","name":"Paio","icon":"🌭"},{"id":"sp_lact_0","cat":"sc_lact","name":"Leite","icon":"🥛"},{"id":"sp_lact_1","cat":"sc_lact","name":"Iogurtes","icon":"🥣"},{"id":"sp_lact_2","cat":"sc_lact","name":"Manteiga","icon":"🧈"},{"id":"sp_lact_3","cat":"sc_lact","name":"Natas","icon":"🥛"},{"id":"sp_lact_4","cat":"sc_lact","name":"Ovos","icon":"🥚"},{"id":"sp_lact_5","cat":"sc_lact","name":"Leite vegetal","icon":"🌾"},{"id":"sp_lact_6","cat":"sc_lact","name":"Kefir","icon":"🥛"},{"id":"sp_merc_0","cat":"sc_merc","name":"Arroz","icon":"🍚"},{"id":"sp_merc_1","cat":"sc_merc","name":"Massa","icon":"🍝"},{"id":"sp_merc_2","cat":"sc_merc","name":"Esparguete","icon":"🍝"},{"id":"sp_merc_3","cat":"sc_merc","name":"Feijão","icon":"🫘"},{"id":"sp_merc_4","cat":"sc_merc","name":"Grão","icon":"🫘"},{"id":"sp_merc_5","cat":"sc_merc","name":"Farinha","icon":"🌾"},{"id":"sp_merc_6","cat":"sc_merc","name":"Açúcar","icon":"🍬"},{"id":"sp_merc_7","cat":"sc_merc","name":"Sal","icon":"🧂"},{"id":"sp_merc_8","cat":"sc_merc","name":"Azeite","icon":"🫒"},{"id":"sp_merc_9","cat":"sc_merc","name":"Óleo","icon":"🛢️"},{"id":"sp_merc_10","cat":"sc_merc","name":"Vinagre","icon":"🍶"},{"id":"sp_merc_11","cat":"sc_merc","name":"Polpa de tomate","icon":"🥫"},{"id":"sp_merc_12","cat":"sc_merc","name":"Atum em lata","icon":"🥫"},{"id":"sp_merc_13","cat":"sc_merc","name":"Cereais","icon":"🥣"},{"id":"sp_merc_14","cat":"sc_merc","name":"Aveia","icon":"🥣"},{"id":"sp_merc_15","cat":"sc_merc","name":"Mel","icon":"🍯"},{"id":"sp_merc_16","cat":"sc_merc","name":"Compota","icon":"🍓"},{"id":"sp_merc_17","cat":"sc_merc","name":"Café","icon":"☕"},{"id":"sp_merc_18","cat":"sc_merc","name":"Chá","icon":"🍵"},{"id":"sp_merc_19","cat":"sc_merc","name":"Chocolate em pó","icon":"🍫"},{"id":"sp_merc_20","cat":"sc_merc","name":"Especiarias","icon":"🌶️"},{"id":"sp_merc_21","cat":"sc_merc","name":"Ketchup","icon":"🍅"},{"id":"sp_merc_22","cat":"sc_merc","name":"Maionese","icon":"🥚"},{"id":"sp_merc_23","cat":"sc_merc","name":"Mostarda","icon":"🌭"},{"id":"sp_cong_0","cat":"sc_cong","name":"Legumes congelados","icon":"🥦"},{"id":"sp_cong_1","cat":"sc_cong","name":"Douradinhos","icon":"🐟"},{"id":"sp_cong_2","cat":"sc_cong","name":"Pizza","icon":"🍕"},{"id":"sp_cong_3","cat":"sc_cong","name":"Batatas fritas","icon":"🍟"},{"id":"sp_cong_4","cat":"sc_cong","name":"Gelado","icon":"🍨"},{"id":"sp_cong_5","cat":"sc_cong","name":"Gelo","icon":"🧊"},{"id":"sp_beb_0","cat":"sc_beb","name":"Água","icon":"💧"},{"id":"sp_beb_1","cat":"sc_beb","name":"Água com gás","icon":"🫧"},{"id":"sp_beb_2","cat":"sc_beb","name":"Sumo","icon":"🧃"},{"id":"sp_beb_3","cat":"sc_beb","name":"Refrigerantes","icon":"🥤"},{"id":"sp_beb_4","cat":"sc_beb","name":"Cerveja","icon":"🍺"},{"id":"sp_beb_5","cat":"sc_beb","name":"Vinho tinto","icon":"🍷"},{"id":"sp_beb_6","cat":"sc_beb","name":"Vinho branco","icon":"🥂"},{"id":"sp_beb_7","cat":"sc_beb","name":"Vinho verde","icon":"🍾"},{"id":"sp_snack_0","cat":"sc_snack","name":"Batatas de pacote","icon":"🍿"},{"id":"sp_snack_1","cat":"sc_snack","name":"Frutos secos","icon":"🥜"},{"id":"sp_snack_2","cat":"sc_snack","name":"Pipocas","icon":"🍿"},{"id":"sp_snack_3","cat":"sc_snack","name":"Gomas","icon":"🍬"},{"id":"sp_snack_4","cat":"sc_snack","name":"Chocolates","icon":"🍫"},{"id":"sp_snack_5","cat":"sc_snack","name":"Barras de cereais","icon":"🍫"},{"id":"sp_hig_0","cat":"sc_hig","name":"Champô","icon":"🧴"},{"id":"sp_hig_1","cat":"sc_hig","name":"Gel de banho","icon":"🧼"},{"id":"sp_hig_2","cat":"sc_hig","name":"Sabonete","icon":"🧼"},{"id":"sp_hig_3","cat":"sc_hig","name":"Pasta de dentes","icon":"🪥"},{"id":"sp_hig_4","cat":"sc_hig","name":"Escova de dentes","icon":"🪥"},{"id":"sp_hig_5","cat":"sc_hig","name":"Desodorizante","icon":"🧴"},{"id":"sp_hig_6","cat":"sc_hig","name":"Papel higiénico","icon":"🧻"},{"id":"sp_hig_7","cat":"sc_hig","name":"Lâminas","icon":"🪒"},{"id":"sp_hig_8","cat":"sc_hig","name":"Algodão","icon":"☁️"},{"id":"sp_hig_9","cat":"sc_hig","name":"Pensos","icon":"🩹"},{"id":"sp_hig_10","cat":"sc_hig","name":"Creme","icon":"🧴"},{"id":"sp_limp_0","cat":"sc_limp","name":"Detergente da loiça","icon":"🍽️"},{"id":"sp_limp_1","cat":"sc_limp","name":"Detergente da roupa","icon":"🧺"},{"id":"sp_limp_2","cat":"sc_limp","name":"Amaciador","icon":"🧺"},{"id":"sp_limp_3","cat":"sc_limp","name":"Lixívia","icon":"🧪"},{"id":"sp_limp_4","cat":"sc_limp","name":"Esponjas","icon":"🧽"},{"id":"sp_limp_5","cat":"sc_limp","name":"Sacos do lixo","icon":"🗑️"},{"id":"sp_limp_6","cat":"sc_limp","name":"Rolo de cozinha","icon":"🧻"},{"id":"sp_limp_7","cat":"sc_limp","name":"Guardanapos","icon":"🧻"},{"id":"sp_limp_8","cat":"sc_limp","name":"Papel de alumínio","icon":"🎞️"},{"id":"sp_limp_9","cat":"sc_limp","name":"Pilhas","icon":"🔋"},{"id":"sp_limp_10","cat":"sc_limp","name":"Lâmpadas","icon":"💡"},{"id":"sp_anim_0","cat":"sc_anim","name":"Ração","icon":"🐾"},{"id":"sp_anim_1","cat":"sc_anim","name":"Areia","icon":"🐱"},{"id":"sp_anim_2","cat":"sc_anim","name":"Biscoitos para animais","icon":"🦴"}]};
+function seedShop(){let ch=false;
+  if(!S.shopCats.some(c=>c.id.startsWith('sc_'))){SHOP_SEED.cats.forEach(c=>S.shopCats.push(Object.assign({by:'system',ts:now(),u:1},c)));SHOP_SEED.prods.forEach(p=>S.shopProds.push(Object.assign({by:'system',ts:now(),u:1},p)));ch=true;}
+  if(!S.lists.some(l=>l.id==='l_super')){S.lists.push({id:'l_super',name:'Supermercado',icon:'🛒',kind:'super',by:'system',ts:now(),u:1});ch=true;}
+  if(ch)save();}
 
 /* ---------- economy ---------- */
 function honeyOf(u){let s=0;for(const l of live('ledger'))if(l.user===u)s+=l.honey||0;return s;}
@@ -314,6 +351,8 @@ const ACH=[
   {id:'tree3',i:'🎖️',n:'Grão-Mestre',d:'A colmeia chega a um Nível III',h:250,t:s=>s.treeMax},
   {id:'shop1',i:'🛍️',n:'Mimo Merecido',d:'Troca uma recompensa',h:10,t:s=>s.shop},
   {id:'gift1',i:'🎁',n:'Partilhar é Amar',d:'Oferece mel ao teu par',h:10,t:s=>s.gift},
+  {id:'cart1',i:'🛒',n:'Às Compras!',d:'Faz as primeiras compras da lista',h:10,t:s=>s.bought>=1},
+  {id:'cart100',i:'🧺',n:'Despensa Cheia',d:'Compra 100 produtos da lista',h:60,t:s=>s.bought>=100},
   {id:'claim1',i:'📜',n:'Lenda Verificada',d:'Vê uma conquista de vida verificada',h:30,t:s=>s.claim>=1},
   ...Object.keys(CATS).map(c=>({id:'m_'+c,i:CATS[c].i,n:'Mestre · '+CATS[c].n,d:'Ganha 25 fichas de '+CATS[c].n,h:60,t:s=>s.tok[c]>=25}))
 ];
@@ -329,7 +368,8 @@ function stats(u){
     voted:live('votes').some(v=>v.user===u),tree:live('tree').length,
     treeAll:Object.keys(CATS).every(c=>treeLevel(c)>=1),treeMax:Object.keys(CATS).some(c=>treeLevel(c)>=3),
     shop:live('redemptions').some(r=>r.by===u),gift:live('ledger').some(l=>l.user===u&&l.gift&&l.honey<0),
-    claim:live('claims').filter(c=>c.by===u&&c.verified).length,tok:earnedTokens(u)};
+    claim:live('claims').filter(c=>c.by===u&&c.verified).length,tok:earnedTokens(u),
+    bought:live('ledger').filter(l=>l.user===u&&l.buy).reduce((a,l)=>a+l.buy,0)};
 }
 let achQueue=[];
 function checkAch(){
@@ -367,8 +407,8 @@ function sfx(k){try{({coin:()=>{tone(988,.08);tone(1319,.25,.08);},undo:()=>{ton
 /* ---------- UI helpers ---------- */
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),2600);}
 function floatText(t){const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);}
-function modal(html){$('#modal').innerHTML=`<div class="bg" data-act="bgclose"><div class="box px">${html}</div></div>`;const i=$('#modal input');if(i)setTimeout(()=>i.focus(),50);}
-function closeModal(){$('#modal').innerHTML='';if(achQueue.length)setTimeout(showAch,150);}
+function modal(html){$('#modal').innerHTML=`<div class="bg" data-act="bgclose"><div class="box px">${html}</div></div>`;const i=$('#modal input:not(#pq)');if(i)setTimeout(()=>i.focus(),50);}
+function closeModal(){$('#modal').innerHTML='';back=null;if(achQueue.length)setTimeout(showAch,150);}
 function levelUp(lv){sfx('lvl');achQueue.unshift({i:'⬆️',n:'NÍVEL '+lv+'!',d:'Agora és '+titleOf(lv),h:0});showAch();}
 const opts=(obj,sel,label=(k,v)=>v.i+' '+v.n)=>Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${label(k,v)}</option>`).join('');
 const whoOpts=sel=>[['team','👥 Equipa (qualquer um)'],['each','👫 Cada um de nós'],['paulo','Paulo'],['luna','Luna']].map(([k,n])=>`<option value="${k}" ${k===sel?'selected':''}>${n}</option>`).join('');
@@ -390,8 +430,8 @@ function render(){
 function hud(){const u=USERS[me],p=partner();const L=levelOf(xpOf(me));const f=focusCat();
   return `<header class="hud px"><div class="who">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
   <div class="stats"><span class="pf honey">🍯 ${honeyOf(me)}</span><span>🔥 ${streakOf(me)} dias seguidos</span></div></header>
-  <div class="hivebar"><span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x2</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>`;}
-function nav(){const un=unread();return `<nav>${[['quests','⚔️','MISSÕES'],['cal','📅','AGENDA'],['chat','💬','CHAT'],['wall','🏆','MURAL'],['tree','🌳','ÁRVORE'],['vault','📷','BAÚ'],['hive','🍯','COLMEIA']]
+  <div class="hivebar"><span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x2</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span><button class="gear ${tab==='set'?'gold':'ghost'}" data-act="tab" data-v="set" aria-label="definições">⚙</button></div>`;}
+function nav(){const un=unread();return `<nav>${[['quests','⚔️','MISSÕES'],['cal','📅','AGENDA'],['buy','🛒','COMPRAS'],['chat','💬','CHAT'],['wall','🏆','MURAL'],['tree','🌳','ÁRVORE'],['vault','📷','BAÚ'],['hive','🍯','COLMEIA']]
   .map(([k,i,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}"><span>${i}</span>${n}${k==='chat'&&un?`<i class="badge">${un}</i>`:''}</button>`).join('')}</nav>`;}
 
 /* ---- login ---- */
@@ -408,7 +448,7 @@ function periodLabel(c){const d=new Date();return c==='daily'?'Hoje · '+fmtDate
 function vQuests(){
   const list=live('quests').filter(q=>q.cad===questFilter).sort((a,b)=>{const ad=!!doneFor(a,me),bd=!!doneFor(b,me);return ad-bd||(a.ts||0)-(b.ts||0);});
   return `<div class="chips">${Object.keys(CADS).map(c=>{const n=countOpen(c);return `<button class="chip ${c===questFilter?'on':''}" data-act="qf" data-v="${c}">${CADS[c].i} ${CADS[c].n}${n?`<em>${n}</em>`:''}</button>`;}).join('')}</div>
-  <div class="period">${periodLabel(questFilter)}</div>
+  <div class="period">${periodLabel(questFilter)} · <span style="color:var(--cyan)">toca numa missão para editar</span></div>
   <ul class="quests">${list.map(questRow).join('')||`<div class="empty">Ainda não há missões ${CADS[questFilter].n.toLowerCase()}.</div>`}</ul>
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA MISSÃO</b>
    <input id="nq_t" data-keep placeholder="ex.: Fazer o jantar juntos" maxlength="80">
@@ -419,7 +459,7 @@ function questRow(q){const c=CATS[q.cat]||CATS.home;const mine=q.who==='team'||q
   const dm=doneFor(q,q.who==='each'?me:q.who==='team'?me:q.who);const dp=q.who==='each'?doneFor(q,partner()):null;
   let sub=`${c.i} ${c.n} · ${whoLabel(q.who)}`;if(q.who==='each')sub+=` · ${USERS[partner()].name} ${dp?'✔':'…'}`;if(dm&&q.who==='team')sub+=` · feita por ${USERS[dm.user].name}`;
   return `<li class="quest px ${dm?'done':''} ${mine?'':'theirs'}" style="--cat:${c.c}"><button class="chk" data-act="tq" data-id="${q.id}" aria-label="concluir">${dm?'✔':''}</button>
-  <div class="qt"><b>${esc(q.title)}</b><small>${sub}</small></div><span class="qh">+${questHoney(q)}🍯</span>
+  <div class="qt" data-act="edit" data-k="quests" data-id="${q.id}"><b>${esc(q.title)}</b><small>${sub}</small></div><span class="qh">+${questHoney(q)}🍯</span>
   <button class="x" data-act="dq" data-id="${q.id}" aria-label="apagar">✕</button></li>`;}
 function toggleQuest(id){const q=live('quests').find(x=>x.id===id);if(!q)return;
   if(!(q.who==='team'||q.who==='each'||q.who===me)){toast(`Essa missão é d${q.who==='luna'?'a':'o'} ${USERS[q.who].name} — dá-lhe força no chat!`);return;}
@@ -438,7 +478,7 @@ function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const fi
     cells+=`<button class="cd ${k===today?'today':''} ${k===calSel?'sel':''}" data-act="cs" data-v="${k}"><span>${n}</span>${cc?`<em>${cc}🍯</em>`:''}<div class="dots">${es.slice(0,4).map(e=>`<i style="background:${whoColor(e.who)}"></i>`).join('')}</div></button>`;}
   const dayEv=ev.filter(e=>e.date===calSel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   const up=ev.filter(e=>e.date>=today).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,6);
-  const evRow=(e,showDate)=>`<div class="ev px" style="--c:${whoColor(e.who)}"><time>${showDate?fmtDate(e.date).replace(/ \d{4}$/,'')+'<br>':''}${e.time||'todo o dia'}</time><div style="flex:1">${esc(e.title)}<br><small>${(CATS[e.cat]||CATS.home).i} ${whoLabel(e.who==='both'?'team':e.who).replace('Equipa','Ambos')}</small></div><button class="x" data-act="de" data-id="${e.id}">✕</button></div>`;
+  const evRow=(e,showDate)=>`<div class="ev px" style="--c:${whoColor(e.who)}"><time>${showDate?fmtDate(e.date).replace(/ \d{4}$/,'')+'<br>':''}${e.time||'todo o dia'}</time><div style="flex:1" data-act="edit" data-k="events" data-id="${e.id}">${esc(e.title)}<br><small>${(CATS[e.cat]||CATS.home).i} ${whoLabel(e.who==='both'?'team':e.who).replace('Equipa','Ambos')}</small></div><button class="x" data-act="de" data-id="${e.id}">✕</button></div>`;
   return `<div class="calhead"><button class="ghost" data-act="cm" data-v="-1">◀</button><b>${MONTHS[mo].toUpperCase()} ${y}</b><button class="ghost" data-act="cm" data-v="1">▶</button></div>
   <div class="grid7">${cells}</div>
   <h3>${fmtDate(calSel)}</h3>${dayEv.map(e=>evRow(e,false)).join('')||'<div class="note">Nada planeado. Adiciona algo divertido ↓</div>'}
@@ -513,17 +553,126 @@ function vVault(){const ms=live('memories').filter(m=>vaultFilter==='all'||m.typ
   <p class="note">Alfa: as fotos são reduzidas para ~900px para a colmeia ficar leve. Os vídeos são adicionados como links (YouTube, Drive, iCloud…).</p>`;}
 function openMem(id){const m=live('memories').find(x=>x.id===id);if(!m)return;const yt=m.type==='video'&&ytId(m.src);
   const media=m.type==='photo'?`<img src="${esc(m.src)}" alt="">`:yt?`<iframe src="https://www.youtube-nocookie.com/embed/${yt}" allowfullscreen></iframe>`:/\.(mp4|webm|mov)(\?|$)/i.test(m.src)?`<video src="${esc(m.src)}" controls playsinline></video>`:`<p><a href="${esc(m.src)}" target="_blank" rel="noopener" style="color:var(--cyan)">Abrir vídeo ↗</a></p>`;
-  modal(`<div class="lb">${media}<p>${esc(m.caption||'')}</p><small>${USERS[m.by]?USERS[m.by].name:''} · ${m.date?fmtDate(m.date):''}</small><div class="row" style="margin-top:12px">${m.by===me?`<button class="red" data-act="delmem" data-id="${m.id}">APAGAR</button>`:''}<button class="ghost" data-act="close">FECHAR</button></div></div>`);}
+  modal(`<div class="lb">${media}<p>${esc(m.caption||'')}</p><small>${USERS[m.by]?USERS[m.by].name:''} · ${m.date?fmtDate(m.date):''}</small><div class="row" style="margin-top:12px"><button class="ghost" data-act="edit" data-k="memories" data-id="${m.id}">✎ EDITAR</button>${m.by===me?`<button class="red" data-act="delmem" data-id="${m.id}">APAGAR</button>`:''}<button class="ghost" data-act="close">FECHAR</button></div></div>`);}
 function compress(file,max=900,q=.72){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));};img.onerror=rej;img.src=url;});}
 function addMemory(m){const id=uid();put('memories',Object.assign({id,by:me,ts:now(),date:ymd()},m));put('ledger',{id:'m_'+id,user:me,honey:3,xp:3,tokens:{love:1},reason:'📷 Adicionou uma memória',ts:now()});}
 
+
+/* ---- shopping ---- */
+const prodMap=()=>new Map(S.shopProds.map(p=>[p.id,p]));
+const shopCatsSorted=()=>live('shopCats').sort((a,b)=>(+a.o||99)-(+b.o||99)||a.name.localeCompare(b.name));
+function curList(){const ls=live('lists');if(!ls.some(l=>l.id===shopList))shopList='l_super';return ls.find(l=>l.id===shopList)||{id:'l_super',name:'Supermercado',icon:'🛒'};}
+function listItems(lid){return live('listItems').filter(i=>i.list===lid);}
+function itemInfo(i,pm){const p=i.prod&&pm.get(i.prod);return{name:p&&!p.del?p.name:(i.text||'?'),icon:p&&!p.del?p.icon:(i.icon||'📝'),cat:p&&!p.del?p.cat:'_free',p};}
+const eur=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',')+'€';
+function vBuy(){const L=curList();const pm=prodMap();const cats=shopCatsSorted();const items=listItems(L.id);
+  const open=items.filter(i=>!i.done),done=items.filter(i=>i.done).sort((a,b)=>(b.doneTs||0)-(a.doneTs||0));
+  const lists=live('lists').sort((a,b)=>(a.id==='l_super'?-1:b.id==='l_super'?1:(a.ts||0)-(b.ts||0)));
+  const chips=lists.map(l=>{const n=listItems(l.id).filter(i=>!i.done).length;return `<button class="chip ${l.id===L.id?'on':''}" data-act="list" data-v="${l.id}">${esc(l.icon||'📋')} ${esc(l.name)}${n?`<em>${n}</em>`:''}</button>`;}).join('')+`<button class="chip" data-act="edit" data-k="lists" data-id="">+ LISTA</button>`;
+  const groups=[...cats.map(c=>({id:c.id,name:c.name,icon:c.icon,c:c.c})),{id:'_free',name:'Outros',icon:'📝',c:'#94b0c2'}];
+  let lo=0,hi=0,priced=0;
+  const row=(i)=>{const f=itemInfo(i,pm);const g=groups.find(x=>x.id===f.cat)||groups[groups.length-1];
+    if(!i.done&&f.p&&(f.p.pmin||f.p.pmax)){const q=+i.qty||1;lo+=q*(+f.p.pmin||+f.p.pmax);hi+=q*(+f.p.pmax||+f.p.pmin);priced++;}
+    const sub=[i.note?esc(i.note):'',f.p&&f.p.unit?esc(f.p.unit):''].filter(Boolean).join(' · ');
+    return `<div class="si px ${i.done?'done':''}" style="--c:${g.c||'#94b0c2'}"><button class="tap" data-act="stog" data-id="${i.id}"><span class="box">${i.done?'✔':''}</span><span class="ic">${esc(f.icon)}</span><span class="nm">${esc(f.name)}${sub?`<small>${sub}</small>`:''}</span>${(+i.qty||1)>1?`<span class="q">×${+i.qty}</span>`:''}</button><button class="x" data-act="edit" data-k="listItems" data-id="${i.id}" aria-label="editar">✎</button></div>`;};
+  let body='';for(const g of groups){const its=open.filter(i=>itemInfo(i,pm).cat===g.id).sort((a,b)=>(a.ts||0)-(b.ts||0));if(!its.length)continue;
+    body+=`<div class="shead"><span>${esc(g.icon)}</span>${esc(g.name).toUpperCase()}</div>`+its.map(row).join('');}
+  const doneHtml=done.map(row).join('');
+  return `<div class="chips">${chips}</div>
+  <div class="row"><h2 style="flex:1">${esc(L.icon||'📋')} ${esc(L.name).toUpperCase()}</h2><button class="ghost fit" data-act="edit" data-k="lists" data-id="${L.id}">✎</button></div>
+  <button class="gold bigadd" data-act="padd">+ ADICIONAR</button>
+  ${body||`<div class="empty">A lista está vazia.<br>Toca em <b style="color:var(--honey)">+ ADICIONAR</b> e escolhe uma categoria. 🛒</div>`}
+  ${priced?`<p class="note">💶 Estimativa (${priced} com preço): ${eur(lo)}${hi>lo?' – '+eur(hi):''}</p>`:''}
+  ${done.length?`<div class="shead"><span>🧺</span>NO CARRINHO (${done.length})</div>${doneHtml}<button class="green bigadd" data-act="sclear">✔ COMPRAS FEITAS · LIMPAR (+${Math.min(done.length,10)}🍯)</button>`:''}
+  <p class="note">Toca num produto para o pôr no carrinho. ✎ muda quantidade, nota ou lista.</p>`;}
+function addToList(prodId,text){const L=curList();
+  const ex=listItems(L.id).find(i=>!i.done&&(prodId?i.prod===prodId:(!i.prod&&(i.text||'').toLowerCase()===text.toLowerCase())));
+  if(ex)put('listItems',{id:ex.id,qty:(+ex.qty||1)+1});
+  else put('listItems',Object.assign({id:uid(),list:L.id,qty:1,done:false,by:me,ts:now()},prodId?{prod:prodId}:{text}));
+  sfx('blip');}
+function onListCount(lid){const m={};for(const i of listItems(lid))if(!i.done)m[i.prod||'_t']=(m[i.prod||'_t']||0)+(+i.qty||1);return m;}
+function panelBody(){const L=curList();const cnt=onListCount(L.id);const pm=prodMap();const prods=live('shopProds');
+  const tileP=p=>`<button class="tile ${cnt[p.id]?'on':''} ${pManage?'man':''}" data-act="ptap" data-id="${p.id}"><span class="ic">${esc(p.icon||'🛒')}</span>${esc(p.name)}${cnt[p.id]?`<i class="n">${cnt[p.id]}</i>`:''}</button>`;
+  const q=pQ.trim().toLowerCase();
+  if(q){const hits=prods.filter(p=>p.name.toLowerCase().includes(q)).slice(0,40);
+    return `<div class="tiles">${hits.map(tileP).join('')}<button class="tile new" data-act="pfree"><span class="ic">📝</span>Adicionar «${esc(pQ.trim())}»</button><button class="tile new" data-act="pnewprod"><span class="ic">✨</span>Criar produto</button></div>`;}
+  if(pCat){const ps=prods.filter(p=>p.cat===pCat).sort((a,b)=>a.name.localeCompare(b.name));
+    return `<div class="tiles">${ps.map(tileP).join('')}<button class="tile new" data-act="pnewprod"><span class="ic">➕</span>Novo produto</button></div>`;}
+  const cats=shopCatsSorted();
+  return `<div class="tiles">${cats.map(c=>{const n=prods.filter(p=>p.cat===c.id).reduce((a,p)=>a+(cnt[p.id]||0),0);
+    return `<button class="tile ${n?'on':''} ${pManage?'man':''}" data-act="pcat" data-id="${c.id}" style="border-bottom:6px solid ${c.c||'#000'}"><span class="ic">${esc(c.icon)}</span>${esc(c.name)}${n?`<i class="n">${n}</i>`:''}</button>`;}).join('')}
+    ${pManage?`<button class="tile new" data-act="edit" data-k="shopCats" data-id=""><span class="ic">➕</span>Nova categoria</button>`:''}</div>`;}
+function shopPanel(){const L=curList();const c=pCat&&live('shopCats').find(x=>x.id===pCat);if(pCat&&!c)pCat=null;
+  modal(`<div class="phead">${pCat?`<button class="ghost" data-act="pback">◀</button>`:''}<h2>${pCat?esc(c.icon)+' '+esc(c.name).toUpperCase():(pManage?'🥬 CATÁLOGO':'+ '+esc(L.name).toUpperCase())}</h2>
+   ${pCat&&pManage?`<button class="ghost" data-act="edit" data-k="shopCats" data-id="${pCat}">✎</button>`:''}<button class="${pManage?'gold':'ghost'}" data-act="pman">${pManage?'✔ OK':'✎ GERIR'}</button><button class="ghost" data-act="close">✕</button></div>
+   <input id="pq" placeholder="🔎 procurar ou escrever algo…" value="${esc(pQ)}" autocomplete="off">
+   <small class="note">${pManage?'Modo gestão: toca num produto para o editar.':'Toca num produto para o juntar à lista. Toca outra vez para +1.'}</small>
+   <div id="pbody">${panelBody()}</div>`);
+  back=shopPanel;}
+function refreshPanel(){const b=document.getElementById('pbody');if(b)b.innerHTML=panelBody();}
+
+/* ---- generic editor / managers ---- */
+const pairs=o=>Object.entries(o).map(([k,v])=>[k,v.i+' '+v.n]);
+const WHO_Q=[['team','👥 Equipa (qualquer um)'],['each','👫 Cada um de nós'],['paulo','Paulo'],['luna','Luna']];
+const WHO_E=[['both','👥 Ambos'],['paulo','Paulo'],['luna','Luna']];
+const ED={
+  quests:{t:'missão',col:'quests',fields:()=>[{k:'title',l:'Nome',req:1},{k:'cad',l:'Frequência',sel:()=>pairs(CADS)},{k:'who',l:'Quem',sel:()=>WHO_Q},{k:'cat',l:'Categoria',sel:()=>pairs(CATS)},{k:'honey',l:'Mel base 🍯',num:1,min:1,max:1000,dflt:5}],
+    def:()=>({cad:questFilter,who:'team',cat:'home',honey:CADS[questFilter].h}),label:x=>[CADS[x.cad]?CADS[x.cad].i:'⚔️',x.title,(CADS[x.cad]?CADS[x.cad].n:'')+' · '+whoLabel(x.who)+' · '+x.honey+'🍯'],
+    sort:(a,b)=>Object.keys(CADS).indexOf(a.cad)-Object.keys(CADS).indexOf(b.cad)||a.title.localeCompare(b.title)},
+  events:{t:'evento',col:'events',fields:()=>[{k:'title',l:'Nome',req:1},{k:'date',l:'Data',type:'date',req:1},{k:'time',l:'Hora (vazio = todo o dia)',type:'time'},{k:'who',l:'Quem',sel:()=>WHO_E},{k:'cat',l:'Categoria',sel:()=>pairs(CATS)}],
+    def:()=>({date:calSel,who:'both',cat:'love'}),label:x=>[(CATS[x.cat]||CATS.love).i,x.title,fmtDate(x.date)+(x.time?' · '+x.time:'')],sort:(a,b)=>(b.date||'').localeCompare(a.date||'')},
+  rewards:{t:'recompensa',col:'rewards',fields:()=>[{k:'icon',l:'Ícone',emoji:1},{k:'title',l:'Nome',req:1},{k:'cost',l:'Preço 🍯',num:1,min:1,max:10000,dflt:30}],
+    def:()=>({icon:'🎁'}),label:x=>[x.icon||'🎁',x.title,x.cost+'🍯'],sort:(a,b)=>a.cost-b.cost},
+  lists:{t:'lista',col:'lists',fields:()=>[{k:'icon',l:'Ícone',emoji:1},{k:'name',l:'Nome',req:1},{k:'kind',l:'Tipo',sel:()=>[['super','🛒 Compras'],['project','🔨 Projeto'],['other','📋 Outra']]}],
+    def:()=>({icon:'📋',kind:'project'}),label:x=>[x.icon||'📋',x.name,listItems(x.id).filter(i=>!i.done).length+' por comprar'],
+    noDel:x=>x.id==='l_super',onDel:x=>{listItems(x.id).forEach(i=>del('listItems',i.id));if(shopList===x.id)shopList='l_super';},after:x=>{shopList=x.id;}},
+  listItems:{t:'item',col:'listItems',fields:x=>[...(x.prod?[]:[{k:'text',l:'Nome',req:1},{k:'icon',l:'Ícone',emoji:1}]),{k:'qty',l:'Quantidade',num:1,min:1,max:999,dflt:1},{k:'note',l:'Nota (marca, tamanho…)'},{k:'list',l:'Lista',sel:()=>live('lists').map(l=>[l.id,(l.icon||'📋')+' '+l.name])}],
+    title:x=>{const f=itemInfo(x,prodMap());return f.icon+' '+f.name;}},
+  shopCats:{t:'categoria',col:'shopCats',fields:()=>[{k:'icon',l:'Ícone',emoji:1},{k:'name',l:'Nome',req:1},{k:'o',l:'Ordem na lista (1 = primeiro)',num:1,min:1,max:99,dflt:50}],
+    def:()=>({icon:'🛒',c:'#94b0c2',o:50}),onDel:x=>{live('shopProds').filter(p=>p.cat===x.id).forEach(p=>del('shopProds',p.id));if(pCat===x.id)pCat=null;},
+    delMsg:x=>`Apagar a categoria "${x.name}" e os seus ${live('shopProds').filter(p=>p.cat===x.id).length} produtos?`},
+  shopProds:{t:'produto',col:'shopProds',fields:()=>[{k:'icon',l:'Ícone',emoji:1},{k:'name',l:'Nome',req:1},{k:'cat',l:'Categoria',sel:()=>shopCatsSorted().map(c=>[c.id,c.icon+' '+c.name])},{k:'unit',l:'Unidade (ex.: kg, pack 6)'},{k:'pmin',l:'Preço mín. € (opcional)',num:1,opt:1,min:0,max:9999,step:'0.01'},{k:'pmax',l:'Preço máx. € (opcional)',num:1,opt:1,min:0,max:9999,step:'0.01'}],
+    def:()=>({icon:'🛒',cat:pCat||(shopCatsSorted()[0]||{}).id})},
+  memories:{t:'memória',col:'memories',fields:()=>[{k:'caption',l:'Legenda'},{k:'date',l:'Data',type:'date'}],label:x=>[x.type==='video'?'🎬':'📷',x.caption||'(sem legenda)',x.date?fmtDate(x.date):''],sort:(a,b)=>(b.date||'').localeCompare(a.date||''),noNew:1}
+};
+let edState=null;
+function edField(f,v){const id='ed_'+f.k;v=v==null?'':v;
+  let inp;if(f.sel)inp=`<select id="${id}">${f.sel().map(([k,n])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+  else if(f.num)inp=`<input id="${id}" type="text" inputmode="${f.step?'decimal':'numeric'}" value="${esc(f.step&&v!==''?String(v).replace('.',','):v)}" placeholder="${f.opt?'—':''}">`;
+  else if(f.emoji)inp=`<input id="${id}" maxlength="4" value="${esc(v)}" style="width:80px;text-align:center;font-size:26px;font-family:system-ui">`;
+  else inp=`<input id="${id}" type="${f.type||'text'}" maxlength="80" value="${esc(v)}">`;
+  return `<div class="edl">${esc(f.l).toUpperCase()}</div>${inp}`;}
+function editItem(kind,id,preset){const E=ED[kind];const x=id?S[E.col].find(i=>i.id===id&&!i.del):Object.assign(E.def?E.def():{},preset||{});if(!x)return;
+  edState={kind,id,base:x};const ttl=E.title&&id?E.title(x):(id?'✎ EDITAR ':'+ NOVA ').replace('NOVA',/^(produto|item|evento)$/.test(E.t)?'NOVO':'NOVA')+E.t.toUpperCase();
+  const canDel=id&&!(E.noDel&&E.noDel(x));
+  const by=x.by&&USERS[x.by]?`<small class="note">Criado por ${USERS[x.by].name}${x.ts?' · '+fmtWhen(x.ts):''}</small>`:'';
+  modal(`<h2>${esc(ttl)}</h2><div class="form" style="padding:0;margin:8px 0">${E.fields(x).map(f=>edField(f,x[f.k])).join('')}</div>${by}
+   <div class="row" style="margin-top:10px">${canDel?'<button class="red" data-act="edel">APAGAR</button>':''}<button class="ghost" data-act="eback">CANCELAR</button><button class="gold" data-act="esave">GUARDAR</button></div>`);}
+function goBack(){const b=back;if(b){b();}else closeModal();render();}
+function edSave(){if(!edState)return;const {kind,id,base}=edState;const E=ED[kind];const vals={};
+  for(const f of E.fields(base)){let v=val('ed_'+f.k);
+    if(f.req&&!v){toast(f.l+' em falta');return;}
+    if(f.num){if(v===''){v=f.opt?'':f.dflt;}else{v=parseFloat(String(v).replace(',','.'));if(isNaN(v))v=f.opt?'':f.dflt;else v=Math.min(f.max,Math.max(f.min,f.step?Math.round(v*100)/100:Math.round(v)));}}
+    vals[f.k]=v;}
+  const obj=id?Object.assign({id},vals):Object.assign({by:me,ts:now()},base,vals,{id:uid()});
+  put(E.col,obj);if(E.after)E.after(obj);sfx('blip');edState=null;goBack();}
+function edDel(){if(!edState)return;const {kind,id,base}=edState;const E=ED[kind];
+  if(!confirm(E.delMsg?E.delMsg(base):`Apagar ${E.t} "${base.title||base.name||base.text||base.caption||''}"?`))return;
+  if(E.onDel)E.onDel(base);del(E.col,id);if(kind==='memories')del('ledger','m_'+id);edState=null;sfx('undo');goBack();}
+function manage(kind){if(kind==='catalog'){pManage=true;pCat=null;pQ='';shopPanel();back=shopPanel;return;}
+  const E=ED[kind];const xs=live(E.col).sort(E.sort||((a,b)=>(a.ts||0)-(b.ts||0)));
+  modal(`<div class="phead"><h2>⚙ GERIR ${E.t.toUpperCase()}S</h2><button class="ghost" data-act="close">✕</button></div>
+   ${E.noNew?'':`<button class="gold bigadd" data-act="edit" data-k="${kind}" data-id="">+ ${/^(produto|item|evento)$/.test(E.t)?'NOVO':'NOVA'} ${E.t.toUpperCase()}</button>`}
+   ${xs.map(x=>{const [i,n,sub]=E.label(x);return `<div class="mrow px" data-act="edit" data-k="${kind}" data-id="${x.id}"><span class="ic">${esc(i)}</span><div>${esc(n)}<br><small>${esc(sub)}</small></div><span>✎</span></div>`;}).join('')||'<div class="empty">Ainda nada aqui.</div>'}`);
+  back=()=>manage(kind);}
+
 /* ---- hive ---- */
-function vHive(){return `<div class="subtabs">${[['shop','🛍 LOJA'],['stats','📊 STATS'],['log','📜 REGISTO'],['settings','⚙ DEF']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+({shop:vShop,stats:vStats,log:vLog,settings:vSettings})[hiveSub]();}
+function vHive(){return `<div class="subtabs">${[['shop','🛍 LOJA'],['stats','📊 STATS'],['log','📜 REGISTO']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+(({shop:vShop,stats:vStats,log:vLog})[hiveSub]||vShop)();}
 function vShop(){const rs=live('rewards').sort((a,b)=>a.cost-b.cost);const red=live('redemptions').filter(r=>!r.delivered).sort((a,b)=>b.ts-a.ts);const bal=honeyOf(me);
   return `<h2>🛍 LOJA DO MEL</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small>
   ${red.length?`<h3>📦 POR ENTREGAR</h3>${red.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${USERS[r.by].name} trocou · ${fmtWhen(r.ts)}</small></div>${r.by!==me?`<button class="green fit" data-act="deliver" data-id="${r.id}">ENTREGUE ✓</button>`:`<small class="fit">à espera…</small>`}</div>`).join('')}`:''}
   <h3>RECOMPENSAS · tens ${bal}🍯</h3>
-  ${rs.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${r.cost}🍯</small></div><button class="${bal>=r.cost?'gold':'ghost'} fit" data-act="redeem" data-id="${r.id}" ${bal>=r.cost?'':'disabled'}>COMPRAR</button><button class="x" data-act="dr" data-id="${r.id}">✕</button></div>`).join('')}
+  ${rs.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1" data-act="edit" data-k="rewards" data-id="${r.id}"><b>${esc(r.title)}</b><br><small>${r.cost}🍯 · ✎</small></div><button class="${bal>=r.cost?'gold':'ghost'} fit" data-act="redeem" data-id="${r.id}" ${bal>=r.cost?'':'disabled'}>COMPRAR</button><button class="x" data-act="dr" data-id="${r.id}">✕</button></div>`).join('')}
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA RECOMPENSA</b><div class="row"><input id="nr_i" data-keep placeholder="🎁" maxlength="4" class="fit" style="width:64px;text-align:center"><input id="nr_t" data-keep placeholder="ex.: Dormir até tarde ao domingo" maxlength="60"></div><input id="nr_c" data-keep type="number" min="1" max="10000" placeholder="preço em 🍯"><button class="gold" data-act="ar">ADICIONAR RECOMPENSA</button></div>`;}
 function vStats(){const hiveXP=xpOf('paulo')+xpOf('luna');const hl=levelOf(hiveXP/2);const cells=24,fill=Math.round(hl.pct*cells);
   const col=u=>{const L=levelOf(xpOf(u)),s=stats(u),t=s.tok;return `<div class="card px">${sprite(u,5,'bob')}<b class="pf" style="font-size:10px">${USERS[u].name}</b><div class="big">${honeyOf(u)}🍯</div><small>NV ${L.lv} ${titleOf(L.lv)}<br>${s.quests} missões · 🔥${s.streak}<br>${live('achs').filter(a=>a.user===u).length} conquistas</small><div style="margin-top:6px;font-size:15px">${Object.keys(CATS).map(c=>`${CATS[c].i}${t[c]}`).join(' ')}</div></div>`;};
@@ -534,8 +683,11 @@ function vStats(){const hiveXP=xpOf('paulo')+xpOf('luna');const hl=levelOf(hiveX
 function vLog(){const ls=live('ledger').sort((a,b)=>b.ts-a.ts).slice(0,80);
   return `<h2>📜 REGISTO DA COLMEIA</h2><ul class="log">${ls.map(l=>{const tk=l.tokens?Object.entries(l.tokens).map(([c,n])=>`${n>0?'+':''}${n}${CATS[c]?CATS[c].i:''}`).join(' '):'';
     return `<li><span>${esc(l.reason)}<br><small>${l.user==='hive'?'Colmeia':USERS[l.user]?USERS[l.user].name:''} · ${fmtWhen(l.ts)}</small></span><span class="${l.honey<0?'neg':'pos'}" style="text-align:right;white-space:nowrap">${l.honey?(l.honey>0?'+':'')+l.honey+'🍯':''}<br><small>${tk}</small></span></li>`;}).join('')||'<div class="empty">Ainda nada — vai terminar uma missão!</div>'}</ul>`;}
-function vSettings(){const prof=live('profiles').find(p=>p.id==='p_'+me);
-  return `<h2>⚙ DEFINIÇÕES</h2>
+function vSet(){const prof=live('profiles').find(p=>p.id==='p_'+me);
+  const hub=[['quests','⚔️','MISSÕES',live('quests').length],['events','📅','EVENTOS',live('events').length],['rewards','🛍','RECOMPENSAS',live('rewards').length],['lists','🛒','LISTAS',live('lists').length],['catalog','🥬','SUPERMERCADO',live('shopProds').length+' produtos'],['memories','📷','MEMÓRIAS',live('memories').length]];
+  return `<h2>⚙ DEFINIÇÕES & GESTÃO</h2>
+  <div class="card px"><b class="pf" style="font-size:9px">GESTORES</b><small style="display:block;margin-top:6px">Edita, cria e apaga tudo o que está na app.</small>
+   <div class="hub">${hub.map(([k,i,n,c])=>`<button data-act="manage" data-k="${k}"><span>${i}</span>${n}<small>${c}</small></button>`).join('')}</div></div>
   <div class="card px"><b class="pf" style="font-size:9px">JOGADOR</b><p>${USERS[me].name} · ${USERS[me].email}</p><div class="row"><button class="ghost" data-act="logout">TROCAR JOGADOR</button><button class="ghost" data-act="pin">${prof&&prof.pin?'MUDAR PIN':'DEFINIR PIN'}</button></div><small>O PIN é um cadeado de privacidade entre vocês os dois, não é segurança de banco.</small></div>
   <div class="card px"><b class="pf" style="font-size:9px">SINCRONIZAÇÃO</b><p>Estado: <span class="sync ${Sync.mode}" style="font-size:8px">${Sync.label()}</span></p>
    <small>${Sync.mode==='remote'?'Ligado ao servidor Made in Maia — o Paulo e a Luna partilham uma colmeia em tempo real.':Sync.mode==='locked'?'O servidor precisa da chave da colmeia.':'Servidor de sincronização não encontrado — os dados ficam só neste aparelho. Usa Exportar/Importar para os passar, ou instala a API (ver README).'}</small>
@@ -545,17 +697,32 @@ function vSettings(){const prof=live('profiles').find(p=>p.id==='p_'+me);
   <div class="card px"><b class="pf" style="font-size:9px">INSTALAR</b><small>iPhone: Safari › Partilhar › Adicionar ao ecrã principal. Android: menu do Chrome › Instalar app.</small></div>
   <div class="card px"><button class="red" data-act="reset">REPOR ESTE APARELHO</button><p class="note">Every Day v${VERSION} · alfa · Feito na Maia</p></div>`;}
 
-const VIEWS={quests:vQuests,cal:vCal,chat:vChat,wall:vWall,tree:vTree,vault:vVault,hive:vHive};
+const VIEWS={quests:vQuests,cal:vCal,buy:vBuy,chat:vChat,wall:vWall,tree:vTree,vault:vVault,hive:vHive,set:vSet};
 
 /* ---------- login / pin ---------- */
 function pick(u){const prof=live('profiles').find(p=>p.id==='p_'+u);
   if(prof&&prof.pin){modal(`<h2>${sprite(u,4)} ${USERS[u].name}</h2><p>Introduz o teu PIN</p><input id="pin_in" type="password" inputmode="numeric" maxlength="8"><div class="row" style="margin-top:10px"><button class="ghost" data-act="close">VOLTAR</button><button class="gold" data-act="pinok" data-v="${u}">ENTRAR</button></div>`);return;}
   login(u);}
 function login(u){me=u;localStorage.setItem('everyday.me',u);closeModal();sfx('lvl');tab='quests';checkAch();render();
-  if(!live('profiles').some(p=>p.id==='p_'+u))setTimeout(()=>toast('Dica: define um PIN em Colmeia › Definições'),900);}
+  if(!live('profiles').some(p=>p.id==='p_'+u))setTimeout(()=>toast('Dica: define um PIN em ⚙ Definições'),900);}
 
 /* ---------- actions ---------- */
 const ACTS={
+  edit:b=>{const k=b.dataset.k,id=b.dataset.id||null;if(!$('#modal').innerHTML)back=null;editItem(k,id,k==='listItems'?{list:shopList}:null);},
+  esave:()=>edSave(),edel:()=>edDel(),eback:()=>{edState=null;goBack();},
+  manage:b=>manage(b.dataset.k),
+  list:b=>{shopList=b.dataset.v;render();},
+  padd:()=>{pManage=false;pCat=null;pQ='';shopPanel();},
+  pcat:b=>{pCat=b.dataset.id;pQ='';shopPanel();},
+  pback:()=>{pCat=null;pQ='';shopPanel();},
+  pman:()=>{pManage=!pManage;shopPanel();},
+  ptap:b=>{const id=b.dataset.id;if(pManage){back=shopPanel;editItem('shopProds',id);return;}addToList(id);refreshPanel();render();},
+  pfree:()=>{const t=pQ.trim();if(!t)return;addToList(null,t);toast('+ '+t);pQ='';shopPanel();render();},
+  pnewprod:()=>{const t=pQ.trim();pQ='';back=shopPanel;editItem('shopProds',null,t?{name:t}:null);},
+  stog:b=>{const i=live('listItems').find(x=>x.id===b.dataset.id);if(!i)return;put('listItems',{id:i.id,done:!i.done,doneBy:me,doneTs:now()});sfx(i.done?'undo':'coin');render();},
+  sclear:()=>{const L=curList();const d=listItems(L.id).filter(i=>i.done);if(!d.length)return;const h=Math.min(d.length,10);
+    d.forEach(i=>del('listItems',i.id));put('ledger',{id:'buy_'+uid(),user:me,honey:h,xp:h,buy:d.length,tokens:{home:1},reason:`🛒 Compras feitas: ${L.name} (${d.length})`,ts:now()});
+    sfx('buy');floatText('+'+h+' 🍯');checkAch();render();},
   tab:b=>{tab=b.dataset.v;window.scrollTo(0,0);render();},
   pick:b=>pick(b.dataset.v),
   pinok:b=>{const u=b.dataset.v;const prof=live('profiles').find(p=>p.id==='p_'+u);if(prof&&prof.pin===hashPin(u,val('pin_in')))login(u);else{toast('PIN errado 🐝');sfx('undo');}},
@@ -607,7 +774,10 @@ const ACTS={
 };
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACTS[b.dataset.act];if(f){f(b,e);}});
+document.addEventListener('input',e=>{if(e.target.id==='pq'){pQ=e.target.value;refreshPanel();}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
+  if(id&&id.startsWith('ed_')){e.preventDefault();edSave();return;}
+  if(id==='pq'){e.preventDefault();if(pQ.trim())ACTS.pfree();return;}
   if(id==='msg_in'){e.preventDefault();ACTS.send();}else if(id==='nq_t'){ACTS.aq();}else if(id==='ne_t'){ACTS.ae();}else if(id==='pin_in'){const b=$('[data-act="pinok"]');if(b)b.click();}else if(id==='pin_new'){ACTS.pinsave();}else if(id==='cl_t'){ACTS.claim();}});
 document.getElementById('mem_file').addEventListener('change',async e=>{const files=[...e.target.files].slice(0,12);e.target.value='';if(!files.length)return;toast('A reduzir e guardar '+files.length+' foto(s)…');
   for(const f of files){try{const src=await compress(f);addMemory({type:'photo',src,caption:'',date:ymd(new Date(f.lastModified||now()))});}catch(err){toast('Não foi possível ler '+f.name);}}
@@ -636,6 +806,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Sync.mode
 
 /* ---------- boot ---------- */
 seed();
+seedShop();
 render();
 if(me)checkAch();
 Sync.init();
