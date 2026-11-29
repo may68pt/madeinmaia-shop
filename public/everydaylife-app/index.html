@@ -292,7 +292,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.5.0-alpha';
+const VERSION='0.5.1-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -553,7 +553,11 @@ function stage(){const mk=(u,dur,x)=>{const ch=cheer&&cheer.u===u&&cheer.until>n
 
 
 /* ---------- celebrations ---------- */
-const CEL_IMG={kiss:'img/kiss.png',jump:'img/jump.png',book:'img/book.png'};
+const CEL_IMG={kiss:'img/kiss.png',jump:'img/jump.png',book:'img/book.png',water:'img/water.png',bed:'img/bed.png',calendar:'img/calendar.png',craft:'img/craft.png',sponge:'img/sponge.png'};
+const ART_RULES=[['water',/água|agua|beber|hidrat/],['bed',/cama|lençó|lenço|dormir|sono|sesta|acordar/],['sponge',/loiça|louça|cozinha|limp|lavar|aspirar|lixo|casa de banho|esfreg|arrum|roupa|pó\b/],
+  ['calendar',/planear|agenda|calend|semana|contas|despesas|subscri|organiz|reuni/],['book',/\bler\b|livro|aprend|estud|aula|curso|document|páginas|língua/],['jump',/exerc|correr|ginás|passos|treino|desporto|maratona|dançar/],['craft',/diy|criar|com as nossas mãos|mãos|artesan|pintar|desenh|costur|constru|projeto|receita/]];
+function questArt(q){const t=(q.title||'').toLowerCase();for(const [k,re] of ART_RULES)if(re.test(t))return k;return q.cat==='create'?'craft':q.cat==='learn'?'book':q.cat==='love'?'kiss':q.cat==='health'?'jump':null;}
+const artImg=(k,w=36,cls='')=>k?`<img class="pix ${cls}" src="${CEL_IMG[k]}" alt="" style="width:${w}px;flex:0 0 ${w}px">`:'';
 let lastTap=null;
 function burst(x,y,kind='confetti',n=16){if(!animOn())return;const em={hearts:['💖','💗','💕','❤️','😘'],sparkle:['✨','⭐','🌟','💫'],honey:['🍯','🐝','✨']}[kind];const cols=['#ffcd75','#ef7d57','#41a6f6','#38b764','#a7f070','#b13e53','#73eff7'];
   for(let i=0;i<n;i++){const d=document.createElement('span');const a=Math.random()*Math.PI*2,r=60+Math.random()*130;
@@ -633,7 +637,7 @@ function questRow(q){const c=CATS[q.cat]||CATS.home;const mine=q.who==='team'||q
   const dm=doneFor(q,q.who==='each'?me:q.who==='team'?me:q.who);const dp=q.who==='each'?doneFor(q,partner()):null;
   let sub=`${c.i} ${c.n} · ${whoLabel(q.who)}`;if(q.who==='each')sub+=` · ${USERS[partner()].name} ${dp?'✔':'…'}`;if(dm&&q.who==='team')sub+=` · feita por ${USERS[dm.user].name}`;
   return `<li class="quest px ${dm?'done':''} ${mine?'':'theirs'}" style="--cat:${c.c}"><button class="chk" data-act="tq" data-id="${q.id}" aria-label="concluir">${dm?'✔':''}</button>
-  <div class="qt" data-act="edit" data-k="quests" data-id="${q.id}"><b>${esc(q.title)}</b><small>${sub}</small></div><span class="qa">${q.who==='each'?`<span class="duo">${av('paulo',1.1,doneFor(q,'paulo')?'happy':'idle')}${av('luna',1.1,doneFor(q,'luna')?'happy':'idle')}</span>`:dm?av(dm.user,1.1,'happy'):whoAv(q.who)}</span><span class="qh">+${questHoney(q)}🍯</span>
+  ${artImg(questArt(q),38)}<div class="qt" data-act="edit" data-k="quests" data-id="${q.id}"><b>${esc(q.title)}</b><small>${sub}</small></div><span class="qa">${q.who==='each'?`<span class="duo">${av('paulo',1.1,doneFor(q,'paulo')?'happy':'idle')}${av('luna',1.1,doneFor(q,'luna')?'happy':'idle')}</span>`:dm?av(dm.user,1.1,'happy'):whoAv(q.who)}</span><span class="qh">+${questHoney(q)}🍯</span>
   <button class="x" data-act="dq" data-id="${q.id}" aria-label="apagar">✕</button></li>`;}
 function toggleQuest(id){const q=live('quests').find(x=>x.id===id);if(!q)return;
   if(!(q.who==='team'||q.who==='each'||q.who===me)){toast(`Essa missão é d${q.who==='luna'?'a':'o'} ${USERS[q.who].name} — dá-lhe força no chat!`);return;}
@@ -644,7 +648,7 @@ function toggleQuest(id){const q=live('quests').find(x=>x.id===id);if(!q)return;
   put('ledger',{id:'c_'+cid,user:me,honey:h,xp:h,tokens:{[q.cat]:tok},reason:'✔ '+q.title+(focusCat()===q.cat?` (foco x${FOCUS_X})`:''),ts:now()});
   sfx('coin');floatText('+'+h+' 🍯');doCheer(me);if(lastTap)burst(lastTap[0],lastTap[1],q.cat==='love'?'hearts':q.cat==='learn'?'sparkle':'confetti',14);lastTap=null;checkAch();const after=levelOf(xpOf(me)).lv;if(after>before)levelUp(after);render();
   if(q.cad==='daily'&&dailyDone(me)){if(dailyDone(partner())&&onceToday('kiss'))setTimeout(()=>celebrate('kiss','💞 Dia perfeito a dois!'),500);else if(onceToday('daily_'+me))setTimeout(()=>celebrate('jump','☀️ Diárias completas!'),500);}
-  else if(q.cat==='learn'&&onceToday('book_'+me))setTimeout(()=>celebrate('book','📚 Mais sabedoria!'),400);}
+  else{const art=questArt(q);if(art)setTimeout(()=>celebrate(art,'✔ '+q.title),350);}}
 
 /* ---- calendar ---- */
 function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const first=new Date(y,mo,1);const start=(first.getDay()+6)%7;const days=new Date(y,mo+1,0).getDate();
@@ -657,7 +661,7 @@ function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const fi
   const evRow=(e,showDate)=>`<div class="ev px" style="--c:${whoColor(e.who)}"><time>${showDate?fmtDate(e.date).replace(/ \d{4}$/,'')+'<br>':''}${e.time||'todo o dia'}</time><div style="flex:1" data-act="edit" data-k="events" data-id="${e.id}">${esc(e.title)}<br><small>${(CATS[e.cat]||CATS.home).i} ${whoLabel(e.who==='both'?'team':e.who).replace('Equipa','Ambos')}</small></div>${whoAv(e.who)}<button class="x" data-act="de" data-id="${e.id}">✕</button></div>`;
   return `<div class="calhead"><button class="ghost" data-act="cm" data-v="-1">◀</button><b>${MONTHS[mo].toUpperCase()} ${y}</b><button class="ghost" data-act="cm" data-v="1">▶</button></div>
   <div class="grid7">${cells}</div>
-  <h3>${fmtDate(calSel)}</h3>${dayEv.map(e=>evRow(e,false)).join('')||'<div class="note">Nada planeado. Adiciona algo divertido ↓</div>'}
+  <h3>${fmtDate(calSel)}</h3>${dayEv.map(e=>evRow(e,false)).join('')||`<div class="note" style="display:flex;align-items:center;gap:10px">${artImg('calendar',64,'floaty')}Nada planeado. Adiciona algo divertido ↓</div>`}
   <div class="form px"><input id="ne_t" data-keep placeholder="Evento — ex.: Jantar em casa da Avó" maxlength="80">
    <div class="row"><input id="ne_d" type="date" value="${calSel}"><input id="ne_h" data-keep type="time"></div>
    <div class="row"><select id="ne_w" data-keep><option value="both">👥 Ambos</option><option value="paulo">Paulo</option><option value="luna">Luna</option></select><select id="ne_k" data-keep>${opts(CATS,'love')}</select></div>
@@ -914,6 +918,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.5.1',d:'29 nov 2026',t:['Novas ilustrações: água, cama, esponja, agenda e trabalhos manuais nas missões e celebrações']},
   {v:'0.5.0',d:'29 nov 2026',t:['iPhone: o topo já não fica por baixo do relógio e da bateria','Sincronização mais robusta: aviso visível quando não está ligada, volta a ligar sozinha, botão para testar','Animações: beijinho, salto de alegria e livro, confetti e corações','Avatares por defeito parecidos com o Paulo e a Luna']},
   {v:'0.4.0',d:'29 nov 2026',t:['Versão e novidades nas definições','Notificações push (mesmo com a app fechada) com gestor por tipo e horas de silêncio','Lista de aparelhos ligados','Gestor de missões: filtros, pausa e ideias prontas','Definições da gamificação: mel, fichas, foco, árvore, níveis, conquistas']},
   {v:'0.3.0',d:'29 nov 2026',t:['Painel com o score e a atividade dos dois','Avatares animados e personalizáveis','Palco com o Paulo e a Luna a passear']},
@@ -992,12 +997,12 @@ function questManager(){const all=live('quests');const xs=all.filter(q=>(qmCad==
    <div class="chips">${[['all','Todas'],...Object.entries(CADS).map(([k,v])=>[k,v.i+' '+v.n])].map(([k,n])=>`<button class="chip ${qmCad===k?'on':''}" data-act="qmc" data-v="${k}">${n} <em>${k==='all'?all.length:all.filter(q=>q.cad===k).length}</em></button>`).join('')}</div>
    <div class="chips">${[['all','Todos'],...WHO_Q.map(([k,n])=>[k,n.replace(' (qualquer um)','').replace(' de nós','')])].map(([k,n])=>`<button class="chip ${qmWho===k?'on':''}" data-act="qmw" data-v="${k}">${n}</button>`).join('')}</div>
    <div class="row"><button class="gold" data-act="edit" data-k="quests" data-id="">+ NOVA MISSÃO</button><button class="org" data-act="qideas">📚 IDEIAS</button></div>
-   ${xs.map(q=>{const c=CATS[q.cat]||CATS.home;return `<div class="mrow px" style="border-left:6px solid ${c.c};${q.paused?'opacity:.55':''}"><span class="ic">${q.paused?'⏸':CADS[q.cad].i}</span><div data-act="edit" data-k="quests" data-id="${q.id}">${esc(q.title)}<br><small>${c.i} ${c.n} · ${whoLabel(q.who)} · ${q.honey}🍯${q.paused?' · em pausa':''}</small></div><button class="ghost fit" style="font-family:system-ui;font-size:16px;padding:4px 10px" data-act="qpause" data-id="${q.id}">${q.paused?'▶':'⏸'}</button></div>`;}).join('')||'<div class="empty">Nenhuma missão com estes filtros.</div>'}
+   ${xs.map(q=>{const c=CATS[q.cat]||CATS.home;return `<div class="mrow px" style="border-left:6px solid ${c.c};${q.paused?'opacity:.55':''}">${q.paused?'<span class="ic">⏸</span>':(questArt(q)?artImg(questArt(q),30):`<span class="ic">${CADS[q.cad].i}</span>`)}<div data-act="edit" data-k="quests" data-id="${q.id}">${esc(q.title)}<br><small>${c.i} ${c.n} · ${whoLabel(q.who)} · ${q.honey}🍯${q.paused?' · em pausa':''}</small></div><button class="ghost fit" style="font-family:system-ui;font-size:16px;padding:4px 10px" data-act="qpause" data-id="${q.id}">${q.paused?'▶':'⏸'}</button></div>`;}).join('')||'<div class="empty">Nenhuma missão com estes filtros.</div>'}
    <button class="ghost bigadd" data-act="qhoney">🍯 APLICAR O MEL BASE A ${xs.length} MISSÕES</button>`);
   back=questManager;}
 function questIdeas(){const have=new Set(live('quests').map(q=>q.title.toLowerCase()));
   modal(`<div class="phead"><button class="ghost" data-act="qmback">◀</button><h2>📚 IDEIAS DE MISSÕES</h2><button class="ghost" data-act="close">✕</button></div><img class="pix floaty" src="img/book.png" alt="" style="width:90px;display:block;margin:0 auto"><small class="note">Toca para adicionar. ✔ = já existe.</small>
-   ${Object.entries(QIDEAS).map(([pk,qs])=>`<div class="shead">${pk.toUpperCase()}</div><div class="tiles">${qs.map(([t,cad,who,cat],i)=>{const h=have.has(t.toLowerCase());return `<button class="tile ${h?'on':''}" data-act="qadd" data-p="${esc(pk)}" data-i="${i}" ${h?'disabled':''}><span class="ic">${CATS[cat].i}</span>${esc(t)}<small>${CADS[cad].i} ${whoLabel(who)}</small></button>`;}).join('')}</div>`).join('')}`);
+   ${Object.entries(QIDEAS).map(([pk,qs])=>`<div class="shead">${pk.toUpperCase()}</div><div class="tiles">${qs.map(([t,cad,who,cat],i)=>{const h=have.has(t.toLowerCase());return `<button class="tile ${h?'on':''}" data-act="qadd" data-p="${esc(pk)}" data-i="${i}" ${h?'disabled':''}>${questArt({title:t,cat})?artImg(questArt({title:t,cat}),40):`<span class="ic">${CATS[cat].i}</span>`}${esc(t)}<small>${CADS[cad].i} ${whoLabel(who)}</small></button>`;}).join('')}</div>`).join('')}`);
   back=questIdeas;}
 
 /* ---- hive ---- */
@@ -1114,7 +1119,7 @@ const ACTS={
   cm:b=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+(+b.dataset.v),1);render();},
   cs:b=>{calSel=b.dataset.v;render();},
   ae:()=>{const t=val('ne_t'),d=val('ne_d')||calSel;if(!t){toast('Dá um nome ao evento');return;}put('events',{id:uid(),title:t,date:d,time:val('ne_h'),who:val('ne_w')||'both',cat:val('ne_k')||'love',by:me,ts:now()});
-    clear('ne_t','ne_h');calSel=d;sfx('blip');checkAch();render();},
+    clear('ne_t','ne_h');calSel=d;sfx('blip');celebrate('calendar','📅 Agendado: '+t);checkAch();render();},
   de:b=>{if(confirm('Apagar este evento?')){del('events',b.dataset.id);render();}},
   send:()=>{const el=document.getElementById('msg_in');const t=el?el.value:'';if(el)el.value='';sendMsg(t);},
   qe:b=>sendMsg(b.dataset.v),
