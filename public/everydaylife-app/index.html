@@ -268,6 +268,8 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .anim .quest.done .chk{animation:chk .35s steps(3)}
 @keyframes chk{50%{transform:scale(1.25)}}
 .pix{image-rendering:auto;filter:drop-shadow(3px 3px 0 #000)}
+.ico{image-rendering:pixelated;vertical-align:middle;display:inline-block;object-fit:contain}
+.chip .ico{margin:-6px 2px -6px 0}
 .anim .floaty{animation:floaty 2.4s ease-in-out infinite}
 @keyframes floaty{50%{transform:translateY(-6px) rotate(-2deg)}}
 .anim .beat{animation:beat 1.2s ease-in-out infinite}
@@ -292,7 +294,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.5.2-alpha';
+const VERSION='0.5.3-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -554,22 +556,29 @@ function stage(){const mk=(u,dur,x)=>{const ch=cheer&&cheer.u===u&&cheer.until>n
 
 /* ---------- celebrations ---------- */
 const CEL_IMG={kiss:'img/kiss.png',jump:'img/jump.png',book:'img/book.png',water:'img/water.png',bed:'img/bed.png',calendar:'img/calendar.png',craft:'img/craft.png',sponge:'img/sponge.png',date:'img/date.png',scroll:'img/scroll.png',laundry:'img/laundry.png',billpower:'img/billpower.png',billwater:'img/billwater.png',travel:'img/travel.png',wallet:'img/wallet.png'};
-const ART_RULES=[['billwater',/conta.{0,4}(da )?água|fatura da água|factura da água/],['billpower',/\bluz\b|eletric|electric|\bgás\b|internet|renda|pagar|fatura|factura/],
+const ICONS={bed:'fazer-a-cama',jump:'exercicio-30-min',water:'beber-2l-agua',book:'ler-10-paginas',kiss:'beijo-bom-dia',scroll:'nova-missao',calendar:'planear-semana-juntos',sponge:'limpeza-cozinha',craft:'fazer-com-as-maos',laundry:'lavar-roupa',date:'saida-a-dois',wallet:'contas-poupancas',billpower:'pagar-luz',billwater:'pagar-agua',travel:'viajar-pais-novo',walk:'passeio-dia',rent:'pagar-renda',
+  cad_daily:'diario',cad_weekly:'semanal',cad_monthly:'mensal',cad_yearly:'anual',cad_life:'vida',cat_health:'saude',cat_love:'amor',cat_home:'casa',cat_money:'dinheiro',cat_adventure:'aventura',cat_create:'fazer-com-as-maos',cat_learn:'ler-10-paginas'};
+const icoSrc=k=>ICONS[k]?'icons/'+ICONS[k]+'.png':CEL_IMG[k];
+const ico=(k,w=20,fb='')=>icoSrc(k)?`<img class="ico" src="${icoSrc(k)}" alt="" style="width:${w}px;height:${w}px">`:fb;
+const cadIc=(c,w=18)=>ico('cad_'+c,w,CADS[c]?CADS[c].i:'');
+const catIc=(c,w=18)=>ico('cat_'+c,w,CATS[c]?CATS[c].i:'');
+CEL_IMG.walk='icons/passeio-dia.png';CEL_IMG.rent='icons/pagar-renda.png';
+const ART_RULES=[['rent',/renda|hipoteca|comprar a nossa casa|casa própria|senhorio/],['walk',/passeio|caminhada|sítio novo|piquenique|trilho/],['billwater',/conta.{0,4}(da )?água|fatura da água|factura da água/],['billpower',/\bluz\b|eletric|electric|\bgás\b|internet|pagar|fatura|factura/],
   ['wallet',/poup|dinheiro|despesas|orçament|investi|mealheiro|subscri/],['laundry',/roupa|máquina|estender|passar a ferro|lavandaria/],
   ['water',/água|agua|beber|hidrat/],['bed',/cama|lençó|lenço|dormir|sono|sesta|acordar/],['sponge',/loiça|louça|cozinha|limp|lavar|aspirar|lixo|casa de banho|esfreg|arrum|pó\b/],
   ['date',/jantar|encontro|saída a dois|restaurante|vinho|\bdate\b|romant|a dois|sem telemóveis|cinema/],['travel',/viaj|país|viagem|férias|\bvoo\b|passeio|sítio novo|fim de semana fora|explor|caminhada|praia/],
   ['calendar',/planear|agenda|calend|semana|organiz|reuni/],['book',/\bler\b|livro|aprend|estud|aula|curso|document|páginas|língua/],
   ['jump',/exerc|correr|ginás|passos|treino|desporto|maratona|dançar/],['craft',/diy|criar|com as nossas mãos|mãos|artesan|pintar|desenh|costur|constru|projeto|receita/]];
-function questArt(q){const t=(q.title||'').toLowerCase();for(const [k,re] of ART_RULES)if(re.test(t))return k;return q.cat==='create'?'craft':q.cat==='learn'?'book':q.cat==='love'?'kiss':q.cat==='health'?'jump':q.cat==='money'?'wallet':q.cat==='adventure'?'travel':null;}
-const artImg=(k,w=36,cls='')=>k?`<img class="pix ${cls}" src="${CEL_IMG[k]}" alt="" style="width:${w}px;flex:0 0 ${w}px">`:'';
+function questArt(q){const t=(q.title||'').toLowerCase();for(const [k,re] of ART_RULES)if(re.test(t))return k;return q.cat==='create'?'craft':q.cat==='learn'?'book':q.cat==='love'?'kiss':q.cat==='health'?'jump':q.cat==='money'?'wallet':q.cat==='adventure'?'travel':q.cat?'cat_'+q.cat:null;}
+const artImg=(k,w=36,cls='')=>k&&icoSrc(k)?`<img class="ico ${cls}" src="${icoSrc(k)}" alt="" style="width:${w}px;height:${w}px;flex:0 0 ${w}px">`:'';
 let lastTap=null;
 function burst(x,y,kind='confetti',n=16){if(!animOn())return;const em={hearts:['💖','💗','💕','❤️','😘'],sparkle:['✨','⭐','🌟','💫'],honey:['🍯','🐝','✨']}[kind];const cols=['#ffcd75','#ef7d57','#41a6f6','#38b764','#a7f070','#b13e53','#73eff7'];
   for(let i=0;i<n;i++){const d=document.createElement('span');const a=Math.random()*Math.PI*2,r=60+Math.random()*130;
     d.className='parti'+(em?'':' sq');if(em)d.textContent=em[i%em.length];
     d.style.cssText=`--x:${x}px;--y:${y}px;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-40}px;--r:${(Math.random()*540-270)|0}deg;--d:${(0.8+Math.random()*0.7).toFixed(2)}s;--s:${em?14+Math.random()*14:6+Math.random()*6}px;--c:${cols[i%cols.length]}`;
     document.body.appendChild(d);setTimeout(()=>d.remove(),1700);}}
-function celebrate(kind,text){if(!animOn())return;document.querySelectorAll('.celebrate').forEach(e=>e.remove());
-  const c=document.createElement('div');c.className='celebrate';c.innerHTML=`<img src="${CEL_IMG[kind]}" alt="">${text?`<b>${esc(text)}</b>`:''}`;document.body.appendChild(c);
+function celebrate(kind,text){if(!animOn())return;if(!CEL_IMG[kind]&&!icoSrc(kind))return;document.querySelectorAll('.celebrate').forEach(e=>e.remove());
+  const c=document.createElement('div');c.className='celebrate';c.innerHTML=`<img src="${CEL_IMG[kind]||icoSrc(kind)}" alt="" style="${CEL_IMG[kind]?'':'image-rendering:pixelated'}">${text?`<b>${esc(text)}</b>`:''}`;document.body.appendChild(c);
   const cx=innerWidth/2,cy=innerHeight/2;burst(cx,cy,kind==='kiss'?'hearts':kind==='book'?'sparkle':'confetti',kind==='kiss'?22:26);setTimeout(()=>burst(cx,cy-60,kind==='kiss'?'hearts':'honey',12),450);
   if(kind==='kiss')try{[880,1175,988,1319].forEach((f,i)=>tone(f,.14,i*.12,.04));}catch(e){} else sfx('ach');
   setTimeout(()=>c.remove(),2300);}
@@ -629,8 +638,8 @@ function countOpen(cad){return activeQ().filter(q=>q.cad===cad&&(q.who==='team'|
 function periodLabel(c){const d=new Date();return c==='daily'?'Hoje · '+fmtDate(ymd()):c==='weekly'?'Esta semana · '+isoWeek().replace('-W',' · Semana '):c==='monthly'?MONTHS[d.getMonth()]+' '+d.getFullYear():c==='yearly'?'O ano de '+d.getFullYear():'Uma vez na vida — fica feita para sempre';}
 function vQuests(){
   const list=activeQ().filter(q=>q.cad===questFilter).sort((a,b)=>{const ad=!!doneFor(a,me),bd=!!doneFor(b,me);return ad-bd||(a.ts||0)-(b.ts||0);});
-  return `<div class="chips">${Object.keys(CADS).map(c=>{const n=countOpen(c);return `<button class="chip ${c===questFilter?'on':''}" data-act="qf" data-v="${c}">${CADS[c].i} ${CADS[c].n}${n?`<em>${n}</em>`:''}</button>`;}).join('')}</div>
-  <div class="period">${periodLabel(questFilter)} · <span style="color:var(--cyan)">toca numa missão para editar</span></div>
+  return `<div class="chips">${Object.keys(CADS).map(c=>{const n=countOpen(c);return `<button class="chip ${c===questFilter?'on':''}" data-act="qf" data-v="${c}">${cadIc(c,22)} ${CADS[c].n}${n?`<em>${n}</em>`:''}</button>`;}).join('')}</div>
+  <div class="period">${cadIc(questFilter,26)} ${periodLabel(questFilter)} · <span style="color:var(--cyan)">toca numa missão para editar</span></div>
   <ul class="quests">${list.map(questRow).join('')||`<div class="empty">${whoAv('team',2.4)}<br>Ainda não há missões ${CADS[questFilter].n.toLowerCase()}.</div>`}</ul>
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA MISSÃO</b>
    <input id="nq_t" data-keep placeholder="ex.: Fazer o jantar juntos" maxlength="80">
@@ -639,7 +648,7 @@ function vQuests(){
    <button class="gold" data-act="aq">ADICIONAR MISSÃO</button></div>`;}
 function questRow(q){const c=CATS[q.cat]||CATS.home;const mine=q.who==='team'||q.who==='each'||q.who===me;
   const dm=doneFor(q,q.who==='each'?me:q.who==='team'?me:q.who);const dp=q.who==='each'?doneFor(q,partner()):null;
-  let sub=`${c.i} ${c.n} · ${whoLabel(q.who)}`;if(q.who==='each')sub+=` · ${USERS[partner()].name} ${dp?'✔':'…'}`;if(dm&&q.who==='team')sub+=` · feita por ${USERS[dm.user].name}`;
+  let sub=`${catIc(q.cat,16)} ${c.n} · ${whoLabel(q.who)}`;if(q.who==='each')sub+=` · ${USERS[partner()].name} ${dp?'✔':'…'}`;if(dm&&q.who==='team')sub+=` · feita por ${USERS[dm.user].name}`;
   return `<li class="quest px ${dm?'done':''} ${mine?'':'theirs'}" style="--cat:${c.c}"><button class="chk" data-act="tq" data-id="${q.id}" aria-label="concluir">${dm?'✔':''}</button>
   ${artImg(questArt(q),38)}<div class="qt" data-act="edit" data-k="quests" data-id="${q.id}"><b>${esc(q.title)}</b><small>${sub}</small></div><span class="qa">${q.who==='each'?`<span class="duo">${av('paulo',1.1,doneFor(q,'paulo')?'happy':'idle')}${av('luna',1.1,doneFor(q,'luna')?'happy':'idle')}</span>`:dm?av(dm.user,1.1,'happy'):whoAv(q.who)}</span><span class="qh">+${questHoney(q)}🍯</span>
   <button class="x" data-act="dq" data-id="${q.id}" aria-label="apagar">✕</button></li>`;}
@@ -711,13 +720,13 @@ function vTree(){const se=season();const mine=live('votes').find(v=>v.id==='v_'+
   const used=Object.values(alloc).reduce((a,b)=>a+b,0);const tot=voteTotals();const mx=Math.max(1,...Object.values(tot));const f=focusCat();const tok=hiveTokens();const prog=seasonProgress();
   return `<h2>🗳️ VOTAÇÃO DA TEMPORADA · ${MONTHS[new Date().getMonth()].toUpperCase()}</h2>
   <div class="card px"><small>Cada um tem ${VOTES_PER_SEASON} votos por mês. A categoria vencedora torna-se o <b style="color:var(--honey)">FOCO</b>: as suas missões dão <b style="color:var(--honey)">mel x${FOCUS_X}</b>. Façam ${SEASON_GOAL} missões do foco juntos para serem Campeões da Temporada.</small>
-  ${Object.entries(CATS).map(([k,c])=>`<div class="vrow"><span>${c.i} ${c.n}</span><div class="vbar"><i style="width:${(tot[k]||0)/mx*100}%;background:${c.c}"></i></div><b>${tot[k]||0}</b><button class="ghost" data-act="vote" data-c="${k}" data-d="-1">−</button><em>${alloc[k]||0}</em><button class="ghost" data-act="vote" data-c="${k}" data-d="1">+</button></div>`).join('')}
+  ${Object.entries(CATS).map(([k,c])=>`<div class="vrow"><span>${catIc(k,20)} ${c.n}</span><div class="vbar"><i style="width:${(tot[k]||0)/mx*100}%;background:${c.c}"></i></div><b>${tot[k]||0}</b><button class="ghost" data-act="vote" data-c="${k}" data-d="-1">−</button><em>${alloc[k]||0}</em><button class="ghost" data-act="vote" data-c="${k}" data-d="1">+</button></div>`).join('')}
   <div class="row" style="margin-top:8px"><small>Votos que te restam: <b style="color:var(--honey)">${VOTES_PER_SEASON-used}</b></small><small class="fit">${f?`Foco: ${CATS[f].i} ${CATS[f].n}`:'Ainda sem foco'}</small></div>
   ${f?`<div class="progress"><i style="width:${Math.min(1,prog/SEASON_GOAL)*100}%"></i></div><small>Desafio da temporada: ${Math.min(prog,SEASON_GOAL)}/${SEASON_GOAL} missões de ${CATS[f].n}</small>`:''}</div>
   <h2>🌳 ÁRVORE DA VIDA</h2><small class="note">Terminar missões dá fichas da categoria à colmeia. Gastem-nas para fazer crescer ramos — cada nível dá mel extra a todas as missões dessa categoria.</small>
   <div class="tree">${Object.entries(CATS).map(([k,c])=>{const lv=treeLevel(k);let h='';for(let i=2;i>=0;i--){const on=i<lv;const can=!on&&i===lv&&tok[k]>=TREE_COST[i];
       h+=`<div class="node ${on?'on':''}" style="--c:${c.c}"><b>${['I','II','III'][i]} ${c.t[i]}</b><small>+${TREE_BONUS[i+1]}🍯/missão</small>${on?'':i===lv?`<button class="${can?'gold':'ghost'}" data-act="unlock" data-c="${k}" data-i="${i}" ${can?'':'disabled'}>${TREE_COST[i]} FICHAS</button>`:'<small>🔒</small>'}</div><div class="trunk"></div>`;}
-    return `<div class="branch px"><span class="tok">${tok[k]} FICHAS</span>${h}<span class="root">${c.i}</span><span class="nm">${c.n.toUpperCase()}</span></div>`;}).join('')}</div>`;}
+    return `<div class="branch px"><span class="tok">${tok[k]} FICHAS</span>${h}<span class="root">${catIc(k,30)}</span><span class="nm">${c.n.toUpperCase()}</span></div>`;}).join('')}</div>`;}
 function vote(cat,d){const se=season(),id='v_'+se+'_'+me;const cur=live('votes').find(v=>v.id===id);const alloc=Object.assign({},cur&&cur.alloc);const used=Object.values(alloc).reduce((a,b)=>a+b,0);
   if(d>0&&used>=VOTES_PER_SEASON){toast('Já não tens votos este mês!');return;}const n=(alloc[cat]||0)+d;if(n<0)return;if(n===0)delete alloc[cat];else alloc[cat]=n;
   put('votes',{id,season:se,user:me,alloc,ts:now()});sfx('blip');checkAch();render();}
@@ -913,7 +922,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
    ${duel('🏆 Conquistas',A.achs,B.achs)}${duel('🛒 Produtos comprados',A.bought,B.bought)}${duel('💬 Mensagens',A.msgs,B.msgs)}${duel('📅 Eventos criados',A.events,B.events)}${duel('📷 Memórias',A.mems,B.mems)}</div>
   <h3>📈 MISSÕES POR DIA · 14 DIAS</h3><div class="card px">${chart14()}<div class="legend"><span><i style="background:var(--sky)"></i>Paulo</span><span><i style="background:var(--org)"></i>Luna</span></div></div>
   <h3>☀️ HOJE</h3><div class="today2">${todayCard('paulo')}${todayCard('luna')}</div>
-  <h3>🧭 ÁREAS DA VIDA · ${rl.toUpperCase()}</h3><div class="card px">${Object.entries(CATS).map(([k,c])=>`<div class="crow"><span class="ic">${c.i}</span><div><div class="cb" style="width:${A.tok[k]/mxTok*100}%;background:var(--sky)"></div><div class="cb" style="width:${B.tok[k]/mxTok*100}%;background:var(--org)"></div><small>${c.n}: ${A.tok[k]} · ${B.tok[k]} fichas</small></div></div>`).join('')}</div>
+  <h3>🧭 ÁREAS DA VIDA · ${rl.toUpperCase()}</h3><div class="card px">${Object.entries(CATS).map(([k,c])=>`<div class="crow"><span class="ic">${catIc(k,24)}</span><div><div class="cb" style="width:${A.tok[k]/mxTok*100}%;background:var(--sky)"></div><div class="cb" style="width:${B.tok[k]/mxTok*100}%;background:var(--org)"></div><small>${c.n}: ${A.tok[k]} · ${B.tok[k]} fichas</small></div></div>`).join('')}</div>
   <h3>🏠 A COLMEIA · NÍVEL ${hl.lv}</h3><div class="card px" style="text-align:center"><div class="hex">${Array.from({length:cells},(_,i)=>`<i class="${i<fill?'f':''}"></i>`).join('')}</div><small>${Math.round(hl.pct*100)}% até ao nível ${hl.lv+1} · ${honeyOf('paulo')+honeyOf('luna')}🍯 na colmeia</small></div>
   <h3>⚡ ATIVIDADE</h3>
   <div class="subtabs">${[['all','TODOS'],['paulo','PAULO'],['luna','LUNA']].map(([k,n])=>`<button class="${feedWho===k?'on':''}" data-act="fw" data-v="${k}">${n}</button>`).join('')}</div>
@@ -922,6 +931,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.5.3',d:'29 nov 2026',t:['Ícones 16-bit nas missões, frequências (Diário a Vida) e categorias']},
   {v:'0.5.2',d:'29 nov 2026',t:['Mais ilustrações: jantar a dois, pergaminho das conquistas, roupa, contas da luz e da água, viagens e carteira']},
   {v:'0.5.1',d:'29 nov 2026',t:['Novas ilustrações: água, cama, esponja, agenda e trabalhos manuais nas missões e celebrações']},
   {v:'0.5.0',d:'29 nov 2026',t:['iPhone: o topo já não fica por baixo do relógio e da bateria','Sincronização mais robusta: aviso visível quando não está ligada, volta a ligar sozinha, botão para testar','Animações: beijinho, salto de alegria e livro, confetti e corações','Avatares por defeito parecidos com o Paulo e a Luna']},
@@ -999,7 +1009,7 @@ const QIDEAS={'🏠 Casa':[['Lavar a loiça','daily','team','home'],['Tirar o li
 function questManager(){const all=live('quests');const xs=all.filter(q=>(qmCad==='all'||q.cad===qmCad)&&(qmWho==='all'||q.who===qmWho)).sort(ED.quests.sort);const paused=all.filter(q=>q.paused).length;
   modal(`<div class="phead"><h2>⚔️ GESTOR DE MISSÕES</h2><button class="ghost" data-act="close">✕</button></div>
    <small class="note">${all.length} missões · ${paused} em pausa. Toca para editar, ⏸ para pausar sem apagar.</small>
-   <div class="chips">${[['all','Todas'],...Object.entries(CADS).map(([k,v])=>[k,v.i+' '+v.n])].map(([k,n])=>`<button class="chip ${qmCad===k?'on':''}" data-act="qmc" data-v="${k}">${n} <em>${k==='all'?all.length:all.filter(q=>q.cad===k).length}</em></button>`).join('')}</div>
+   <div class="chips">${[['all','Todas'],...Object.entries(CADS).map(([k,v])=>[k,cadIc(k,20)+' '+v.n])].map(([k,n])=>`<button class="chip ${qmCad===k?'on':''}" data-act="qmc" data-v="${k}">${n} <em>${k==='all'?all.length:all.filter(q=>q.cad===k).length}</em></button>`).join('')}</div>
    <div class="chips">${[['all','Todos'],...WHO_Q.map(([k,n])=>[k,n.replace(' (qualquer um)','').replace(' de nós','')])].map(([k,n])=>`<button class="chip ${qmWho===k?'on':''}" data-act="qmw" data-v="${k}">${n}</button>`).join('')}</div>
    <div class="row"><button class="gold" data-act="edit" data-k="quests" data-id="">+ NOVA MISSÃO</button><button class="org" data-act="qideas">📚 IDEIAS</button></div>
    ${xs.map(q=>{const c=CATS[q.cat]||CATS.home;return `<div class="mrow px" style="border-left:6px solid ${c.c};${q.paused?'opacity:.55':''}">${q.paused?'<span class="ic">⏸</span>':(questArt(q)?artImg(questArt(q),30):`<span class="ic">${CADS[q.cad].i}</span>`)}<div data-act="edit" data-k="quests" data-id="${q.id}">${esc(q.title)}<br><small>${c.i} ${c.n} · ${whoLabel(q.who)} · ${q.honey}🍯${q.paused?' · em pausa':''}</small></div><button class="ghost fit" style="font-family:system-ui;font-size:16px;padding:4px 10px" data-act="qpause" data-id="${q.id}">${q.paused?'▶':'⏸'}</button></div>`;}).join('')||'<div class="empty">Nenhuma missão com estes filtros.</div>'}
