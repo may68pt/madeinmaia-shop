@@ -181,6 +181,14 @@ export async function notifyDiff(prevIn: unknown, nextIn: unknown): Promise<void
       const names = mine.map((i) => { const p = prods.get(str(i.prod)); return p ? `${str(p.icon)} ${str(p.name)}` : str(i.text); });
       add(u, "shop", mine.length === 1 ? `🛒 ${nm(u)} pôs na lista` : `🛒 ${nm(u)} juntou ${mine.length} produtos à lista`, names.slice(0, 8).join(", "), "buy", "shop");
     }
+    for (const c of fresh("comments")) {
+      const q = quests.get(str(c.quest));
+      add(c.user, "social", `🗨️ ${nm(c.user)} comentou`, `${q ? str(q.title) + ": " : ""}${str(c.text).slice(0, 120)}`, "notif", "social");
+    }
+    for (const r of fresh("reacts")) {
+      const q = quests.get(str(r.quest));
+      add(r.user, "social", `${str(r.e)} ${nm(r.user)} reagiu`, q ? str(q.title) : "", "notif");
+    }
     for (const c of fresh("claims")) add(c.by, "verify", `⚖️ ${nm(c.by)} pede verificação`, str(c.title), "wall");
     for (const r of fresh("redemptions")) add(r.by, "verify", `🛍 ${nm(r.by)} trocou uma recompensa`, `${str(r.title)} — agora é contigo!`, "hive");
     for (const e of fresh("events")) add(e.by, "cal", `📅 ${nm(e.by)} agendou`, `${str(e.title)} · ${str(e.date)}${e.time ? " " + str(e.time) : ""}`, "cal");
