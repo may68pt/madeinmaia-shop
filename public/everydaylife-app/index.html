@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <base href="/everydaylife-app/">
@@ -114,7 +114,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .progress{height:14px;background:#000;border:2px solid #000;margin:6px 0}
 .progress i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,var(--honey) 8px 16px)}
 /* tree */
-.vrow{display:grid;grid-template-columns:108px 1fr 26px 30px 22px 30px;gap:6px;align-items:center;margin:6px 0}
+.vrow{display:grid;grid-template-columns:122px 1fr 26px 30px 22px 30px;gap:6px;align-items:center;margin:6px 0}
 .vrow button{padding:4px 0;font-size:10px}
 .vrow em{font-style:normal;text-align:center;font-family:'Press Start 2P';font-size:9px}
 .vrow b{font-family:'Press Start 2P';font-size:9px;text-align:right}
@@ -196,22 +196,22 @@ const USERS={
   luna:{id:'luna',name:'Luna',email:'luna.lux.coimbra@gmail.com',color:'#ef7d57'}
 };
 const CADS={
-  daily:{n:'Daily',h:5,i:'☀️'},weekly:{n:'Weekly',h:15,i:'📅'},monthly:{n:'Monthly',h:40,i:'🌙'},
-  yearly:{n:'Yearly',h:100,i:'⭐'},life:{n:'Life',h:250,i:'👑'}
+  daily:{n:'Diárias',h:5,i:'☀️'},weekly:{n:'Semanais',h:15,i:'📅'},monthly:{n:'Mensais',h:40,i:'🌙'},
+  yearly:{n:'Anuais',h:100,i:'⭐'},life:{n:'Vida',h:250,i:'👑'}
 };
 const CATS={
-  health:{n:'Health',i:'💪',c:'#b13e53',t:['Sprout','Athlete','Titans']},
-  love:{n:'Love',i:'💞',c:'#ef7d57',t:['Spark','Flame','Soulmates']},
-  money:{n:'Money',i:'💰',c:'#ffcd75',t:['Saver','Investor','Tycoons']},
-  home:{n:'Home',i:'🏠',c:'#38b764',t:['Tidy','Nest','Castle']},
-  create:{n:'Create',i:'🎨',c:'#a7f070',t:['Doodler','Maker','Masters']},
-  adventure:{n:'Adventure',i:'🗺️',c:'#41a6f6',t:['Explorer','Voyager','Legends']},
-  learn:{n:'Learn',i:'📚',c:'#3b5dc9',t:['Student','Scholar','Sages']},
-  mind:{n:'Mind',i:'🧘',c:'#73eff7',t:['Calm','Focused','Zen']}
+  health:{n:'Saúde',i:'💪',c:'#b13e53',t:['Rebento','Atleta','Titãs']},
+  love:{n:'Amor',i:'💞',c:'#ef7d57',t:['Faísca','Chama','Almas Gémeas']},
+  money:{n:'Dinheiro',i:'💰',c:'#ffcd75',t:['Poupança','Investidores','Magnatas']},
+  home:{n:'Casa',i:'🏠',c:'#38b764',t:['Arrumada','Ninho','Castelo']},
+  create:{n:'Criar',i:'🎨',c:'#a7f070',t:['Rabiscos','Criadores','Mestres']},
+  adventure:{n:'Aventura',i:'🗺️',c:'#41a6f6',t:['Exploradores','Viajantes','Lendas']},
+  learn:{n:'Aprender',i:'📚',c:'#3b5dc9',t:['Estudantes','Eruditos','Sábios']},
+  mind:{n:'Mente',i:'🧘',c:'#73eff7',t:['Calma','Foco','Zen']}
 };
 const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles'];
 const TREE_COST=[3,10,25], TREE_BONUS=[0,2,5,10], VOTES_PER_SEASON=5, SEASON_GOAL=10;
-const TITLES=['Larva','Worker Bee','Forager','Honey Maker','Comb Builder','Hive Guard','Royal Jelly','Bee Legend','Hive Monarch'];
+const TITLES=['Larva','Abelha Obreira','Forrageira','Mestre do Mel','Construtor de Favos','Guarda da Colmeia','Geleia Real','Lenda das Abelhas','Monarca da Colmeia'];
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -223,12 +223,12 @@ const ymd=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getD
 const ym=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1);
 function isoWeek(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+pad(Math.ceil(((t-y0)/864e5+1)/7));}
 function periodKey(cad,d=new Date()){return cad==='daily'?ymd(d):cad==='weekly'?isoWeek(d):cad==='monthly'?ym(d):cad==='yearly'?String(d.getFullYear()):'life';}
-const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const fmtDate=k=>{const [y,m,d]=k.split('-');return `${+d} ${MONTHS[+m-1].slice(0,3)} ${y}`;};
 const fmtTime=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes());};
 const fmtWhen=ts=>{const d=new Date(ts);return ymd(d)===ymd()?fmtTime(ts):fmtDate(ymd(d))+' '+fmtTime(ts);};
 const partner=()=>me==='paulo'?'luna':'paulo';
-const whoLabel=w=>w==='team'?'👥 Team':w==='each'?'👫 Each':(USERS[w]?USERS[w].name:w);
+const whoLabel=w=>w==='team'?'👥 Equipa':w==='each'?'👫 Cada um':(USERS[w]?USERS[w].name:w);
 const whoColor=w=>w==='paulo'?'#41a6f6':w==='luna'?'#ef7d57':'#ffcd75';
 function hashPin(user,pin){let h=5381;const s='everyday:'+user+':'+pin;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36);}
 
@@ -236,7 +236,7 @@ function hashPin(user,pin){let h=5381;const s='everyday:'+user+':'+pin;for(let i
 function blank(){const o={};COLS.forEach(k=>o[k]=[]);return o;}
 function normalize(j){const o=blank();if(j)COLS.forEach(k=>{if(Array.isArray(j[k]))o[k]=j[k].filter(x=>x&&x.id)});return o;}
 function load(){try{const j=JSON.parse(localStorage.getItem(LS));if(j)return normalize(j);}catch(e){}return blank();}
-function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){toast('⚠ Phone storage full — export a backup in Hive › Settings');}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){toast('⚠ Memória do telemóvel cheia — exporta uma cópia em Colmeia › Definições');}}
 function mergeState(a,b){const out={};for(const k of COLS){const m=new Map();for(const it of (a[k]||[]))m.set(it.id,it);for(const it of (b[k]||[])){const x=m.get(it.id);if(!x||(it.u||0)>(x.u||0))m.set(it.id,it);}out[k]=[...m.values()];}return out;}
 function sig(s){return COLS.map(k=>{let mx=0;for(const x of s[k])if((x.u||0)>mx)mx=x.u;return s[k].length+':'+mx;}).join('|');}
 function put(col,item){item.u=Math.max(now(),...S[col].filter(x=>x.id===item.id).map(x=>(x.u||0)+1));const a=S[col];const i=a.findIndex(x=>x.id===item.id);if(i>=0)a[i]=Object.assign({},a[i],item);else a.push(item);save();Sync.dirty();}
@@ -247,22 +247,23 @@ let S=load();
 let me=localStorage.getItem('everyday.me');if(!USERS[me])me=null;
 let tab='quests',questFilter='daily',calCursor=new Date(),calSel=ymd(),hiveSub='shop',vaultFilter='all',wallFilter='all';
 
+function seedPT(){const T={"Make the bed": "Fazer a cama", "Good-morning kiss": "Beijo de bom dia", "30 min of movement": "30 min de exercício", "Drink 2L of water": "Beber 2L de água", "Read 10 pages": "Ler 10 páginas", "Plan the week together": "Planear a semana juntos", "Deep-clean the kitchen": "Limpeza a fundo da cozinha", "Make something with our hands": "Fazer algo com as nossas mãos", "Date night out": "Saída a dois à noite", "Money check-in & savings": "Ponto das contas e poupanças", "Day trip somewhere new": "Passeio de um dia a um sítio novo", "Travel to a new country": "Viajar para um país novo", "Learn a new skill together": "Aprender algo novo juntos", "Buy our own home": "Comprar a nossa casa", "Run a half-marathon": "Correr uma meia maratona", "Movie night — I pick": "Noite de cinema — eu escolho", "Breakfast in bed": "Pequeno-almoço na cama", "Skip one chore": "Saltar uma tarefa", "30-min massage": "Massagem de 30 min", "Surprise date planned by partner": "Encontro surpresa planeado pelo par", "Pastel de nata run": "Ida aos pastéis de nata"};for(const col of ['quests','rewards'])for(const x of S[col])if(x.id.startsWith('seed')&&T[x.title])put(col,{id:x.id,title:T[x.title]});}
 function seed(){
-  if(S.quests.some(q=>q.id.startsWith('seed_')))return;
+  if(S.quests.some(q=>q.id.startsWith('seed_'))){seedPT();return;}
   const q=(id,title,cad,who,cat)=>({id:'seed_'+id,title,cad,who,cat,honey:CADS[cad].h,by:'system',ts:now(),u:1});
   S.quests.push(
-    q(1,'Make the bed','daily','team','home'),q(2,'Good-morning kiss','daily','each','love'),
-    q(3,'30 min of movement','daily','each','health'),q(4,'Drink 2L of water','daily','each','health'),
-    q(5,'Read 10 pages','daily','each','learn'),q(6,'Plan the week together','weekly','team','mind'),
-    q(7,'Deep-clean the kitchen','weekly','team','home'),q(8,'Make something with our hands','weekly','team','create'),
-    q(9,'Date night out','monthly','team','love'),q(10,'Money check-in & savings','monthly','team','money'),
-    q(11,'Day trip somewhere new','monthly','team','adventure'),q(12,'Travel to a new country','yearly','team','adventure'),
-    q(13,'Learn a new skill together','yearly','team','learn'),q(14,'Buy our own home','life','team','money'),
-    q(15,'Run a half-marathon','life','each','health')
+    q(1,'Fazer a cama','daily','team','home'),q(2,'Beijo de bom dia','daily','each','love'),
+    q(3,'30 min de exercício','daily','each','health'),q(4,'Beber 2L de água','daily','each','health'),
+    q(5,'Ler 10 páginas','daily','each','learn'),q(6,'Planear a semana juntos','weekly','team','mind'),
+    q(7,'Limpeza a fundo da cozinha','weekly','team','home'),q(8,'Fazer algo com as nossas mãos','weekly','team','create'),
+    q(9,'Saída a dois à noite','monthly','team','love'),q(10,'Ponto das contas e poupanças','monthly','team','money'),
+    q(11,'Passeio de um dia a um sítio novo','monthly','team','adventure'),q(12,'Viajar para um país novo','yearly','team','adventure'),
+    q(13,'Aprender algo novo juntos','yearly','team','learn'),q(14,'Comprar a nossa casa','life','team','money'),
+    q(15,'Correr uma meia maratona','life','each','health')
   );
   const r=(id,title,icon,cost)=>({id:'seedr_'+id,title,icon,cost,by:'system',ts:now(),u:1});
-  S.rewards.push(r(1,'Movie night — I pick','🎬',30),r(2,'Breakfast in bed','🥐',60),r(3,'Skip one chore','🧹',50),
-    r(4,'30-min massage','💆',80),r(5,'Surprise date planned by partner','🌹',150),r(6,'Pastel de nata run','🥮',20));
+  S.rewards.push(r(1,'Noite de cinema — eu escolho','🎬',30),r(2,'Pequeno-almoço na cama','🥐',60),r(3,'Saltar uma tarefa','🧹',50),
+    r(4,'Massagem de 30 min','💆',80),r(5,'Encontro surpresa planeado pelo par','🌹',150),r(6,'Ida aos pastéis de nata','🥮',20));
   save();
 }
 
@@ -285,36 +286,36 @@ function seasonProgress(){const f=focusCat();if(!f)return 0;const qm=new Map(S.q
 
 /* ---------- achievements library ---------- */
 const ACH=[
-  {id:'first_quest',i:'🐣',n:'First Buzz',d:'Complete your first quest',h:10,t:s=>s.quests>=1},
-  {id:'q10',i:'🐝',n:'Busy Bee',d:'Complete 10 quests',h:25,t:s=>s.quests>=10},
-  {id:'q50',i:'🛠️',n:'Hive Worker',d:'Complete 50 quests',h:75,t:s=>s.quests>=50},
-  {id:'q100',i:'💯',n:'Centurion',d:'Complete 100 quests',h:150,t:s=>s.quests>=100},
-  {id:'q500',i:'🧠',n:'Hive Mind',d:'Complete 500 quests',h:500,t:s=>s.quests>=500},
-  {id:'s3',i:'🔥',n:'On Fire',d:'3-day streak',h:15,t:s=>s.streak>=3},
-  {id:'s7',i:'⚔️',n:'Week Warrior',d:'7-day streak',h:40,t:s=>s.streak>=7},
-  {id:'s30',i:'🚀',n:'Unstoppable',d:'30-day streak',h:200,t:s=>s.streak>=30},
-  {id:'s100',i:'🌋',n:'Legendary Routine',d:'100-day streak',h:600,t:s=>s.streak>=100},
-  {id:'h100',i:'🍯',n:'Sweet Tooth',d:'Earn 100 honey',h:10,t:s=>s.earned>=100},
-  {id:'h1000',i:'👑',n:'Honey Baron',d:'Earn 1,000 honey',h:50,t:s=>s.earned>=1000},
-  {id:'h5000',i:'🏆',n:'Liquid Gold',d:'Earn 5,000 honey',h:200,t:s=>s.earned>=5000},
-  {id:'msg1',i:'💌',n:'Hello, Love',d:'Send your first message',h:5,t:s=>s.msgs>=1},
-  {id:'msg100',i:'📣',n:'Chatterbees',d:'Send 100 messages',h:50,t:s=>s.msgs>=100},
-  {id:'ev1',i:'🗓️',n:'Planner',d:'Add a calendar event',h:5,t:s=>s.events>=1},
-  {id:'ev25',i:'⏰',n:'Master Scheduler',d:'Add 25 events',h:50,t:s=>s.events>=25},
-  {id:'mem1',i:'📸',n:'First Memory',d:'Add a photo or video',h:5,t:s=>s.mems>=1},
-  {id:'mem25',i:'🎞️',n:'Photo Album',d:'Add 25 memories',h:60,t:s=>s.mems>=25},
-  {id:'year1',i:'⭐',n:'Year Conqueror',d:'Finish a yearly quest',h:100,t:s=>s.year},
-  {id:'life1',i:'🌠',n:'Life Goal!',d:'Finish a Life quest',h:300,t:s=>s.life},
-  {id:'team1',i:'🤝',n:'Team Day',d:'Both finish quests on the same day',h:20,t:s=>s.teamDays>=1},
-  {id:'team30',i:'💑',n:'Power Couple',d:'30 team days',h:250,t:s=>s.teamDays>=30},
-  {id:'vote',i:'🗳️',n:'Democracy',d:'Vote on a season focus',h:10,t:s=>s.voted},
-  {id:'tree1',i:'🌱',n:'Branching Out',d:'Hive unlocks a tree node',h:20,t:s=>s.tree>=1},
-  {id:'tree8',i:'🌳',n:'Well Rounded',d:'Tier I in all 8 branches',h:300,t:s=>s.treeAll},
-  {id:'tree3',i:'🎖️',n:'Grand Master',d:'Hive reaches a Tier III node',h:250,t:s=>s.treeMax},
-  {id:'shop1',i:'🛍️',n:'Treat Yourself',d:'Redeem a reward',h:10,t:s=>s.shop},
-  {id:'gift1',i:'🎁',n:'Sharing is Caring',d:'Gift honey to your partner',h:10,t:s=>s.gift},
-  {id:'claim1',i:'📜',n:'Verified Legend',d:'Get a life achievement verified',h:30,t:s=>s.claim>=1},
-  ...Object.keys(CATS).map(c=>({id:'m_'+c,i:CATS[c].i,n:CATS[c].n+' Master',d:'Earn 25 '+CATS[c].n+' tokens',h:60,t:s=>s.tok[c]>=25}))
+  {id:'first_quest',i:'🐣',n:'Primeiro Zumbido',d:'Completa a tua primeira missão',h:10,t:s=>s.quests>=1},
+  {id:'q10',i:'🐝',n:'Abelha Atarefada',d:'Completa 10 missões',h:25,t:s=>s.quests>=10},
+  {id:'q50',i:'🛠️',n:'Obreira da Colmeia',d:'Completa 50 missões',h:75,t:s=>s.quests>=50},
+  {id:'q100',i:'💯',n:'Centurião',d:'Completa 100 missões',h:150,t:s=>s.quests>=100},
+  {id:'q500',i:'🧠',n:'Mente Coletiva',d:'Completa 500 missões',h:500,t:s=>s.quests>=500},
+  {id:'s3',i:'🔥',n:'Em Chamas',d:'3 dias seguidos',h:15,t:s=>s.streak>=3},
+  {id:'s7',i:'⚔️',n:'Guerreiro da Semana',d:'7 dias seguidos',h:40,t:s=>s.streak>=7},
+  {id:'s30',i:'🚀',n:'Imparável',d:'30 dias seguidos',h:200,t:s=>s.streak>=30},
+  {id:'s100',i:'🌋',n:'Rotina Lendária',d:'100 dias seguidos',h:600,t:s=>s.streak>=100},
+  {id:'h100',i:'🍯',n:'Guloso',d:'Ganha 100 de mel',h:10,t:s=>s.earned>=100},
+  {id:'h1000',i:'👑',n:'Barão do Mel',d:'Ganha 1.000 de mel',h:50,t:s=>s.earned>=1000},
+  {id:'h5000',i:'🏆',n:'Ouro Líquido',d:'Ganha 5.000 de mel',h:200,t:s=>s.earned>=5000},
+  {id:'msg1',i:'💌',n:'Olá, Amor',d:'Envia a tua primeira mensagem',h:5,t:s=>s.msgs>=1},
+  {id:'msg100',i:'📣',n:'Abelhas Tagarelas',d:'Envia 100 mensagens',h:50,t:s=>s.msgs>=100},
+  {id:'ev1',i:'🗓️',n:'Planeador',d:'Adiciona um evento à agenda',h:5,t:s=>s.events>=1},
+  {id:'ev25',i:'⏰',n:'Mestre da Agenda',d:'Adiciona 25 eventos',h:50,t:s=>s.events>=25},
+  {id:'mem1',i:'📸',n:'Primeira Memória',d:'Adiciona uma foto ou vídeo',h:5,t:s=>s.mems>=1},
+  {id:'mem25',i:'🎞️',n:'Álbum de Fotos',d:'Adiciona 25 memórias',h:60,t:s=>s.mems>=25},
+  {id:'year1',i:'⭐',n:'Conquistador do Ano',d:'Termina uma missão anual',h:100,t:s=>s.year},
+  {id:'life1',i:'🌠',n:'Objetivo de Vida!',d:'Termina uma missão de Vida',h:300,t:s=>s.life},
+  {id:'team1',i:'🤝',n:'Dia de Equipa',d:'Os dois terminam missões no mesmo dia',h:20,t:s=>s.teamDays>=1},
+  {id:'team30',i:'💑',n:'Casal Poderoso',d:'30 dias de equipa',h:250,t:s=>s.teamDays>=30},
+  {id:'vote',i:'🗳️',n:'Democracia',d:'Vota no foco da temporada',h:10,t:s=>s.voted},
+  {id:'tree1',i:'🌱',n:'Novos Ramos',d:'A colmeia desbloqueia um ramo da árvore',h:20,t:s=>s.tree>=1},
+  {id:'tree8',i:'🌳',n:'Equilíbrio Total',d:'Nível I nos 8 ramos',h:300,t:s=>s.treeAll},
+  {id:'tree3',i:'🎖️',n:'Grão-Mestre',d:'A colmeia chega a um Nível III',h:250,t:s=>s.treeMax},
+  {id:'shop1',i:'🛍️',n:'Mimo Merecido',d:'Troca uma recompensa',h:10,t:s=>s.shop},
+  {id:'gift1',i:'🎁',n:'Partilhar é Amar',d:'Oferece mel ao teu par',h:10,t:s=>s.gift},
+  {id:'claim1',i:'📜',n:'Lenda Verificada',d:'Vê uma conquista de vida verificada',h:30,t:s=>s.claim>=1},
+  ...Object.keys(CATS).map(c=>({id:'m_'+c,i:CATS[c].i,n:'Mestre · '+CATS[c].n,d:'Ganha 25 fichas de '+CATS[c].n,h:60,t:s=>s.tok[c]>=25}))
 ];
 function stats(u){
   const comps=live('completions').filter(c=>c.user===u);const qm=new Map(S.quests.map(q=>[q.id,q]));
@@ -338,13 +339,13 @@ function checkAch(){
   const f=focusCat();
   if(f&&seasonProgress()>=SEASON_GOAL){const id='season_'+season()+'_'+f;if(!S.achs.some(x=>x.id===id)){
     put('achs',{id,ach:'season',user:'hive',cat:f,season:season(),ts:now()});
-    for(const u of Object.keys(USERS))put('ledger',{id:'sb_'+season()+'_'+f+'_'+u,user:u,honey:50,xp:50,reason:'🏅 Season champions: '+CATS[f].n,ts:now()});
-    achQueue.push({i:CATS[f].i,n:'Season Champions!',d:`${MONTHS[new Date().getMonth()]}: ${SEASON_GOAL} ${CATS[f].n} quests as a team`,h:50});changed=true;}}
+    for(const u of Object.keys(USERS))put('ledger',{id:'sb_'+season()+'_'+f+'_'+u,user:u,honey:50,xp:50,reason:'🏅 Campeões da temporada: '+CATS[f].n,ts:now()});
+    achQueue.push({i:CATS[f].i,n:'Campeões da Temporada!',d:`${MONTHS[new Date().getMonth()]}: ${SEASON_GOAL} missões de ${CATS[f].n} em equipa`,h:50});changed=true;}}
   if(achQueue.length)showAch();
   return changed;
 }
 function showAch(){if($('#modal').innerHTML||!achQueue.length)return;const a=achQueue.shift();sfx('ach');
-  modal(`<div class="achpop"><div class="t blink">★ ACHIEVEMENT UNLOCKED ★</div><span class="ic">${a.i}</span><h2>${esc(a.n)}</h2><p>${esc(a.d)}</p><p class="pf" style="color:var(--honey);font-size:12px">+${a.h} 🍯</p><button class="gold" data-act="close">AWESOME!</button></div>`);}
+  modal(`<div class="achpop"><div class="t blink">★ CONQUISTA DESBLOQUEADA ★</div><span class="ic">${a.i}</span><h2>${esc(a.n)}</h2><p>${esc(a.d)}</p><p class="pf" style="color:var(--honey);font-size:12px">+${a.h} 🍯</p><button class="gold" data-act="close">FANTÁSTICO!</button></div>`);}
 
 /* ---------- pixel sprites ---------- */
 const PAL={W:'#73eff7',Y:'#ffcd75',K:'#333c57',E:'#1a1c2c',S:'#1a1c2c',P:'#ef7d57',B:'#41a6f6',G:'#f4b41b'};
@@ -368,9 +369,9 @@ function toast(t){const d=document.createElement('div');d.textContent=t;$('#toas
 function floatText(t){const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);}
 function modal(html){$('#modal').innerHTML=`<div class="bg" data-act="bgclose"><div class="box px">${html}</div></div>`;const i=$('#modal input');if(i)setTimeout(()=>i.focus(),50);}
 function closeModal(){$('#modal').innerHTML='';if(achQueue.length)setTimeout(showAch,150);}
-function levelUp(lv){sfx('lvl');achQueue.unshift({i:'⬆️',n:'LEVEL '+lv+'!',d:'You are now a '+titleOf(lv),h:0});showAch();}
+function levelUp(lv){sfx('lvl');achQueue.unshift({i:'⬆️',n:'NÍVEL '+lv+'!',d:'Agora és '+titleOf(lv),h:0});showAch();}
 const opts=(obj,sel,label=(k,v)=>v.i+' '+v.n)=>Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${label(k,v)}</option>`).join('');
-const whoOpts=sel=>[['team','👥 Team (either of us)'],['each','👫 Each of us'],['paulo','Paulo'],['luna','Luna']].map(([k,n])=>`<option value="${k}" ${k===sel?'selected':''}>${n}</option>`).join('');
+const whoOpts=sel=>[['team','👥 Equipa (qualquer um)'],['each','👫 Cada um de nós'],['paulo','Paulo'],['luna','Luna']].map(([k,n])=>`<option value="${k}" ${k===sel?'selected':''}>${n}</option>`).join('');
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
 const clear=(...ids)=>ids.forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
 
@@ -387,74 +388,74 @@ function render(){
   if(tab==='chat')markRead();
 }
 function hud(){const u=USERS[me],p=partner();const L=levelOf(xpOf(me));const f=focusCat();
-  return `<header class="hud px"><div class="who">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>LV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
-  <div class="stats"><span class="pf honey">🍯 ${honeyOf(me)}</span><span>🔥 ${streakOf(me)} day streak</span></div></header>
-  <div class="hivebar"><span>🏠 Hive <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Focus ${CATS[f].i} <b>x2</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>`;}
-function nav(){const un=unread();return `<nav>${[['quests','⚔️','QUESTS'],['cal','📅','CAL'],['chat','💬','CHAT'],['wall','🏆','WALL'],['tree','🌳','TREE'],['vault','📷','VAULT'],['hive','🍯','HIVE']]
+  return `<header class="hud px"><div class="who">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
+  <div class="stats"><span class="pf honey">🍯 ${honeyOf(me)}</span><span>🔥 ${streakOf(me)} dias seguidos</span></div></header>
+  <div class="hivebar"><span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x2</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>`;}
+function nav(){const un=unread();return `<nav>${[['quests','⚔️','MISSÕES'],['cal','📅','AGENDA'],['chat','💬','CHAT'],['wall','🏆','MURAL'],['tree','🌳','ÁRVORE'],['vault','📷','BAÚ'],['hive','🍯','COLMEIA']]
   .map(([k,i,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}"><span>${i}</span>${n}${k==='chat'&&un?`<i class="badge">${un}</i>`:''}</button>`).join('')}</nav>`;}
 
 /* ---- login ---- */
-function vLogin(){const h=new Date().getHours();const g=h<12?'Good morning':h<19?'Good afternoon':'Good evening';
-  return `<div class="login"><div class="logo">EVERY<br>DAY</div><small>the game of life · for Paulo & Luna</small>
+function vLogin(){const h=new Date().getHours();const g=h<12?'Bom dia':h<19?'Boa tarde':'Boa noite';
+  return `<div class="login"><div class="logo">EVERY<br>DAY</div><small>o jogo da vida · para o Paulo & a Luna</small>
   <div class="players">${Object.values(USERS).map(u=>`<button class="player px" data-act="pick" data-v="${u.id}">${sprite(u.id,6,'bob')}<b>${u.name}</b><small>${u.email}</small></button>`).join('')}</div>
-  <p class="pf blink" style="font-size:10px;color:var(--honey)">${g}! WHO'S PLAYING?</p>
-  ${Sync.mode==='locked'?`<div class="form px"><b class="pf" style="font-size:9px">HIVE KEY NEEDED TO SYNC</b><input id="key_in" type="password" placeholder="hive key"><button class="gold" data-act="savekey">CONNECT</button></div>`:''}
-  <p class="note">v${VERSION} · Made in Maia</p></div>`;}
+  <p class="pf blink" style="font-size:10px;color:var(--honey)">${g}! QUEM VAI JOGAR?</p>
+  ${Sync.mode==='locked'?`<div class="form px"><b class="pf" style="font-size:9px">É PRECISA A CHAVE DA COLMEIA PARA SINCRONIZAR</b><input id="key_in" type="password" placeholder="chave da colmeia"><button class="gold" data-act="savekey">LIGAR</button></div>`:''}
+  <p class="note">v${VERSION} · Feito na Maia</p></div>`;}
 
 /* ---- quests ---- */
 function countOpen(cad){return live('quests').filter(q=>q.cad===cad&&(q.who==='team'||q.who==='each'||q.who===me)&&!doneFor(q,me)).length;}
-function periodLabel(c){const d=new Date();return c==='daily'?'Today · '+fmtDate(ymd()):c==='weekly'?'This week · '+isoWeek():c==='monthly'?MONTHS[d.getMonth()]+' '+d.getFullYear():c==='yearly'?'The year '+d.getFullYear():'Once in a lifetime — stays done forever';}
+function periodLabel(c){const d=new Date();return c==='daily'?'Hoje · '+fmtDate(ymd()):c==='weekly'?'Esta semana · '+isoWeek().replace('-W',' · Semana '):c==='monthly'?MONTHS[d.getMonth()]+' '+d.getFullYear():c==='yearly'?'O ano de '+d.getFullYear():'Uma vez na vida — fica feita para sempre';}
 function vQuests(){
   const list=live('quests').filter(q=>q.cad===questFilter).sort((a,b)=>{const ad=!!doneFor(a,me),bd=!!doneFor(b,me);return ad-bd||(a.ts||0)-(b.ts||0);});
   return `<div class="chips">${Object.keys(CADS).map(c=>{const n=countOpen(c);return `<button class="chip ${c===questFilter?'on':''}" data-act="qf" data-v="${c}">${CADS[c].i} ${CADS[c].n}${n?`<em>${n}</em>`:''}</button>`;}).join('')}</div>
   <div class="period">${periodLabel(questFilter)}</div>
-  <ul class="quests">${list.map(questRow).join('')||`<div class="empty">No ${CADS[questFilter].n.toLowerCase()} quests yet.</div>`}</ul>
-  <div class="form px"><b class="pf" style="font-size:9px">+ NEW QUEST</b>
-   <input id="nq_t" data-keep placeholder="e.g. Cook dinner together" maxlength="80">
+  <ul class="quests">${list.map(questRow).join('')||`<div class="empty">Ainda não há missões ${CADS[questFilter].n.toLowerCase()}.</div>`}</ul>
+  <div class="form px"><b class="pf" style="font-size:9px">+ NOVA MISSÃO</b>
+   <input id="nq_t" data-keep placeholder="ex.: Fazer o jantar juntos" maxlength="80">
    <div class="row"><select id="nq_c" data-keep>${opts(CADS,questFilter)}</select><select id="nq_w" data-keep>${whoOpts('team')}</select></div>
-   <div class="row"><select id="nq_k" data-keep>${opts(CATS,'home')}</select><input id="nq_h" data-keep type="number" min="1" max="1000" placeholder="🍯 honey (auto)" class="fit" style="width:150px"></div>
-   <button class="gold" data-act="aq">ADD QUEST</button></div>`;}
+   <div class="row"><select id="nq_k" data-keep>${opts(CATS,'home')}</select><input id="nq_h" data-keep type="number" min="1" max="1000" placeholder="🍯 mel (auto)" class="fit" style="width:150px"></div>
+   <button class="gold" data-act="aq">ADICIONAR MISSÃO</button></div>`;}
 function questRow(q){const c=CATS[q.cat]||CATS.home;const mine=q.who==='team'||q.who==='each'||q.who===me;
   const dm=doneFor(q,q.who==='each'?me:q.who==='team'?me:q.who);const dp=q.who==='each'?doneFor(q,partner()):null;
-  let sub=`${c.i} ${c.n} · ${whoLabel(q.who)}`;if(q.who==='each')sub+=` · ${USERS[partner()].name} ${dp?'✔':'…'}`;if(dm&&q.who==='team')sub+=` · done by ${USERS[dm.user].name}`;
-  return `<li class="quest px ${dm?'done':''} ${mine?'':'theirs'}" style="--cat:${c.c}"><button class="chk" data-act="tq" data-id="${q.id}" aria-label="complete">${dm?'✔':''}</button>
+  let sub=`${c.i} ${c.n} · ${whoLabel(q.who)}`;if(q.who==='each')sub+=` · ${USERS[partner()].name} ${dp?'✔':'…'}`;if(dm&&q.who==='team')sub+=` · feita por ${USERS[dm.user].name}`;
+  return `<li class="quest px ${dm?'done':''} ${mine?'':'theirs'}" style="--cat:${c.c}"><button class="chk" data-act="tq" data-id="${q.id}" aria-label="concluir">${dm?'✔':''}</button>
   <div class="qt"><b>${esc(q.title)}</b><small>${sub}</small></div><span class="qh">+${questHoney(q)}🍯</span>
-  <button class="x" data-act="dq" data-id="${q.id}" aria-label="delete">✕</button></li>`;}
+  <button class="x" data-act="dq" data-id="${q.id}" aria-label="apagar">✕</button></li>`;}
 function toggleQuest(id){const q=live('quests').find(x=>x.id===id);if(!q)return;
-  if(!(q.who==='team'||q.who==='each'||q.who===me)){toast(`That's ${USERS[q.who].name}'s quest — cheer them on in chat!`);return;}
+  if(!(q.who==='team'||q.who==='each'||q.who===me)){toast(`Essa missão é d${q.who==='luna'?'a':'o'} ${USERS[q.who].name} — dá-lhe força no chat!`);return;}
   const c=doneFor(q,me);
-  if(c){if(c.user!==me){toast(`${USERS[c.user].name} already did this one 🐝`);return;}del('completions',c.id);del('ledger','c_'+c.id);sfx('undo');render();return;}
+  if(c){if(c.user!==me){toast(`${c.user==='luna'?'A':'O'} ${USERS[c.user].name} já fez esta 🐝`);return;}del('completions',c.id);del('ledger','c_'+c.id);sfx('undo');render();return;}
   const cid=uid(),h=questHoney(q),before=levelOf(xpOf(me)).lv,tok=q.cad==='life'?10:q.cad==='yearly'?5:q.cad==='monthly'?2:1;
   put('completions',{id:cid,questId:q.id,user:me,period:periodKey(q.cad),day:ymd(),ts:now()});
-  put('ledger',{id:'c_'+cid,user:me,honey:h,xp:h,tokens:{[q.cat]:tok},reason:'✔ '+q.title+(focusCat()===q.cat?' (focus x2)':''),ts:now()});
+  put('ledger',{id:'c_'+cid,user:me,honey:h,xp:h,tokens:{[q.cat]:tok},reason:'✔ '+q.title+(focusCat()===q.cat?' (foco x2)':''),ts:now()});
   sfx('coin');floatText('+'+h+' 🍯');checkAch();const after=levelOf(xpOf(me)).lv;if(after>before)levelUp(after);render();}
 
 /* ---- calendar ---- */
 function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const first=new Date(y,mo,1);const start=(first.getDay()+6)%7;const days=new Date(y,mo+1,0).getDate();
-  const ev=live('events'),comps=live('completions'),today=ymd();let cells=['M','T','W','T','F','S','S'].map(d=>`<div class="dow">${d}</div>`).join('');
+  const ev=live('events'),comps=live('completions'),today=ymd();let cells=['S','T','Q','Q','S','S','D'].map(d=>`<div class="dow">${d}</div>`).join('');
   for(let i=0;i<start;i++)cells+='<div class="cd empty"></div>';
   for(let n=1;n<=days;n++){const k=`${y}-${pad(mo+1)}-${pad(n)}`;const es=ev.filter(e=>e.date===k);const cc=comps.filter(c=>c.day===k).length;
     cells+=`<button class="cd ${k===today?'today':''} ${k===calSel?'sel':''}" data-act="cs" data-v="${k}"><span>${n}</span>${cc?`<em>${cc}🍯</em>`:''}<div class="dots">${es.slice(0,4).map(e=>`<i style="background:${whoColor(e.who)}"></i>`).join('')}</div></button>`;}
   const dayEv=ev.filter(e=>e.date===calSel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   const up=ev.filter(e=>e.date>=today).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,6);
-  const evRow=(e,showDate)=>`<div class="ev px" style="--c:${whoColor(e.who)}"><time>${showDate?fmtDate(e.date).replace(/ \d{4}$/,'')+'<br>':''}${e.time||'all day'}</time><div style="flex:1">${esc(e.title)}<br><small>${(CATS[e.cat]||CATS.home).i} ${whoLabel(e.who==='both'?'team':e.who).replace('Team','Both')}</small></div><button class="x" data-act="de" data-id="${e.id}">✕</button></div>`;
+  const evRow=(e,showDate)=>`<div class="ev px" style="--c:${whoColor(e.who)}"><time>${showDate?fmtDate(e.date).replace(/ \d{4}$/,'')+'<br>':''}${e.time||'todo o dia'}</time><div style="flex:1">${esc(e.title)}<br><small>${(CATS[e.cat]||CATS.home).i} ${whoLabel(e.who==='both'?'team':e.who).replace('Equipa','Ambos')}</small></div><button class="x" data-act="de" data-id="${e.id}">✕</button></div>`;
   return `<div class="calhead"><button class="ghost" data-act="cm" data-v="-1">◀</button><b>${MONTHS[mo].toUpperCase()} ${y}</b><button class="ghost" data-act="cm" data-v="1">▶</button></div>
   <div class="grid7">${cells}</div>
-  <h3>${fmtDate(calSel)}</h3>${dayEv.map(e=>evRow(e,false)).join('')||'<div class="note">Nothing planned. Add something fun ↓</div>'}
-  <div class="form px"><input id="ne_t" data-keep placeholder="Event — e.g. Dinner at Avó's" maxlength="80">
+  <h3>${fmtDate(calSel)}</h3>${dayEv.map(e=>evRow(e,false)).join('')||'<div class="note">Nada planeado. Adiciona algo divertido ↓</div>'}
+  <div class="form px"><input id="ne_t" data-keep placeholder="Evento — ex.: Jantar em casa da Avó" maxlength="80">
    <div class="row"><input id="ne_d" type="date" value="${calSel}"><input id="ne_h" data-keep type="time"></div>
-   <div class="row"><select id="ne_w" data-keep><option value="both">👥 Both</option><option value="paulo">Paulo</option><option value="luna">Luna</option></select><select id="ne_k" data-keep>${opts(CATS,'love')}</select></div>
-   <button class="gold" data-act="ae">ADD TO CALENDAR</button></div>
-  <h3>COMING UP</h3>${up.map(e=>evRow(e,true)).join('')||'<div class="note">No upcoming events.</div>'}`;}
+   <div class="row"><select id="ne_w" data-keep><option value="both">👥 Ambos</option><option value="paulo">Paulo</option><option value="luna">Luna</option></select><select id="ne_k" data-keep>${opts(CATS,'love')}</select></div>
+   <button class="gold" data-act="ae">ADICIONAR À AGENDA</button></div>
+  <h3>PRÓXIMOS</h3>${up.map(e=>evRow(e,true)).join('')||'<div class="note">Sem eventos próximos.</div>'}`;}
 
 /* ---- chat ---- */
 const readKey=()=>'everyday.read.'+me;
 function unread(){if(!me)return 0;const t=+localStorage.getItem(readKey())||0;return live('messages').filter(m=>m.from!==me&&m.ts>t).length;}
 function markRead(){const ms=live('messages');const mx=ms.reduce((a,m)=>Math.max(a,m.ts),0);if(mx)localStorage.setItem(readKey(),mx);}
 function vChat(){const ms=live('messages').sort((a,b)=>a.ts-b.ts).slice(-200);
-  return `<div id="msgs" class="px">${ms.map(m=>`<div class="msg ${m.from} ${m.from===me?'mine':''}">${sprite(m.from,2)}<div class="bub">${esc(m.text)}<small>${USERS[m.from]?USERS[m.from].name:''} · ${fmtWhen(m.ts)}</small></div></div>`).join('')||`<div class="empty">Say hi to ${USERS[partner()].name}! 🐝</div>`}</div>
-  <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="gold" style="font-family:'Press Start 2P';font-size:8px" data-act="gift">🎁 GIFT 10🍯</button></div>
-  <div class="row"><input id="msg_in" data-keep placeholder="Message ${USERS[partner()].name}…" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">SEND</button></div>`;}
+  return `<div id="msgs" class="px">${ms.map(m=>`<div class="msg ${m.from} ${m.from===me?'mine':''}">${sprite(m.from,2)}<div class="bub">${esc(m.text)}<small>${USERS[m.from]?USERS[m.from].name:''} · ${fmtWhen(m.ts)}</small></div></div>`).join('')||`<div class="empty">Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
+  <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="gold" style="font-family:'Press Start 2P';font-size:8px" data-act="gift">🎁 OFERECER 10🍯</button></div>
+  <div class="row"><input id="msg_in" data-keep placeholder="Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">ENVIAR</button></div>`;}
 function sendMsg(text){text=(text||'').trim();if(!text)return;put('messages',{id:uid(),from:me,text,ts:now()});sfx('blip');checkAch();render();}
 
 /* ---- wall ---- */
@@ -465,158 +466,158 @@ function vWall(){
   const seasons=live('achs').filter(a=>a.ach==='season');
   const claims=live('claims').sort((a,b)=>b.ts-a.ts);const pendingForMe=claims.filter(c=>!c.verified&&c.by!==me),myPending=claims.filter(c=>!c.verified&&c.by===me),verified=claims.filter(c=>c.verified);
   let lib=ACH.filter(a=>wallFilter==='all'||(wallFilter==='got'?un[a.id]:!un[a.id]));
-  return `<h2>🏆 WALL OF ACHIEVEMENTS</h2>
-  <div class="card px"><div class="row"><span>Library unlocked</span><b class="pf fit" style="font-size:10px;color:var(--honey)">${got}/${ACH.length}</b></div><div class="progress"><i style="width:${got/ACH.length*100}%"></i></div></div>
-  ${pendingForMe.length?`<h3>⚖️ NEEDS YOUR VERIFICATION</h3>${pendingForMe.map(c=>`<div class="trophy px"><span class="ic">${(CATS[c.cat]||CATS.mind).i}</span><div style="flex:1"><b>${esc(c.title)}</b><br><small>${USERS[c.by].name} claims this · +${c.honey}🍯</small></div><button class="green fit" data-act="verify" data-id="${c.id}">VERIFY</button></div>`).join('')}`:''}
-  ${lifeDone.length||verified.length||seasons.length?`<h3>🌠 LIFE MILESTONES</h3>`:''}
+  return `<h2>🏆 MURAL DE CONQUISTAS</h2>
+  <div class="card px"><div class="row"><span>Biblioteca desbloqueada</span><b class="pf fit" style="font-size:10px;color:var(--honey)">${got}/${ACH.length}</b></div><div class="progress"><i style="width:${got/ACH.length*100}%"></i></div></div>
+  ${pendingForMe.length?`<h3>⚖️ PRECISA DA TUA VERIFICAÇÃO</h3>${pendingForMe.map(c=>`<div class="trophy px"><span class="ic">${(CATS[c.cat]||CATS.mind).i}</span><div style="flex:1"><b>${esc(c.title)}</b><br><small>${USERS[c.by].name} reclama isto · +${c.honey}🍯</small></div><button class="green fit" data-act="verify" data-id="${c.id}">VERIFICAR</button></div>`).join('')}`:''}
+  ${lifeDone.length||verified.length||seasons.length?`<h3>🌠 MARCOS DE VIDA</h3>`:''}
   ${lifeDone.map(c=>`<div class="trophy px"><span class="ic">👑</span><div><b>${esc(qm.get(c.questId).title)}</b><br><small>${USERS[c.user].name} · ${fmtDate(c.day)}</small></div></div>`).join('')}
-  ${seasons.map(s=>`<div class="trophy px"><span class="ic">🏅</span><div><b>Season Champions — ${CATS[s.cat].n}</b><br><small>${s.season} · Paulo & Luna</small></div></div>`).join('')}
-  ${verified.map(c=>`<div class="trophy px"><span class="ic">📜</span><div><b>${esc(c.title)}</b><br><small>${(CATS[c.cat]||CATS.mind).i} ${USERS[c.by].name} · verified by ${USERS[c.verifiedBy]?USERS[c.verifiedBy].name:'partner'} · ${fmtDate(ymd(new Date(c.ts)))}</small></div></div>`).join('')}
-  <div class="form px"><b class="pf" style="font-size:9px">+ CLAIM A LIFE ACHIEVEMENT</b><small>Did something great? Claim it — ${USERS[partner()].name} verifies, you get the honey.</small>
-   <input id="cl_t" data-keep placeholder="e.g. Got my driving licence" maxlength="80">
+  ${seasons.map(s=>`<div class="trophy px"><span class="ic">🏅</span><div><b>Campeões da Temporada — ${CATS[s.cat].n}</b><br><small>${s.season} · Paulo & Luna</small></div></div>`).join('')}
+  ${verified.map(c=>`<div class="trophy px"><span class="ic">📜</span><div><b>${esc(c.title)}</b><br><small>${(CATS[c.cat]||CATS.mind).i} ${USERS[c.by].name} · verificado por ${USERS[c.verifiedBy]?USERS[c.verifiedBy].name:'par'} · ${fmtDate(ymd(new Date(c.ts)))}</small></div></div>`).join('')}
+  <div class="form px"><b class="pf" style="font-size:9px">+ RECLAMAR UMA CONQUISTA DE VIDA</b><small>Fizeste algo incrível? Reclama-o — ${partner()==='luna'?'a':'o'} ${USERS[partner()].name} verifica e tu ganhas o mel.</small>
+   <input id="cl_t" data-keep placeholder="ex.: Tirei a carta de condução" maxlength="80">
    <div class="row"><select id="cl_k" data-keep>${opts(CATS,'mind')}</select><input id="cl_h" data-keep type="number" min="5" max="500" placeholder="🍯 50" class="fit" style="width:120px"></div>
-   <button class="gold" data-act="claim">CLAIM IT</button>
-   ${myPending.map(c=>`<small>⏳ Waiting for ${USERS[partner()].name}: ${esc(c.title)}</small>`).join('')}</div>
-  <h3>📚 ACHIEVEMENT LIBRARY</h3>
-  <div class="subtabs">${[['all','ALL'],['got','UNLOCKED'],['lock','LOCKED']].map(([k,n])=>`<button class="${wallFilter===k?'on':''}" data-act="wf" data-v="${k}">${n}</button>`).join('')}</div>
+   <button class="gold" data-act="claim">RECLAMAR</button>
+   ${myPending.map(c=>`<small>⏳ À espera d${partner()==='luna'?'a':'o'} ${USERS[partner()].name}: ${esc(c.title)}</small>`).join('')}</div>
+  <h3>📚 BIBLIOTECA DE CONQUISTAS</h3>
+  <div class="subtabs">${[['all','TODAS'],['got','DESBLOQUEADAS'],['lock','BLOQUEADAS']].map(([k,n])=>`<button class="${wallFilter===k?'on':''}" data-act="wf" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="badges">${lib.map(a=>`<div class="bdg px ${un[a.id]?'':'locked'}"><span class="ic">${a.i}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small><div class="by">${(un[a.id]||[]).map(u=>`<span class="tag ${u}">${USERS[u]?USERS[u].name[0]:'H'}</span>`).join('')||`<span class="tag hive">+${a.h}🍯</span>`}</div></div>`).join('')}</div>`;}
 
 /* ---- tree & voting ---- */
 function vTree(){const se=season();const mine=live('votes').find(v=>v.id==='v_'+se+'_'+me);const alloc=(mine&&mine.alloc)||{};
   const used=Object.values(alloc).reduce((a,b)=>a+b,0);const tot=voteTotals();const mx=Math.max(1,...Object.values(tot));const f=focusCat();const tok=hiveTokens();const prog=seasonProgress();
-  return `<h2>🗳️ SEASON VOTE · ${MONTHS[new Date().getMonth()].toUpperCase()}</h2>
-  <div class="card px"><small>Each of you gets ${VOTES_PER_SEASON} votes a month. The winning category becomes the <b style="color:var(--honey)">FOCUS</b>: its quests pay <b style="color:var(--honey)">x2 honey</b>. Do ${SEASON_GOAL} focus quests together to become Season Champions.</small>
+  return `<h2>🗳️ VOTAÇÃO DA TEMPORADA · ${MONTHS[new Date().getMonth()].toUpperCase()}</h2>
+  <div class="card px"><small>Cada um tem ${VOTES_PER_SEASON} votos por mês. A categoria vencedora torna-se o <b style="color:var(--honey)">FOCO</b>: as suas missões dão <b style="color:var(--honey)">mel x2</b>. Façam ${SEASON_GOAL} missões do foco juntos para serem Campeões da Temporada.</small>
   ${Object.entries(CATS).map(([k,c])=>`<div class="vrow"><span>${c.i} ${c.n}</span><div class="vbar"><i style="width:${(tot[k]||0)/mx*100}%;background:${c.c}"></i></div><b>${tot[k]||0}</b><button class="ghost" data-act="vote" data-c="${k}" data-d="-1">−</button><em>${alloc[k]||0}</em><button class="ghost" data-act="vote" data-c="${k}" data-d="1">+</button></div>`).join('')}
-  <div class="row" style="margin-top:8px"><small>Your votes left: <b style="color:var(--honey)">${VOTES_PER_SEASON-used}</b></small><small class="fit">${f?`Focus: ${CATS[f].i} ${CATS[f].n}`:'No focus yet'}</small></div>
-  ${f?`<div class="progress"><i style="width:${Math.min(1,prog/SEASON_GOAL)*100}%"></i></div><small>Season challenge: ${Math.min(prog,SEASON_GOAL)}/${SEASON_GOAL} ${CATS[f].n} quests</small>`:''}</div>
-  <h2>🌳 LIFE TREE</h2><small class="note">Finishing quests earns category tokens for the hive. Spend them to grow branches — each tier adds bonus honey to every quest in that category.</small>
+  <div class="row" style="margin-top:8px"><small>Votos que te restam: <b style="color:var(--honey)">${VOTES_PER_SEASON-used}</b></small><small class="fit">${f?`Foco: ${CATS[f].i} ${CATS[f].n}`:'Ainda sem foco'}</small></div>
+  ${f?`<div class="progress"><i style="width:${Math.min(1,prog/SEASON_GOAL)*100}%"></i></div><small>Desafio da temporada: ${Math.min(prog,SEASON_GOAL)}/${SEASON_GOAL} missões de ${CATS[f].n}</small>`:''}</div>
+  <h2>🌳 ÁRVORE DA VIDA</h2><small class="note">Terminar missões dá fichas da categoria à colmeia. Gastem-nas para fazer crescer ramos — cada nível dá mel extra a todas as missões dessa categoria.</small>
   <div class="tree">${Object.entries(CATS).map(([k,c])=>{const lv=treeLevel(k);let h='';for(let i=2;i>=0;i--){const on=i<lv;const can=!on&&i===lv&&tok[k]>=TREE_COST[i];
-      h+=`<div class="node ${on?'on':''}" style="--c:${c.c}"><b>${['I','II','III'][i]} ${c.t[i]}</b><small>+${TREE_BONUS[i+1]}🍯/quest</small>${on?'':i===lv?`<button class="${can?'gold':'ghost'}" data-act="unlock" data-c="${k}" data-i="${i}" ${can?'':'disabled'}>${TREE_COST[i]} TOK</button>`:'<small>🔒</small>'}</div><div class="trunk"></div>`;}
-    return `<div class="branch px"><span class="tok">${tok[k]} TOK</span>${h}<span class="root">${c.i}</span><span class="nm">${c.n.toUpperCase()}</span></div>`;}).join('')}</div>`;}
+      h+=`<div class="node ${on?'on':''}" style="--c:${c.c}"><b>${['I','II','III'][i]} ${c.t[i]}</b><small>+${TREE_BONUS[i+1]}🍯/missão</small>${on?'':i===lv?`<button class="${can?'gold':'ghost'}" data-act="unlock" data-c="${k}" data-i="${i}" ${can?'':'disabled'}>${TREE_COST[i]} FICHAS</button>`:'<small>🔒</small>'}</div><div class="trunk"></div>`;}
+    return `<div class="branch px"><span class="tok">${tok[k]} FICHAS</span>${h}<span class="root">${c.i}</span><span class="nm">${c.n.toUpperCase()}</span></div>`;}).join('')}</div>`;}
 function vote(cat,d){const se=season(),id='v_'+se+'_'+me;const cur=live('votes').find(v=>v.id===id);const alloc=Object.assign({},cur&&cur.alloc);const used=Object.values(alloc).reduce((a,b)=>a+b,0);
-  if(d>0&&used>=VOTES_PER_SEASON){toast('No votes left this month!');return;}const n=(alloc[cat]||0)+d;if(n<0)return;if(n===0)delete alloc[cat];else alloc[cat]=n;
+  if(d>0&&used>=VOTES_PER_SEASON){toast('Já não tens votos este mês!');return;}const n=(alloc[cat]||0)+d;if(n<0)return;if(n===0)delete alloc[cat];else alloc[cat]=n;
   put('votes',{id,season:se,user:me,alloc,ts:now()});sfx('blip');checkAch();render();}
 function unlock(cat,i){if(treeLevel(cat)!==i||hiveTokens()[cat]<TREE_COST[i])return;const c=CATS[cat];
-  put('tree',{id:cat+'_'+i,cat,tier:i,by:me,ts:now()});put('ledger',{id:'t_'+cat+'_'+i,user:'hive',honey:0,xp:0,tokens:{[cat]:-TREE_COST[i]},reason:`🌳 ${USERS[me].name} grew ${c.t[i]} (${c.n})`,ts:now()});
+  put('tree',{id:cat+'_'+i,cat,tier:i,by:me,ts:now()});put('ledger',{id:'t_'+cat+'_'+i,user:'hive',honey:0,xp:0,tokens:{[cat]:-TREE_COST[i]},reason:`🌳 ${USERS[me].name} fez crescer ${c.t[i]} (${c.n})`,ts:now()});
   sfx('lvl');floatText('🌳 '+c.t[i]+'!');checkAch();render();}
 
 /* ---- vault ---- */
 function ytId(u){const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null;}
 function vVault(){const ms=live('memories').filter(m=>vaultFilter==='all'||m.type===vaultFilter).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ts-a.ts);
-  return `<h2>📷 MEMORY VAULT</h2>
-  <div class="row"><button class="gold" data-act="addphoto">+ PHOTOS</button><button class="org" data-act="addvideo">+ VIDEO LINK</button></div>
-  <div class="subtabs">${[['all','ALL'],['photo','PHOTOS'],['video','VIDEOS']].map(([k,n])=>`<button class="${vaultFilter===k?'on':''}" data-act="vf" data-v="${k}">${n}</button>`).join('')}</div>
+  return `<h2>📷 BAÚ DE MEMÓRIAS</h2>
+  <div class="row"><button class="gold" data-act="addphoto">+ FOTOS</button><button class="org" data-act="addvideo">+ LINK DE VÍDEO</button></div>
+  <div class="subtabs">${[['all','TUDO'],['photo','FOTOS'],['video','VÍDEOS']].map(([k,n])=>`<button class="${vaultFilter===k?'on':''}" data-act="vf" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="vault">${ms.map(m=>{const yt=m.type==='video'&&ytId(m.src);const bg=m.type==='photo'?m.src:yt?`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`:'';
     return `<button class="${m.type==='video'?'vid':''}" style="${bg?`background-image:url('${esc(bg)}')`:''}" data-act="openmem" data-id="${m.id}">${m.type==='video'?'▶':''}</button>`;}).join('')}</div>
-  ${ms.length?'':'<div class="empty">Your shared album starts here. 💛</div>'}
-  <p class="note">Alpha: photos are shrunk to ~900px to keep the hive light. Videos are added as links (YouTube, Drive, iCloud…).</p>`;}
+  ${ms.length?'':'<div class="empty">O vosso álbum partilhado começa aqui. 💛</div>'}
+  <p class="note">Alfa: as fotos são reduzidas para ~900px para a colmeia ficar leve. Os vídeos são adicionados como links (YouTube, Drive, iCloud…).</p>`;}
 function openMem(id){const m=live('memories').find(x=>x.id===id);if(!m)return;const yt=m.type==='video'&&ytId(m.src);
-  const media=m.type==='photo'?`<img src="${esc(m.src)}" alt="">`:yt?`<iframe src="https://www.youtube-nocookie.com/embed/${yt}" allowfullscreen></iframe>`:/\.(mp4|webm|mov)(\?|$)/i.test(m.src)?`<video src="${esc(m.src)}" controls playsinline></video>`:`<p><a href="${esc(m.src)}" target="_blank" rel="noopener" style="color:var(--cyan)">Open video ↗</a></p>`;
-  modal(`<div class="lb">${media}<p>${esc(m.caption||'')}</p><small>${USERS[m.by]?USERS[m.by].name:''} · ${m.date?fmtDate(m.date):''}</small><div class="row" style="margin-top:12px">${m.by===me?`<button class="red" data-act="delmem" data-id="${m.id}">DELETE</button>`:''}<button class="ghost" data-act="close">CLOSE</button></div></div>`);}
+  const media=m.type==='photo'?`<img src="${esc(m.src)}" alt="">`:yt?`<iframe src="https://www.youtube-nocookie.com/embed/${yt}" allowfullscreen></iframe>`:/\.(mp4|webm|mov)(\?|$)/i.test(m.src)?`<video src="${esc(m.src)}" controls playsinline></video>`:`<p><a href="${esc(m.src)}" target="_blank" rel="noopener" style="color:var(--cyan)">Abrir vídeo ↗</a></p>`;
+  modal(`<div class="lb">${media}<p>${esc(m.caption||'')}</p><small>${USERS[m.by]?USERS[m.by].name:''} · ${m.date?fmtDate(m.date):''}</small><div class="row" style="margin-top:12px">${m.by===me?`<button class="red" data-act="delmem" data-id="${m.id}">APAGAR</button>`:''}<button class="ghost" data-act="close">FECHAR</button></div></div>`);}
 function compress(file,max=900,q=.72){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));};img.onerror=rej;img.src=url;});}
-function addMemory(m){const id=uid();put('memories',Object.assign({id,by:me,ts:now(),date:ymd()},m));put('ledger',{id:'m_'+id,user:me,honey:3,xp:3,tokens:{love:1},reason:'📷 Added a memory',ts:now()});}
+function addMemory(m){const id=uid();put('memories',Object.assign({id,by:me,ts:now(),date:ymd()},m));put('ledger',{id:'m_'+id,user:me,honey:3,xp:3,tokens:{love:1},reason:'📷 Adicionou uma memória',ts:now()});}
 
 /* ---- hive ---- */
-function vHive(){return `<div class="subtabs">${[['shop','🛍 SHOP'],['stats','📊 STATS'],['log','📜 LOG'],['settings','⚙ SET']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+({shop:vShop,stats:vStats,log:vLog,settings:vSettings})[hiveSub]();}
+function vHive(){return `<div class="subtabs">${[['shop','🛍 LOJA'],['stats','📊 STATS'],['log','📜 REGISTO'],['settings','⚙ DEF']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+({shop:vShop,stats:vStats,log:vLog,settings:vSettings})[hiveSub]();}
 function vShop(){const rs=live('rewards').sort((a,b)=>a.cost-b.cost);const red=live('redemptions').filter(r=>!r.delivered).sort((a,b)=>b.ts-a.ts);const bal=honeyOf(me);
-  return `<h2>🛍 HONEY SHOP</h2><small class="note">Spend your honey on real-life rewards. Your partner delivers them.</small>
-  ${red.length?`<h3>📦 TO DELIVER</h3>${red.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${USERS[r.by].name} redeemed · ${fmtWhen(r.ts)}</small></div>${r.by!==me?`<button class="green fit" data-act="deliver" data-id="${r.id}">DELIVERED ✓</button>`:`<small class="fit">waiting…</small>`}</div>`).join('')}`:''}
-  <h3>REWARDS · you have ${bal}🍯</h3>
-  ${rs.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${r.cost}🍯</small></div><button class="${bal>=r.cost?'gold':'ghost'} fit" data-act="redeem" data-id="${r.id}" ${bal>=r.cost?'':'disabled'}>BUY</button><button class="x" data-act="dr" data-id="${r.id}">✕</button></div>`).join('')}
-  <div class="form px"><b class="pf" style="font-size:9px">+ NEW REWARD</b><div class="row"><input id="nr_i" data-keep placeholder="🎁" maxlength="4" class="fit" style="width:64px;text-align:center"><input id="nr_t" data-keep placeholder="e.g. Sunday sleep-in" maxlength="60"></div><input id="nr_c" data-keep type="number" min="1" max="10000" placeholder="price in 🍯"><button class="gold" data-act="ar">ADD REWARD</button></div>`;}
+  return `<h2>🛍 LOJA DO MEL</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small>
+  ${red.length?`<h3>📦 POR ENTREGAR</h3>${red.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${USERS[r.by].name} trocou · ${fmtWhen(r.ts)}</small></div>${r.by!==me?`<button class="green fit" data-act="deliver" data-id="${r.id}">ENTREGUE ✓</button>`:`<small class="fit">à espera…</small>`}</div>`).join('')}`:''}
+  <h3>RECOMPENSAS · tens ${bal}🍯</h3>
+  ${rs.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${r.cost}🍯</small></div><button class="${bal>=r.cost?'gold':'ghost'} fit" data-act="redeem" data-id="${r.id}" ${bal>=r.cost?'':'disabled'}>COMPRAR</button><button class="x" data-act="dr" data-id="${r.id}">✕</button></div>`).join('')}
+  <div class="form px"><b class="pf" style="font-size:9px">+ NOVA RECOMPENSA</b><div class="row"><input id="nr_i" data-keep placeholder="🎁" maxlength="4" class="fit" style="width:64px;text-align:center"><input id="nr_t" data-keep placeholder="ex.: Dormir até tarde ao domingo" maxlength="60"></div><input id="nr_c" data-keep type="number" min="1" max="10000" placeholder="preço em 🍯"><button class="gold" data-act="ar">ADICIONAR RECOMPENSA</button></div>`;}
 function vStats(){const hiveXP=xpOf('paulo')+xpOf('luna');const hl=levelOf(hiveXP/2);const cells=24,fill=Math.round(hl.pct*cells);
-  const col=u=>{const L=levelOf(xpOf(u)),s=stats(u),t=s.tok;return `<div class="card px">${sprite(u,5,'bob')}<b class="pf" style="font-size:10px">${USERS[u].name}</b><div class="big">${honeyOf(u)}🍯</div><small>LV ${L.lv} ${titleOf(L.lv)}<br>${s.quests} quests · 🔥${s.streak}<br>${live('achs').filter(a=>a.user===u).length} achievements</small><div style="margin-top:6px;font-size:15px">${Object.keys(CATS).map(c=>`${CATS[c].i}${t[c]}`).join(' ')}</div></div>`;};
-  return `<h2>🏠 THE HIVE · LEVEL ${hl.lv}</h2><div style="display:flex;justify-content:center">${sprite('hive',8)}</div>
+  const col=u=>{const L=levelOf(xpOf(u)),s=stats(u),t=s.tok;return `<div class="card px">${sprite(u,5,'bob')}<b class="pf" style="font-size:10px">${USERS[u].name}</b><div class="big">${honeyOf(u)}🍯</div><small>NV ${L.lv} ${titleOf(L.lv)}<br>${s.quests} missões · 🔥${s.streak}<br>${live('achs').filter(a=>a.user===u).length} conquistas</small><div style="margin-top:6px;font-size:15px">${Object.keys(CATS).map(c=>`${CATS[c].i}${t[c]}`).join(' ')}</div></div>`;};
+  return `<h2>🏠 A COLMEIA · NÍVEL ${hl.lv}</h2><div style="display:flex;justify-content:center">${sprite('hive',8)}</div>
   <div class="hex">${Array.from({length:cells},(_,i)=>`<i class="${i<fill?'f':''}"></i>`).join('')}</div>
-  <p class="note" style="text-align:center">${Math.round(hl.pct*100)}% to hive level ${hl.lv+1} · ${honeyOf('paulo')+honeyOf('luna')}🍯 in the hive</p>
+  <p class="note" style="text-align:center">${Math.round(hl.pct*100)}% até ao nível ${hl.lv+1} da colmeia · ${honeyOf('paulo')+honeyOf('luna')}🍯 na colmeia</p>
   <div class="cmp">${col('paulo')}${col('luna')}</div>`;}
 function vLog(){const ls=live('ledger').sort((a,b)=>b.ts-a.ts).slice(0,80);
-  return `<h2>📜 HIVE LOG</h2><ul class="log">${ls.map(l=>{const tk=l.tokens?Object.entries(l.tokens).map(([c,n])=>`${n>0?'+':''}${n}${CATS[c]?CATS[c].i:''}`).join(' '):'';
-    return `<li><span>${esc(l.reason)}<br><small>${l.user==='hive'?'Hive':USERS[l.user]?USERS[l.user].name:''} · ${fmtWhen(l.ts)}</small></span><span class="${l.honey<0?'neg':'pos'}" style="text-align:right;white-space:nowrap">${l.honey?(l.honey>0?'+':'')+l.honey+'🍯':''}<br><small>${tk}</small></span></li>`;}).join('')||'<div class="empty">Nothing yet — go finish a quest!</div>'}</ul>`;}
+  return `<h2>📜 REGISTO DA COLMEIA</h2><ul class="log">${ls.map(l=>{const tk=l.tokens?Object.entries(l.tokens).map(([c,n])=>`${n>0?'+':''}${n}${CATS[c]?CATS[c].i:''}`).join(' '):'';
+    return `<li><span>${esc(l.reason)}<br><small>${l.user==='hive'?'Colmeia':USERS[l.user]?USERS[l.user].name:''} · ${fmtWhen(l.ts)}</small></span><span class="${l.honey<0?'neg':'pos'}" style="text-align:right;white-space:nowrap">${l.honey?(l.honey>0?'+':'')+l.honey+'🍯':''}<br><small>${tk}</small></span></li>`;}).join('')||'<div class="empty">Ainda nada — vai terminar uma missão!</div>'}</ul>`;}
 function vSettings(){const prof=live('profiles').find(p=>p.id==='p_'+me);
-  return `<h2>⚙ SETTINGS</h2>
-  <div class="card px"><b class="pf" style="font-size:9px">PLAYER</b><p>${USERS[me].name} · ${USERS[me].email}</p><div class="row"><button class="ghost" data-act="logout">SWITCH PLAYER</button><button class="ghost" data-act="pin">${prof&&prof.pin?'CHANGE PIN':'SET PIN'}</button></div><small>The PIN is a privacy lock between the two of you, not bank-level security.</small></div>
-  <div class="card px"><b class="pf" style="font-size:9px">SYNC</b><p>Status: <span class="sync ${Sync.mode}" style="font-size:8px">${Sync.label()}</span></p>
-   <small>${Sync.mode==='remote'?'Connected to the Made in Maia server — Paulo & Luna share one hive in real time.':Sync.mode==='locked'?'The server needs the hive key.':'No sync server found — data lives on this device only. Use Export/Import to move it, or install the API (see README).'}</small>
-   <div class="row" style="margin-top:8px"><input id="key_in" type="password" placeholder="hive key" value="${esc(Sync.key)}"><button class="gold fit" data-act="savekey">SAVE</button></div></div>
-  <div class="card px"><b class="pf" style="font-size:9px">BACKUP</b><div class="row" style="margin-top:8px"><button class="green" data-act="export">EXPORT</button><button class="blue" data-act="import">IMPORT</button></div><small>Import merges — it never deletes what's already here.</small></div>
-  <div class="card px"><b class="pf" style="font-size:9px">SOUND</b><div class="row" style="margin-top:8px"><button class="${soundOn()?'gold':'ghost'}" data-act="snd">${soundOn()?'🔊 CHIPTUNE ON':'🔇 SOUND OFF'}</button></div></div>
-  <div class="card px"><b class="pf" style="font-size:9px">INSTALL</b><small>iPhone: Safari › Share › Add to Home Screen. Android: Chrome menu › Install app.</small></div>
-  <div class="card px"><button class="red" data-act="reset">RESET THIS DEVICE</button><p class="note">Every Day v${VERSION} · alpha · Made in Maia</p></div>`;}
+  return `<h2>⚙ DEFINIÇÕES</h2>
+  <div class="card px"><b class="pf" style="font-size:9px">JOGADOR</b><p>${USERS[me].name} · ${USERS[me].email}</p><div class="row"><button class="ghost" data-act="logout">TROCAR JOGADOR</button><button class="ghost" data-act="pin">${prof&&prof.pin?'MUDAR PIN':'DEFINIR PIN'}</button></div><small>O PIN é um cadeado de privacidade entre vocês os dois, não é segurança de banco.</small></div>
+  <div class="card px"><b class="pf" style="font-size:9px">SINCRONIZAÇÃO</b><p>Estado: <span class="sync ${Sync.mode}" style="font-size:8px">${Sync.label()}</span></p>
+   <small>${Sync.mode==='remote'?'Ligado ao servidor Made in Maia — o Paulo e a Luna partilham uma colmeia em tempo real.':Sync.mode==='locked'?'O servidor precisa da chave da colmeia.':'Servidor de sincronização não encontrado — os dados ficam só neste aparelho. Usa Exportar/Importar para os passar, ou instala a API (ver README).'}</small>
+   <div class="row" style="margin-top:8px"><input id="key_in" type="password" placeholder="chave da colmeia" value="${esc(Sync.key)}"><button class="gold fit" data-act="savekey">GUARDAR</button></div></div>
+  <div class="card px"><b class="pf" style="font-size:9px">CÓPIA DE SEGURANÇA</b><div class="row" style="margin-top:8px"><button class="green" data-act="export">EXPORTAR</button><button class="blue" data-act="import">IMPORTAR</button></div><small>Importar junta os dados — nunca apaga o que já cá está.</small></div>
+  <div class="card px"><b class="pf" style="font-size:9px">SOM</b><div class="row" style="margin-top:8px"><button class="${soundOn()?'gold':'ghost'}" data-act="snd">${soundOn()?'🔊 SOM LIGADO':'🔇 SOM DESLIGADO'}</button></div></div>
+  <div class="card px"><b class="pf" style="font-size:9px">INSTALAR</b><small>iPhone: Safari › Partilhar › Adicionar ao ecrã principal. Android: menu do Chrome › Instalar app.</small></div>
+  <div class="card px"><button class="red" data-act="reset">REPOR ESTE APARELHO</button><p class="note">Every Day v${VERSION} · alfa · Feito na Maia</p></div>`;}
 
 const VIEWS={quests:vQuests,cal:vCal,chat:vChat,wall:vWall,tree:vTree,vault:vVault,hive:vHive};
 
 /* ---------- login / pin ---------- */
 function pick(u){const prof=live('profiles').find(p=>p.id==='p_'+u);
-  if(prof&&prof.pin){modal(`<h2>${sprite(u,4)} ${USERS[u].name}</h2><p>Enter your PIN</p><input id="pin_in" type="password" inputmode="numeric" maxlength="8"><div class="row" style="margin-top:10px"><button class="ghost" data-act="close">BACK</button><button class="gold" data-act="pinok" data-v="${u}">ENTER</button></div>`);return;}
+  if(prof&&prof.pin){modal(`<h2>${sprite(u,4)} ${USERS[u].name}</h2><p>Introduz o teu PIN</p><input id="pin_in" type="password" inputmode="numeric" maxlength="8"><div class="row" style="margin-top:10px"><button class="ghost" data-act="close">VOLTAR</button><button class="gold" data-act="pinok" data-v="${u}">ENTRAR</button></div>`);return;}
   login(u);}
 function login(u){me=u;localStorage.setItem('everyday.me',u);closeModal();sfx('lvl');tab='quests';checkAch();render();
-  if(!live('profiles').some(p=>p.id==='p_'+u))setTimeout(()=>toast('Tip: set a PIN in Hive › Settings'),900);}
+  if(!live('profiles').some(p=>p.id==='p_'+u))setTimeout(()=>toast('Dica: define um PIN em Colmeia › Definições'),900);}
 
 /* ---------- actions ---------- */
 const ACTS={
   tab:b=>{tab=b.dataset.v;window.scrollTo(0,0);render();},
   pick:b=>pick(b.dataset.v),
-  pinok:b=>{const u=b.dataset.v;const prof=live('profiles').find(p=>p.id==='p_'+u);if(prof&&prof.pin===hashPin(u,val('pin_in')))login(u);else{toast('Wrong PIN 🐝');sfx('undo');}},
-  pin:()=>modal(`<h2>SET PIN</h2><p>4–8 digits. Leave empty to remove.</p><input id="pin_new" type="password" inputmode="numeric" maxlength="8"><div class="row" style="margin-top:10px"><button class="ghost" data-act="close">CANCEL</button><button class="gold" data-act="pinsave">SAVE</button></div>`),
-  pinsave:()=>{const p=val('pin_new');if(p&&!/^\d{4,8}$/.test(p)){toast('Use 4–8 digits');return;}put('profiles',{id:'p_'+me,user:me,pin:p?hashPin(me,p):''});closeModal();toast(p?'PIN saved':'PIN removed');render();},
+  pinok:b=>{const u=b.dataset.v;const prof=live('profiles').find(p=>p.id==='p_'+u);if(prof&&prof.pin===hashPin(u,val('pin_in')))login(u);else{toast('PIN errado 🐝');sfx('undo');}},
+  pin:()=>modal(`<h2>DEFINIR PIN</h2><p>4 a 8 dígitos. Deixa vazio para remover.</p><input id="pin_new" type="password" inputmode="numeric" maxlength="8"><div class="row" style="margin-top:10px"><button class="ghost" data-act="close">CANCELAR</button><button class="gold" data-act="pinsave">GUARDAR</button></div>`),
+  pinsave:()=>{const p=val('pin_new');if(p&&!/^\d{4,8}$/.test(p)){toast('Usa 4 a 8 dígitos');return;}put('profiles',{id:'p_'+me,user:me,pin:p?hashPin(me,p):''});closeModal();toast(p?'PIN guardado':'PIN removido');render();},
   logout:()=>{me=null;localStorage.removeItem('everyday.me');render();},
   close:()=>closeModal(),
   bgclose:(b,e)=>{if(e.target===b)closeModal();},
   qf:b=>{questFilter=b.dataset.v;const s=document.getElementById('nq_c');if(s)s.value=questFilter;render();},
   tq:b=>toggleQuest(b.dataset.id),
-  dq:b=>{const q=live('quests').find(x=>x.id===b.dataset.id);if(q&&confirm(`Delete quest "${q.title}"?`)){del('quests',q.id);render();}},
-  aq:()=>{const t=val('nq_t');if(!t){toast('Give the quest a name');return;}const cad=val('nq_c')||questFilter;const h=parseInt(val('nq_h'))||CADS[cad].h;
+  dq:b=>{const q=live('quests').find(x=>x.id===b.dataset.id);if(q&&confirm(`Apagar a missão "${q.title}"?`)){del('quests',q.id);render();}},
+  aq:()=>{const t=val('nq_t');if(!t){toast('Dá um nome à missão');return;}const cad=val('nq_c')||questFilter;const h=parseInt(val('nq_h'))||CADS[cad].h;
     put('quests',{id:uid(),title:t,cad,who:val('nq_w')||'team',cat:val('nq_k')||'home',honey:Math.min(1000,Math.max(1,h)),by:me,ts:now()});clear('nq_t','nq_h');questFilter=cad;sfx('blip');render();},
   cm:b=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+(+b.dataset.v),1);render();},
   cs:b=>{calSel=b.dataset.v;render();},
-  ae:()=>{const t=val('ne_t'),d=val('ne_d')||calSel;if(!t){toast('Name the event');return;}put('events',{id:uid(),title:t,date:d,time:val('ne_h'),who:val('ne_w')||'both',cat:val('ne_k')||'love',by:me,ts:now()});
+  ae:()=>{const t=val('ne_t'),d=val('ne_d')||calSel;if(!t){toast('Dá um nome ao evento');return;}put('events',{id:uid(),title:t,date:d,time:val('ne_h'),who:val('ne_w')||'both',cat:val('ne_k')||'love',by:me,ts:now()});
     clear('ne_t','ne_h');calSel=d;sfx('blip');checkAch();render();},
-  de:b=>{if(confirm('Delete this event?')){del('events',b.dataset.id);render();}},
+  de:b=>{if(confirm('Apagar este evento?')){del('events',b.dataset.id);render();}},
   send:()=>{const el=document.getElementById('msg_in');const t=el?el.value:'';if(el)el.value='';sendMsg(t);},
   qe:b=>sendMsg(b.dataset.v),
-  gift:()=>{if(honeyOf(me)<10){toast('You need 10🍯 to gift');return;}const id=uid(),p=partner();
-    put('ledger',{id:'g1_'+id,user:me,honey:-10,xp:0,gift:true,reason:'🎁 Gift to '+USERS[p].name,ts:now()});put('ledger',{id:'g2_'+id,user:p,honey:10,xp:0,gift:true,reason:'🎁 Gift from '+USERS[me].name,ts:now()});
-    put('messages',{id:uid(),from:me,text:'🎁 sent you 10 honey!',ts:now()});sfx('buy');checkAch();render();},
+  gift:()=>{if(honeyOf(me)<10){toast('Precisas de 10🍯 para oferecer');return;}const id=uid(),p=partner();
+    put('ledger',{id:'g1_'+id,user:me,honey:-10,xp:0,gift:true,reason:'🎁 Oferta para '+USERS[p].name,ts:now()});put('ledger',{id:'g2_'+id,user:p,honey:10,xp:0,gift:true,reason:'🎁 Oferta de '+USERS[me].name,ts:now()});
+    put('messages',{id:uid(),from:me,text:'🎁 enviei-te 10 de mel!',ts:now()});sfx('buy');checkAch();render();},
   wf:b=>{wallFilter=b.dataset.v;render();},
-  claim:()=>{const t=val('cl_t');if(!t){toast('What did you achieve?');return;}const h=Math.min(500,Math.max(5,parseInt(val('cl_h'))||50));
-    put('claims',{id:uid(),by:me,title:t,cat:val('cl_k')||'mind',honey:h,verified:false,ts:now()});clear('cl_t','cl_h');toast(`Sent to ${USERS[partner()].name} for verification ⚖️`);render();},
+  claim:()=>{const t=val('cl_t');if(!t){toast('O que conseguiste?');return;}const h=Math.min(500,Math.max(5,parseInt(val('cl_h'))||50));
+    put('claims',{id:uid(),by:me,title:t,cat:val('cl_k')||'mind',honey:h,verified:false,ts:now()});clear('cl_t','cl_h');toast(`Enviado para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name} verificar ⚖️`);render();},
   verify:b=>{const c=live('claims').find(x=>x.id===b.dataset.id);if(!c||c.by===me)return;put('claims',{id:c.id,verified:true,verifiedBy:me});
     put('ledger',{id:'cl_'+c.id,user:c.by,honey:c.honey,xp:c.honey,tokens:{[c.cat]:3},reason:'📜 '+c.title,ts:now()});sfx('ach');checkAch();render();},
   vote:b=>vote(b.dataset.c,+b.dataset.d),
   unlock:b=>unlock(b.dataset.c,+b.dataset.i),
   vf:b=>{vaultFilter=b.dataset.v;render();},
   addphoto:()=>document.getElementById('mem_file').click(),
-  addvideo:()=>modal(`<h2>+ VIDEO</h2><input id="vid_url" placeholder="YouTube / Drive / iCloud link"><input id="vid_cap" placeholder="Caption" style="margin-top:8px"><input id="vid_date" type="date" value="${ymd()}" style="margin-top:8px"><div class="row" style="margin-top:10px"><button class="ghost" data-act="close">CANCEL</button><button class="gold" data-act="savevid">ADD</button></div>`),
-  savevid:()=>{const u=val('vid_url');if(!/^https?:\/\//i.test(u)){toast('Paste a link starting with https://');return;}addMemory({type:'video',src:u,caption:val('vid_cap'),date:val('vid_date')||ymd()});closeModal();sfx('coin');floatText('+3 🍯');checkAch();render();},
+  addvideo:()=>modal(`<h2>+ VÍDEO</h2><input id="vid_url" placeholder="Link do YouTube / Drive / iCloud"><input id="vid_cap" placeholder="Legenda" style="margin-top:8px"><input id="vid_date" type="date" value="${ymd()}" style="margin-top:8px"><div class="row" style="margin-top:10px"><button class="ghost" data-act="close">CANCELAR</button><button class="gold" data-act="savevid">ADICIONAR</button></div>`),
+  savevid:()=>{const u=val('vid_url');if(!/^https?:\/\//i.test(u)){toast('Cola um link que comece por https://');return;}addMemory({type:'video',src:u,caption:val('vid_cap'),date:val('vid_date')||ymd()});closeModal();sfx('coin');floatText('+3 🍯');checkAch();render();},
   openmem:b=>openMem(b.dataset.id),
-  delmem:b=>{if(confirm('Delete this memory?')){del('memories',b.dataset.id);del('ledger','m_'+b.dataset.id);closeModal();render();}},
+  delmem:b=>{if(confirm('Apagar esta memória?')){del('memories',b.dataset.id);del('ledger','m_'+b.dataset.id);closeModal();render();}},
   hs:b=>{hiveSub=b.dataset.v;render();},
-  redeem:b=>{const r=live('rewards').find(x=>x.id===b.dataset.id);if(!r||honeyOf(me)<r.cost)return;if(!confirm(`Spend ${r.cost}🍯 on "${r.title}"?`))return;const id=uid();
+  redeem:b=>{const r=live('rewards').find(x=>x.id===b.dataset.id);if(!r||honeyOf(me)<r.cost)return;if(!confirm(`Gastar ${r.cost}🍯 em "${r.title}"?`))return;const id=uid();
     put('redemptions',{id,rewardId:r.id,title:r.title,icon:r.icon,cost:r.cost,by:me,ts:now(),delivered:false});put('ledger',{id:'r_'+id,user:me,honey:-r.cost,xp:0,reason:'🛍 '+r.title,ts:now()});
-    put('messages',{id:uid(),from:me,text:`🛍 I just redeemed "${r.title}" — your move! 😄`,ts:now()});sfx('buy');checkAch();render();},
+    put('messages',{id:uid(),from:me,text:`🛍 Acabei de trocar "${r.title}" — agora é contigo! 😄`,ts:now()});sfx('buy');checkAch();render();},
   deliver:b=>{put('redemptions',{id:b.dataset.id,delivered:true,deliveredBy:me});sfx('coin');render();},
-  dr:b=>{if(confirm('Remove this reward from the shop?')){del('rewards',b.dataset.id);render();}},
-  ar:()=>{const t=val('nr_t'),c=parseInt(val('nr_c'));if(!t||!c){toast('Name and price please');return;}put('rewards',{id:uid(),title:t,icon:val('nr_i')||'🎁',cost:Math.min(10000,Math.max(1,c)),by:me,ts:now()});clear('nr_t','nr_c','nr_i');render();},
-  savekey:()=>{Sync.key=val('key_in');localStorage.setItem('everyday.key',Sync.key);toast('Connecting…');Sync.init();},
-  export:()=>{const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='everyday-backup-'+ymd()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);},
+  dr:b=>{if(confirm('Tirar esta recompensa da loja?')){del('rewards',b.dataset.id);render();}},
+  ar:()=>{const t=val('nr_t'),c=parseInt(val('nr_c'));if(!t||!c){toast('Nome e preço, por favor');return;}put('rewards',{id:uid(),title:t,icon:val('nr_i')||'🎁',cost:Math.min(10000,Math.max(1,c)),by:me,ts:now()});clear('nr_t','nr_c','nr_i');render();},
+  savekey:()=>{Sync.key=val('key_in');localStorage.setItem('everyday.key',Sync.key);toast('A ligar…');Sync.init();},
+  export:()=>{const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='everyday-copia-'+ymd()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);},
   import:()=>document.getElementById('import_file').click(),
   snd:()=>{localStorage.setItem('everyday.snd',soundOn()?'0':'1');sfx('blip');render();},
-  reset:()=>{if(confirm('Erase all Every Day data on THIS device? (The server copy, if any, stays.)')){localStorage.removeItem(LS);location.reload();}}
+  reset:()=>{if(confirm('Apagar todos os dados do Every Day NESTE aparelho? (A cópia no servidor, se existir, fica.)')){localStorage.removeItem(LS);location.reload();}}
 };
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACTS[b.dataset.act];if(f){f(b,e);}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
   if(id==='msg_in'){e.preventDefault();ACTS.send();}else if(id==='nq_t'){ACTS.aq();}else if(id==='ne_t'){ACTS.ae();}else if(id==='pin_in'){const b=$('[data-act="pinok"]');if(b)b.click();}else if(id==='pin_new'){ACTS.pinsave();}else if(id==='cl_t'){ACTS.claim();}});
-document.getElementById('mem_file').addEventListener('change',async e=>{const files=[...e.target.files].slice(0,12);e.target.value='';if(!files.length)return;toast('Shrinking & saving '+files.length+' photo(s)…');
-  for(const f of files){try{const src=await compress(f);addMemory({type:'photo',src,caption:'',date:ymd(new Date(f.lastModified||now()))});}catch(err){toast('Could not read '+f.name);}}
+document.getElementById('mem_file').addEventListener('change',async e=>{const files=[...e.target.files].slice(0,12);e.target.value='';if(!files.length)return;toast('A reduzir e guardar '+files.length+' foto(s)…');
+  for(const f of files){try{const src=await compress(f);addMemory({type:'photo',src,caption:'',date:ymd(new Date(f.lastModified||now()))});}catch(err){toast('Não foi possível ler '+f.name);}}
   sfx('coin');floatText('+'+files.length*3+' 🍯');checkAch();render();});
-document.getElementById('import_file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{S=mergeState(S,normalize(JSON.parse(r.result)));save();Sync.dirty();toast('Backup merged ✔');render();}catch(err){toast('That file is not an Every Day backup');}};r.readAsText(f);});
+document.getElementById('import_file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{S=mergeState(S,normalize(JSON.parse(r.result)));save();Sync.dirty();toast('Cópia junta ✔');render();}catch(err){toast('Esse ficheiro não é uma cópia do Every Day');}};r.readAsText(f);});
 
 /* ---------- sync ---------- */
 const Sync={mode:'local',key:localStorage.getItem('everyday.key')||'',t:null,busy:false,poll:null,
   hdr(){return{'Content-Type':'application/json','x-hive-key':this.key};},
-  label(){return({local:'● LOCAL',remote:'● SYNCED',locked:'● KEY?',offline:'● OFFLINE'})[this.mode];},
+  label(){return({local:'● LOCAL',remote:'● SINCRONIZADO',locked:'● CHAVE?',offline:'● SEM REDE'})[this.mode];},
   async init(){try{const r=await fetch(API,{headers:this.hdr(),cache:'no-store'});
       if(r.status===401){this.mode='locked';render();return;}
       if(!r.ok||!(r.headers.get('content-type')||'').includes('json')){return;}
@@ -624,7 +625,7 @@ const Sync={mode:'local',key:localStorage.getItem('everyday.key')||'',t:null,bus
       if(!this.poll)this.poll=setInterval(()=>this.pull(),4000);render();}catch(e){}},
   apply(remote){if(!remote)return;const before=sig(S);const prevMsgs=live('messages').length;S=mergeState(S,normalize(remote));
     if(sig(S)!==before){save();const newMsgs=live('messages').length>prevMsgs;checkAch();
-      if(newMsgs&&me&&tab!=='chat'&&unread()){sfx('blip');toast('💬 New message from '+USERS[partner()].name);}render();}},
+      if(newMsgs&&me&&tab!=='chat'&&unread()){sfx('blip');toast('💬 Nova mensagem d'+(partner()==='luna'?'a ':'o ')+USERS[partner()].name);}render();}},
   async pull(){if(this.busy||document.hidden)return;try{const r=await fetch(API,{headers:this.hdr(),cache:'no-store'});
       if(r.status===401){this.mode='locked';return;}if(r.ok){const j=await r.json();if(this.mode!=='remote'){this.mode='remote';render();}this.apply(j.state);}}catch(e){if(this.mode!=='offline'){this.mode='offline';render();}}},
   dirty(){if(this.mode==='local'||this.mode==='locked')return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),350);},
