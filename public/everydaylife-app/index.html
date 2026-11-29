@@ -24,7 +24,7 @@ body{background:var(--bg);background-image:radial-gradient(#29366f 1px,transpare
 h2{font-size:12px;margin:18px 4px 10px;color:var(--honey);text-shadow:2px 2px 0 #000}
 h3{font-size:10px;margin:14px 4px 8px;color:var(--cyan);text-shadow:2px 2px 0 #000}
 small{color:var(--mute);font-size:17px}
-#app{max-width:560px;margin:0 auto;padding-bottom:96px}
+#app{max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 main{padding:0 10px}
 .px{background:var(--panel);border:3px solid #000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.14),4px 4px 0 #000}
 button{font-size:9px;line-height:1.3;color:var(--ink);background:var(--blue);border:3px solid #000;border-radius:0;box-shadow:inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.22);padding:8px 10px;cursor:pointer}
@@ -53,7 +53,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-he
 .sync{margin-left:auto;font-family:'Press Start 2P';font-size:7px}
 .sync.remote{color:var(--lime)}.sync.local{color:var(--mute)}.sync.locked,.sync.offline{color:var(--org)}
 /* nav */
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:3px;background:#000;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:3px;background:#000;padding:6px calc(4px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) calc(4px + env(safe-area-inset-left,0px));z-index:5}
 nav button{flex:1;max-width:70px;background:var(--panel);font-size:6px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
 nav button span{font-size:19px;font-family:system-ui,sans-serif;line-height:1}
 nav button.on{background:var(--gold);color:#1a1c2c}
@@ -90,7 +90,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .ev{display:flex;gap:10px;align-items:center;padding:8px;margin:6px 0;border-left:8px solid var(--c)}
 .ev time{font-family:'Press Start 2P';font-size:8px;color:var(--honey);min-width:42px}
 /* chat */
-#msgs{height:calc(100vh - 440px);min-height:220px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+#msgs{height:calc(100vh - 440px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:220px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .msg{display:flex;gap:6px;align-items:flex-end;max-width:85%}
 .msg.mine{align-self:flex-end;flex-direction:row-reverse}
 .bub{padding:8px 10px;border:3px solid #000;background:var(--panel2);box-shadow:3px 3px 0 #000;overflow-wrap:anywhere}
@@ -159,12 +159,12 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .blink{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
 .bob{animation:bob 1.2s steps(2) infinite}@keyframes bob{50%{transform:translateY(-4px)}}
 /* overlay */
-#modal .bg{position:fixed;inset:0;background:rgba(10,10,20,.82);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
-#modal .box{max-width:460px;width:100%;padding:18px;max-height:90vh;overflow:auto}
+#modal .bg{position:fixed;inset:0;background:rgba(10,10,20,.82);z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+#modal .box{max-width:460px;width:100%;padding:18px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
 .achpop{text-align:center}
 .achpop .ic{font-size:64px;font-family:system-ui;display:block;margin:10px 0;animation:bob .8s steps(2) infinite}
 .achpop .t{font-family:'Press Start 2P';font-size:10px;color:var(--lime);margin-bottom:10px}
-#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;display:grid;gap:6px;width:min(92vw,420px)}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:30;display:grid;gap:6px;width:min(92vw,420px)}
 #toast div{background:#000;color:var(--honey);border:3px solid var(--gold);padding:8px 12px;font-size:19px;box-shadow:4px 4px 0 #000}
 .float{position:fixed;left:50%;top:40%;transform:translateX(-50%);font-family:'Press Start 2P';font-size:18px;color:var(--honey);text-shadow:3px 3px 0 #000;z-index:40;pointer-events:none;animation:up 1.1s steps(8) forwards}
 @keyframes up{to{top:24%;opacity:0}}
@@ -252,7 +252,30 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .feed li div{flex:1;min-width:0;overflow-wrap:anywhere}
 .swatch{width:30px;height:30px;padding:0;border:3px solid #000}
 .swatch.on{outline:3px solid var(--gold);outline-offset:1px}
-.avopt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.hub button small{font-family:'VT323';font-size:15px}
+.avopt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+/* celebrations */
+.celebrate{position:fixed;inset:0;z-index:35;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.celebrate img{width:min(64vw,260px);filter:drop-shadow(5px 5px 0 #000);animation:celIn 2.2s cubic-bezier(.2,.9,.3,1.3) forwards}
+.celebrate b{font-family:'Press Start 2P';font-size:12px;line-height:1.5;text-align:center;color:var(--honey);text-shadow:3px 3px 0 #000;margin-top:12px;padding:0 20px;animation:celIn 2.2s cubic-bezier(.2,.9,.3,1.3) forwards}
+.celebrate:before{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(255,205,117,.28),rgba(26,28,44,0) 60%);animation:glow 2.2s ease-out forwards}
+@keyframes celIn{0%{transform:scale(.2) rotate(-10deg);opacity:0}14%{transform:scale(1.12) rotate(4deg);opacity:1}24%{transform:scale(.96) rotate(-2deg)}32%{transform:scale(1) rotate(0)}82%{transform:scale(1);opacity:1}100%{transform:scale(.92) translateY(-40px);opacity:0}}
+@keyframes glow{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.parti{position:fixed;left:var(--x);top:var(--y);z-index:36;pointer-events:none;font-family:system-ui;font-size:var(--s);line-height:1;animation:fly var(--d) cubic-bezier(.15,.8,.35,1) forwards}
+.parti.sq{width:var(--s);height:var(--s);background:var(--c);border:2px solid #000;font-size:0}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--r));opacity:0}}
+.anim main.enter{animation:enter .28s steps(4)}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.anim .quest.done .chk{animation:chk .35s steps(3)}
+@keyframes chk{50%{transform:scale(1.25)}}
+.pix{image-rendering:auto;filter:drop-shadow(3px 3px 0 #000)}
+.anim .floaty{animation:floaty 2.4s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-6px) rotate(-2deg)}}
+.anim .beat{animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+.achimg{width:96px;display:block;margin:0 auto 4px}
+.syncwarn{display:block;width:calc(100% - 20px);margin:0 10px 8px;background:var(--red);color:#fff;font-size:8px;line-height:1.5;text-align:left;padding:8px 10px}
+.anim .syncwarn{animation:blinkbg 2s steps(1) infinite}
+@keyframes blinkbg{50%{background:#7a2a3a}}.hub button small{font-family:'VT323';font-size:15px}
 </style>
 </head>
 <body>
@@ -269,7 +292,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.4.0-alpha';
+const VERSION='0.5.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -337,6 +360,7 @@ const live=col=>S[col].filter(x=>!x.del);
 
 let S=load();
 let me=localStorage.getItem('everyday.me');if(!USERS[me])me=null;
+let lastTab='';
 let shopList='l_super',pCat=null,pQ='',pManage=false,back=null;
 let tab='quests',questFilter='daily',calCursor=new Date(),calSel=ymd(),hiveSub='shop',vaultFilter='all',wallFilter='all';
 
@@ -447,7 +471,7 @@ function checkAch(){applyCfg();
   return changed;
 }
 function showAch(){if(CF.achPop==='0'){achQueue=[];return;}if($('#modal').innerHTML||!achQueue.length)return;const a=achQueue.shift();sfx('ach');
-  modal(`<div class="achpop"><div class="t blink">★ CONQUISTA DESBLOQUEADA ★</div><span class="ic">${a.i}</span><h2>${esc(a.n)}</h2><p>${esc(a.d)}</p><p class="pf" style="color:var(--honey);font-size:12px">+${Math.round(a.h*(a.id?ACH_X:1))} 🍯</p><button class="gold" data-act="close">FANTÁSTICO!</button></div>`);}
+  modal(`<div class="achpop"><div class="t blink">★ CONQUISTA DESBLOQUEADA ★</div><img class="achimg pix floaty" src="img/jump.png" alt=""><span class="ic">${a.i}</span><h2>${esc(a.n)}</h2><p>${esc(a.d)}</p><p class="pf" style="color:var(--honey);font-size:12px">+${Math.round(a.h*(a.id?ACH_X:1))} 🍯</p><button class="gold" data-act="close">FANTÁSTICO!</button></div>`);}
 
 /* ---------- pixel sprites ---------- */
 const PAL={W:'#73eff7',Y:'#ffcd75',K:'#333c57',E:'#1a1c2c',S:'#1a1c2c',P:'#ef7d57',B:'#41a6f6',G:'#f4b41b'};
@@ -461,13 +485,13 @@ function sprite(who,scale=3,cls=''){if(USERS[who])return av(who,scale*.75,'idle'
 
 
 /* ---------- avatars ---------- */
-const AVDEF={paulo:{skin:'#f2c29b',hair:'#3b2417',style:'short',shirt:'#3b5dc9',pants:'#29366f',extra:'none'},
-  luna:{skin:'#f2c29b',hair:'#5a2d1a',style:'long',shirt:'#ef7d57',pants:'#333c57',extra:'flower'}};
+const AVDEF={paulo:{skin:'#f2c29b',hair:'#29366f',style:'spiky',shirt:'#1fb5a6',pants:'#29366f',extra:'none'},
+  luna:{skin:'#f2c29b',hair:'#c8402b',style:'curly',shirt:'#ef7d57',pants:'#1fb5a6',extra:'flower'}};
 const AVOPT={skin:['#ffe0c4','#f2c29b','#d9a066','#a8693d','#6b3f22'],
-  hair:['#1a1414','#3b2417','#5a2d1a','#7a4a2a','#e8c26b','#b5452b','#b8b8c0','#ef7da8','#41a6f6'],
+  hair:['#1a1414','#29366f','#c8402b','#3b2417','#5a2d1a','#7a4a2a','#e8c26b','#b5452b','#b8b8c0','#ef7da8','#41a6f6'],
   style:[['short','Curto'],['long','Comprido'],['bun','Carrapito'],['curly','Encaracolado'],['spiky','Espetado'],['bald','Careca']],
-  shirt:['#3b5dc9','#41a6f6','#ef7d57','#b13e53','#38b764','#a7f070','#ffcd75','#5d275d','#f4f4f4','#333c57'],
-  pants:['#29366f','#333c57','#1a1c2c','#566c86','#7a4a2a','#5d275d'],
+  shirt:['#1fb5a6','#3b5dc9','#41a6f6','#ef7d57','#b13e53','#38b764','#a7f070','#ffcd75','#5d275d','#f4f4f4','#333c57'],
+  pants:['#29366f','#1fb5a6','#333c57','#1a1c2c','#566c86','#7a4a2a','#5d275d'],
   extra:[['none','Nada'],['glasses','Óculos'],['beard','Barba'],['cap','Boné'],['flower','Flor'],['headphones','Headphones']]};
 function avOf(u){const p=S.profiles.find(x=>x.id==='p_'+u&&!x.del);return Object.assign({},AVDEF[u]||AVDEF.paulo,p&&p.av||{});}
 function avPixels(a,fr){const W=18,H=22,g=Array.from({length:H},()=>Array(W).fill(null));
@@ -527,6 +551,24 @@ function stage(){const mk=(u,dur,x)=>{const ch=cheer&&cheer.u===u&&cheer.until>n
     return `<div class="walker ${ch?'cheer':''}" style="--dur:${dur}s;--dl:${dl}s;--x:${x};--sd:${u==='paulo'?-1:-7}s"><span class="say">${esc(ch?'🎉 Boa!':lastSay(u).slice(0,26))}</span>${av(u,2.4,ch?'happy':'walk')}</div>`;};
   return `<div class="stage"><span class="moon"></span><span class="hv">${sprite('hive',2)}</span>${mk('paulo',19,'18%')}${mk('luna',23,'62%')}<span class="ground"></span></div>`;}
 
+
+/* ---------- celebrations ---------- */
+const CEL_IMG={kiss:'img/kiss.png',jump:'img/jump.png',book:'img/book.png'};
+let lastTap=null;
+function burst(x,y,kind='confetti',n=16){if(!animOn())return;const em={hearts:['💖','💗','💕','❤️','😘'],sparkle:['✨','⭐','🌟','💫'],honey:['🍯','🐝','✨']}[kind];const cols=['#ffcd75','#ef7d57','#41a6f6','#38b764','#a7f070','#b13e53','#73eff7'];
+  for(let i=0;i<n;i++){const d=document.createElement('span');const a=Math.random()*Math.PI*2,r=60+Math.random()*130;
+    d.className='parti'+(em?'':' sq');if(em)d.textContent=em[i%em.length];
+    d.style.cssText=`--x:${x}px;--y:${y}px;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-40}px;--r:${(Math.random()*540-270)|0}deg;--d:${(0.8+Math.random()*0.7).toFixed(2)}s;--s:${em?14+Math.random()*14:6+Math.random()*6}px;--c:${cols[i%cols.length]}`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),1700);}}
+function celebrate(kind,text){if(!animOn())return;document.querySelectorAll('.celebrate').forEach(e=>e.remove());
+  const c=document.createElement('div');c.className='celebrate';c.innerHTML=`<img src="${CEL_IMG[kind]}" alt="">${text?`<b>${esc(text)}</b>`:''}`;document.body.appendChild(c);
+  const cx=innerWidth/2,cy=innerHeight/2;burst(cx,cy,kind==='kiss'?'hearts':kind==='book'?'sparkle':'confetti',kind==='kiss'?22:26);setTimeout(()=>burst(cx,cy-60,kind==='kiss'?'hearts':'honey',12),450);
+  if(kind==='kiss')try{[880,1175,988,1319].forEach((f,i)=>tone(f,.14,i*.12,.04));}catch(e){} else sfx('ach');
+  setTimeout(()=>c.remove(),2300);}
+function onceToday(k){const key='everyday.cel.'+k+'.'+ymd();if(localStorage.getItem(key))return false;localStorage.setItem(key,'1');return true;}
+const dailyDone=u=>{const qs=activeQ().filter(q=>q.cad==='daily'&&(q.who==='team'||q.who==='each'||q.who===u));return qs.length>0&&qs.every(q=>doneFor(q,u));};
+const isLove=t=>/❤|😘|💋|💕|💖|💗|💞|😍|🥰|beij/i.test(t||'');
+
 /* ---------- sound ---------- */
 let AC;const soundOn=()=>localStorage.getItem('everyday.snd')!=='0';
 function tone(f,d,t0=0,v=.05){if(!soundOn())return;AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;const t=AC.currentTime+t0;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);}
@@ -539,7 +581,7 @@ function toast(t){const d=document.createElement('div');d.textContent=t;$('#toas
 function floatText(t){if(CF.floatOn==='0')return;const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);}
 function modal(html){$('#modal').innerHTML=`<div class="bg" data-act="bgclose"><div class="box px">${html}</div></div>`;const i=$('#modal input:not(#pq)');if(i)setTimeout(()=>i.focus(),50);}
 function closeModal(){$('#modal').innerHTML='';back=null;if(achQueue.length)setTimeout(showAch,150);}
-function levelUp(lv){sfx('lvl');achQueue.unshift({i:'⬆️',n:'NÍVEL '+lv+'!',d:'Agora és '+titleOf(lv),h:0});showAch();}
+function levelUp(lv){sfx('lvl');setTimeout(()=>celebrate('jump','⬆️ NÍVEL '+lv+'!'),300);achQueue.unshift({i:'⬆️',n:'NÍVEL '+lv+'!',d:'Agora és '+titleOf(lv),h:0});showAch();}
 const opts=(obj,sel,label=(k,v)=>v.i+' '+v.n)=>Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${label(k,v)}</option>`).join('');
 const whoOpts=sel=>[['team','👥 Equipa (qualquer um)'],['each','👫 Cada um de nós'],['paulo','Paulo'],['luna','Luna']].map(([k,n])=>`<option value="${k}" ${k===sel?'selected':''}>${n}</option>`).join('');
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
@@ -552,7 +594,7 @@ function render(){
   const box=document.getElementById('msgs');const atBottom=!box||box.scrollHeight-box.scrollTop-box.clientHeight<60;
   applyCfg();avDefs();document.body.classList.toggle('anim',animOn());
   if(!me){$('#app').innerHTML=vLogin();return;}
-  $('#app').innerHTML=hud()+(localStorage.getItem('everyday.stage')!=='0'?stage():'')+`<main>${(VIEWS[tab]||vQuests)()}</main>`+nav();
+  $('#app').innerHTML=hud()+(localStorage.getItem('everyday.stage')!=='0'?stage():'')+`<main class="${tab!==lastTab?'enter':''}">${(VIEWS[tab]||vQuests)()}</main>`+nav();lastTab=tab;
   for(const id in keep){const el=document.getElementById(id);if(el)el.value=keep[id];}
   if(aid){const el=document.getElementById(aid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
   const m=document.getElementById('msgs');if(m&&atBottom)m.scrollTop=m.scrollHeight;
@@ -561,7 +603,7 @@ function render(){
 function hud(){const u=USERS[me],p=partner();const L=levelOf(xpOf(me));const f=focusCat();
   return `<header class="hud px"><div class="who">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
   <div class="stats"><span class="pf honey">🍯 ${honeyOf(me)} <button class="gear ${tab==='set'?'gold':'ghost'}" data-act="tab" data-v="set" aria-label="definições">⚙</button></span><span>🔥 ${streakOf(me)} dias seguidos</span></div></header>
-  <div class="hivebar"><span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${av(p,.9)} ${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x${FOCUS_X}</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>`;}
+  <div class="hivebar"><span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${av(p,.9)} ${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x${FOCUS_X}</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>${Sync.mode!=='remote'?`<button class="syncwarn" data-act="tab" data-v="set">⚠ NÃO SINCRONIZADO · ${esc(Sync.err||'A ligar ao servidor…')} Os dados ${partner()==='luna'?'da Luna':'do Paulo'} não chegam aqui. Toca para resolver.</button>`:''}`;}
 function nav(){const un=unread();return `<nav>${[['quests','⚔️','MISSÕES'],['cal','📅','AGENDA'],['buy','🛒','COMPRAS'],['chat','💬','CHAT'],['dash','📊','PAINEL'],['wall','🏆','MURAL'],['vault','📷','BAÚ'],['hive','🍯','COLMEIA']]
   .map(([k,i,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}"><span>${i}</span>${n}${k==='chat'&&un?`<i class="badge">${un}</i>`:''}</button>`).join('')}</nav>`;}
 
@@ -569,8 +611,8 @@ function nav(){const un=unread();return `<nav>${[['quests','⚔️','MISSÕES'],
 function vLogin(){const h=new Date().getHours();const g=h<12?'Bom dia':h<19?'Boa tarde':'Boa noite';
   return `<div class="login"><div class="logo">EVERY<br>DAY</div><small>o jogo da vida · para o Paulo & a Luna</small>
   <div class="players">${Object.values(USERS).map(u=>`<button class="player px" data-act="pick" data-v="${u.id}">${sprite(u.id,6,'bob')}<b>${u.name}</b><small>${u.email}</small></button>`).join('')}</div>
-  <p class="pf blink" style="font-size:10px;color:var(--honey)">${g}! QUEM VAI JOGAR?</p>
-  ${Sync.mode==='locked'?`<div class="form px"><b class="pf" style="font-size:9px">É PRECISA A CHAVE DA COLMEIA PARA SINCRONIZAR</b><input id="key_in" type="password" placeholder="chave da colmeia"><button class="gold" data-act="savekey">LIGAR</button></div>`:''}
+  <img class="pix floaty" src="img/kiss.png" alt="" style="width:120px;margin:-6px auto 8px;display:block"><p class="pf blink" style="font-size:10px;color:var(--honey)">${g}! QUEM VAI JOGAR?</p>
+  ${Sync.mode!=='remote'&&Sync.err?`<p class="note" style="color:var(--org)">⚠ ${esc(Sync.err)}</p>`:''}${Sync.mode==='locked'?`<div class="form px"><b class="pf" style="font-size:9px">É PRECISA A CHAVE DA COLMEIA PARA SINCRONIZAR</b><input id="key_in" type="password" placeholder="chave da colmeia"><button class="gold" data-act="savekey">LIGAR</button></div>`:''}
   <p class="note">v${VERSION} · Feito na Maia</p></div>`;}
 
 /* ---- quests ---- */
@@ -600,7 +642,9 @@ function toggleQuest(id){const q=live('quests').find(x=>x.id===id);if(!q)return;
   const cid=uid(),h=questHoney(q),before=levelOf(xpOf(me)).lv,tok=TOK_CAD[q.cad]||1;
   put('completions',{id:cid,questId:q.id,user:me,period:periodKey(q.cad),day:ymd(),ts:now()});
   put('ledger',{id:'c_'+cid,user:me,honey:h,xp:h,tokens:{[q.cat]:tok},reason:'✔ '+q.title+(focusCat()===q.cat?` (foco x${FOCUS_X})`:''),ts:now()});
-  sfx('coin');floatText('+'+h+' 🍯');doCheer(me);checkAch();const after=levelOf(xpOf(me)).lv;if(after>before)levelUp(after);render();}
+  sfx('coin');floatText('+'+h+' 🍯');doCheer(me);if(lastTap)burst(lastTap[0],lastTap[1],q.cat==='love'?'hearts':q.cat==='learn'?'sparkle':'confetti',14);lastTap=null;checkAch();const after=levelOf(xpOf(me)).lv;if(after>before)levelUp(after);render();
+  if(q.cad==='daily'&&dailyDone(me)){if(dailyDone(partner())&&onceToday('kiss'))setTimeout(()=>celebrate('kiss','💞 Dia perfeito a dois!'),500);else if(onceToday('daily_'+me))setTimeout(()=>celebrate('jump','☀️ Diárias completas!'),500);}
+  else if(q.cat==='learn'&&onceToday('book_'+me))setTimeout(()=>celebrate('book','📚 Mais sabedoria!'),400);}
 
 /* ---- calendar ---- */
 function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const first=new Date(y,mo,1);const start=(first.getDay()+6)%7;const days=new Date(y,mo+1,0).getDate();
@@ -625,10 +669,10 @@ const readKey=()=>'everyday.read.'+me;
 function unread(){if(!me)return 0;const t=+localStorage.getItem(readKey())||0;return live('messages').filter(m=>m.from!==me&&m.ts>t).length;}
 function markRead(){const ms=live('messages');const mx=ms.reduce((a,m)=>Math.max(a,m.ts),0);if(mx)localStorage.setItem(readKey(),mx);}
 function vChat(){const ms=live('messages').sort((a,b)=>a.ts-b.ts).slice(-200);
-  return `<div id="msgs" class="px">${ms.map(m=>`<div class="msg ${m.from} ${m.from===me?'mine':''}">${sprite(m.from,2)}<div class="bub">${esc(m.text)}<small>${USERS[m.from]?USERS[m.from].name:''} · ${fmtWhen(m.ts)}</small></div></div>`).join('')||`<div class="empty">${av(me,3,'happy')} ${av(partner(),3,'idle')}<br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
+  return `<div id="msgs" class="px">${ms.map(m=>`<div class="msg ${m.from} ${m.from===me?'mine':''}">${sprite(m.from,2)}<div class="bub">${esc(m.text)}<small>${USERS[m.from]?USERS[m.from].name:''} · ${fmtWhen(m.ts)}</small></div></div>`).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
   <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="gold" style="font-family:'Press Start 2P';font-size:8px" data-act="gift">🎁 OFERECER ${GIFT}🍯</button></div>
   <div class="row"><input id="msg_in" data-keep placeholder="Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">ENVIAR</button></div>`;}
-function sendMsg(text){text=(text||'').trim();if(!text)return;put('messages',{id:uid(),from:me,text,ts:now()});sfx('blip');checkAch();render();}
+function sendMsg(text){text=(text||'').trim();if(!text)return;put('messages',{id:uid(),from:me,text,ts:now()});sfx('blip');if(isLove(text))celebrate('kiss','💌 Beijinho enviado!');checkAch();render();}
 
 /* ---- wall ---- */
 function vWall(){
@@ -650,7 +694,7 @@ function vWall(){
    <div class="row"><select id="cl_k" data-keep>${opts(CATS,'mind')}</select><input id="cl_h" data-keep type="number" min="5" max="500" placeholder="🍯 50" class="fit" style="width:120px"></div>
    <button class="gold" data-act="claim">RECLAMAR</button>
    ${myPending.map(c=>`<small>⏳ À espera d${partner()==='luna'?'a':'o'} ${USERS[partner()].name}: ${esc(c.title)}</small>`).join('')}</div>
-  <h3>📚 BIBLIOTECA DE CONQUISTAS</h3>
+  <h3 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/book.png" alt="" style="width:40px"> BIBLIOTECA DE CONQUISTAS</h3>
   <div class="subtabs">${[['all','TODAS'],['got','DESBLOQUEADAS'],['lock','BLOQUEADAS']].map(([k,n])=>`<button class="${wallFilter===k?'on':''}" data-act="wf" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="badges">${lib.map(a=>`<div class="bdg px ${un[a.id]?'':'locked'}"><span class="ic">${a.i}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small><div class="by">${(un[a.id]||[]).map(u=>USERS[u]?av(u,1.1,'happy'):`<span class="tag hive">🏠</span>`).join('')||`<span class="tag hive">+${a.h}🍯</span>`}</div></div>`).join('')}</div>`;}
 
@@ -853,7 +897,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
   const fi=feedItems().filter(f=>feedWho==='all'||f.who===feedWho).slice(0,40);
   const hiveXP=xpOf('paulo')+xpOf('luna'),hl=levelOf(hiveXP/2),cells=24,fill=Math.round(hl.pct*cells);
   return `<h2>📊 PAINEL DO PAULO & DA LUNA</h2>
-  <div class="vs">${head('paulo')}<span class="heart">💞</span>${head('luna')}</div>
+  <div class="vs">${head('paulo')}<img class="pix beat" src="img/kiss.png" alt="💞" style="width:64px">${head('luna')}</div>
   <div class="subtabs">${[['1','HOJE'],['7','7 DIAS'],['30','30 DIAS'],['all','SEMPRE']].map(([k,n])=>`<button class="${dashRange===k?'on':''}" data-act="dr2" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="lead px">${ld} ${lead}</div>
   <div class="card px"><div class="legend"><span><i style="background:var(--sky)"></i>Paulo</span><span><i style="background:var(--org)"></i>Luna</span></div>
@@ -870,11 +914,12 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.5.0',d:'29 nov 2026',t:['iPhone: o topo já não fica por baixo do relógio e da bateria','Sincronização mais robusta: aviso visível quando não está ligada, volta a ligar sozinha, botão para testar','Animações: beijinho, salto de alegria e livro, confetti e corações','Avatares por defeito parecidos com o Paulo e a Luna']},
   {v:'0.4.0',d:'29 nov 2026',t:['Versão e novidades nas definições','Notificações push (mesmo com a app fechada) com gestor por tipo e horas de silêncio','Lista de aparelhos ligados','Gestor de missões: filtros, pausa e ideias prontas','Definições da gamificação: mel, fichas, foco, árvore, níveis, conquistas']},
   {v:'0.3.0',d:'29 nov 2026',t:['Painel com o score e a atividade dos dois','Avatares animados e personalizáveis','Palco com o Paulo e a Luna a passear']},
   {v:'0.2.0',d:'29 nov 2026',t:['Separador Compras com catálogo do supermercado','Definições & Gestão','Editar missões, eventos, recompensas e memórias']},
   {v:'0.1.0',d:'28 nov 2026',t:['App toda em português','Primeira versão alfa']}];
-function changelog(){modal(`<div class="phead"><h2>📜 NOVIDADES</h2><button class="ghost" data-act="close">✕</button></div>${CHANGELOG.map(c=>`<h3>v${c.v} · ${c.d}${VERSION.startsWith(c.v)?' · <span style="color:var(--lime)">ATUAL</span>':''}</h3>${c.t.map(t=>`<div class="note">• ${esc(t)}</div>`).join('')}`).join('')}`);}
+function changelog(){modal(`<div class="phead"><h2>📜 NOVIDADES</h2><button class="ghost" data-act="close">✕</button></div><img class="pix floaty" src="img/book.png" alt="" style="width:110px;display:block;margin:0 auto 6px">${CHANGELOG.map(c=>`<h3>v${c.v} · ${c.d}${VERSION.startsWith(c.v)?' · <span style="color:var(--lime)">ATUAL</span>':''}</h3>${c.t.map(t=>`<div class="note">• ${esc(t)}</div>`).join('')}`).join('')}`);}
 async function checkUpdate(silent){try{const t=await (await fetch(BASE+'index.html?v='+now(),{cache:'no-store'})).text();const m=t.match(/const VERSION='([^']+)'/);
   if(m&&m[1]!==VERSION){if(silent)toast('✨ Nova versão v'+m[1]+' — vai a ⚙ para atualizar');else modal(`<h2>✨ NOVA VERSÃO</h2><p>Tens a v${VERSION}. Já existe a <b style="color:var(--lime)">v${esc(m[1])}</b>.</p><div class="row"><button class="ghost" data-act="close">DEPOIS</button><button class="gold" data-act="reload">ATUALIZAR AGORA</button></div>`);}
   else if(!silent)toast('✔ Já tens a versão mais recente (v'+VERSION+')');}catch(e){if(!silent)toast('Sem ligação para verificar');}}
@@ -951,7 +996,7 @@ function questManager(){const all=live('quests');const xs=all.filter(q=>(qmCad==
    <button class="ghost bigadd" data-act="qhoney">🍯 APLICAR O MEL BASE A ${xs.length} MISSÕES</button>`);
   back=questManager;}
 function questIdeas(){const have=new Set(live('quests').map(q=>q.title.toLowerCase()));
-  modal(`<div class="phead"><button class="ghost" data-act="qmback">◀</button><h2>📚 IDEIAS DE MISSÕES</h2><button class="ghost" data-act="close">✕</button></div><small class="note">Toca para adicionar. ✔ = já existe.</small>
+  modal(`<div class="phead"><button class="ghost" data-act="qmback">◀</button><h2>📚 IDEIAS DE MISSÕES</h2><button class="ghost" data-act="close">✕</button></div><img class="pix floaty" src="img/book.png" alt="" style="width:90px;display:block;margin:0 auto"><small class="note">Toca para adicionar. ✔ = já existe.</small>
    ${Object.entries(QIDEAS).map(([pk,qs])=>`<div class="shead">${pk.toUpperCase()}</div><div class="tiles">${qs.map(([t,cad,who,cat],i)=>{const h=have.has(t.toLowerCase());return `<button class="tile ${h?'on':''}" data-act="qadd" data-p="${esc(pk)}" data-i="${i}" ${h?'disabled':''}><span class="ic">${CATS[cat].i}</span>${esc(t)}<small>${CADS[cad].i} ${whoLabel(who)}</small></button>`;}).join('')}</div>`).join('')}`);
   back=questIdeas;}
 
@@ -974,7 +1019,7 @@ function vLog(){const ls=live('ledger').sort((a,b)=>b.ts-a.ts).slice(0,80);
     return `<li>${USERS[l.user]?av(l.user,1.1):sprite('hive',1.2)}<span style="flex:1">${esc(l.reason)}<br><small>${l.user==='hive'?'Colmeia':USERS[l.user]?USERS[l.user].name:''} · ${fmtWhen(l.ts)}</small></span><span class="${l.honey<0?'neg':'pos'}" style="text-align:right;white-space:nowrap">${l.honey?(l.honey>0?'+':'')+l.honey+'🍯':''}<br><small>${tk}</small></span></li>`;}).join('')||'<div class="empty">Ainda nada — vai terminar uma missão!</div>'}</ul>`;}
 function vSet(){const prof=live('profiles').find(p=>p.id==='p_'+me);const ps=pushState();
   const hub=[['quests','⚔️','MISSÕES',live('quests').length],['notif','🔔','NOTIFICAÇÕES',({on:'ativas',off:'desligadas',blocked:'bloqueadas',unsupported:'não suportadas'})[ps]],['gami','🎮','GAMIFICAÇÃO','regras do jogo'],['devices','📱','APARELHOS',live('devices').length],['events','📅','EVENTOS',live('events').length],['rewards','🛍','RECOMPENSAS',live('rewards').length],['lists','🛒','LISTAS',live('lists').length],['catalog','🥬','SUPERMERCADO',live('shopProds').length+' produtos'],['memories','📷','MEMÓRIAS',live('memories').length]];
-  return `<h2>⚙ DEFINIÇÕES & GESTÃO</h2>
+  return `<h2>⚙ DEFINIÇÕES & GESTÃO</h2>${Sync.mode!=='remote'?`<div class="card px" style="border-color:var(--red)"><b class="pf" style="font-size:9px;color:var(--org)">⚠ LIGAR À COLMEIA</b><p style="margin:6px 0">${esc(Sync.err||'A ligar…')}</p><div class="row"><input id="key_top" type="password" placeholder="chave da colmeia" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="gold fit" data-act="savekey2">LIGAR</button></div></div>`:''}
   <div class="card px"><div class="row"><div><b class="pf" style="font-size:9px">📦 VERSÃO</b><div class="pf" style="color:var(--lime);font-size:13px;margin:8px 0 4px">v${VERSION}</div><small>${CHANGELOG[0].d} · ${esc(CHANGELOG[0].t[0])}…</small></div></div>
    <div class="row" style="margin-top:8px"><button class="gold" data-act="upd">🔄 PROCURAR ATUALIZAÇÃO</button><button class="ghost" data-act="manage" data-k="version">📜 NOVIDADES</button></div></div>
   <div class="card px"><b class="pf" style="font-size:9px">GESTORES</b><small style="display:block;margin-top:6px">Edita, cria e apaga tudo o que está na app.</small>
@@ -986,9 +1031,11 @@ function vSet(){const prof=live('profiles').find(p=>p.id==='p_'+me);const ps=pus
    <div class="row">${ps==='off'?'<button class="gold" data-act="pushon">🔔 ATIVAR</button>':ps==='on'?'<button class="gold" data-act="pushtest">📨 TESTAR</button>':''}<button class="ghost" data-act="manage" data-k="notif">⚙ GERIR</button></div></div>
   ${devicesCard()}
   <div class="card px"><b class="pf" style="font-size:9px">JOGADOR</b><p>${USERS[me].name} · ${USERS[me].email}</p><div class="row"><button class="ghost" data-act="logout">TROCAR JOGADOR</button><button class="ghost" data-act="pin">${prof&&prof.pin?'MUDAR PIN':'DEFINIR PIN'}</button></div><small>O PIN é um cadeado de privacidade entre vocês os dois, não é segurança de banco.</small></div>
-  <div class="card px"><b class="pf" style="font-size:9px">SINCRONIZAÇÃO</b><p>Estado: <span class="sync ${Sync.mode}" style="font-size:8px">${Sync.label()}</span></p>
+  <div class="card px"><b class="pf" style="font-size:9px">SINCRONIZAÇÃO</b><p>Estado: <span class="sync ${Sync.mode}" style="font-size:8px">${Sync.label()}</span>${Sync.last?` · última há ${fmtAgo(Sync.last).replace('há ','')}`:''}</p>${Sync.err?`<p style="color:var(--org);margin:4px 0">⚠ ${esc(Sync.err)}</p>`:''}
    <small>${Sync.mode==='remote'?'Ligado ao servidor Made in Maia — o Paulo e a Luna partilham uma colmeia em tempo real.':Sync.mode==='locked'?'O servidor precisa da chave da colmeia.':'Servidor de sincronização não encontrado — os dados ficam só neste aparelho. Usa Exportar/Importar para os passar, ou instala a API (ver README).'}</small>
-   <div class="row" style="margin-top:8px"><input id="key_in" type="password" placeholder="chave da colmeia" value="${esc(Sync.key)}"><button class="gold fit" data-act="savekey">GUARDAR</button></div></div>
+   <div class="row" style="margin-top:8px"><input id="key_in" type="password" placeholder="chave da colmeia" value="${esc(Sync.key)}" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="gold fit" data-act="savekey">GUARDAR</button></div>
+   <div class="row" style="margin-top:8px"><button class="ghost" data-act="synctest">🔄 TESTAR LIGAÇÃO</button></div>
+   <small>No iPhone, a app instalada no ecrã principal tem memória própria: é preciso pôr a chave outra vez dentro da app. Os aparelhos que sincronizam aparecem em 📱 Aparelhos ligados.</small></div>
   <div class="card px"><b class="pf" style="font-size:9px">CÓPIA DE SEGURANÇA</b><div class="row" style="margin-top:8px"><button class="green" data-act="export">EXPORTAR</button><button class="blue" data-act="import">IMPORTAR</button></div><small>Importar junta os dados — nunca apaga o que já cá está.</small></div>
   <div class="card px"><b class="pf" style="font-size:9px">SOM</b><div class="row" style="margin-top:8px"><button class="${soundOn()?'gold':'ghost'}" data-act="snd">${soundOn()?'🔊 SOM LIGADO':'🔇 SOM DESLIGADO'}</button></div></div>
   <div class="card px"><b class="pf" style="font-size:9px">INSTALAR</b><small>iPhone: Safari › Partilhar › Adicionar ao ecrã principal. Android: menu do Chrome › Instalar app.</small></div>
@@ -1050,7 +1097,7 @@ const ACTS={
   stog:b=>{const i=live('listItems').find(x=>x.id===b.dataset.id);if(!i)return;put('listItems',{id:i.id,done:!i.done,doneBy:me,doneTs:now()});sfx(i.done?'undo':'coin');render();},
   sclear:()=>{const L=curList();const d=listItems(L.id).filter(i=>i.done);if(!d.length)return;const h=Math.min(d.length,SHOP_CAP);
     d.forEach(i=>del('listItems',i.id));put('ledger',{id:'buy_'+uid(),user:me,honey:h,xp:h,buy:d.length,tokens:{home:1},reason:`🛒 Compras feitas: ${L.name} (${d.length})`,ts:now()});
-    sfx('buy');floatText('+'+h+' 🍯');checkAch();render();},
+    sfx('buy');floatText('+'+h+' 🍯');celebrate('jump','🛒 Compras feitas!');checkAch();render();},
   tab:b=>{tab=b.dataset.v;window.scrollTo(0,0);render();},
   pick:b=>pick(b.dataset.v),
   pinok:b=>{const u=b.dataset.v;const prof=live('profiles').find(p=>p.id==='p_'+u);if(prof&&prof.pin===hashPin(u,val('pin_in')))login(u);else{toast('PIN errado 🐝');sfx('undo');}},
@@ -1060,7 +1107,7 @@ const ACTS={
   close:()=>closeModal(),
   bgclose:(b,e)=>{if(e.target===b)closeModal();},
   qf:b=>{questFilter=b.dataset.v;const s=document.getElementById('nq_c');if(s)s.value=questFilter;render();},
-  tq:b=>toggleQuest(b.dataset.id),
+  tq:b=>{const r=b.getBoundingClientRect();lastTap=[r.left+r.width/2,r.top+r.height/2];toggleQuest(b.dataset.id);},
   dq:b=>{const q=live('quests').find(x=>x.id===b.dataset.id);if(q&&confirm(`Apagar a missão "${q.title}"?`)){del('quests',q.id);render();}},
   aq:()=>{const t=val('nq_t');if(!t){toast('Dá um nome à missão');return;}const cad=val('nq_c')||questFilter;const h=parseInt(val('nq_h'))||CADS[cad].h;
     put('quests',{id:uid(),title:t,cad,who:val('nq_w')||'team',cat:val('nq_k')||'home',honey:Math.min(1000,Math.max(1,h)),by:me,ts:now()});clear('nq_t','nq_h');questFilter=cad;sfx('blip');render();},
@@ -1073,7 +1120,7 @@ const ACTS={
   qe:b=>sendMsg(b.dataset.v),
   gift:()=>{if(honeyOf(me)<GIFT){toast(`Precisas de ${GIFT}🍯 para oferecer`);return;}const id=uid(),p=partner();
     put('ledger',{id:'g1_'+id,user:me,honey:-GIFT,xp:0,gift:true,reason:'🎁 Oferta para '+USERS[p].name,ts:now()});put('ledger',{id:'g2_'+id,user:p,honey:GIFT,xp:0,gift:true,reason:'🎁 Oferta de '+USERS[me].name,ts:now()});
-    put('messages',{id:uid(),from:me,text:`🎁 enviei-te ${GIFT} de mel!`,ts:now()});sfx('buy');checkAch();render();},
+    put('messages',{id:uid(),from:me,text:`🎁 enviei-te ${GIFT} de mel!`,ts:now()});sfx('buy');celebrate('kiss',`🎁 +${GIFT}🍯 para ${USERS[p].name}`);checkAch();render();},
   wf:b=>{wallFilter=b.dataset.v;render();},
   claim:()=>{const t=val('cl_t');if(!t){toast('O que conseguiste?');return;}const h=Math.min(500,Math.max(5,parseInt(val('cl_h'))||50));
     put('claims',{id:uid(),by:me,title:t,cat:val('cl_k')||'mind',honey:h,verified:false,ts:now()});clear('cl_t','cl_h');toast(`Enviado para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name} verificar ⚖️`);render();},
@@ -1094,6 +1141,8 @@ const ACTS={
   deliver:b=>{put('redemptions',{id:b.dataset.id,delivered:true,deliveredBy:me});sfx('coin');render();},
   dr:b=>{if(confirm('Tirar esta recompensa da loja?')){del('rewards',b.dataset.id);render();}},
   ar:()=>{const t=val('nr_t'),c=parseInt(val('nr_c'));if(!t||!c){toast('Nome e preço, por favor');return;}put('rewards',{id:uid(),title:t,icon:val('nr_i')||'🎁',cost:Math.min(10000,Math.max(1,c)),by:me,ts:now()});clear('nr_t','nr_c','nr_i');render();},
+  savekey2:()=>{Sync.key=val('key_top');localStorage.setItem('everyday.key',Sync.key);toast('A ligar…');Sync.init();},
+  synctest:async()=>{toast('A testar…');await Sync.init();toast(Sync.mode==='remote'?'✔ Ligado e sincronizado':'⚠ '+(Sync.err||'Não ligado'));render();},
   savekey:()=>{Sync.key=val('key_in');localStorage.setItem('everyday.key',Sync.key);toast('A ligar…');Sync.init();},
   export:()=>{const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='everyday-copia-'+ymd()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);},
   import:()=>document.getElementById('import_file').click(),
@@ -1114,26 +1163,32 @@ document.getElementById('mem_file').addEventListener('change',async e=>{const fi
 document.getElementById('import_file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{S=mergeState(S,normalize(JSON.parse(r.result)));save();Sync.dirty();toast('Cópia junta ✔');render();}catch(err){toast('Esse ficheiro não é uma cópia do Every Day');}};r.readAsText(f);});
 
 /* ---------- sync ---------- */
-const Sync={mode:'local',key:localStorage.getItem('everyday.key')||'',t:null,busy:false,poll:null,
+const Sync={mode:'local',key:localStorage.getItem('everyday.key')||'',t:null,busy:false,poll:null,last:0,err:'',
   hdr(){return{'Content-Type':'application/json','x-hive-key':this.key};},
   label(){return({local:'● LOCAL',remote:'● SINCRONIZADO',locked:'● CHAVE?',offline:'● SEM REDE'})[this.mode];},
-  async init(){try{const r=await fetch(API,{headers:this.hdr(),cache:'no-store'});
-      if(r.status===401){this.mode='locked';render();return;}
-      if(!r.ok||!(r.headers.get('content-type')||'').includes('json')){return;}
-      const j=await r.json();if(!j||!('state' in j))return;this.mode='remote';this.apply(j.state);await this.push();
-      if(!this.poll)this.poll=setInterval(()=>this.pull(),4000);render();}catch(e){}},
+  async init(){const was=this.mode;try{const r=await fetch(API,{headers:this.hdr(),cache:'no-store'});
+      if(r.status===401){this.mode='locked';this.err=this.key?'A chave da colmeia está errada.':'Falta a chave da colmeia neste aparelho.';if(was!=='locked')render();return;}
+      if(r.status===503){this.mode='local';this.err='O servidor ainda não tem chave configurada (EVERYDAY_KEY no Render).';if(was!=='local')render();return;}
+      if(r.status===429){this.err='Demasiados pedidos — a tentar daqui a pouco.';return;}
+      if(!r.ok||!(r.headers.get('content-type')||'').includes('json')){this.mode='local';this.err='Servidor de sincronização não encontrado ('+r.status+').';return;}
+      const j=await r.json();if(!j||!('state' in j))return;this.mode='remote';this.err='';this.last=now();this.apply(j.state);await this.push();
+      if(!this.poll)this.poll=setInterval(()=>this.pull(),4000);if(was!=='remote')toast('● Sincronizado com a colmeia');touchDevice();render();}
+    catch(e){this.mode='offline';this.err='Sem ligação à internet.';if(was!=='offline')render();}},
   apply(remote){if(!remote)return;const before=sig(S);const prevMsgs=live('messages').length;const pc=me?new Set(live('completions').filter(c=>c.user===partner()).map(c=>c.id)):new Set();S=mergeState(S,normalize(remote));
     if(sig(S)!==before){save();const newMsgs=live('messages').length>prevMsgs;checkAch();
+      if(newMsgs&&me){const lm=live('messages').filter(m=>m.from===partner()).sort((a,b)=>b.ts-a.ts)[0];if(lm&&isLove(lm.text)&&now()-lm.ts<60000&&!localStorage.getItem('everyday.lm.'+lm.id)){localStorage.setItem('everyday.lm.'+lm.id,'1');celebrate('kiss',`${USERS[partner()].name} mandou-te um beijinho!`);}}
       if(newMsgs&&me&&tab!=='chat'&&unread()&&np().msg!=='0'){sfx('blip');toast('💬 Nova mensagem d'+(partner()==='luna'?'a ':'o ')+USERS[partner()].name);}
       if(me){const nc=live('completions').filter(c=>c.user===partner()&&!pc.has(c.id)&&(c.ts||0)>now()-180000);if(nc.length&&pc.size+nc.length>0&&before!==''){const q=S.quests.find(x=>x.id===nc[nc.length-1].questId);doCheer(partner());if(q&&np().quests!=='0')toast(`🎉 ${USERS[partner()].name}: ✔ ${q.title}`);}}
       render();}},
   async pull(){if(this.busy||document.hidden)return;try{const r=await fetch(API,{headers:this.hdr(),cache:'no-store'});
-      if(r.status===401){this.mode='locked';return;}if(r.ok){const j=await r.json();if(this.mode!=='remote'){this.mode='remote';render();}this.apply(j.state);}}catch(e){if(this.mode!=='offline'){this.mode='offline';render();}}},
+      if(r.status===401){this.mode='locked';this.err='A chave da colmeia mudou ou está errada.';render();return;}if(r.ok){const j=await r.json();this.last=now();this.err='';if(this.mode!=='remote'){this.mode='remote';render();}this.apply(j.state);}}catch(e){if(this.mode!=='offline'){this.mode='offline';render();}}},
   dirty(){if(this.mode==='local'||this.mode==='locked')return;clearTimeout(this.t);this.t=setTimeout(()=>this.push(),350);},
   async push(){this.busy=true;try{const r=await fetch(API,{method:'PUT',headers:this.hdr(),body:JSON.stringify({state:S})});
-      if(r.ok){const j=await r.json();this.mode='remote';this.busy=false;this.apply(j.state);}else if(r.status===401){this.mode='locked';}}catch(e){this.mode='offline';}this.busy=false;}
+      if(r.ok){const j=await r.json();this.mode='remote';this.last=now();this.busy=false;this.apply(j.state);}else if(r.status===401){this.mode='locked';}}catch(e){this.mode='offline';}this.busy=false;}
 };
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Sync.mode!=='local')Sync.pull();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Sync.mode==='remote')Sync.pull();else Sync.init();});
+setInterval(()=>{if(Sync.mode!=='remote'&&!document.hidden)Sync.init();},20000);
+window.addEventListener('online',()=>Sync.init());
 
 /* ---------- boot ---------- */
 applyCfg();
