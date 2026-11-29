@@ -292,7 +292,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.5.1-alpha';
+const VERSION='0.5.2-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -471,7 +471,7 @@ function checkAch(){applyCfg();
   return changed;
 }
 function showAch(){if(CF.achPop==='0'){achQueue=[];return;}if($('#modal').innerHTML||!achQueue.length)return;const a=achQueue.shift();sfx('ach');
-  modal(`<div class="achpop"><div class="t blink">★ CONQUISTA DESBLOQUEADA ★</div><img class="achimg pix floaty" src="img/jump.png" alt=""><span class="ic">${a.i}</span><h2>${esc(a.n)}</h2><p>${esc(a.d)}</p><p class="pf" style="color:var(--honey);font-size:12px">+${Math.round(a.h*(a.id?ACH_X:1))} 🍯</p><button class="gold" data-act="close">FANTÁSTICO!</button></div>`);}
+  modal(`<div class="achpop"><div class="t blink">★ CONQUISTA DESBLOQUEADA ★</div><img class="achimg pix floaty" src="img/scroll.png" alt=""><span class="ic">${a.i}</span><h2>${esc(a.n)}</h2><p>${esc(a.d)}</p><p class="pf" style="color:var(--honey);font-size:12px">+${Math.round(a.h*(a.id?ACH_X:1))} 🍯</p><button class="gold" data-act="close">FANTÁSTICO!</button></div>`);}
 
 /* ---------- pixel sprites ---------- */
 const PAL={W:'#73eff7',Y:'#ffcd75',K:'#333c57',E:'#1a1c2c',S:'#1a1c2c',P:'#ef7d57',B:'#41a6f6',G:'#f4b41b'};
@@ -553,10 +553,14 @@ function stage(){const mk=(u,dur,x)=>{const ch=cheer&&cheer.u===u&&cheer.until>n
 
 
 /* ---------- celebrations ---------- */
-const CEL_IMG={kiss:'img/kiss.png',jump:'img/jump.png',book:'img/book.png',water:'img/water.png',bed:'img/bed.png',calendar:'img/calendar.png',craft:'img/craft.png',sponge:'img/sponge.png'};
-const ART_RULES=[['water',/água|agua|beber|hidrat/],['bed',/cama|lençó|lenço|dormir|sono|sesta|acordar/],['sponge',/loiça|louça|cozinha|limp|lavar|aspirar|lixo|casa de banho|esfreg|arrum|roupa|pó\b/],
-  ['calendar',/planear|agenda|calend|semana|contas|despesas|subscri|organiz|reuni/],['book',/\bler\b|livro|aprend|estud|aula|curso|document|páginas|língua/],['jump',/exerc|correr|ginás|passos|treino|desporto|maratona|dançar/],['craft',/diy|criar|com as nossas mãos|mãos|artesan|pintar|desenh|costur|constru|projeto|receita/]];
-function questArt(q){const t=(q.title||'').toLowerCase();for(const [k,re] of ART_RULES)if(re.test(t))return k;return q.cat==='create'?'craft':q.cat==='learn'?'book':q.cat==='love'?'kiss':q.cat==='health'?'jump':null;}
+const CEL_IMG={kiss:'img/kiss.png',jump:'img/jump.png',book:'img/book.png',water:'img/water.png',bed:'img/bed.png',calendar:'img/calendar.png',craft:'img/craft.png',sponge:'img/sponge.png',date:'img/date.png',scroll:'img/scroll.png',laundry:'img/laundry.png',billpower:'img/billpower.png',billwater:'img/billwater.png',travel:'img/travel.png',wallet:'img/wallet.png'};
+const ART_RULES=[['billwater',/conta.{0,4}(da )?água|fatura da água|factura da água/],['billpower',/\bluz\b|eletric|electric|\bgás\b|internet|renda|pagar|fatura|factura/],
+  ['wallet',/poup|dinheiro|despesas|orçament|investi|mealheiro|subscri/],['laundry',/roupa|máquina|estender|passar a ferro|lavandaria/],
+  ['water',/água|agua|beber|hidrat/],['bed',/cama|lençó|lenço|dormir|sono|sesta|acordar/],['sponge',/loiça|louça|cozinha|limp|lavar|aspirar|lixo|casa de banho|esfreg|arrum|pó\b/],
+  ['date',/jantar|encontro|saída a dois|restaurante|vinho|\bdate\b|romant|a dois|sem telemóveis|cinema/],['travel',/viaj|país|viagem|férias|\bvoo\b|passeio|sítio novo|fim de semana fora|explor|caminhada|praia/],
+  ['calendar',/planear|agenda|calend|semana|organiz|reuni/],['book',/\bler\b|livro|aprend|estud|aula|curso|document|páginas|língua/],
+  ['jump',/exerc|correr|ginás|passos|treino|desporto|maratona|dançar/],['craft',/diy|criar|com as nossas mãos|mãos|artesan|pintar|desenh|costur|constru|projeto|receita/]];
+function questArt(q){const t=(q.title||'').toLowerCase();for(const [k,re] of ART_RULES)if(re.test(t))return k;return q.cat==='create'?'craft':q.cat==='learn'?'book':q.cat==='love'?'kiss':q.cat==='health'?'jump':q.cat==='money'?'wallet':q.cat==='adventure'?'travel':null;}
 const artImg=(k,w=36,cls='')=>k?`<img class="pix ${cls}" src="${CEL_IMG[k]}" alt="" style="width:${w}px;flex:0 0 ${w}px">`:'';
 let lastTap=null;
 function burst(x,y,kind='confetti',n=16){if(!animOn())return;const em={hearts:['💖','💗','💕','❤️','😘'],sparkle:['✨','⭐','🌟','💫'],honey:['🍯','🐝','✨']}[kind];const cols=['#ffcd75','#ef7d57','#41a6f6','#38b764','#a7f070','#b13e53','#73eff7'];
@@ -686,7 +690,7 @@ function vWall(){
   const seasons=live('achs').filter(a=>a.ach==='season');
   const claims=live('claims').sort((a,b)=>b.ts-a.ts);const pendingForMe=claims.filter(c=>!c.verified&&c.by!==me),myPending=claims.filter(c=>!c.verified&&c.by===me),verified=claims.filter(c=>c.verified);
   let lib=ACH.filter(a=>wallFilter==='all'||(wallFilter==='got'?un[a.id]:!un[a.id]));
-  return `<h2>🏆 MURAL DE CONQUISTAS</h2>
+  return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/scroll.png" alt="" style="width:48px"> MURAL DE CONQUISTAS</h2>
   <div class="card px"><div class="row"><span>Biblioteca desbloqueada</span><b class="pf fit" style="font-size:10px;color:var(--honey)">${got}/${ACH.length}</b></div><div class="progress"><i style="width:${got/ACH.length*100}%"></i></div></div>
   ${pendingForMe.length?`<h3>⚖️ PRECISA DA TUA VERIFICAÇÃO</h3>${pendingForMe.map(c=>`<div class="trophy px">${av(c.by,1.6)}<div style="flex:1"><b>${(CATS[c.cat]||CATS.mind).i} ${esc(c.title)}</b><br><small>${USERS[c.by].name} reclama isto · +${c.honey}🍯</small></div><button class="green fit" data-act="verify" data-id="${c.id}">VERIFICAR</button></div>`).join('')}`:''}
   ${lifeDone.length||verified.length||seasons.length?`<h3>🌠 MARCOS DE VIDA</h3>`:''}
@@ -918,6 +922,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.5.2',d:'29 nov 2026',t:['Mais ilustrações: jantar a dois, pergaminho das conquistas, roupa, contas da luz e da água, viagens e carteira']},
   {v:'0.5.1',d:'29 nov 2026',t:['Novas ilustrações: água, cama, esponja, agenda e trabalhos manuais nas missões e celebrações']},
   {v:'0.5.0',d:'29 nov 2026',t:['iPhone: o topo já não fica por baixo do relógio e da bateria','Sincronização mais robusta: aviso visível quando não está ligada, volta a ligar sozinha, botão para testar','Animações: beijinho, salto de alegria e livro, confetti e corações','Avatares por defeito parecidos com o Paulo e a Luna']},
   {v:'0.4.0',d:'29 nov 2026',t:['Versão e novidades nas definições','Notificações push (mesmo com a app fechada) com gestor por tipo e horas de silêncio','Lista de aparelhos ligados','Gestor de missões: filtros, pausa e ideias prontas','Definições da gamificação: mel, fichas, foco, árvore, níveis, conquistas']},
@@ -983,10 +988,10 @@ function notifManager(){const st=pushState(),o=np();
 
 /* ---- quest manager ---- */
 let qmCad='all',qmWho='all';
-const QIDEAS={'🏠 Casa':[['Lavar a loiça','daily','team','home'],['Tirar o lixo','daily','team','home'],['Aspirar a casa','weekly','team','home'],['Mudar os lençóis','weekly','team','home'],['Regar as plantas','weekly','team','home'],['Limpar a casa de banho','weekly','team','home']],
+const QIDEAS={'🏠 Casa':[['Lavar a loiça','daily','team','home'],['Tirar o lixo','daily','team','home'],['Aspirar a casa','weekly','team','home'],['Mudar os lençóis','weekly','team','home'],['Regar as plantas','weekly','team','home'],['Limpar a casa de banho','weekly','team','home'],['Pôr a roupa a lavar','weekly','team','home'],['Estender e dobrar a roupa','weekly','team','home']],
   '💞 Casal':[['Elogiar o outro','daily','each','love'],['Jantar sem telemóveis','weekly','team','love'],['Passeio a dois','weekly','team','love'],['Escrever um bilhete de amor','monthly','each','love'],['Fim de semana fora','yearly','team','love']],
   '💪 Saúde':[['10 000 passos','daily','each','health'],['Dormir 8 horas','daily','each','health'],['Comer fruta','daily','each','health'],['Ginásio 3x','weekly','each','health'],['Check-up médico','yearly','each','health']],
-  '💰 Dinheiro':[['Registar despesas','weekly','team','money'],['Pagar as contas','monthly','team','money'],['Poupar 10%','monthly','team','money'],['Rever subscrições','yearly','team','money']],
+  '💰 Dinheiro':[['Registar despesas','weekly','team','money'],['Pagar a conta da luz','monthly','team','money'],['Pagar a conta da água','monthly','team','money'],['Poupar 10%','monthly','team','money'],['Rever subscrições','yearly','team','money']],
   '🧘 Mente':[['Meditar 10 min','daily','each','mind'],['Diário de gratidão','daily','each','mind'],['Dia sem redes sociais','weekly','each','mind']],
   '📚 Aprender':[['Aula de línguas','weekly','each','learn'],['Ver um documentário','weekly','team','learn'],['Ler um livro','monthly','each','learn']],
   '🎨 Criar':[['Cozinhar uma receita nova','weekly','team','create'],['Projeto DIY','monthly','team','create']],
@@ -1008,7 +1013,7 @@ function questIdeas(){const have=new Set(live('quests').map(q=>q.title.toLowerCa
 /* ---- hive ---- */
 function vHive(){return `<div class="subtabs">${[['shop','🛍 LOJA'],['tree','🌳 ÁRVORE'],['log','📜 REGISTO']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+(({shop:vShop,tree:vTree,log:vLog})[hiveSub]||vShop)();}
 function vShop(){const rs=live('rewards').sort((a,b)=>a.cost-b.cost);const red=live('redemptions').filter(r=>!r.delivered).sort((a,b)=>b.ts-a.ts);const bal=honeyOf(me);
-  return `<h2>🛍 LOJA DO MEL</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small>
+  return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/wallet.png" alt="" style="width:48px"> LOJA DO MEL</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small>
   ${red.length?`<h3>📦 POR ENTREGAR</h3>${red.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${USERS[r.by].name} trocou · ${fmtWhen(r.ts)}</small></div>${r.by!==me?`<button class="green fit" data-act="deliver" data-id="${r.id}">ENTREGUE ✓</button>`:`<small class="fit">à espera…</small>`}</div>`).join('')}`:''}
   <h3>RECOMPENSAS · tens ${bal}🍯</h3>
   ${rs.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1" data-act="edit" data-k="rewards" data-id="${r.id}"><b>${esc(r.title)}</b><br><small>${r.cost}🍯 · ✎</small></div><button class="${bal>=r.cost?'gold':'ghost'} fit" data-act="redeem" data-id="${r.id}" ${bal>=r.cost?'':'disabled'}>COMPRAR</button><button class="x" data-act="dr" data-id="${r.id}">✕</button></div>`).join('')}
@@ -1102,7 +1107,7 @@ const ACTS={
   stog:b=>{const i=live('listItems').find(x=>x.id===b.dataset.id);if(!i)return;put('listItems',{id:i.id,done:!i.done,doneBy:me,doneTs:now()});sfx(i.done?'undo':'coin');render();},
   sclear:()=>{const L=curList();const d=listItems(L.id).filter(i=>i.done);if(!d.length)return;const h=Math.min(d.length,SHOP_CAP);
     d.forEach(i=>del('listItems',i.id));put('ledger',{id:'buy_'+uid(),user:me,honey:h,xp:h,buy:d.length,tokens:{home:1},reason:`🛒 Compras feitas: ${L.name} (${d.length})`,ts:now()});
-    sfx('buy');floatText('+'+h+' 🍯');celebrate('jump','🛒 Compras feitas!');checkAch();render();},
+    sfx('buy');floatText('+'+h+' 🍯');celebrate('wallet','🛒 Compras feitas!');checkAch();render();},
   tab:b=>{tab=b.dataset.v;window.scrollTo(0,0);render();},
   pick:b=>pick(b.dataset.v),
   pinok:b=>{const u=b.dataset.v;const prof=live('profiles').find(p=>p.id==='p_'+u);if(prof&&prof.pin===hashPin(u,val('pin_in')))login(u);else{toast('PIN errado 🐝');sfx('undo');}},
@@ -1115,11 +1120,11 @@ const ACTS={
   tq:b=>{const r=b.getBoundingClientRect();lastTap=[r.left+r.width/2,r.top+r.height/2];toggleQuest(b.dataset.id);},
   dq:b=>{const q=live('quests').find(x=>x.id===b.dataset.id);if(q&&confirm(`Apagar a missão "${q.title}"?`)){del('quests',q.id);render();}},
   aq:()=>{const t=val('nq_t');if(!t){toast('Dá um nome à missão');return;}const cad=val('nq_c')||questFilter;const h=parseInt(val('nq_h'))||CADS[cad].h;
-    put('quests',{id:uid(),title:t,cad,who:val('nq_w')||'team',cat:val('nq_k')||'home',honey:Math.min(1000,Math.max(1,h)),by:me,ts:now()});clear('nq_t','nq_h');questFilter=cad;sfx('blip');render();},
+    put('quests',{id:uid(),title:t,cad,who:val('nq_w')||'team',cat:val('nq_k')||'home',honey:Math.min(1000,Math.max(1,h)),by:me,ts:now()});clear('nq_t','nq_h');questFilter=cad;sfx('blip');celebrate(questArt({title:t,cat:val('nq_k')})||'scroll','⚔️ Nova missão: '+t);render();},
   cm:b=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+(+b.dataset.v),1);render();},
   cs:b=>{calSel=b.dataset.v;render();},
   ae:()=>{const t=val('ne_t'),d=val('ne_d')||calSel;if(!t){toast('Dá um nome ao evento');return;}put('events',{id:uid(),title:t,date:d,time:val('ne_h'),who:val('ne_w')||'both',cat:val('ne_k')||'love',by:me,ts:now()});
-    clear('ne_t','ne_h');calSel=d;sfx('blip');celebrate('calendar','📅 Agendado: '+t);checkAch();render();},
+    clear('ne_t','ne_h');calSel=d;sfx('blip');celebrate(questArt({title:t,cat:''})==='date'||val('ne_k')==='love'?'date':questArt({title:t,cat:''})==='travel'?'travel':'calendar','📅 Agendado: '+t);checkAch();render();},
   de:b=>{if(confirm('Apagar este evento?')){del('events',b.dataset.id);render();}},
   send:()=>{const el=document.getElementById('msg_in');const t=el?el.value:'';if(el)el.value='';sendMsg(t);},
   qe:b=>sendMsg(b.dataset.v),
@@ -1130,7 +1135,7 @@ const ACTS={
   claim:()=>{const t=val('cl_t');if(!t){toast('O que conseguiste?');return;}const h=Math.min(500,Math.max(5,parseInt(val('cl_h'))||50));
     put('claims',{id:uid(),by:me,title:t,cat:val('cl_k')||'mind',honey:h,verified:false,ts:now()});clear('cl_t','cl_h');toast(`Enviado para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name} verificar ⚖️`);render();},
   verify:b=>{const c=live('claims').find(x=>x.id===b.dataset.id);if(!c||c.by===me)return;put('claims',{id:c.id,verified:true,verifiedBy:me});
-    put('ledger',{id:'cl_'+c.id,user:c.by,honey:c.honey,xp:c.honey,tokens:{[c.cat]:3},reason:'📜 '+c.title,ts:now()});sfx('ach');checkAch();render();},
+    celebrate('scroll','📜 Verificado: '+c.title);put('ledger',{id:'cl_'+c.id,user:c.by,honey:c.honey,xp:c.honey,tokens:{[c.cat]:3},reason:'📜 '+c.title,ts:now()});sfx('ach');checkAch();render();},
   vote:b=>vote(b.dataset.c,+b.dataset.d),
   unlock:b=>unlock(b.dataset.c,+b.dataset.i),
   vf:b=>{vaultFilter=b.dataset.v;render();},
@@ -1141,7 +1146,7 @@ const ACTS={
   delmem:b=>{if(confirm('Apagar esta memória?')){del('memories',b.dataset.id);del('ledger','m_'+b.dataset.id);closeModal();render();}},
   hs:b=>{hiveSub=b.dataset.v;render();},
   redeem:b=>{const r=live('rewards').find(x=>x.id===b.dataset.id);if(!r||honeyOf(me)<r.cost)return;if(!confirm(`Gastar ${r.cost}🍯 em "${r.title}"?`))return;const id=uid();
-    put('redemptions',{id,rewardId:r.id,title:r.title,icon:r.icon,cost:r.cost,by:me,ts:now(),delivered:false});put('ledger',{id:'r_'+id,user:me,honey:-r.cost,xp:0,reason:'🛍 '+r.title,ts:now()});
+    celebrate(/jantar|encontro|date|cinema|surpresa/i.test(r.title)?'date':'wallet','🛍 '+r.title);put('redemptions',{id,rewardId:r.id,title:r.title,icon:r.icon,cost:r.cost,by:me,ts:now(),delivered:false});put('ledger',{id:'r_'+id,user:me,honey:-r.cost,xp:0,reason:'🛍 '+r.title,ts:now()});
     put('messages',{id:uid(),from:me,text:`🛍 Acabei de trocar "${r.title}" — agora é contigo! 😄`,ts:now()});sfx('buy');checkAch();render();},
   deliver:b=>{put('redemptions',{id:b.dataset.id,delivered:true,deliveredBy:me});sfx('coin');render();},
   dr:b=>{if(confirm('Tirar esta recompensa da loja?')){del('rewards',b.dataset.id);render();}},
