@@ -269,7 +269,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.3.0-alpha';
+const VERSION='0.4.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -292,8 +292,17 @@ const CATS={
   learn:{n:'Aprender',i:'📚',c:'#3b5dc9',t:['Estudantes','Eruditos','Sábios']},
   mind:{n:'Mente',i:'🧘',c:'#73eff7',t:['Calma','Foco','Zen']}
 };
-const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems'];
-const TREE_COST=[3,10,25], TREE_BONUS=[0,2,5,10], VOTES_PER_SEASON=5, SEASON_GOAL=10;
+const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config'];
+let TREE_COST=[3,10,25], TREE_BONUS=[0,2,5,10], VOTES_PER_SEASON=5, SEASON_GOAL=10, FOCUS_X=2, SEASON_BONUS=50, LVL=25, ACH_X=1, GIFT=10, MEM_H=3, SHOP_CAP=10, TOK_CAD={daily:1,weekly:1,monthly:2,yearly:5,life:10}, CF={};
+const CFG_DEF={h_daily:5,h_weekly:15,h_monthly:40,h_yearly:100,h_life:250,k_daily:1,k_weekly:1,k_monthly:2,k_yearly:5,k_life:10,
+  seasonOn:'1',focusX:2,votes:5,seasonGoal:10,seasonBonus:50,treeOn:'1',t1:3,t2:10,t3:25,b1:2,b2:5,b3:10,
+  lvl:25,achOn:'1',achX:1,achPop:'1',gift:10,memH:3,shopOn:'1',shopCap:10,floatOn:'1'};
+function cfg(){const c=typeof S!=='undefined'&&S.config?S.config.find(x=>x.id==='cfg'&&!x.del):null;return Object.assign({},CFG_DEF,c||{});}
+function applyCfg(){const c=cfg();CF=c;const n=(k,d)=>{const v=+c[k];return isFinite(v)?v:d;};
+  for(const k in CADS)CADS[k].h=n('h_'+k,CFG_DEF['h_'+k]);for(const k in TOK_CAD)TOK_CAD[k]=n('k_'+k,CFG_DEF['k_'+k]);
+  FOCUS_X=n('focusX',2);VOTES_PER_SEASON=n('votes',5);SEASON_GOAL=n('seasonGoal',10);SEASON_BONUS=n('seasonBonus',50);
+  TREE_COST=[n('t1',3),n('t2',10),n('t3',25)];TREE_BONUS=c.treeOn==='0'?[0,0,0,0]:[0,n('b1',2),n('b2',5),n('b3',10)];
+  LVL=Math.max(5,n('lvl',25));ACH_X=n('achX',1);GIFT=n('gift',10);MEM_H=n('memH',3);SHOP_CAP=c.shopOn==='0'?0:n('shopCap',10);}
 const TITLES=['Larva','Abelha Obreira','Forrageira','Mestre do Mel','Construtor de Favos','Guarda da Colmeia','Geleia Real','Lenda das Abelhas','Monarca da Colmeia'];
 
 /* ---------- helpers ---------- */
@@ -362,7 +371,7 @@ function honeyOf(u){let s=0;for(const l of live('ledger'))if(l.user===u)s+=l.hon
 function xpOf(u){let s=0;for(const l of live('ledger'))if(l.user===u)s+=l.xp||0;return s;}
 function hiveTokens(){const t={};for(const c in CATS)t[c]=0;for(const l of live('ledger'))if(l.tokens)for(const c in l.tokens)t[c]=(t[c]||0)+l.tokens[c];return t;}
 function earnedTokens(u){const t={};for(const c in CATS)t[c]=0;for(const l of live('ledger'))if(l.user===u&&l.tokens)for(const c in l.tokens)if(l.tokens[c]>0)t[c]+=l.tokens[c];return t;}
-function levelOf(xp){const lv=Math.floor(Math.sqrt(Math.max(0,xp)/25))+1;const cur=25*(lv-1)**2,nxt=25*lv**2;return{lv,pct:(xp-cur)/(nxt-cur),cur,nxt};}
+function levelOf(xp){const lv=Math.floor(Math.sqrt(Math.max(0,xp)/LVL))+1;const cur=LVL*(lv-1)**2,nxt=LVL*lv**2;return{lv,pct:(xp-cur)/(nxt-cur),cur,nxt};}
 const titleOf=lv=>TITLES[Math.min(lv-1,TITLES.length-1)];
 function doneFor(q,user){const key=periodKey(q.cad);return live('completions').find(c=>c.questId===q.id&&c.period===key&&(q.who==='team'||c.user===(q.who==='each'?user:q.who)));}
 function daysSet(u){return new Set(live('completions').filter(c=>c.user===u).map(c=>c.day));}
@@ -370,8 +379,8 @@ function streakOf(u){const s=daysSet(u);const d=new Date();if(!s.has(ymd(d)))d.s
 function treeLevel(cat){let n=0;for(let i=0;i<3;i++)if(live('tree').some(t=>t.id===cat+'_'+i))n=i+1;else break;return n;}
 const season=()=>ym();
 function voteTotals(se=season()){const t={};for(const v of live('votes'))if(v.season===se)for(const c in v.alloc)t[c]=(t[c]||0)+v.alloc[c];return t;}
-function focusCat(){const t=voteTotals();let best=null,bv=0;for(const c in t)if(t[c]>bv){bv=t[c];best=c;}return best;}
-function questHoney(q){let h=(+q.honey||0)+TREE_BONUS[treeLevel(q.cat)];if(focusCat()===q.cat)h*=2;return h;}
+function focusCat(){if(CF.seasonOn==='0')return null;const t=voteTotals();let best=null,bv=0;for(const c in t)if(t[c]>bv){bv=t[c];best=c;}return best;}
+function questHoney(q){let h=(+q.honey||0)+TREE_BONUS[treeLevel(q.cat)];if(focusCat()===q.cat)h*=FOCUS_X;return Math.round(h);}
 function seasonProgress(){const f=focusCat();if(!f)return 0;const qm=new Map(S.quests.map(q=>[q.id,q]));return live('completions').filter(c=>c.day&&c.day.startsWith(season())&&qm.get(c.questId)&&qm.get(c.questId).cat===f).length;}
 
 /* ---------- achievements library ---------- */
@@ -425,20 +434,20 @@ function stats(u){
     bought:live('ledger').filter(l=>l.user===u&&l.buy).reduce((a,l)=>a+l.buy,0)};
 }
 let achQueue=[];
-function checkAch(){
+function checkAch(){applyCfg();
   let changed=false;
-  for(const u of Object.keys(USERS)){const s=stats(u);for(const a of ACH){const id='a_'+a.id+'_'+u;if(S.achs.some(x=>x.id===id))continue;
-    if(a.t(s)){put('achs',{id,ach:a.id,user:u,ts:now()});put('ledger',{id:'ab_'+a.id+'_'+u,user:u,honey:a.h,xp:a.h,reason:'🏆 '+a.n,ts:now()});if(u===me)achQueue.push(a);changed=true;}}}
+  for(const u of Object.keys(USERS)){if(CF.achOn==='0')break;const s=stats(u);for(const a of ACH){const id='a_'+a.id+'_'+u;if(S.achs.some(x=>x.id===id))continue;
+    if(a.t(s)){put('achs',{id,ach:a.id,user:u,ts:now()});put('ledger',{id:'ab_'+a.id+'_'+u,user:u,honey:Math.round(a.h*ACH_X),xp:Math.round(a.h*ACH_X),reason:'🏆 '+a.n,ts:now()});if(u===me)achQueue.push(a);changed=true;}}}
   const f=focusCat();
   if(f&&seasonProgress()>=SEASON_GOAL){const id='season_'+season()+'_'+f;if(!S.achs.some(x=>x.id===id)){
     put('achs',{id,ach:'season',user:'hive',cat:f,season:season(),ts:now()});
-    for(const u of Object.keys(USERS))put('ledger',{id:'sb_'+season()+'_'+f+'_'+u,user:u,honey:50,xp:50,reason:'🏅 Campeões da temporada: '+CATS[f].n,ts:now()});
-    achQueue.push({i:CATS[f].i,n:'Campeões da Temporada!',d:`${MONTHS[new Date().getMonth()]}: ${SEASON_GOAL} missões de ${CATS[f].n} em equipa`,h:50});changed=true;}}
+    for(const u of Object.keys(USERS))put('ledger',{id:'sb_'+season()+'_'+f+'_'+u,user:u,honey:SEASON_BONUS,xp:SEASON_BONUS,reason:'🏅 Campeões da temporada: '+CATS[f].n,ts:now()});
+    achQueue.push({i:CATS[f].i,n:'Campeões da Temporada!',d:`${MONTHS[new Date().getMonth()]}: ${SEASON_GOAL} missões de ${CATS[f].n} em equipa`,h:SEASON_BONUS});changed=true;}}
   if(achQueue.length)showAch();
   return changed;
 }
-function showAch(){if($('#modal').innerHTML||!achQueue.length)return;const a=achQueue.shift();sfx('ach');
-  modal(`<div class="achpop"><div class="t blink">★ CONQUISTA DESBLOQUEADA ★</div><span class="ic">${a.i}</span><h2>${esc(a.n)}</h2><p>${esc(a.d)}</p><p class="pf" style="color:var(--honey);font-size:12px">+${a.h} 🍯</p><button class="gold" data-act="close">FANTÁSTICO!</button></div>`);}
+function showAch(){if(CF.achPop==='0'){achQueue=[];return;}if($('#modal').innerHTML||!achQueue.length)return;const a=achQueue.shift();sfx('ach');
+  modal(`<div class="achpop"><div class="t blink">★ CONQUISTA DESBLOQUEADA ★</div><span class="ic">${a.i}</span><h2>${esc(a.n)}</h2><p>${esc(a.d)}</p><p class="pf" style="color:var(--honey);font-size:12px">+${Math.round(a.h*(a.id?ACH_X:1))} 🍯</p><button class="gold" data-act="close">FANTÁSTICO!</button></div>`);}
 
 /* ---------- pixel sprites ---------- */
 const PAL={W:'#73eff7',Y:'#ffcd75',K:'#333c57',E:'#1a1c2c',S:'#1a1c2c',P:'#ef7d57',B:'#41a6f6',G:'#f4b41b'};
@@ -527,7 +536,7 @@ function sfx(k){try{({coin:()=>{tone(988,.08);tone(1319,.25,.08);},undo:()=>{ton
 
 /* ---------- UI helpers ---------- */
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),2600);}
-function floatText(t){const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);}
+function floatText(t){if(CF.floatOn==='0')return;const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);}
 function modal(html){$('#modal').innerHTML=`<div class="bg" data-act="bgclose"><div class="box px">${html}</div></div>`;const i=$('#modal input:not(#pq)');if(i)setTimeout(()=>i.focus(),50);}
 function closeModal(){$('#modal').innerHTML='';back=null;if(achQueue.length)setTimeout(showAch,150);}
 function levelUp(lv){sfx('lvl');achQueue.unshift({i:'⬆️',n:'NÍVEL '+lv+'!',d:'Agora és '+titleOf(lv),h:0});showAch();}
@@ -541,7 +550,7 @@ function render(){
   const keep={};document.querySelectorAll('[data-keep]').forEach(el=>keep[el.id]=el.value);
   const ae=document.activeElement,aid=ae&&ae.id&&!$('#modal').contains(ae)?ae.id:null;let sel=null;try{if(aid&&ae.selectionStart!=null)sel=[ae.selectionStart,ae.selectionEnd];}catch(e){}
   const box=document.getElementById('msgs');const atBottom=!box||box.scrollHeight-box.scrollTop-box.clientHeight<60;
-  avDefs();document.body.classList.toggle('anim',animOn());
+  applyCfg();avDefs();document.body.classList.toggle('anim',animOn());
   if(!me){$('#app').innerHTML=vLogin();return;}
   $('#app').innerHTML=hud()+(localStorage.getItem('everyday.stage')!=='0'?stage():'')+`<main>${(VIEWS[tab]||vQuests)()}</main>`+nav();
   for(const id in keep){const el=document.getElementById(id);if(el)el.value=keep[id];}
@@ -552,7 +561,7 @@ function render(){
 function hud(){const u=USERS[me],p=partner();const L=levelOf(xpOf(me));const f=focusCat();
   return `<header class="hud px"><div class="who">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
   <div class="stats"><span class="pf honey">🍯 ${honeyOf(me)} <button class="gear ${tab==='set'?'gold':'ghost'}" data-act="tab" data-v="set" aria-label="definições">⚙</button></span><span>🔥 ${streakOf(me)} dias seguidos</span></div></header>
-  <div class="hivebar"><span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${av(p,.9)} ${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x2</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>`;}
+  <div class="hivebar"><span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${av(p,.9)} ${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x${FOCUS_X}</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>`;}
 function nav(){const un=unread();return `<nav>${[['quests','⚔️','MISSÕES'],['cal','📅','AGENDA'],['buy','🛒','COMPRAS'],['chat','💬','CHAT'],['dash','📊','PAINEL'],['wall','🏆','MURAL'],['vault','📷','BAÚ'],['hive','🍯','COLMEIA']]
   .map(([k,i,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}"><span>${i}</span>${n}${k==='chat'&&un?`<i class="badge">${un}</i>`:''}</button>`).join('')}</nav>`;}
 
@@ -565,10 +574,11 @@ function vLogin(){const h=new Date().getHours();const g=h<12?'Bom dia':h<19?'Boa
   <p class="note">v${VERSION} · Feito na Maia</p></div>`;}
 
 /* ---- quests ---- */
-function countOpen(cad){return live('quests').filter(q=>q.cad===cad&&(q.who==='team'||q.who==='each'||q.who===me)&&!doneFor(q,me)).length;}
+const activeQ=()=>live('quests').filter(q=>!q.paused);
+function countOpen(cad){return activeQ().filter(q=>q.cad===cad&&(q.who==='team'||q.who==='each'||q.who===me)&&!doneFor(q,me)).length;}
 function periodLabel(c){const d=new Date();return c==='daily'?'Hoje · '+fmtDate(ymd()):c==='weekly'?'Esta semana · '+isoWeek().replace('-W',' · Semana '):c==='monthly'?MONTHS[d.getMonth()]+' '+d.getFullYear():c==='yearly'?'O ano de '+d.getFullYear():'Uma vez na vida — fica feita para sempre';}
 function vQuests(){
-  const list=live('quests').filter(q=>q.cad===questFilter).sort((a,b)=>{const ad=!!doneFor(a,me),bd=!!doneFor(b,me);return ad-bd||(a.ts||0)-(b.ts||0);});
+  const list=activeQ().filter(q=>q.cad===questFilter).sort((a,b)=>{const ad=!!doneFor(a,me),bd=!!doneFor(b,me);return ad-bd||(a.ts||0)-(b.ts||0);});
   return `<div class="chips">${Object.keys(CADS).map(c=>{const n=countOpen(c);return `<button class="chip ${c===questFilter?'on':''}" data-act="qf" data-v="${c}">${CADS[c].i} ${CADS[c].n}${n?`<em>${n}</em>`:''}</button>`;}).join('')}</div>
   <div class="period">${periodLabel(questFilter)} · <span style="color:var(--cyan)">toca numa missão para editar</span></div>
   <ul class="quests">${list.map(questRow).join('')||`<div class="empty">${whoAv('team',2.4)}<br>Ainda não há missões ${CADS[questFilter].n.toLowerCase()}.</div>`}</ul>
@@ -587,9 +597,9 @@ function toggleQuest(id){const q=live('quests').find(x=>x.id===id);if(!q)return;
   if(!(q.who==='team'||q.who==='each'||q.who===me)){toast(`Essa missão é d${q.who==='luna'?'a':'o'} ${USERS[q.who].name} — dá-lhe força no chat!`);return;}
   const c=doneFor(q,me);
   if(c){if(c.user!==me){toast(`${c.user==='luna'?'A':'O'} ${USERS[c.user].name} já fez esta 🐝`);return;}del('completions',c.id);del('ledger','c_'+c.id);sfx('undo');render();return;}
-  const cid=uid(),h=questHoney(q),before=levelOf(xpOf(me)).lv,tok=q.cad==='life'?10:q.cad==='yearly'?5:q.cad==='monthly'?2:1;
+  const cid=uid(),h=questHoney(q),before=levelOf(xpOf(me)).lv,tok=TOK_CAD[q.cad]||1;
   put('completions',{id:cid,questId:q.id,user:me,period:periodKey(q.cad),day:ymd(),ts:now()});
-  put('ledger',{id:'c_'+cid,user:me,honey:h,xp:h,tokens:{[q.cat]:tok},reason:'✔ '+q.title+(focusCat()===q.cat?' (foco x2)':''),ts:now()});
+  put('ledger',{id:'c_'+cid,user:me,honey:h,xp:h,tokens:{[q.cat]:tok},reason:'✔ '+q.title+(focusCat()===q.cat?` (foco x${FOCUS_X})`:''),ts:now()});
   sfx('coin');floatText('+'+h+' 🍯');doCheer(me);checkAch();const after=levelOf(xpOf(me)).lv;if(after>before)levelUp(after);render();}
 
 /* ---- calendar ---- */
@@ -616,7 +626,7 @@ function unread(){if(!me)return 0;const t=+localStorage.getItem(readKey())||0;re
 function markRead(){const ms=live('messages');const mx=ms.reduce((a,m)=>Math.max(a,m.ts),0);if(mx)localStorage.setItem(readKey(),mx);}
 function vChat(){const ms=live('messages').sort((a,b)=>a.ts-b.ts).slice(-200);
   return `<div id="msgs" class="px">${ms.map(m=>`<div class="msg ${m.from} ${m.from===me?'mine':''}">${sprite(m.from,2)}<div class="bub">${esc(m.text)}<small>${USERS[m.from]?USERS[m.from].name:''} · ${fmtWhen(m.ts)}</small></div></div>`).join('')||`<div class="empty">${av(me,3,'happy')} ${av(partner(),3,'idle')}<br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
-  <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="gold" style="font-family:'Press Start 2P';font-size:8px" data-act="gift">🎁 OFERECER 10🍯</button></div>
+  <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="gold" style="font-family:'Press Start 2P';font-size:8px" data-act="gift">🎁 OFERECER ${GIFT}🍯</button></div>
   <div class="row"><input id="msg_in" data-keep placeholder="Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">ENVIAR</button></div>`;}
 function sendMsg(text){text=(text||'').trim();if(!text)return;put('messages',{id:uid(),from:me,text,ts:now()});sfx('blip');checkAch();render();}
 
@@ -648,7 +658,7 @@ function vWall(){
 function vTree(){const se=season();const mine=live('votes').find(v=>v.id==='v_'+se+'_'+me);const alloc=(mine&&mine.alloc)||{};
   const used=Object.values(alloc).reduce((a,b)=>a+b,0);const tot=voteTotals();const mx=Math.max(1,...Object.values(tot));const f=focusCat();const tok=hiveTokens();const prog=seasonProgress();
   return `<h2>🗳️ VOTAÇÃO DA TEMPORADA · ${MONTHS[new Date().getMonth()].toUpperCase()}</h2>
-  <div class="card px"><small>Cada um tem ${VOTES_PER_SEASON} votos por mês. A categoria vencedora torna-se o <b style="color:var(--honey)">FOCO</b>: as suas missões dão <b style="color:var(--honey)">mel x2</b>. Façam ${SEASON_GOAL} missões do foco juntos para serem Campeões da Temporada.</small>
+  <div class="card px"><small>Cada um tem ${VOTES_PER_SEASON} votos por mês. A categoria vencedora torna-se o <b style="color:var(--honey)">FOCO</b>: as suas missões dão <b style="color:var(--honey)">mel x${FOCUS_X}</b>. Façam ${SEASON_GOAL} missões do foco juntos para serem Campeões da Temporada.</small>
   ${Object.entries(CATS).map(([k,c])=>`<div class="vrow"><span>${c.i} ${c.n}</span><div class="vbar"><i style="width:${(tot[k]||0)/mx*100}%;background:${c.c}"></i></div><b>${tot[k]||0}</b><button class="ghost" data-act="vote" data-c="${k}" data-d="-1">−</button><em>${alloc[k]||0}</em><button class="ghost" data-act="vote" data-c="${k}" data-d="1">+</button></div>`).join('')}
   <div class="row" style="margin-top:8px"><small>Votos que te restam: <b style="color:var(--honey)">${VOTES_PER_SEASON-used}</b></small><small class="fit">${f?`Foco: ${CATS[f].i} ${CATS[f].n}`:'Ainda sem foco'}</small></div>
   ${f?`<div class="progress"><i style="width:${Math.min(1,prog/SEASON_GOAL)*100}%"></i></div><small>Desafio da temporada: ${Math.min(prog,SEASON_GOAL)}/${SEASON_GOAL} missões de ${CATS[f].n}</small>`:''}</div>
@@ -677,7 +687,7 @@ function openMem(id){const m=live('memories').find(x=>x.id===id);if(!m)return;co
   const media=m.type==='photo'?`<img src="${esc(m.src)}" alt="">`:yt?`<iframe src="https://www.youtube-nocookie.com/embed/${yt}" allowfullscreen></iframe>`:/\.(mp4|webm|mov)(\?|$)/i.test(m.src)?`<video src="${esc(m.src)}" controls playsinline></video>`:`<p><a href="${esc(m.src)}" target="_blank" rel="noopener" style="color:var(--cyan)">Abrir vídeo ↗</a></p>`;
   modal(`<div class="lb">${media}<p>${esc(m.caption||'')}</p><small>${USERS[m.by]?USERS[m.by].name:''} · ${m.date?fmtDate(m.date):''}</small><div class="row" style="margin-top:12px"><button class="ghost" data-act="edit" data-k="memories" data-id="${m.id}">✎ EDITAR</button>${m.by===me?`<button class="red" data-act="delmem" data-id="${m.id}">APAGAR</button>`:''}<button class="ghost" data-act="close">FECHAR</button></div></div>`);}
 function compress(file,max=900,q=.72){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));};img.onerror=rej;img.src=url;});}
-function addMemory(m){const id=uid();put('memories',Object.assign({id,by:me,ts:now(),date:ymd()},m));put('ledger',{id:'m_'+id,user:me,honey:3,xp:3,tokens:{love:1},reason:'📷 Adicionou uma memória',ts:now()});}
+function addMemory(m){const id=uid();put('memories',Object.assign({id,by:me,ts:now(),date:ymd()},m));put('ledger',{id:'m_'+id,user:me,honey:MEM_H,xp:MEM_H,tokens:{love:1},reason:'📷 Adicionou uma memória',ts:now()});}
 
 
 /* ---- shopping ---- */
@@ -705,7 +715,7 @@ function vBuy(){const L=curList();const pm=prodMap();const cats=shopCatsSorted()
   <button class="gold bigadd" data-act="padd">+ ADICIONAR</button>
   ${body||`<div class="empty">${whoAv('team',2.4,'walk')}<br>A lista está vazia.<br>Toca em <b style="color:var(--honey)">+ ADICIONAR</b> e escolhe uma categoria. 🛒</div>`}
   ${priced?`<p class="note">💶 Estimativa (${priced} com preço): ${eur(lo)}${hi>lo?' – '+eur(hi):''}</p>`:''}
-  ${done.length?`<div class="shead"><span>🧺</span>NO CARRINHO (${done.length})</div>${doneHtml}<button class="green bigadd" data-act="sclear">✔ COMPRAS FEITAS · LIMPAR (+${Math.min(done.length,10)}🍯)</button>`:''}
+  ${done.length?`<div class="shead"><span>🧺</span>NO CARRINHO (${done.length})</div>${doneHtml}<button class="green bigadd" data-act="sclear">✔ COMPRAS FEITAS · LIMPAR (+${Math.min(done.length,SHOP_CAP)}🍯)</button>`:''}
   <p class="note">Toca num produto para o pôr no carrinho. ✎ muda quantidade, nota ou lista.</p>`;}
 function addToList(prodId,text){const L=curList();
   const ex=listItems(L.id).find(i=>!i.done&&(prodId?i.prod===prodId:(!i.prod&&(i.text||'').toLowerCase()===text.toLowerCase())));
@@ -739,7 +749,7 @@ const WHO_Q=[['team','👥 Equipa (qualquer um)'],['each','👫 Cada um de nós'
 const WHO_E=[['both','👥 Ambos'],['paulo','Paulo'],['luna','Luna']];
 const ED={
   quests:{t:'missão',col:'quests',fields:()=>[{k:'title',l:'Nome',req:1},{k:'cad',l:'Frequência',sel:()=>pairs(CADS)},{k:'who',l:'Quem',sel:()=>WHO_Q},{k:'cat',l:'Categoria',sel:()=>pairs(CATS)},{k:'honey',l:'Mel base 🍯',num:1,min:1,max:1000,dflt:5}],
-    def:()=>({cad:questFilter,who:'team',cat:'home',honey:CADS[questFilter].h}),label:x=>[CADS[x.cad]?CADS[x.cad].i:'⚔️',x.title,(CADS[x.cad]?CADS[x.cad].n:'')+' · '+whoLabel(x.who)+' · '+x.honey+'🍯'],
+    def:()=>({cad:questFilter,who:'team',cat:'home',honey:CADS[questFilter].h}),label:x=>[x.paused?'⏸':CADS[x.cad]?CADS[x.cad].i:'⚔️',x.title,(CADS[x.cad]?CADS[x.cad].n:'')+' · '+whoLabel(x.who)+' · '+x.honey+'🍯'],
     sort:(a,b)=>Object.keys(CADS).indexOf(a.cad)-Object.keys(CADS).indexOf(b.cad)||a.title.localeCompare(b.title)},
   events:{t:'evento',col:'events',fields:()=>[{k:'title',l:'Nome',req:1},{k:'date',l:'Data',type:'date',req:1},{k:'time',l:'Hora (vazio = todo o dia)',type:'time'},{k:'who',l:'Quem',sel:()=>WHO_E},{k:'cat',l:'Categoria',sel:()=>pairs(CATS)}],
     def:()=>({date:calSel,who:'both',cat:'love'}),label:x=>[(CATS[x.cat]||CATS.love).i,x.title,fmtDate(x.date)+(x.time?' · '+x.time:'')],sort:(a,b)=>(b.date||'').localeCompare(a.date||'')},
@@ -755,10 +765,22 @@ const ED={
     delMsg:x=>`Apagar a categoria "${x.name}" e os seus ${live('shopProds').filter(p=>p.cat===x.id).length} produtos?`},
   shopProds:{t:'produto',col:'shopProds',fields:()=>[{k:'icon',l:'Ícone',emoji:1},{k:'name',l:'Nome',req:1},{k:'cat',l:'Categoria',sel:()=>shopCatsSorted().map(c=>[c.id,c.icon+' '+c.name])},{k:'unit',l:'Unidade (ex.: kg, pack 6)'},{k:'pmin',l:'Preço mín. € (opcional)',num:1,opt:1,min:0,max:9999,step:'0.01'},{k:'pmax',l:'Preço máx. € (opcional)',num:1,opt:1,min:0,max:9999,step:'0.01'}],
     def:()=>({icon:'🛒',cat:pCat||(shopCatsSorted()[0]||{}).id})},
+
+  devices:{t:'aparelho',col:'devices',fields:()=>[{k:'name',l:'Nome do aparelho',req:1}],noNew:1,
+    label:x=>[x.app==='1'?'📱':'🌐',x.name+(x.id===DEV?' · este':''),(USERS[x.user]?USERS[x.user].name:'?')+' · '+fmtAgo(x.seen)+' · v'+(x.ver||'?')+' · '+(PUSHI[x.push]||'')],
+    sort:(a,b)=>(b.seen||0)-(a.seen||0),onDel:x=>{pushDelete(x.id);if(x.id===DEV){localStorage.removeItem('everyday.devts');localStorage.setItem('everyday.push','0');}},
+    delMsg:x=>`Remover "${x.name}" da lista de aparelhos?${x.id===DEV?' (Este aparelho volta a aparecer quando abrires a app.)':''}`},
+  config:{t:'gamificação',col:'config',noDel:()=>true,extra:()=>'<button class="org" data-act="cfgreset">ORIGINAL</button>',fields:()=>{const YN=()=>[['1','✅ Sim'],['0','❌ Não']];const N=(k,l,min,max,step)=>({k,l,num:1,min,max,dflt:CFG_DEF[k],step});
+    return [{hdr:'🍯 MEL BASE POR FREQUÊNCIA',note:'Para missões novas. As existentes mudam-se no gestor de missões.'},N('h_daily','☀️ Diárias',1,1000),N('h_weekly','📅 Semanais',1,1000),N('h_monthly','🌙 Mensais',1,2000),N('h_yearly','⭐ Anuais',1,5000),N('h_life','👑 Vida',1,10000),
+      {hdr:'🎟 FICHAS POR MISSÃO'},N('k_daily','☀️ Diárias',0,50),N('k_weekly','📅 Semanais',0,50),N('k_monthly','🌙 Mensais',0,50),N('k_yearly','⭐ Anuais',0,100),N('k_life','👑 Vida',0,200),
+      {hdr:'🗳 TEMPORADA & FOCO'},{k:'seasonOn',l:'Votação e foco ativos',sel:YN},N('focusX','Multiplicador do foco (x)',1,5,'0.1'),N('votes','Votos por pessoa por mês',1,20),N('seasonGoal','Missões do foco para serem campeões',1,100),N('seasonBonus','Bónus de campeões 🍯',0,1000),
+      {hdr:'🌳 ÁRVORE DA VIDA'},{k:'treeOn',l:'Bónus da árvore ativo',sel:YN},N('t1','Custo nível I (fichas)',1,500),N('t2','Custo nível II (fichas)',1,500),N('t3','Custo nível III (fichas)',1,1000),N('b1','Bónus nível I 🍯/missão',0,100),N('b2','Bónus nível II 🍯/missão',0,100),N('b3','Bónus nível III 🍯/missão',0,200),
+      {hdr:'⬆️ NÍVEIS & CONQUISTAS'},N('lvl','Dificuldade dos níveis (XP base)',5,200),{k:'achOn',l:'Conquistas ativas',sel:YN},N('achX','Multiplicador do mel das conquistas',0,5,'0.1'),{k:'achPop',l:'Mostrar pop-up de conquista',sel:YN},
+      {hdr:'🎁 OUTROS'},N('gift','Oferta no chat 🍯',1,500),N('memH','Mel por memória',0,50),{k:'shopOn',l:'Mel por fazer as compras',sel:YN},N('shopCap','Máximo de mel por compras',0,100),{k:'floatOn',l:'Números a flutuar (+5🍯)',sel:YN}];}},
   memories:{t:'memória',col:'memories',fields:()=>[{k:'caption',l:'Legenda'},{k:'date',l:'Data',type:'date'}],label:x=>[x.type==='video'?'🎬':'📷',x.caption||'(sem legenda)',x.date?fmtDate(x.date):''],sort:(a,b)=>(b.date||'').localeCompare(a.date||''),noNew:1}
 };
 let edState=null;
-function edField(f,v){const id='ed_'+f.k;v=v==null?'':v;
+function edField(f,v){if(f.hdr)return `<div class="shead">${f.hdr}</div>${f.note?`<small class="note">${f.note}</small>`:''}`;const id='ed_'+f.k;v=v==null?'':String(v);
   let inp;if(f.sel)inp=`<select id="${id}">${f.sel().map(([k,n])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
   else if(f.num)inp=`<input id="${id}" type="text" inputmode="${f.step?'decimal':'numeric'}" value="${esc(f.step&&v!==''?String(v).replace('.',','):v)}" placeholder="${f.opt?'—':''}">`;
   else if(f.emoji)inp=`<input id="${id}" maxlength="4" value="${esc(v)}" style="width:80px;text-align:center;font-size:26px;font-family:system-ui">`;
@@ -769,10 +791,10 @@ function editItem(kind,id,preset){const E=ED[kind];const x=id?S[E.col].find(i=>i
   const canDel=id&&!(E.noDel&&E.noDel(x));
   const by=x.by&&USERS[x.by]?`<small class="note">Criado por ${USERS[x.by].name}${x.ts?' · '+fmtWhen(x.ts):''}</small>`:'';
   modal(`<h2>${esc(ttl)}</h2><div class="form" style="padding:0;margin:8px 0">${E.fields(x).map(f=>edField(f,x[f.k])).join('')}</div>${by}
-   <div class="row" style="margin-top:10px">${canDel?'<button class="red" data-act="edel">APAGAR</button>':''}<button class="ghost" data-act="eback">CANCELAR</button><button class="gold" data-act="esave">GUARDAR</button></div>`);}
+   <div class="row" style="margin-top:10px">${canDel?'<button class="red" data-act="edel">APAGAR</button>':''}${E.extra?E.extra(x):''}<button class="ghost" data-act="eback">CANCELAR</button><button class="gold" data-act="esave">GUARDAR</button></div>`);}
 function goBack(){const b=back;if(b){b();}else closeModal();render();}
 function edSave(){if(!edState)return;const {kind,id,base}=edState;const E=ED[kind];const vals={};
-  for(const f of E.fields(base)){let v=val('ed_'+f.k);
+  for(const f of E.fields(base)){if(f.hdr)continue;let v=val('ed_'+f.k);
     if(f.req&&!v){toast(f.l+' em falta');return;}
     if(f.num){if(v===''){v=f.opt?'':f.dflt;}else{v=parseFloat(String(v).replace(',','.'));if(isNaN(v))v=f.opt?'':f.dflt;else v=Math.min(f.max,Math.max(f.min,f.step?Math.round(v*100)/100:Math.round(v)));}}
     vals[f.k]=v;}
@@ -782,6 +804,8 @@ function edDel(){if(!edState)return;const {kind,id,base}=edState;const E=ED[kind
   if(!confirm(E.delMsg?E.delMsg(base):`Apagar ${E.t} "${base.title||base.name||base.text||base.caption||''}"?`))return;
   if(E.onDel)E.onDel(base);del(E.col,id);if(kind==='memories')del('ledger','m_'+id);edState=null;sfx('undo');goBack();}
 function manage(kind){if(kind==='catalog'){pManage=true;pCat=null;pQ='';shopPanel();back=shopPanel;return;}
+  if(kind==='quests')return questManager();if(kind==='notif')return notifManager();if(kind==='version')return changelog();
+  if(kind==='gami'){if(!S.config.some(x=>x.id==='cfg'&&!x.del))put('config',Object.assign({id:'cfg'},CFG_DEF));back=null;return editItem('config','cfg');}
   const E=ED[kind];const xs=live(E.col).sort(E.sort||((a,b)=>(a.ts||0)-(b.ts||0)));
   modal(`<div class="phead"><h2>⚙ GERIR ${E.t.toUpperCase()}S</h2><button class="ghost" data-act="close">✕</button></div>
    ${E.noNew?'':`<button class="gold bigadd" data-act="edit" data-k="${kind}" data-id="">+ ${/^(produto|item|evento)$/.test(E.t)?'NOVO':'NOVA'} ${E.t.toUpperCase()}</button>`}
@@ -816,7 +840,7 @@ function chart14(){const days=[];for(let i=13;i>=0;i--){const d=new Date();d.set
     if(hl)r+=`<rect x="${g+10}" y="${80-hl}" width="7" height="${hl}" fill="#ef7d57" stroke="#000" stroke-width="1"/>`;
     r+=`<text x="${g+10}" y="93" text-anchor="middle" font-family="VT323,monospace" font-size="11" fill="${td?'#ffcd75':'#94b0c2'}">${WD[d.getDay()]}</text><text x="${g+10}" y="103" text-anchor="middle" font-family="VT323,monospace" font-size="8" fill="#566c86">${d.getDate()}</text>`;});
   return `<svg class="chart" viewBox="0 0 280 106" shape-rendering="crispEdges">${r}</svg>`;}
-function todayCard(u){const qs=live('quests').filter(q=>q.cad==='daily'&&(q.who==='team'||q.who==='each'||q.who===u));const d=qs.filter(q=>doneFor(q,u));
+function todayCard(u){const qs=activeQ().filter(q=>q.cad==='daily'&&(q.who==='team'||q.who==='each'||q.who===u));const d=qs.filter(q=>doneFor(q,u));
   return `<div class="card px" style="border-top:6px solid ${USERS[u].color}">${av(u,1.6,d.length&&d.length===qs.length?'happy':'idle')} <b class="pf" style="font-size:8px">${USERS[u].name}</b>
    <div class="progress"><i style="width:${qs.length?d.length/qs.length*100:0}%"></i></div><small>${d.length}/${qs.length} diárias hoje</small>
    <div style="font-size:16px;margin-top:4px">${qs.map(q=>`<div style="color:${doneFor(q,u)?'var(--lime)':'var(--mute)'}">${doneFor(q,u)?'✔':'·'} ${esc(q.title)}</div>`).join('')}</div></div>`;}
@@ -843,6 +867,94 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
   <div class="subtabs">${[['all','TODOS'],['paulo','PAULO'],['luna','LUNA']].map(([k,n])=>`<button class="${feedWho===k?'on':''}" data-act="fw" data-v="${k}">${n}</button>`).join('')}</div>
   <ul class="feed">${fi.map(f=>`<li>${USERS[f.who]?av(f.who,1.2):sprite('hive',1.2)}<div>${esc(f.txt)}<br><small>${USERS[f.who]?USERS[f.who].name:'Colmeia'} · ${fmtWhen(f.ts)}</small></div>${f.h?`<span class="${f.h<0?'neg':'pos'}">${f.h>0?'+':''}${f.h}🍯</span>`:''}</li>`).join('')||`<div class="empty">${whoAv('team',2.4,'walk')}<br>Ainda sem atividade.</div>`}</ul>`;}
 
+
+/* ---- version ---- */
+const CHANGELOG=[
+  {v:'0.4.0',d:'29 nov 2026',t:['Versão e novidades nas definições','Notificações push (mesmo com a app fechada) com gestor por tipo e horas de silêncio','Lista de aparelhos ligados','Gestor de missões: filtros, pausa e ideias prontas','Definições da gamificação: mel, fichas, foco, árvore, níveis, conquistas']},
+  {v:'0.3.0',d:'29 nov 2026',t:['Painel com o score e a atividade dos dois','Avatares animados e personalizáveis','Palco com o Paulo e a Luna a passear']},
+  {v:'0.2.0',d:'29 nov 2026',t:['Separador Compras com catálogo do supermercado','Definições & Gestão','Editar missões, eventos, recompensas e memórias']},
+  {v:'0.1.0',d:'28 nov 2026',t:['App toda em português','Primeira versão alfa']}];
+function changelog(){modal(`<div class="phead"><h2>📜 NOVIDADES</h2><button class="ghost" data-act="close">✕</button></div>${CHANGELOG.map(c=>`<h3>v${c.v} · ${c.d}${VERSION.startsWith(c.v)?' · <span style="color:var(--lime)">ATUAL</span>':''}</h3>${c.t.map(t=>`<div class="note">• ${esc(t)}</div>`).join('')}`).join('')}`);}
+async function checkUpdate(silent){try{const t=await (await fetch(BASE+'index.html?v='+now(),{cache:'no-store'})).text();const m=t.match(/const VERSION='([^']+)'/);
+  if(m&&m[1]!==VERSION){if(silent)toast('✨ Nova versão v'+m[1]+' — vai a ⚙ para atualizar');else modal(`<h2>✨ NOVA VERSÃO</h2><p>Tens a v${VERSION}. Já existe a <b style="color:var(--lime)">v${esc(m[1])}</b>.</p><div class="row"><button class="ghost" data-act="close">DEPOIS</button><button class="gold" data-act="reload">ATUALIZAR AGORA</button></div>`);}
+  else if(!silent)toast('✔ Já tens a versão mais recente (v'+VERSION+')');}catch(e){if(!silent)toast('Sem ligação para verificar');}}
+
+/* ---- devices ---- */
+const DEV=localStorage.getItem('everyday.dev')||(()=>{const d='d_'+uid();localStorage.setItem('everyday.dev',d);return d;})();
+const PUSHI={on:'🔔',off:'🔕',blocked:'🚫',unsupported:'📵'};
+const isApp=()=>!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+function devName(){const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':/Linux/.test(u)?'Linux':'Aparelho';
+  const br=/Edg\//.test(u)?'Edge':/Firefox|FxiOS/.test(u)?'Firefox':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'Browser';return os+' · '+(isApp()?'app':br);}
+function fmtAgo(ts){if(!ts)return '—';const s=(now()-ts)/1000;return s<90?'agora':s<3600?'há '+Math.round(s/60)+' min':s<86400?'há '+Math.round(s/3600)+' h':'há '+Math.round(s/86400)+' dias';}
+function touchDevice(force){if(!me)return;const d=S.devices.find(x=>x.id===DEV&&!x.del);const last=+localStorage.getItem('everyday.devts')||0;const ps=pushState();
+  if(!force&&d&&d.user===me&&d.ver===VERSION&&d.push===ps&&now()-last<10*60e3)return;localStorage.setItem('everyday.devts',now());
+  put('devices',{id:DEV,del:false,user:me,name:(d&&d.name)||devName(),ua:navigator.userAgent.slice(0,160),ver:VERSION,push:ps,app:isApp()?'1':'0',seen:now()});}
+function devicesCard(){const ds=live('devices').sort((a,b)=>(b.seen||0)-(a.seen||0));
+  return `<div class="card px"><b class="pf" style="font-size:9px">📱 APARELHOS LIGADOS (${ds.length})</b>
+   ${ds.map(x=>`<div class="mrow" data-act="edit" data-k="devices" data-id="${x.id}">${av(x.user,1.3)}<div>${esc(x.name)}${x.id===DEV?' <span class="tag hive">ESTE</span>':''}<br><small>${USERS[x.user]?USERS[x.user].name:'?'} · ${fmtAgo(x.seen)} · v${esc(x.ver||'?')} · ${PUSHI[x.push]||''} ${x.app==='1'?'· instalada':''}</small></div><span>✎</span></div>`).join('')||'<div class="note">Nenhum aparelho ainda.</div>'}
+   <small>Aparece cada telemóvel/computador onde a app foi aberta. Toca para mudar o nome ou remover.</small></div>`;}
+
+/* ---- push notifications ---- */
+const NTYPES=[['msg','💬 Mensagens'],['quests','⚔️ Missões do outro'],['shop','🛒 Lista de compras'],['cal','📅 Novos eventos'],['ach','🏆 Conquistas'],['verify','⚖️ Verificações e entregas'],['gift','🎁 Ofertas de mel']];
+function np(){let o={};try{o=JSON.parse(localStorage.getItem('everyday.np')||'{}');}catch(e){}return Object.assign({msg:'1',quests:'1',shop:'1',cal:'1',ach:'1',verify:'1',gift:'1',quiet:'0',qs:'23:00',qe:'08:00'},o);}
+function setNp(o){localStorage.setItem('everyday.np',JSON.stringify(o));if(pushState()==='on')pushSync();}
+function pushState(){if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return 'unsupported';if(Notification.permission==='denied')return 'blocked';return localStorage.getItem('everyday.push')==='1'&&Notification.permission==='granted'?'on':'off';}
+const b64u8=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0));};
+function ptok(){let t=localStorage.getItem('everyday.ptok');if(!t){t=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('everyday.ptok',t);}return t;}
+async function swReg(){return navigator.serviceWorker.register(BASE+'sw.js?d='+encodeURIComponent(DEV)+'&t='+ptok(),{scope:BASE});}
+function swActive(reg){return reg.active?Promise.resolve():new Promise(res=>{const w=reg.installing||reg.waiting;if(!w)return res();const t=setTimeout(res,8000);w.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(t);res();}});});}
+async function pushPost(sub){const r=await fetch(BASE+'api/push',{method:'POST',headers:Sync.hdr(),body:JSON.stringify({device:DEV,user:me,name:(S.devices.find(x=>x.id===DEV)||{}).name||devName(),sub:sub.toJSON(),prefs:np(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,ptok:ptok()})});if(!r.ok)throw new Error('server '+r.status);}
+async function pushEnable(){const st=pushState();
+  if(st==='unsupported'){toast(/iPhone|iPad/.test(navigator.userAgent)&&!isApp()?'No iPhone: instala a app no ecrã principal e abre-a daí':'Este browser não suporta notificações');return;}
+  if(Sync.mode!=='remote'){toast('Primeiro liga-te ao servidor com a chave da colmeia');return;}
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notificações não autorizadas');render();return;}
+    const r=await fetch(BASE+'api/push',{headers:Sync.hdr(),cache:'no-store'});if(!r.ok)throw new Error('server '+r.status);const {publicKey}=await r.json();
+    const reg=await swReg();await swActive(reg);let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(publicKey)});
+    await pushPost(sub);localStorage.setItem('everyday.push','1');touchDevice(true);sfx('ach');toast('🔔 Notificações ativas neste aparelho');}
+  catch(e){toast('Não foi possível ativar: '+(e.message||e));}
+  if($('#modal').innerHTML)notifManager();render();}
+async function pushSync(){try{const reg=await navigator.serviceWorker.getRegistration(BASE);const sub=reg&&await reg.pushManager.getSubscription();if(sub)await pushPost(sub);}catch(e){}}
+async function pushDelete(dev){try{await fetch(BASE+'api/push?device='+encodeURIComponent(dev),{method:'DELETE',headers:Sync.hdr()});}catch(e){}}
+async function pushDisable(){try{const reg=await navigator.serviceWorker.getRegistration(BASE);const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();}catch(e){}
+  await pushDelete(DEV);localStorage.setItem('everyday.push','0');touchDevice(true);toast('🔕 Notificações desligadas neste aparelho');if($('#modal').innerHTML)notifManager();render();}
+async function pushTest(){try{const r=await fetch(BASE+'api/push',{method:'POST',headers:Sync.hdr(),body:JSON.stringify({test:1,device:DEV})});const j=await r.json();toast(j.ok?'📨 Enviada! Deve aparecer daqui a pouco':'Falhou — tenta desativar e ativar de novo');}catch(e){toast('Sem ligação ao servidor');}}
+function notifManager(){const st=pushState(),o=np();
+  const msg={on:'🔔 Ativas neste aparelho.',off:'🔕 Desligadas neste aparelho.',blocked:'🚫 Bloqueadas no browser. Autoriza as notificações para madeinmaia.pt nas definições do telemóvel e volta aqui.',unsupported:(/iPhone|iPad/.test(navigator.userAgent)&&!isApp())?'📵 No iPhone as notificações só funcionam com a app instalada: Safari › Partilhar › Adicionar ao ecrã principal, e abre-a pelo ícone.':'📵 Este browser não suporta notificações push.'}[st];
+  const ons=live('devices').filter(d=>d.push==='on');
+  modal(`<div class="phead"><h2>🔔 NOTIFICAÇÕES</h2><button class="ghost" data-act="close">✕</button></div>
+   <div class="card px" style="margin-top:0"><p style="margin:0 0 8px">${msg}</p>${Sync.mode!=='remote'?'<small class="note">⚠ Precisa de ligação ao servidor (chave da colmeia).</small>':''}
+    <div class="row">${st==='on'?'<button class="ghost" data-act="pushoff">DESATIVAR</button><button class="gold" data-act="pushtest">📨 TESTAR</button>':st==='off'?'<button class="gold" data-act="pushon">🔔 ATIVAR NESTE APARELHO</button>':''}</div></div>
+   <div class="edl">AVISAR-ME QUANDO ${partner()==='luna'?'A LUNA':'O PAULO'}…</div><div class="avopt">${NTYPES.map(([k,n])=>`<button class="chip ${o[k]!=='0'?'on':''}" data-act="ntog" data-k="${k}">${o[k]!=='0'?'✔':'✕'} ${n}</button>`).join('')}</div>
+   <div class="edl">HORAS DE SILÊNCIO</div><div class="row"><button class="chip fit ${o.quiet==='1'?'on':''}" data-act="ntog" data-k="quiet">${o.quiet==='1'?'🌙 ON':'OFF'}</button></div><div class="row" style="margin-top:6px"><input id="nq_s" type="time" value="${o.qs}"><span class="fit">→</span><input id="nq_e" type="time" value="${o.qe}"></div>
+   <small class="note">Durante estas horas não chegam notificações a este aparelho.</small>
+   <div class="edl">APARELHOS COM NOTIFICAÇÕES</div>${ons.map(d=>`<div class="note">${av(d.user,1)} ${esc(d.name)} · ${USERS[d.user]?USERS[d.user].name:''}</div>`).join('')||'<div class="note">Nenhum ainda.</div>'}
+   <small class="note">As preferências são por aparelho. Os avisos dentro da app (toasts) seguem as mesmas escolhas.</small>`);}
+
+/* ---- quest manager ---- */
+let qmCad='all',qmWho='all';
+const QIDEAS={'🏠 Casa':[['Lavar a loiça','daily','team','home'],['Tirar o lixo','daily','team','home'],['Aspirar a casa','weekly','team','home'],['Mudar os lençóis','weekly','team','home'],['Regar as plantas','weekly','team','home'],['Limpar a casa de banho','weekly','team','home']],
+  '💞 Casal':[['Elogiar o outro','daily','each','love'],['Jantar sem telemóveis','weekly','team','love'],['Passeio a dois','weekly','team','love'],['Escrever um bilhete de amor','monthly','each','love'],['Fim de semana fora','yearly','team','love']],
+  '💪 Saúde':[['10 000 passos','daily','each','health'],['Dormir 8 horas','daily','each','health'],['Comer fruta','daily','each','health'],['Ginásio 3x','weekly','each','health'],['Check-up médico','yearly','each','health']],
+  '💰 Dinheiro':[['Registar despesas','weekly','team','money'],['Pagar as contas','monthly','team','money'],['Poupar 10%','monthly','team','money'],['Rever subscrições','yearly','team','money']],
+  '🧘 Mente':[['Meditar 10 min','daily','each','mind'],['Diário de gratidão','daily','each','mind'],['Dia sem redes sociais','weekly','each','mind']],
+  '📚 Aprender':[['Aula de línguas','weekly','each','learn'],['Ver um documentário','weekly','team','learn'],['Ler um livro','monthly','each','learn']],
+  '🎨 Criar':[['Cozinhar uma receita nova','weekly','team','create'],['Projeto DIY','monthly','team','create']],
+  '🗺️ Aventura':[['Conhecer um restaurante novo','monthly','team','adventure'],['Caminhada na natureza','monthly','team','adventure'],['Concerto ou festival','yearly','team','adventure']]};
+function questManager(){const all=live('quests');const xs=all.filter(q=>(qmCad==='all'||q.cad===qmCad)&&(qmWho==='all'||q.who===qmWho)).sort(ED.quests.sort);const paused=all.filter(q=>q.paused).length;
+  modal(`<div class="phead"><h2>⚔️ GESTOR DE MISSÕES</h2><button class="ghost" data-act="close">✕</button></div>
+   <small class="note">${all.length} missões · ${paused} em pausa. Toca para editar, ⏸ para pausar sem apagar.</small>
+   <div class="chips">${[['all','Todas'],...Object.entries(CADS).map(([k,v])=>[k,v.i+' '+v.n])].map(([k,n])=>`<button class="chip ${qmCad===k?'on':''}" data-act="qmc" data-v="${k}">${n} <em>${k==='all'?all.length:all.filter(q=>q.cad===k).length}</em></button>`).join('')}</div>
+   <div class="chips">${[['all','Todos'],...WHO_Q.map(([k,n])=>[k,n.replace(' (qualquer um)','').replace(' de nós','')])].map(([k,n])=>`<button class="chip ${qmWho===k?'on':''}" data-act="qmw" data-v="${k}">${n}</button>`).join('')}</div>
+   <div class="row"><button class="gold" data-act="edit" data-k="quests" data-id="">+ NOVA MISSÃO</button><button class="org" data-act="qideas">📚 IDEIAS</button></div>
+   ${xs.map(q=>{const c=CATS[q.cat]||CATS.home;return `<div class="mrow px" style="border-left:6px solid ${c.c};${q.paused?'opacity:.55':''}"><span class="ic">${q.paused?'⏸':CADS[q.cad].i}</span><div data-act="edit" data-k="quests" data-id="${q.id}">${esc(q.title)}<br><small>${c.i} ${c.n} · ${whoLabel(q.who)} · ${q.honey}🍯${q.paused?' · em pausa':''}</small></div><button class="ghost fit" style="font-family:system-ui;font-size:16px;padding:4px 10px" data-act="qpause" data-id="${q.id}">${q.paused?'▶':'⏸'}</button></div>`;}).join('')||'<div class="empty">Nenhuma missão com estes filtros.</div>'}
+   <button class="ghost bigadd" data-act="qhoney">🍯 APLICAR O MEL BASE A ${xs.length} MISSÕES</button>`);
+  back=questManager;}
+function questIdeas(){const have=new Set(live('quests').map(q=>q.title.toLowerCase()));
+  modal(`<div class="phead"><button class="ghost" data-act="qmback">◀</button><h2>📚 IDEIAS DE MISSÕES</h2><button class="ghost" data-act="close">✕</button></div><small class="note">Toca para adicionar. ✔ = já existe.</small>
+   ${Object.entries(QIDEAS).map(([pk,qs])=>`<div class="shead">${pk.toUpperCase()}</div><div class="tiles">${qs.map(([t,cad,who,cat],i)=>{const h=have.has(t.toLowerCase());return `<button class="tile ${h?'on':''}" data-act="qadd" data-p="${esc(pk)}" data-i="${i}" ${h?'disabled':''}><span class="ic">${CATS[cat].i}</span>${esc(t)}<small>${CADS[cad].i} ${whoLabel(who)}</small></button>`;}).join('')}</div>`).join('')}`);
+  back=questIdeas;}
+
 /* ---- hive ---- */
 function vHive(){return `<div class="subtabs">${[['shop','🛍 LOJA'],['tree','🌳 ÁRVORE'],['log','📜 REGISTO']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+(({shop:vShop,tree:vTree,log:vLog})[hiveSub]||vShop)();}
 function vShop(){const rs=live('rewards').sort((a,b)=>a.cost-b.cost);const red=live('redemptions').filter(r=>!r.delivered).sort((a,b)=>b.ts-a.ts);const bal=honeyOf(me);
@@ -860,14 +972,19 @@ function vStats(){const hiveXP=xpOf('paulo')+xpOf('luna');const hl=levelOf(hiveX
 function vLog(){const ls=live('ledger').sort((a,b)=>b.ts-a.ts).slice(0,80);
   return `<h2>📜 REGISTO DA COLMEIA</h2><ul class="log">${ls.map(l=>{const tk=l.tokens?Object.entries(l.tokens).map(([c,n])=>`${n>0?'+':''}${n}${CATS[c]?CATS[c].i:''}`).join(' '):'';
     return `<li>${USERS[l.user]?av(l.user,1.1):sprite('hive',1.2)}<span style="flex:1">${esc(l.reason)}<br><small>${l.user==='hive'?'Colmeia':USERS[l.user]?USERS[l.user].name:''} · ${fmtWhen(l.ts)}</small></span><span class="${l.honey<0?'neg':'pos'}" style="text-align:right;white-space:nowrap">${l.honey?(l.honey>0?'+':'')+l.honey+'🍯':''}<br><small>${tk}</small></span></li>`;}).join('')||'<div class="empty">Ainda nada — vai terminar uma missão!</div>'}</ul>`;}
-function vSet(){const prof=live('profiles').find(p=>p.id==='p_'+me);
-  const hub=[['quests','⚔️','MISSÕES',live('quests').length],['events','📅','EVENTOS',live('events').length],['rewards','🛍','RECOMPENSAS',live('rewards').length],['lists','🛒','LISTAS',live('lists').length],['catalog','🥬','SUPERMERCADO',live('shopProds').length+' produtos'],['memories','📷','MEMÓRIAS',live('memories').length]];
+function vSet(){const prof=live('profiles').find(p=>p.id==='p_'+me);const ps=pushState();
+  const hub=[['quests','⚔️','MISSÕES',live('quests').length],['notif','🔔','NOTIFICAÇÕES',({on:'ativas',off:'desligadas',blocked:'bloqueadas',unsupported:'não suportadas'})[ps]],['gami','🎮','GAMIFICAÇÃO','regras do jogo'],['devices','📱','APARELHOS',live('devices').length],['events','📅','EVENTOS',live('events').length],['rewards','🛍','RECOMPENSAS',live('rewards').length],['lists','🛒','LISTAS',live('lists').length],['catalog','🥬','SUPERMERCADO',live('shopProds').length+' produtos'],['memories','📷','MEMÓRIAS',live('memories').length]];
   return `<h2>⚙ DEFINIÇÕES & GESTÃO</h2>
+  <div class="card px"><div class="row"><div><b class="pf" style="font-size:9px">📦 VERSÃO</b><div class="pf" style="color:var(--lime);font-size:13px;margin:8px 0 4px">v${VERSION}</div><small>${CHANGELOG[0].d} · ${esc(CHANGELOG[0].t[0])}…</small></div></div>
+   <div class="row" style="margin-top:8px"><button class="gold" data-act="upd">🔄 PROCURAR ATUALIZAÇÃO</button><button class="ghost" data-act="manage" data-k="version">📜 NOVIDADES</button></div></div>
   <div class="card px"><b class="pf" style="font-size:9px">GESTORES</b><small style="display:block;margin-top:6px">Edita, cria e apaga tudo o que está na app.</small>
    <div class="hub">${hub.map(([k,i,n,c])=>`<button data-act="manage" data-k="${k}"><span>${i}</span>${n}<small>${c}</small></button>`).join('')}</div></div>
   <div class="card px"><b class="pf" style="font-size:9px">AVATAR & ANIMAÇÕES</b><div class="row" style="margin-top:8px;align-items:flex-end"><span class="fit">${av(me,3,'happy')}</span><button class="gold" data-act="aved">✎ EDITAR O MEU AVATAR</button></div>
    <div class="row" style="margin-top:8px"><button class="${animOn()?'gold':'ghost'}" data-act="animt">${animOn()?'✨ ANIMAÇÕES ON':'ANIMAÇÕES OFF'}</button><button class="${localStorage.getItem('everyday.stage')!=='0'?'gold':'ghost'}" data-act="staget">${localStorage.getItem('everyday.stage')!=='0'?'🌙 PALCO ON':'PALCO OFF'}</button></div>
    <small>O palco é a faixa onde o Paulo e a Luna passeiam no topo de cada separador.</small></div>
+  <div class="card px"><b class="pf" style="font-size:9px">🔔 NOTIFICAÇÕES PUSH</b><p style="margin:8px 0">${({on:'🔔 Ativas neste aparelho',off:'🔕 Desligadas neste aparelho',blocked:'🚫 Bloqueadas no browser',unsupported:'📵 Não suportadas aqui'+(/iPhone|iPad/.test(navigator.userAgent)&&!isApp()?' — instala a app no ecrã principal':'')})[ps]}</p>
+   <div class="row">${ps==='off'?'<button class="gold" data-act="pushon">🔔 ATIVAR</button>':ps==='on'?'<button class="gold" data-act="pushtest">📨 TESTAR</button>':''}<button class="ghost" data-act="manage" data-k="notif">⚙ GERIR</button></div></div>
+  ${devicesCard()}
   <div class="card px"><b class="pf" style="font-size:9px">JOGADOR</b><p>${USERS[me].name} · ${USERS[me].email}</p><div class="row"><button class="ghost" data-act="logout">TROCAR JOGADOR</button><button class="ghost" data-act="pin">${prof&&prof.pin?'MUDAR PIN':'DEFINIR PIN'}</button></div><small>O PIN é um cadeado de privacidade entre vocês os dois, não é segurança de banco.</small></div>
   <div class="card px"><b class="pf" style="font-size:9px">SINCRONIZAÇÃO</b><p>Estado: <span class="sync ${Sync.mode}" style="font-size:8px">${Sync.label()}</span></p>
    <small>${Sync.mode==='remote'?'Ligado ao servidor Made in Maia — o Paulo e a Luna partilham uma colmeia em tempo real.':Sync.mode==='locked'?'O servidor precisa da chave da colmeia.':'Servidor de sincronização não encontrado — os dados ficam só neste aparelho. Usa Exportar/Importar para os passar, ou instala a API (ver README).'}</small>
@@ -875,7 +992,7 @@ function vSet(){const prof=live('profiles').find(p=>p.id==='p_'+me);
   <div class="card px"><b class="pf" style="font-size:9px">CÓPIA DE SEGURANÇA</b><div class="row" style="margin-top:8px"><button class="green" data-act="export">EXPORTAR</button><button class="blue" data-act="import">IMPORTAR</button></div><small>Importar junta os dados — nunca apaga o que já cá está.</small></div>
   <div class="card px"><b class="pf" style="font-size:9px">SOM</b><div class="row" style="margin-top:8px"><button class="${soundOn()?'gold':'ghost'}" data-act="snd">${soundOn()?'🔊 SOM LIGADO':'🔇 SOM DESLIGADO'}</button></div></div>
   <div class="card px"><b class="pf" style="font-size:9px">INSTALAR</b><small>iPhone: Safari › Partilhar › Adicionar ao ecrã principal. Android: menu do Chrome › Instalar app.</small></div>
-  <div class="card px"><button class="red" data-act="reset">REPOR ESTE APARELHO</button><p class="note">Every Day v${VERSION} · alfa · Feito na Maia</p></div>`;}
+  <div class="card px"><button class="red" data-act="reset">REPOR ESTE APARELHO</button><p class="note">Every Day v${VERSION} · alfa · Feito na Maia · aparelho ${esc(DEV)}</p></div>`;}
 
 const VIEWS={quests:vQuests,cal:vCal,buy:vBuy,chat:vChat,dash:vDash,wall:vWall,tree:()=>{hiveSub='tree';return vHive();},vault:vVault,hive:vHive,set:vSet};
 
@@ -897,11 +1014,21 @@ function avEditor(){const a=avDraft;const big=`<svg width="108" height="132" vie
 function pick(u){const prof=live('profiles').find(p=>p.id==='p_'+u);
   if(prof&&prof.pin){modal(`<h2>${sprite(u,4)} ${USERS[u].name}</h2><p>Introduz o teu PIN</p><input id="pin_in" type="password" inputmode="numeric" maxlength="8"><div class="row" style="margin-top:10px"><button class="ghost" data-act="close">VOLTAR</button><button class="gold" data-act="pinok" data-v="${u}">ENTRAR</button></div>`);return;}
   login(u);}
-function login(u){me=u;localStorage.setItem('everyday.me',u);closeModal();sfx('lvl');tab='quests';checkAch();render();
+function login(u){me=u;localStorage.setItem('everyday.me',u);closeModal();sfx('lvl');tab='quests';checkAch();render();touchDevice(true);if(pushState()==='on')pushSync();
   if(!live('profiles').some(p=>p.id==='p_'+u))setTimeout(()=>toast('Dica: define um PIN em ⚙ Definições'),900);}
 
 /* ---------- actions ---------- */
 const ACTS={
+  upd:()=>checkUpdate(false),reload:()=>location.reload(),
+  pushon:()=>pushEnable(),pushoff:()=>pushDisable(),pushtest:()=>pushTest(),
+  ntog:b=>{const o=np();o[b.dataset.k]=o[b.dataset.k]==='1'||(o[b.dataset.k]!=='0'&&b.dataset.k!=='quiet')?'0':'1';setNp(o);notifManager();},
+  nsave:()=>{const o=np();o.qs=val('nq_s')||'23:00';o.qe=val('nq_e')||'08:00';setNp(o);toast('Horas de silêncio guardadas');notifManager();},
+  cfgreset:()=>{if(!confirm('Repor todas as regras do jogo para os valores originais?'))return;put('config',Object.assign({id:'cfg'},CFG_DEF));toast('Regras originais repostas');closeModal();render();},
+  qmc:b=>{qmCad=b.dataset.v;questManager();},qmw:b=>{qmWho=b.dataset.v;questManager();},
+  qideas:()=>questIdeas(),qmback:()=>questManager(),
+  qadd:b=>{const [t,cad,who,cat]=QIDEAS[b.dataset.p][+b.dataset.i];put('quests',{id:uid(),title:t,cad,who,cat,honey:CADS[cad].h,by:me,ts:now()});sfx('blip');toast('+ '+t);questIdeas();render();},
+  qpause:b=>{const q=live('quests').find(x=>x.id===b.dataset.id);if(!q)return;put('quests',{id:q.id,paused:!q.paused});sfx('blip');questManager();render();},
+  qhoney:()=>{const xs=live('quests').filter(q=>(qmCad==='all'||q.cad===qmCad)&&(qmWho==='all'||q.who===qmWho));if(!xs.length||!confirm(`Pôr o mel base atual em ${xs.length} missões?`))return;xs.forEach(q=>put('quests',{id:q.id,honey:CADS[q.cad].h}));toast('Mel atualizado ✔');questManager();render();},
   dr2:b=>{dashRange=b.dataset.v;render();},fw:b=>{feedWho=b.dataset.v;render();},
   aved:()=>{avDraft=avOf(me);avEditor();},
   avset:b=>{avDraft[b.dataset.k]=b.dataset.v;avEditor();},
@@ -921,7 +1048,7 @@ const ACTS={
   pfree:()=>{const t=pQ.trim();if(!t)return;addToList(null,t);toast('+ '+t);pQ='';shopPanel();render();},
   pnewprod:()=>{const t=pQ.trim();pQ='';back=shopPanel;editItem('shopProds',null,t?{name:t}:null);},
   stog:b=>{const i=live('listItems').find(x=>x.id===b.dataset.id);if(!i)return;put('listItems',{id:i.id,done:!i.done,doneBy:me,doneTs:now()});sfx(i.done?'undo':'coin');render();},
-  sclear:()=>{const L=curList();const d=listItems(L.id).filter(i=>i.done);if(!d.length)return;const h=Math.min(d.length,10);
+  sclear:()=>{const L=curList();const d=listItems(L.id).filter(i=>i.done);if(!d.length)return;const h=Math.min(d.length,SHOP_CAP);
     d.forEach(i=>del('listItems',i.id));put('ledger',{id:'buy_'+uid(),user:me,honey:h,xp:h,buy:d.length,tokens:{home:1},reason:`🛒 Compras feitas: ${L.name} (${d.length})`,ts:now()});
     sfx('buy');floatText('+'+h+' 🍯');checkAch();render();},
   tab:b=>{tab=b.dataset.v;window.scrollTo(0,0);render();},
@@ -944,9 +1071,9 @@ const ACTS={
   de:b=>{if(confirm('Apagar este evento?')){del('events',b.dataset.id);render();}},
   send:()=>{const el=document.getElementById('msg_in');const t=el?el.value:'';if(el)el.value='';sendMsg(t);},
   qe:b=>sendMsg(b.dataset.v),
-  gift:()=>{if(honeyOf(me)<10){toast('Precisas de 10🍯 para oferecer');return;}const id=uid(),p=partner();
-    put('ledger',{id:'g1_'+id,user:me,honey:-10,xp:0,gift:true,reason:'🎁 Oferta para '+USERS[p].name,ts:now()});put('ledger',{id:'g2_'+id,user:p,honey:10,xp:0,gift:true,reason:'🎁 Oferta de '+USERS[me].name,ts:now()});
-    put('messages',{id:uid(),from:me,text:'🎁 enviei-te 10 de mel!',ts:now()});sfx('buy');checkAch();render();},
+  gift:()=>{if(honeyOf(me)<GIFT){toast(`Precisas de ${GIFT}🍯 para oferecer`);return;}const id=uid(),p=partner();
+    put('ledger',{id:'g1_'+id,user:me,honey:-GIFT,xp:0,gift:true,reason:'🎁 Oferta para '+USERS[p].name,ts:now()});put('ledger',{id:'g2_'+id,user:p,honey:GIFT,xp:0,gift:true,reason:'🎁 Oferta de '+USERS[me].name,ts:now()});
+    put('messages',{id:uid(),from:me,text:`🎁 enviei-te ${GIFT} de mel!`,ts:now()});sfx('buy');checkAch();render();},
   wf:b=>{wallFilter=b.dataset.v;render();},
   claim:()=>{const t=val('cl_t');if(!t){toast('O que conseguiste?');return;}const h=Math.min(500,Math.max(5,parseInt(val('cl_h'))||50));
     put('claims',{id:uid(),by:me,title:t,cat:val('cl_k')||'mind',honey:h,verified:false,ts:now()});clear('cl_t','cl_h');toast(`Enviado para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name} verificar ⚖️`);render();},
@@ -957,7 +1084,7 @@ const ACTS={
   vf:b=>{vaultFilter=b.dataset.v;render();},
   addphoto:()=>document.getElementById('mem_file').click(),
   addvideo:()=>modal(`<h2>+ VÍDEO</h2><input id="vid_url" placeholder="Link do YouTube / Drive / iCloud"><input id="vid_cap" placeholder="Legenda" style="margin-top:8px"><input id="vid_date" type="date" value="${ymd()}" style="margin-top:8px"><div class="row" style="margin-top:10px"><button class="ghost" data-act="close">CANCELAR</button><button class="gold" data-act="savevid">ADICIONAR</button></div>`),
-  savevid:()=>{const u=val('vid_url');if(!/^https?:\/\//i.test(u)){toast('Cola um link que comece por https://');return;}addMemory({type:'video',src:u,caption:val('vid_cap'),date:val('vid_date')||ymd()});closeModal();sfx('coin');floatText('+3 🍯');checkAch();render();},
+  savevid:()=>{const u=val('vid_url');if(!/^https?:\/\//i.test(u)){toast('Cola um link que comece por https://');return;}addMemory({type:'video',src:u,caption:val('vid_cap'),date:val('vid_date')||ymd()});closeModal();sfx('coin');floatText('+'+MEM_H+' 🍯');checkAch();render();},
   openmem:b=>openMem(b.dataset.id),
   delmem:b=>{if(confirm('Apagar esta memória?')){del('memories',b.dataset.id);del('ledger','m_'+b.dataset.id);closeModal();render();}},
   hs:b=>{hiveSub=b.dataset.v;render();},
@@ -975,6 +1102,7 @@ const ACTS={
 };
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACTS[b.dataset.act];if(f){f(b,e);}});
+document.addEventListener('change',e=>{if(e.target.id==='nq_s'||e.target.id==='nq_e'){const o=np();o.qs=val('nq_s')||'23:00';o.qe=val('nq_e')||'08:00';setNp(o);toast('Horas de silêncio guardadas');}});
 document.addEventListener('input',e=>{if(e.target.id==='pq'){pQ=e.target.value;refreshPanel();}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
   if(id&&id.startsWith('ed_')){e.preventDefault();edSave();return;}
@@ -982,7 +1110,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.tar
   if(id==='msg_in'){e.preventDefault();ACTS.send();}else if(id==='nq_t'){ACTS.aq();}else if(id==='ne_t'){ACTS.ae();}else if(id==='pin_in'){const b=$('[data-act="pinok"]');if(b)b.click();}else if(id==='pin_new'){ACTS.pinsave();}else if(id==='cl_t'){ACTS.claim();}});
 document.getElementById('mem_file').addEventListener('change',async e=>{const files=[...e.target.files].slice(0,12);e.target.value='';if(!files.length)return;toast('A reduzir e guardar '+files.length+' foto(s)…');
   for(const f of files){try{const src=await compress(f);addMemory({type:'photo',src,caption:'',date:ymd(new Date(f.lastModified||now()))});}catch(err){toast('Não foi possível ler '+f.name);}}
-  sfx('coin');floatText('+'+files.length*3+' 🍯');checkAch();render();});
+  sfx('coin');floatText('+'+files.length*MEM_H+' 🍯');checkAch();render();});
 document.getElementById('import_file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{S=mergeState(S,normalize(JSON.parse(r.result)));save();Sync.dirty();toast('Cópia junta ✔');render();}catch(err){toast('Esse ficheiro não é uma cópia do Every Day');}};r.readAsText(f);});
 
 /* ---------- sync ---------- */
@@ -996,8 +1124,8 @@ const Sync={mode:'local',key:localStorage.getItem('everyday.key')||'',t:null,bus
       if(!this.poll)this.poll=setInterval(()=>this.pull(),4000);render();}catch(e){}},
   apply(remote){if(!remote)return;const before=sig(S);const prevMsgs=live('messages').length;const pc=me?new Set(live('completions').filter(c=>c.user===partner()).map(c=>c.id)):new Set();S=mergeState(S,normalize(remote));
     if(sig(S)!==before){save();const newMsgs=live('messages').length>prevMsgs;checkAch();
-      if(newMsgs&&me&&tab!=='chat'&&unread()){sfx('blip');toast('💬 Nova mensagem d'+(partner()==='luna'?'a ':'o ')+USERS[partner()].name);}
-      if(me){const nc=live('completions').filter(c=>c.user===partner()&&!pc.has(c.id)&&(c.ts||0)>now()-180000);if(nc.length&&pc.size+nc.length>0&&before!==''){const q=S.quests.find(x=>x.id===nc[nc.length-1].questId);doCheer(partner());if(q)toast(`🎉 ${USERS[partner()].name}: ✔ ${q.title}`);}}
+      if(newMsgs&&me&&tab!=='chat'&&unread()&&np().msg!=='0'){sfx('blip');toast('💬 Nova mensagem d'+(partner()==='luna'?'a ':'o ')+USERS[partner()].name);}
+      if(me){const nc=live('completions').filter(c=>c.user===partner()&&!pc.has(c.id)&&(c.ts||0)>now()-180000);if(nc.length&&pc.size+nc.length>0&&before!==''){const q=S.quests.find(x=>x.id===nc[nc.length-1].questId);doCheer(partner());if(q&&np().quests!=='0')toast(`🎉 ${USERS[partner()].name}: ✔ ${q.title}`);}}
       render();}},
   async pull(){if(this.busy||document.hidden)return;try{const r=await fetch(API,{headers:this.hdr(),cache:'no-store'});
       if(r.status===401){this.mode='locked';return;}if(r.ok){const j=await r.json();if(this.mode!=='remote'){this.mode='remote';render();}this.apply(j.state);}}catch(e){if(this.mode!=='offline'){this.mode='offline';render();}}},
@@ -1008,12 +1136,17 @@ const Sync={mode:'local',key:localStorage.getItem('everyday.key')||'',t:null,bus
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Sync.mode!=='local')Sync.pull();});
 
 /* ---------- boot ---------- */
+applyCfg();
 seed();
 seedShop();
+{const t=new URLSearchParams(location.search).get('tab');if(t&&VIEWS[t]&&me)tab=t;}
 render();
+if(me)setTimeout(()=>touchDevice(),1500);
+setTimeout(()=>checkUpdate(true),8000);
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tab&&VIEWS[e.data.tab]){tab=e.data.tab;render();}});
 if(me)checkAch();
 Sync.init();
-setInterval(()=>{if(me&&!$('#modal').innerHTML)render();},60000); // rolls quests over at midnight
+setInterval(()=>{if(me){touchDevice();if(!$('#modal').innerHTML)render();}},60000); // rolls quests over at midnight
 </script>
 </body>
 </html>

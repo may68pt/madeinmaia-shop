@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { rateLimited } from "@/lib/rate-limit";
+import { notifyDiff } from "@/lib/everyday-push";
 
 /* Every Day — shared hive for Paulo & Luna (public/everydaylife-app/).
    One JSON document on the persistent disk. Every collection is a list of {id, u} items and
@@ -13,7 +14,7 @@ export const runtime = "nodejs";
 
 const headers = { "Cache-Control": "no-store" };
 const MAX = 40_000_000; // photos ride inline in the alpha
-const COLS = ["quests", "completions", "events", "messages", "achs", "claims", "votes", "tree", "rewards", "redemptions", "memories", "ledger", "profiles", "shopCats", "shopProds", "lists", "listItems"] as const;
+const COLS = ["quests", "completions", "events", "messages", "achs", "claims", "votes", "tree", "rewards", "redemptions", "memories", "ledger", "profiles", "shopCats", "shopProds", "lists", "listItems", "devices", "config"] as const;
 
 type Item = { id: string; u?: number; [k: string]: unknown };
 type State = Record<(typeof COLS)[number], Item[]>;
@@ -88,8 +89,10 @@ export async function PUT(request: Request) {
   let body: { state?: unknown } | null = null;
   try { body = JSON.parse(raw || "null"); } catch { /* handled below */ }
   if (!body || typeof body.state !== "object" || body.state === null) return json({ error: "invalid" }, 400);
-  const merged = merge(await load(), normalize(body.state));
+  const prev = await load();
+  const merged = merge(prev, normalize(body.state));
   cache = merged;
   await persist(merged);
+  void notifyDiff(prev, merged);
   return json({ state: merged });
 }
