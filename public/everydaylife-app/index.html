@@ -294,7 +294,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.6.0-alpha';
+const VERSION='0.6.1-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -447,7 +447,7 @@ const ACH=[
   {id:'cart1',i:'🛒',n:'Às Compras!',d:'Faz as primeiras compras da lista',h:10,t:s=>s.bought>=1},
   {id:'cart100',i:'🧺',n:'Despensa Cheia',d:'Compra 100 produtos da lista',h:60,t:s=>s.bought>=100},
   {id:'claim1',i:'📜',n:'Lenda Verificada',d:'Vê uma conquista de vida verificada',h:30,t:s=>s.claim>=1},
-  ...Object.keys(CATS).map(c=>({id:'m_'+c,i:CATS[c].i,n:'Mestre · '+CATS[c].n,d:'Ganha 25 fichas de '+CATS[c].n,h:60,t:s=>s.tok[c]>=25}))
+  ...Object.keys(CATS).map(c=>({id:'m_'+c,i:CATS[c].i,art:'cat_'+c,n:'Mestre · '+CATS[c].n,d:'Ganha 25 fichas de '+CATS[c].n,h:60,t:s=>s.tok[c]>=25}))
 ];
 function stats(u){
   const comps=live('completions').filter(c=>c.user===u);const qm=new Map(S.quests.map(q=>[q.id,q]));
@@ -473,12 +473,12 @@ function checkAch(){applyCfg();
   if(f&&seasonProgress()>=SEASON_GOAL){const id='season_'+season()+'_'+f;if(!S.achs.some(x=>x.id===id)){
     put('achs',{id,ach:'season',user:'hive',cat:f,season:season(),ts:now()});
     for(const u of Object.keys(USERS))put('ledger',{id:'sb_'+season()+'_'+f+'_'+u,user:u,honey:SEASON_BONUS,xp:SEASON_BONUS,reason:'🏅 Campeões da temporada: '+CATS[f].n,ts:now()});
-    achQueue.push({i:CATS[f].i,n:'Campeões da Temporada!',d:`${MONTHS[new Date().getMonth()]}: ${SEASON_GOAL} missões de ${CATS[f].n} em equipa`,h:SEASON_BONUS});changed=true;}}
+    achQueue.push({i:CATS[f].i,art:'cat_'+f,n:'Campeões da Temporada!',d:`${MONTHS[new Date().getMonth()]}: ${SEASON_GOAL} missões de ${CATS[f].n} em equipa`,h:SEASON_BONUS});changed=true;}}
   if(achQueue.length)showAch();
   return changed;
 }
 function showAch(){if(CF.achPop==='0'){achQueue=[];return;}if($('#modal').innerHTML||!achQueue.length)return;const a=achQueue.shift();sfx('ach');
-  modal(`<div class="achpop"><div class="t blink">★ CONQUISTA DESBLOQUEADA ★</div><img class="achimg pix floaty" src="img/scroll.png" alt=""><span class="ic">${a.i}</span><h2>${esc(a.n)}</h2><p>${esc(a.d)}</p><p class="pf" style="color:var(--honey);font-size:12px">+${Math.round(a.h*(a.id?ACH_X:1))} 🍯</p><button class="gold" data-act="close">FANTÁSTICO!</button></div>`);}
+  modal(`<div class="achpop"><div class="t blink">★ CONQUISTA DESBLOQUEADA ★</div><img class="achimg pix floaty" src="img/scroll.png" alt="">${a.art&&icoSrc(a.art)?artImg(a.art,64):`<span class="ic">${a.i}</span>`}<h2>${esc(a.n)}</h2><p>${esc(a.d)}</p><p class="pf" style="color:var(--honey);font-size:12px">+${Math.round(a.h*(a.id?ACH_X:1))} 🍯</p><button class="gold" data-act="close">FANTÁSTICO!</button></div>`);}
 
 /* ---------- pixel sprites ---------- */
 const PAL={W:'#73eff7',Y:'#ffcd75',K:'#333c57',E:'#1a1c2c',S:'#1a1c2c',P:'#ef7d57',B:'#41a6f6',G:'#f4b41b'};
@@ -719,11 +719,11 @@ function vWall(){
   let lib=ACH.filter(a=>wallFilter==='all'||(wallFilter==='got'?un[a.id]:!un[a.id]));
   return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/scroll.png" alt="" style="width:48px"> MURAL DE CONQUISTAS</h2>
   <div class="card px"><div class="row"><span>Biblioteca desbloqueada</span><b class="pf fit" style="font-size:10px;color:var(--honey)">${got}/${ACH.length}</b></div><div class="progress"><i style="width:${got/ACH.length*100}%"></i></div></div>
-  ${pendingForMe.length?`<h3>⚖️ PRECISA DA TUA VERIFICAÇÃO</h3>${pendingForMe.map(c=>`<div class="trophy px">${av(c.by,1.6)}<div style="flex:1"><b>${(CATS[c.cat]||CATS.mind).i} ${esc(c.title)}</b><br><small>${USERS[c.by].name} reclama isto · +${c.honey}🍯</small></div><button class="green fit" data-act="verify" data-id="${c.id}">VERIFICAR</button></div>`).join('')}`:''}
+  ${pendingForMe.length?`<h3>⚖️ PRECISA DA TUA VERIFICAÇÃO</h3>${pendingForMe.map(c=>`<div class="trophy px">${av(c.by,1.6)}<div style="flex:1"><b>${catIc(c.cat,18)} ${esc(c.title)}</b><br><small>${USERS[c.by].name} reclama isto · +${c.honey}🍯</small></div><button class="green fit" data-act="verify" data-id="${c.id}">VERIFICAR</button></div>`).join('')}`:''}
   ${lifeDone.length||verified.length||seasons.length?`<h3>🌠 MARCOS DE VIDA</h3>`:''}
   ${lifeDone.map(c=>`<div class="trophy px"><span class="ic">👑</span><div><b>${esc(qm.get(c.questId).title)}</b><br><small>${USERS[c.user].name} · ${fmtDate(c.day)}</small></div></div>`).join('')}
   ${seasons.map(s=>`<div class="trophy px"><span class="ic">🏅</span><div><b>Campeões da Temporada — ${CATS[s.cat].n}</b><br><small>${s.season} · Paulo & Luna</small></div></div>`).join('')}
-  ${verified.map(c=>`<div class="trophy px"><span class="ic">📜</span><div><b>${esc(c.title)}</b><br><small>${(CATS[c.cat]||CATS.mind).i} ${USERS[c.by].name} · verificado por ${USERS[c.verifiedBy]?USERS[c.verifiedBy].name:'par'} · ${fmtDate(ymd(new Date(c.ts)))}</small></div></div>`).join('')}
+  ${verified.map(c=>`<div class="trophy px">${artImg('scroll',34)}<div><b>${esc(c.title)}</b><br><small>${catIc(c.cat,16)} ${USERS[c.by].name} · verificado por ${USERS[c.verifiedBy]?USERS[c.verifiedBy].name:'par'} · ${fmtDate(ymd(new Date(c.ts)))}</small></div></div>`).join('')}
   <div class="form px"><b class="pf" style="font-size:9px">+ RECLAMAR UMA CONQUISTA DE VIDA</b><small>Fizeste algo incrível? Reclama-o — ${partner()==='luna'?'a':'o'} ${USERS[partner()].name} verifica e tu ganhas o mel.</small>
    <input id="cl_t" data-keep placeholder="ex.: Tirei a carta de condução" maxlength="80">
    <div class="row"><select id="cl_k" data-keep>${opts(CATS,'mind')}</select><input id="cl_h" data-keep type="number" min="5" max="500" placeholder="🍯 50" class="fit" style="width:120px"></div>
@@ -731,7 +731,7 @@ function vWall(){
    ${myPending.map(c=>`<small>⏳ À espera d${partner()==='luna'?'a':'o'} ${USERS[partner()].name}: ${esc(c.title)}</small>`).join('')}</div>
   <h3 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/book.png" alt="" style="width:40px"> BIBLIOTECA DE CONQUISTAS</h3>
   <div class="subtabs">${[['all','TODAS'],['got','DESBLOQUEADAS'],['lock','BLOQUEADAS']].map(([k,n])=>`<button class="${wallFilter===k?'on':''}" data-act="wf" data-v="${k}">${n}</button>`).join('')}</div>
-  <div class="badges">${lib.map(a=>`<div class="bdg px ${un[a.id]?'':'locked'}"><span class="ic">${a.i}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small><div class="by">${(un[a.id]||[]).map(u=>USERS[u]?av(u,1.1,'happy'):`<span class="tag hive">🏠</span>`).join('')||`<span class="tag hive">+${a.h}🍯</span>`}</div></div>`).join('')}</div>`;}
+  <div class="badges">${lib.map(a=>`<div class="bdg px ${un[a.id]?'':'locked'}">${a.art&&icoSrc(a.art)?`<span class="ic">${artImg(a.art,40)}</span>`:`<span class="ic">${a.i}</span>`}<b>${esc(a.n)}</b><small>${esc(a.d)}</small><div class="by">${(un[a.id]||[]).map(u=>USERS[u]?av(u,1.1,'happy'):`<span class="tag hive">🏠</span>`).join('')||`<span class="tag hive">+${a.h}🍯</span>`}</div></div>`).join('')}</div>`;}
 
 /* ---- tree & voting ---- */
 function vTree(){const se=season();const mine=live('votes').find(v=>v.id==='v_'+se+'_'+me);const alloc=(mine&&mine.alloc)||{};
@@ -1031,12 +1031,12 @@ function questManager(){const all=live('quests');const xs=all.filter(q=>(qmCad==
    <div class="chips">${[['all','Todas'],...Object.entries(CADS).map(([k,v])=>[k,cadIc(k,20)+' '+v.n])].map(([k,n])=>`<button class="chip ${qmCad===k?'on':''}" data-act="qmc" data-v="${k}">${n} <em>${k==='all'?all.length:all.filter(q=>q.cad===k).length}</em></button>`).join('')}</div>
    <div class="chips">${[['all','Todos'],...WHO_Q.map(([k,n])=>[k,n.replace(' (qualquer um)','').replace(' de nós','')])].map(([k,n])=>`<button class="chip ${qmWho===k?'on':''}" data-act="qmw" data-v="${k}">${n}</button>`).join('')}</div>
    <div class="row"><button class="gold" data-act="edit" data-k="quests" data-id="">+ NOVA MISSÃO</button><button class="org" data-act="qideas">📚 IDEIAS</button></div>
-   ${xs.map(q=>{const c=CATS[q.cat]||CATS.home;return `<div class="mrow px" style="border-left:6px solid ${c.c};${q.paused?'opacity:.55':''}">${q.paused?'<span class="ic">⏸</span>':(questArt(q)?artImg(questArt(q),30):`<span class="ic">${CADS[q.cad].i}</span>`)}<div data-act="edit" data-k="quests" data-id="${q.id}">${esc(q.title)}<br><small>${c.i} ${c.n} · ${whoLabel(q.who)} · ${q.honey}🍯${q.paused?' · em pausa':''}</small></div><button class="ghost fit" style="font-family:system-ui;font-size:16px;padding:4px 10px" data-act="qpause" data-id="${q.id}">${q.paused?'▶':'⏸'}</button></div>`;}).join('')||'<div class="empty">Nenhuma missão com estes filtros.</div>'}
+   ${xs.map(q=>{const c=CATS[q.cat]||CATS.home;return `<div class="mrow px" style="border-left:6px solid ${c.c};${q.paused?'opacity:.55':''}">${q.paused?'<span class="ic">⏸</span>':(questArt(q)?artImg(questArt(q),30):`<span class="ic">${cadIc(q.cad,30)}</span>`)}<div data-act="edit" data-k="quests" data-id="${q.id}">${esc(q.title)}<br><small>${c.i} ${c.n} · ${whoLabel(q.who)} · ${q.honey}🍯${q.paused?' · em pausa':''}</small></div><button class="ghost fit" style="font-family:system-ui;font-size:16px;padding:4px 10px" data-act="qpause" data-id="${q.id}">${q.paused?'▶':'⏸'}</button></div>`;}).join('')||'<div class="empty">Nenhuma missão com estes filtros.</div>'}
    <button class="ghost bigadd" data-act="qhoney">🍯 APLICAR O MEL BASE A ${xs.length} MISSÕES</button>`);
   back=questManager;}
 function questIdeas(){const have=new Set(live('quests').map(q=>q.title.toLowerCase()));
   modal(`<div class="phead"><button class="ghost" data-act="qmback">◀</button><h2>📚 IDEIAS DE MISSÕES</h2><button class="ghost" data-act="close">✕</button></div><img class="pix floaty" src="img/book.png" alt="" style="width:90px;display:block;margin:0 auto"><small class="note">Toca para adicionar. ✔ = já existe.</small>
-   ${Object.entries(QIDEAS).map(([pk,qs])=>`<div class="shead">${pk.toUpperCase()}</div><div class="tiles">${qs.map(([t,cad,who,cat],i)=>{const h=have.has(t.toLowerCase());return `<button class="tile ${h?'on':''}" data-act="qadd" data-p="${esc(pk)}" data-i="${i}" ${h?'disabled':''}>${questArt({title:t,cat})?artImg(questArt({title:t,cat}),40):`<span class="ic">${CATS[cat].i}</span>`}${esc(t)}<small>${CADS[cad].i} ${whoLabel(who)}</small></button>`;}).join('')}</div>`).join('')}`);
+   ${Object.entries(QIDEAS).map(([pk,qs])=>`<div class="shead">${pk.toUpperCase()}</div><div class="tiles">${qs.map(([t,cad,who,cat],i)=>{const h=have.has(t.toLowerCase());return `<button class="tile ${h?'on':''}" data-act="qadd" data-p="${esc(pk)}" data-i="${i}" ${h?'disabled':''}>${questArt({title:t,cat})?artImg(questArt({title:t,cat}),40):`<span class="ic">${catIc(cat,40)}</span>`}${esc(t)}<small>${cadIc(cad,14)} ${whoLabel(who)}</small></button>`;}).join('')}</div>`).join('')}`);
   back=questIdeas;}
 
 /* ---- hive ---- */
