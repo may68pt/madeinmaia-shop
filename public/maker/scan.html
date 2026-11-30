@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<title>Scanner 3D da cabeça · Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="/maker/faceprior.js?v=1"></script>
+<script src="/maker/headscan.js?v=1"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#111318;--paper:#1b1e25;--ink:#eceef2;--mute:#9aa1ae;--blue:#7aa5ff;--ok:#4fd08a;--hot:#ff8a3d;--red:#ff6b5e;--line:#2d313b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--blue)}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;font-weight:900;flex:1}
+header a{font-size:14px;text-decoration:none}
+main{max-width:1100px;margin:0 auto;padding:12px 14px calc(env(safe-area-inset-bottom) + 30px)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 6px}
+.muted{color:var(--mute);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#252932;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#0c1424}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#1b0d02}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button.on{background:var(--blue);color:#0c1424}
+.grid{display:grid;gap:12px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#stage{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:3/4;background:#000;border-radius:16px;overflow:hidden}
+#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#stage video.mirror,#hud.mirror{transform:scaleX(-1)}
+#hint{position:absolute;left:0;right:0;bottom:0;padding:12px;text-align:center;font-weight:900;font-size:18px;background:linear-gradient(transparent,#000c);text-shadow:0 1px 3px #000}
+#count{position:absolute;top:10px;right:12px;font-weight:900;background:#000a;border-radius:20px;padding:4px 10px;font-size:14px}
+#tap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000c;font-weight:900;font-size:18px;text-align:center;padding:20px;cursor:pointer}
+#tap.on{display:flex}
+.bar{height:10px;border-radius:6px;background:#2a2e38;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+#view{position:relative;width:100%;aspect-ratio:1;background:#1d2027;border-radius:14px;overflow:hidden;touch-action:none}
+#view canvas{width:100%;height:100%;display:block}
+#vmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mute);pointer-events:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:4px;margin-top:8px}
+.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:8px 0}
+.stats div{background:#252932;border-radius:8px;padding:6px 8px;font-size:13px}.stats b{display:block;font-size:16px}
+label.ck{display:flex;gap:8px;align-items:center;min-height:36px}
+input[type=password],input[type=text]{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#111318;color:var(--ink);padding:8px 12px;font:inherit}
+ol{padding-left:20px;margin:6px 0}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%) translateY(120px);background:#000e;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;transition:transform .25s;max-width:90vw;z-index:9}
+#toast.on{transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header><h1>Scanner 3D da cabeça</h1><a href="/maker#modelo3d">← Maker</a></header>
+<main>
+  <div class="card" id="gate" hidden><h2>Chave do Maker</h2><p class="muted">A mesma chave do Maker (fica guardada neste aparelho).</p><form id="gateF" class="row"><input id="gateK" type="password" autocomplete="current-password" style="flex:1"><button class="btn pri">Entrar</button></form><p class="muted" id="gateM"></p></div>
+
+  <div class="grid">
+    <section>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" id="who"><button type="button" data-k="paulo" class="on">Paulo</button><button type="button" data-k="luna">Luna</button></div>
+          <div class="seg" id="facing"><button type="button" data-f="user" class="on">Selfie</button><button type="button" data-f="environment">Alguém filma</button></div>
+        </div>
+        <ol class="muted">
+          <li>Luz de frente e suave (janela ou candeeiro à frente), sem sombras fortes. Cabelo arrumado, sem óculos.</li>
+          <li>Cabeça inteira dentro do oval, com o cabelo todo à vista. O telemóvel fica parado; quem mexe é a cabeça.</li>
+          <li>Rodem a cabeça devagar até o ponto branco passar por todos os círculos. Cada círculo fica verde quando a foto é boa. Os de lado são os mais importantes.</li>
+        </ol>
+        <div class="row"><button class="btn pri" type="button" id="start">Ligar a câmara</button><button class="btn" type="button" id="stop" disabled>Parar</button><button class="btn" type="button" id="reset">Recomeçar</button></div>
+      </div>
+      <div id="stage"><video id="v" playsinline webkit-playsinline muted autoplay></video><canvas id="hud"></canvas><div id="count">0 / 19</div><div id="hint">Liguem a câmara para começar.</div><div id="tap">Toquem aqui para ligar a câmara</div></div>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+    <section>
+      <div class="card">
+        <h2>Construir</h2>
+        <p class="muted" id="bmsg">Faltam fotos: pelo menos a de frente e uma de cada lado a 45°. Com todas fica muito melhor.</p>
+        <div class="row"><button class="btn hot" type="button" id="build" disabled>Construir a cabeça 3D</button></div>
+        <div class="bar"><i id="prog"></i></div><p class="muted" id="pmsg"></p>
+      </div>
+      <div id="view"><canvas id="c3"></canvas><div id="vmsg">A cabeça aparece aqui depois de construída.</div></div>
+      <div class="card" style="margin-top:12px">
+        <div class="row" style="justify-content:space-between"><div class="seg" id="lod"></div></div>
+        <div class="row" style="margin-top:8px"><div class="seg" id="look"><button type="button" data-l="tex" class="on">Fotos</button><button type="button" data-l="clay">Barro</button><button type="button" data-l="wire">Malha</button></div><label class="ck"><input type="checkbox" id="spin"> Rodar</label></div>
+        <div class="stats" id="stats"></div>
+        <div class="row"><button class="btn pri" type="button" id="save" disabled>Gravar no Maker</button><button class="btn" type="button" id="dl" disabled>Descarregar .glb</button><button class="btn" type="button" id="shot" disabled>Imagem</button></div>
+        <p class="muted">Tudo é calculado neste telemóvel com software aberto: MediaPipe (Google, Apache 2.0) para os 478 pontos da cara e o recorte do cabelo, three.js (MIT) para o 3D. As fotos não saem do aparelho; só o modelo gravado vai para o Maker.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',API='/maker/api/';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)};
+const tick=()=>new Promise(r=>setTimeout(r,0));
+let KEY='';try{KEY=localStorage.getItem('maker.key')||''}catch{}
+let who='paulo',facing='user',stream=null,running=false,lmk=null,seg=null;
+/* poses to collect (yaw, pitch in degrees): front, a ring around it, and the sides */
+const TG=[[0,0],[22,0],[-22,0],[0,16],[0,-16],[16,12],[-16,12],[16,-12],[-16,-12],[42,0],[-42,0],[58,0],[-58,0],[72,0],[-72,0],[42,14],[-42,14],[42,-12],[-42,-12]];
+const NEED=[0,9,10]; // front + both 45° sides
+const KF=new Array(TG.length).fill(null);
+let prevLm=null,pose=null,lastHint='',hold=0;
+
+/* ---------- the key ---------- */
+async function api(p,o={}){const r=await fetch(API+p,{...o,headers:{...(o.headers||{}),'x-hive-key':KEY}});if(r.status===401){$('#gate').hidden=false;throw new Error('chave')}return r}
+$('#gateF').onsubmit=async e=>{e.preventDefault();KEY=$('#gateK').value.trim();try{const r=await fetch(API+'state',{headers:{'x-hive-key':KEY}});if(!r.ok){$('#gateM').textContent='Chave errada.';return}localStorage.setItem('maker.key',KEY);$('#gate').hidden=true;toast('Entraram.')}catch{$('#gateM').textContent='Sem ligação.'}};
+if(!KEY)$('#gate').hidden=false;
+
+/* ---------- MediaPipe ---------- */
+let vision=null,visionFs=null;
+async function mpLoad(){
+  if(lmk)return;vision=await import(MP+'/vision_bundle.mjs');const fs=await vision.FilesetResolver.forVisionTasks(MP+'/wasm');
+  const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:.6,minTrackingConfidence:.6});
+  try{lmk=await vision.FaceLandmarker.createFromOptions(fs,opts('GPU'))}catch{lmk=await vision.FaceLandmarker.createFromOptions(fs,opts('CPU'))}
+  visionFs=fs;
+}
+async function segLoad(){if(seg)return seg;seg=await vision.ImageSegmenter.createFromOptions(visionFs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'},outputCategoryMask:true,outputConfidenceMasks:false,runningMode:'IMAGE'});return seg}
+
+/* ---------- camera ---------- */
+async function camStart(){
+  camStop();
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}})}
+  catch(e){toast(e.name==='NotAllowedError'?'Câmara bloqueada. No iPhone: Definições › Safari › Câmara › Permitir, e recarreguem.':'Não consegui abrir a câmara ('+e.name+').');return false}
+  const v=$('#v');v.muted=true;v.srcObject=stream;const mir=facing==='user';v.classList.toggle('mirror',mir);$('#hud').classList.toggle('mirror',mir);
+  try{await v.play()}catch{}await new Promise(r=>setTimeout(r,700));$('#tap').classList.toggle('on',v.paused||!v.videoWidth);return true;
+}
+function camStop(){stream?.getTracks().forEach(t=>t.stop());stream=null;running=false;$('#stop').disabled=true}
+$('#tap').onclick=async()=>{try{await $('#v').play()}catch{}$('#tap').classList.toggle('on',$('#v').paused)};
+$('#start').onclick=async()=>{const b=$('#start');b.disabled=true;$('#hint').textContent='A carregar o detetor de caras…';
+  try{await mpLoad()}catch(e){$('#hint').textContent='Não consegui carregar o MediaPipe. Verifiquem a internet e recarreguem.';b.disabled=false;return}
+  if(!await camStart()){b.disabled=false;return}running=true;$('#stop').disabled=false;b.disabled=false;b.textContent='Ligar outra vez';loop()};
+$('#stop').onclick=()=>{camStop();$('#hint').textContent='Câmara parada.'};
+$('#reset').onclick=()=>{KF.fill(null);renderThumbs();updCount();toast('Fotos apagadas. Comecem de novo.')};
+$('#who').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;who=b.dataset.k;$$('#who button').forEach(x=>x.classList.toggle('on',x===b))};
+$('#facing').onclick=async e=>{const b=e.target.closest('[data-f]');if(!b)return;facing=b.dataset.f;$$('#facing button').forEach(x=>x.classList.toggle('on',x===b));if(running){KF.fill(null);renderThumbs();updCount();await camStart()}};
+
+/* pose from the landmarks themselves (canonical face → this frame): yaw > 0 = nose towards the image's right */
+function poseOf(lm,W,H){const P=HS.frame3D(lm,W,H),T=HS.similarity(Float64Array.from(MP_FACE.V),P,null,468,true),f=[T.R[2],T.R[5],T.R[8]];
+  return{yaw:Math.atan2(f[0],f[2])*180/Math.PI,pitch:Math.asin(Math.max(-1,Math.min(1,f[1])))*180/Math.PI,iris:HS.irisPx(P)}}
+
+function loop(){
+  if(!running)return;const v=$('#v');
+  if(v.readyState>=2&&v.videoWidth){
+    const now=performance.now(),r=lmk.detectForVideo(v,now),W=v.videoWidth,H=v.videoHeight,lm=r.faceLandmarks?.[0];
+    if(lm&&lm.length>=478){
+      pose=poseOf(lm,W,H);
+      let mv=99;if(prevLm){let s=0;for(let i=0;i<468;i+=4)s+=Math.hypot((lm[i].x-prevLm[i].x)*W,(lm[i].y-prevLm[i].y)*H);mv=s/117}prevLm=lm;
+      const sc=1024/Math.max(W,H),iris=pose.iris*sc,still=mv*sc<2.2;
+      // nearest target
+      let bi=-1,bd=1e9;TG.forEach(([y,p],i)=>{const d=Math.hypot(pose.yaw-y,(pose.pitch-p)*1.2);if(d<bd){bd=d;bi=i}});
+      let hint='';
+      const box=lm.reduce((b,p)=>[Math.min(b[0],p.x),Math.min(b[1],p.y),Math.max(b[2],p.x),Math.max(b[3],p.y)],[1,1,0,0]);
+      if(iris<11)hint='Aproximem-se um bocadinho';else if(box[1]<.12)hint='Baixem o telemóvel: o cabelo tem de caber';else if(box[3]>.9||box[0]<.03||box[2]>.97)hint='A cabeça está a sair da imagem';
+      else if(!still)hint='Devagar…';
+      if(!hint&&bd<8){hold++;if(hold>=2&&(!KF[bi]||KF[bi].mv>mv*sc+.3)){grab(bi,lm,mv*sc);hold=0}}else hold=0;
+      if(!hint){const left=TG.map((t,i)=>KF[i]?null:t).filter(Boolean);hint=left.length?'Rodem a cabeça até ao próximo círculo':'Está tudo! Já podem construir.'}
+      setHint(hint);drawHud(lm,W,H,bi,bd);
+    }else{prevLm=null;setHint('Não vejo a cara: olhem para o telemóvel');drawHud(null,W,H)}
+  }
+  requestAnimationFrame(loop);
+}
+function setHint(h){if(h!==lastHint){$('#hint').textContent=h;lastHint=h}}
+function grab(i,lm,mv){
+  const v=$('#v'),W=v.videoWidth,H=v.videoHeight,s=Math.min(1,1024/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*s);c.height=Math.round(H*s);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  KF[i]={c,lm:lm.map(p=>({x:p.x,y:p.y,z:p.z})),W:c.width,H:c.height,yaw:pose.yaw,pitch:pose.pitch,mv};
+  if(navigator.vibrate)navigator.vibrate(15);renderThumbs();updCount();
+}
+function updCount(){const n=KF.filter(Boolean).length,ok=NEED.every(i=>KF[i]);$('#count').textContent=`${n} / ${TG.length}`;$('#build').disabled=!ok||building;
+  $('#bmsg').textContent=ok?(n>=15?`${n} fotos — ótimo.`:`${n} fotos. Já dá para construir; com os círculos de lado a 60° e 72° a parte de trás fica muito melhor.`):'Faltam fotos: pelo menos a de frente e uma de cada lado a 45°. Com todas fica muito melhor.'}
+function renderThumbs(){$('#thumbs').innerHTML='';KF.forEach(k=>{if(!k)return;const im=new Image();im.src=k.c.toDataURL('image/jpeg',.5);$('#thumbs').append(im)})}
+
+/* HUD: face oval, the pose targets and the current pose */
+function drawHud(lm,W,H,bi,bd){
+  const c=$('#hud'),r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
+  const g=c.getContext('2d'),cw=c.width,chh=c.height;g.clearRect(0,0,cw,chh);
+  // object-fit: cover mapping from video to the canvas
+  const s=Math.max(cw/W,chh/H),ox=(cw-W*s)/2,oy=(chh-H*s)/2,P=p=>[ox+p.x*W*s,oy+p.y*H*s];
+  g.lineWidth=3*dpr;g.strokeStyle='#ffffff55';g.setLineDash([8*dpr,8*dpr]);g.beginPath();g.ellipse(cw/2,chh*.46,cw*.3,chh*.3,0,0,Math.PI*2);g.stroke();g.setLineDash([]);
+  if(lm){g.fillStyle='#7aa5ffaa';for(let i=0;i<468;i+=3){const [x,y]=P(lm[i]);g.fillRect(x-dpr,y-dpr,2*dpr,2*dpr)}}
+  // target map (the canvas is mirrored with the video for selfies, so yaw maps straight to x)
+  const cx=cw/2,cy=chh*.13,k=cw*.0052;
+  g.fillStyle='#000a';g.beginPath();g.roundRect?g.roundRect(cx-80*k,cy-24*k,160*k,48*k,12*dpr):g.rect(cx-80*k,cy-24*k,160*k,48*k);g.fill();
+  TG.forEach(([y,p],i)=>{g.beginPath();g.arc(cx+y*k,cy-p*k,5.5*k,0,Math.PI*2);g.fillStyle=KF[i]?'#4fd08a':i===bi&&bd<8?'#ff8a3d':'#ffffff33';g.fill()});
+  if(pose&&lm){g.beginPath();g.arc(cx+Math.max(-78,Math.min(78,pose.yaw))*k,cy-Math.max(-22,Math.min(22,pose.pitch))*k,3.5*k,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle='#000';g.lineWidth=dpr;g.stroke()}
+}
+
+/* ---------- build ---------- */
+let building=false,R=null,Fd=null,TEX={},V3=null,cur={lod:'med',look:'tex'};
+const prog=(p,m)=>{$('#prog').style.width=Math.round(p*100)+'%';if(m)$('#pmsg').textContent=m};
+$('#build').onclick=async()=>{
+  if(building)return;building=true;updCount();const t0=performance.now();
+  try{
+    running=false;camStop();
+    const keys=KF.map((k,i)=>k?{...k,i}:null).filter(Boolean);
+    prog(.02,'A recortar o cabelo e a cabeça em cada foto…');await segLoad();
+    const views=[];
+    for(const [n,k] of keys.entries()){
+      const ms=Math.min(1,480/Math.max(k.W,k.H)),mw=Math.round(k.W*ms),mh=Math.round(k.H*ms),sc=document.createElement('canvas');sc.width=mw;sc.height=mh;sc.getContext('2d').drawImage(k.c,0,0,mw,mh);
+      const r=seg.segment(sc),cm=r.categoryMask,a=cm.getAsUint8Array(),w=cm.width,h=cm.height,cat=new Uint8Array(mw*mh),mask=new Uint8Array(mw*mh);
+      for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const c=a[Math.min(h-1,Math.floor(y*h/mh))*w+Math.min(w-1,Math.floor(x*w/mw))];cat[y*mw+x]=c;mask[y*mw+x]=c===1||c===2||c===3||c===5?1:0}
+      cm.close?.();
+      views.push({k:n,mask,cat,ms,mw,mh,W:k.W,H:k.H,img:k.c.getContext('2d').getImageData(0,0,k.W,k.H).data,q:1});
+      prog(.02+.18*(n+1)/keys.length);await tick();
+    }
+    prog(.22,'A juntar os 478 pontos de todas as fotos e a descobrir a lente…');await tick();
+    R=HS.fuseAuto(keys.map(k=>({lm:k.lm,W:k.W,H:k.H,yaw:k.yaw,pitch:k.pitch})),MP_FACE);
+    // photos that disagree a lot (blur, wrong detection) count less in the texture
+    const me=R.err.slice().sort((a,b)=>a-b)[R.err.length>>1];views.forEach(v=>{v.q=Math.max(.15,Math.min(1,me*1.5/Math.max(1e-3,R.err[v.k])))});
+    prog(.3,'A esculpir a cabeça e o cabelo pelas silhuetas…');
+    Fd=await HS.field(R,{prior:MP_FACE,views,nu:256,nv:160,tick:async p=>{prog(.3+.35*p);await tick()}});
+    prog(.66,'A pintar a textura com as fotos…');
+    const hair=HS.hairColor(views);TEX={};R.views=views;R.hair=hair;
+    await bakeTex(1024);
+    prog(1,`Pronto em ${((performance.now()-t0)/1000).toFixed(0)} s.`);
+    await show(true);
+    $('#save').disabled=$('#dl').disabled=$('#shot').disabled=false;
+  }catch(e){console.error(e);prog(0,'Não consegui construir: '+(e.message||e))}
+  finally{building=false;updCount()}
+};
+async function bakeTex(size){
+  if(TEX[size])return TEX[size];
+  const Tw=size,Th=size/2,rgba=await HS.texture(Fd,R,R.views,Tw,Th,{hair:R.hair||undefined,tick:async p=>{prog(.66+.33*p);await tick()}});
+  const c=document.createElement('canvas');c.width=Tw;c.height=Th;c.getContext('2d').putImageData(new ImageData(rgba,Tw,Th),0,0);return TEX[size]=c;
+}
+
+/* ---------- viewer ---------- */
+async function v3init(){
+  if(V3)return V3;
+  const THREE=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+  const cv=$('#c3'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x1d2027);const cam=new THREE.PerspectiveCamera(30,1,.01,20);cam.position.set(0,.16,.95);
+  const ctl=new OrbitControls(cam,cv);ctl.target.set(0,.14,0);ctl.enableDamping=true;ctl.minDistance=.15;ctl.maxDistance=3;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x40444f,1.6));const d=new THREE.DirectionalLight(0xffffff,1.3);d.position.set(.6,1,1.2);scene.add(d);
+  V3={THREE,renderer,scene,cam,ctl,obj:null,spin:false};
+  const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const pr=Math.min(2,devicePixelRatio||1);if(V3.w!==w||V3.h!==h){V3.w=w;V3.h=h;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}};
+  const loop=()=>{requestAnimationFrame(loop);fit();if(V3.spin&&V3.obj)V3.obj.rotation.y+=.01;ctl.update();renderer.render(scene,cam)};loop();return V3;
+}
+const LODTEX={low:1024,med:1024,high:2048,ultra:2048};
+function buildMesh(lod){
+  const {THREE}=V3,L=HS.LODS[lod],M=HS.mesh(Fd,L.nu,L.nv),g=new THREE.BufferGeometry();
+  // cm → m, neck bottom on the floor, centred
+  const P=M.pos;let minY=1e9;for(let i=1;i<P.length;i+=3)minY=Math.min(minY,P[i]);
+  for(let i=0;i<P.length;i+=3){P[i]=(P[i]-Fd.C[0])/100;P[i+1]=(P[i+1]-minY)/100;P[i+2]=(P[i+2]-Fd.C[2])/100}
+  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(M.nrm,3));g.setAttribute('uv',new THREE.BufferAttribute(M.uv,2));g.setIndex(new THREE.BufferAttribute(M.idx,1));
+  g.computeBoundingBox();return{g,tris:M.tris,verts:M.verts};
+}
+async function show(fresh){
+  await v3init();const {THREE,scene}=V3;$('#vmsg').textContent='';
+  const size=LODTEX[cur.lod];if(!TEX[size]){prog(.66,'A pintar a textura em alta…');await bakeTex(size);prog(1,'')}
+  if(V3.obj){scene.remove(V3.obj);V3.obj.traverse(n=>{n.geometry?.dispose?.()})}
+  const {g,tris,verts}=buildMesh(cur.lod),tex=new THREE.CanvasTexture(TEX[size]);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;
+  const mat=cur.look==='tex'?new THREE.MeshStandardMaterial({map:tex,roughness:.72,metalness:0}):new THREE.MeshStandardMaterial({color:0xc9a48a,roughness:.9,metalness:0});
+  const mesh=new THREE.Mesh(g,mat);mesh.name='Cabeça '+(who==='luna'?'Luna':'Paulo');const grp=new THREE.Group();grp.name=mesh.name;grp.add(mesh);
+  if(cur.look==='wire')grp.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x7aa5ff,wireframe:true,transparent:true,opacity:.35,depthWrite:false})));
+  scene.add(grp);V3.obj=grp;V3.mesh=mesh;V3.tex=tex;V3.tris=tris;
+  const h=g.boundingBox.max.y;if(fresh){V3.ctl.target.set(0,h*.62,0);V3.cam.position.set(0,h*.68,h*3);V3.ctl.update()}
+  const mm=(R.err.reduce((a,b)=>a+b,0)/R.err.length*10).toFixed(1),hf=Fd.hf;
+  $('#stats').innerHTML=`<div><b>${tris.toLocaleString('pt-PT')}</b>triângulos</div><div><b>${size}×${size/2}</b>textura</div><div><b>${R.toHead.length}</b>fotos usadas</div><div><b>${mm} mm</b>desvio médio entre fotos</div><div><b>${(hf.faceW).toFixed(1)} cm</b>largura da cara</div><div><b>${(hf.faceH).toFixed(1)} cm</b>testa ao queixo</div>`;
+}
+$('#lod').innerHTML=Object.entries(HS.LODS).map(([k,l])=>`<button type="button" data-lod="${k}" class="${k===cur.lod?'on':''}">${l.n}</button>`).join('');
+$('#lod').onclick=e=>{const b=e.target.closest('[data-lod]');if(!b||!Fd)return;cur.lod=b.dataset.lod;$$('#lod button').forEach(x=>x.classList.toggle('on',x===b));show()};
+$('#look').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cur.look=b.dataset.l;$$('#look button').forEach(x=>x.classList.toggle('on',x===b));if(Fd)show()};
+$('#spin').onchange=e=>{if(V3)V3.spin=e.target.checked};
+
+async function glb(){
+  const {THREE}=V3,{GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
+  const size=LODTEX[cur.lod],tex=new THREE.CanvasTexture(TEX[size]);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;
+  const g=new THREE.Group();g.name='Cabeça '+(who==='luna'?'Luna':'Paulo');g.add(new THREE.Mesh(V3.mesh.geometry,new THREE.MeshStandardMaterial({map:tex,roughness:.72,metalness:0,name:'pele'})));
+  return await new Promise((res,rej)=>new GLTFExporter().parse(g,res,rej,{binary:true,maxTextureSize:4096}));
+}
+$('#dl').onclick=async()=>{try{const b=await glb(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'model/gltf-binary'}));a.download=`cabeca-${who}-${cur.lod}.glb`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){toast('Não consegui: '+(e.message||e))}};
+$('#shot').onclick=()=>{const a=document.createElement('a');a.href=$('#c3').toDataURL('image/png');a.download=`cabeca-${who}.png`;a.click()};
+$('#save').onclick=async()=>{
+  const b=$('#save');b.disabled=true;b.textContent='A gravar…';
+  try{
+    const buf=await glb(),id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+    let r=await api('model?id='+id,{method:'POST',headers:{'content-type':'model/gltf-binary'},body:buf});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);
+    const name=`Cabeça 3D · scan · ${HS.LODS[cur.lod].n} · ${Math.round(V3.tris/1000)} mil tri`,now=Date.now();
+    r=await api('state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state:{models:[{id,char:who,name,size:buf.byteLength,at:now,u:now,kind:'head',scan:{photos:R.toHead.length,f:Math.round(R.f||0),errMm:+(R.err.reduce((a,b)=>a+b,0)/R.err.length*10).toFixed(2)}}]}})});
+    if(!r.ok)throw new Error('estado '+r.status);
+    toast('Gravada no Maker, no separador 3D.');
+  }catch(e){toast('Não gravei: '+(e.message||e))}finally{b.disabled=false;b.textContent='Gravar no Maker'}
+};
+updCount();
+</script>
+</body>
+</html>

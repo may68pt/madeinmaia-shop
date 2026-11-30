@@ -242,6 +242,7 @@ details.card>summary::-webkit-details-marker{display:none}
     <div class="grid2 g3">
       <div>
         <div class="card"><h3>Esculturas de <span id="m3Name"></span></h3><div id="mList" style="margin-top:6px"></div></div>
+        <div class="card"><h3>Scanner 3D da cabeça</h3><p class="muted">Rodem a cabeça à frente da câmara e o telemóvel constrói a vossa cabeça em 3D, com textura das fotos e à escala real. Tudo no telemóvel, com software aberto.</p><a class="btn hot" href="/maker/scan.html" style="width:100%;text-decoration:none">Abrir o scanner</a></div>
         <details class="card" id="hbCard" open><summary><b>Humanoide base</b> <span class="muted">— recomendado</span></summary>
           <p class="muted">Um corpo humano já bem feito (mãos, cara, malha limpa) que se ajusta às vossas medidas e fotos. Escolham a base, o nível de detalhe, meçam pelas fotos e afinem à mão.</p>
           <label>Base</label><div class="styles hbgrid" id="hbPre"></div>
@@ -881,7 +882,7 @@ function v3build(k,m,src,x){
     geo.applyMatrix4(n.matrixWorld);const me=new THREE.Mesh(geo,n.material);me.userData.orig=n.material;meshes.push(me)});
   if(!meshes.length)throw new Error('o ficheiro não tem malhas');
   const box=new THREE.Box3();for(const me of meshes){me.geometry.computeBoundingBox();box.union(me.geometry.boundingBox)}
-  const size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),H=heightM(k),s=H/(size.y||1);
+  const size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),H=m.kind==='head'?(size.y||.3):heightM(k),s=H/(size.y||1); // a scanned head is already in real metres
   const pivot=new THREE.Group(),root=new THREE.Group(),wire=new THREE.MeshBasicMaterial({color:0x7aa5ff,wireframe:true,transparent:true,opacity:.35,depthWrite:false});
   for(const me of meshes){const g=me.geometry;g.translate(-c.x,-box.min.y,-c.z);g.scale(s,s,s);me.userData.src=g.attributes.position.array.slice();if(g.attributes.normal)me.userData.nsrc=g.attributes.normal.array.slice();pivot.add(me);const w=new THREE.Mesh(g,wire);w.userData.wire=1;w.renderOrder=2;pivot.add(w)}
   root.add(pivot);root.position.x=x;V.scene.add(root);
@@ -972,7 +973,7 @@ async function v3show(){
   v3msg('A carregar a escultura…');let x=list.length>1?-.7:0;
   for(const [k,m] of list){try{const buf=await glbBuf(m.id);if(run!==v3Run)return;const g=await new Promise((res,rej)=>V.loader.parse(buf.slice(0),'',res,rej));if(run!==v3Run)return;v3build(k,m,g.scene,x);x+=1.4}catch(e){toast(`Não abri o modelo de ${ch(k).name}: ${e.message||e}`)}}
   v3apply();v3guides();renderRefine();
-  const hm=Math.max(1.6,...V.objs.map(o=>o.h));V.controls.target.set(0,hm*.52,0);V.camera.position.set(0,hm*.62,hm*2.3+(V.objs.length>1?1.2:0));V.controls.update();v3msg(V.objs.length?'':'Não consegui abrir o modelo.');
+  const hm=Math.max(V.objs.length&&V.objs.every(o=>o.m.kind==='head')?.25:1.6,...V.objs.map(o=>o.h));V.controls.target.set(0,hm*.52,0);V.camera.position.set(0,hm*.62,hm*2.3+(V.objs.length>1?1.2:0));V.controls.update();v3msg(V.objs.length?'':'Não consegui abrir o modelo.');
 }
 function v3view(w){
   if(!V)return;const t=V.controls.target,c=V.camera;
