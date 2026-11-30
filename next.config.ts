@@ -53,7 +53,7 @@ const nextConfig: NextConfig = {
     {source:"/maker",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(), geolocation=()"}]},
     {source:"/maker/:path*",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(), geolocation=()"}]},
     // Maker Animate also needs the microphone (lip sync + cartoon voice changer).
-    {source:"/maker/animate",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(self), geolocation=()"}]},
+    {source:"/maker/animate",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(self), geolocation=()"},{key:"Cache-Control",value:"no-cache"}]},
     {source:"/maker/animate/:path*",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(self), geolocation=()"}]},
     {source:"/badsamaritan-sw.js",headers:[
       {key:"Cache-Control",value:"no-cache"},

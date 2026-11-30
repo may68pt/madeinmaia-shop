@@ -89,7 +89,7 @@ body.live .livehint{display:block}
 </head>
 <body>
 <header>
-  <h1>Maker <span>Animate</span></h1>
+  <h1>Maker <span>Animate</span> <small style="font:700 12px Nunito;color:var(--mute)">v5</small></h1>
   <div class="pill"><i class="dot" id="camDot"></i><span id="camTxt">Câmara desligada</span></div>
   <nav>
     <button class="btn on" data-tab="t-scan">1 · Scan</button>
@@ -201,6 +201,8 @@ body.live .livehint{display:block}
   </div>
   <div class="side">
     <h2>Palco</h2>
+    <h3 style="margin-top:4px">Personagem em cena</h3>
+    <div class="chars" id="stageChars"></div>
     <p class="mute">A personagem imita a tua cara, a cabeça e a boca em tempo real, com a tua voz transformada. Grava vídeos ou abre o modo Live para streaming.</p>
     <div class="row"><button class="btn on" id="camBtn2">Ligar câmara + micro</button><button class="btn" id="calBtn">Calibrar neutro <span class="kbd">C</span></button></div>
     <div class="meter" title="Nível do micro"><i id="micLvl"></i></div>
@@ -293,7 +295,7 @@ let chars=store.get('mim-anim-chars',null)||[
   {...DEF,name:'Luna',hair:'comprido',hairC:'#2b1d17',lashes:true,lips:'#c4505a',shirt:'#e2483d',hw:.96}
 ];
 chars=chars.map(c=>({...DEF,...c}));
-if(!store.get('mim-anim-bs',false)){for(const p of[{slug:'bad-samaritan',name:'Bad Samaritan'},{slug:'she-bad-samaritan',name:'She Bad Samaritan'}])if(!chars.some(c=>c.puppet===p.slug))chars.push({...DEF,name:p.name,puppet:p.slug,shirtText:''});store.set('mim-anim-chars',chars);store.set('mim-anim-bs',true)}
+{let add=false;for(const p of[{slug:'bad-samaritan',name:'Bad Samaritan'},{slug:'she-bad-samaritan',name:'She Bad Samaritan'}])if(!chars.some(c=>c.puppet===p.slug)){chars.push({...DEF,name:p.name,puppet:p.slug,shirtText:''});add=true}if(add)store.set('mim-anim-chars',chars)}
 let cur=clamp(store.get('mim-anim-cur',0),0,chars.length-1);
 const CH=()=>chars[cur];
 const saveChars=()=>{store.set('mim-anim-chars',chars);store.set('mim-anim-cur',cur)};
@@ -1277,7 +1279,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 $('#stageWrap').addEventListener('dblclick',()=>{if(document.body.classList.contains('live'))toggleLive()});
 
 /* ---------------- UI ---------------- */
-function showTab(id){activeTab=id;document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav .btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));if(id==='t-char')fillEditor()}
+function showTab(id){activeTab=id;document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav .btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));if(id==='t-char')fillEditor();if(id==='t-stage')renderStageChars()}
 document.querySelectorAll('nav .btn').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $('#camBtn').onclick=startAV;$('#camBtn2').onclick=startAV;$('#scanBtn').onclick=doScan;$('#calBtn').onclick=calibrate;
 $('#photoIn').onchange=e=>{const f=e.target.files[0];if(f)scanPhoto(f);e.target.value=''};
@@ -1286,7 +1288,9 @@ $('#scanMake').onclick=()=>{const c={...DEF,name:$('#scanName').value.trim()||'N
 $('#scanApply').onclick=()=>{applyScan(CH());const n=$('#scanName').value.trim();if(n)CH().name=n;saveChars();showTab('t-char')};
 
 const FIELDS=['puppet','name','hair','hairC','skin','eyeC','lips','shirt','shirtText','hw','hh','jaw','eyeS','eyeSp','iris','brow','beard','glasses','lashes','freckles','cap'];
-function renderChars(){$('#charList').innerHTML=chars.map((c,i)=>`<button class="char${i===cur?' on':''}" data-i="${i}">${c.photo?`<img src="${esc(c.photo)}" alt="">`:`<b style="background:${esc(c.skin)}"></b>`}${esc(c.name)}</button>`).join('');
+function renderStageChars(){const el=$('#stageChars');if(!el)return;el.innerHTML=chars.map((c,i)=>`<button class="char${i===cur?' on':''}" data-i="${i}">${c.photo?`<img src="${esc(c.photo)}" alt="">`:`<b style="background:${esc(c.puppet?'#2c2840':c.skin)}"></b>`}${esc(c.name)}</button>`).join('');
+  el.querySelectorAll('.char').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;saveChars();renderStageChars();if(CH().puppet)loadPuppet(CH().puppet);if(DUO.room&&DUO.other)duoSendChar()})}
+function renderChars(){renderStageChars();$('#charList').innerHTML=chars.map((c,i)=>`<button class="char${i===cur?' on':''}" data-i="${i}">${c.photo?`<img src="${esc(c.photo)}" alt="">`:`<b style="background:${esc(c.skin)}"></b>`}${esc(c.name)}</button>`).join('');
   document.querySelectorAll('.char').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;saveChars();fillEditor()})}
 function fillEditor(){const c=CH();fillPuppetSel();for(const k of FIELDS){const el=$('#e_'+k);if(el.type==='checkbox')el.checked=!!c[k];else el.value=c[k]}renderChars();
   const slug=(c.name||'personagem').toLowerCase().replace(/[^a-z0-9]+/g,'-');const ex=$('#cExp');ex.href=URL.createObjectURL(new Blob([JSON.stringify(c)],{type:'application/json'}));ex.download=slug+'.maker.json'}
