@@ -239,14 +239,22 @@ details.card>summary::-webkit-details-marker{display:none}
     <div class="grid2 g3">
       <div>
         <div class="card"><h3>Esculturas de <span id="m3Name"></span></h3><div id="mList" style="margin-top:6px"></div></div>
-        <div class="card" id="genCard"><h3>Esculpir em 3D aqui</h3>
-          <p class="muted">O Maker manda as vossas fotos ao gerador (Hunyuan3D, no fal.ai) e a escultura volta sozinha para esta lista, já à vossa altura real. Demora 1 a 4 minutos.</p>
+        <div class="card" id="genCard"><h3>Esculpir em 3D aqui — grátis</h3>
+          <p class="muted">Só ferramentas open-source e gratuitas: IAs de 3D a correr no Hugging Face, e um escultor que trabalha no próprio telemóvel com as vossas fotos e medidas. A escultura vem à vossa altura real.</p>
+          <label for="genEng">Motor</label><select id="genEng">
+            <option value="auto">Automático — tenta as IAs grátis e, se estiverem ocupadas, esculpe no telemóvel</option>
+            <option value="hy2">Hunyuan3D-2 — forma e cor, a partir da foto de frente</option>
+            <option value="hy2mv">Hunyuan3D-2 multi-vista — forma mais fiel (frente, lado, costas), sem cor</option>
+            <option value="trellis">TRELLIS (Microsoft) — forma e cor, a partir da foto de frente</option>
+            <option value="local">Escultor das medidas — no telemóvel, sem IA, sempre funciona</option></select>
           <label for="genSrc">A partir de</label><select id="genSrc"></select>
           <div class="thumbs" id="genThumbs"></div>
-          <label for="genType">Tipo</label><select id="genType"><option value="Normal">Normal — forma e cor</option><option value="Geometry">Só escultura — sem cor, mais barato</option><option value="LowPoly">Low poly — para jogos</option></select>
-          <label class="ck"><input type="checkbox" id="genPbr"> Materiais PBR (pele e tecido mais realistas, custa mais)</label>
+          <label class="ck" id="genFlipL"><input type="checkbox" id="genFlip"> Espelhar a foto de perfil (se a escultura sair com a barriga nas costas)</label>
           <button class="btn hot" id="genBtn" style="width:100%">Gerar escultura 3D</button>
           <p class="muted" id="genMsg"></p>
+          <details style="margin-top:6px"><summary class="muted" style="cursor:pointer">Chave grátis do Hugging Face (opcional)</summary>
+            <p class="muted">Sem chave, o Hugging Face dá poucos minutos de GPU por dia. Com uma conta grátis em huggingface.co → Settings → Access Tokens (tipo “Read”) dá mais. Fica só neste aparelho.</p>
+            <input id="hfTok" type="password" placeholder="hf_…" autocomplete="off"></details>
         </div>
         <details class="card" open><summary>Camadas</summary>
           <div class="presets" id="lyPresets"><button type="button" data-lp="limpo">Limpo</button><button type="button" data-lp="guias">Guias</button><button type="button" data-lp="planta">Sobre a foto</button><button type="button" data-lp="tudo">Tudo</button></div>
@@ -448,7 +456,7 @@ async function push(){
   return pushing;
 }
 async function pull(){
-  if(!KEY)return;try{const r=await api('state');const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);AI=!!j.ai;G3=!!j.gen3d;mergeInto(ST,j.state);saveLocal();if(pendings().length&&!pollT)pollJobs();status(AI?'Ligado. Tudo fica guardado no madeinmaia.pt.':'Ligado. (IA desligada: falta ANTHROPIC_API_KEY no Render.)',!AI);renderAll()}
+  if(!KEY)return;try{const r=await api('state');const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);AI=!!j.ai;mergeInto(ST,j.state);saveLocal();status(AI?'Ligado. Tudo fica guardado no madeinmaia.pt.':'Ligado. (IA desligada: falta ANTHROPIC_API_KEY no Render.)',!AI);renderAll()}
   catch(e){if(e.message!=='chave')status('Sem ligação ao servidor — a trabalhar com o que está neste aparelho.',true)}
 }
 setInterval(()=>{if(!document.hidden&&!$('#cam').classList.contains('open'))pull()},20000);
@@ -784,7 +792,7 @@ $('#logout').onclick=()=>{try{localStorage.removeItem('maker.key')}catch{}KEY=''
 function openGate(m){$('#gate').classList.add('open');$('#gateMsg').textContent=m||'';setTimeout(()=>$('#gateKey').focus(),50)}
 $('#gateForm').onsubmit=async e=>{e.preventDefault();KEY=$('#gateKey').value.trim();$('#gateMsg').textContent='A verificar…';
   try{const r=await fetch(API+'state',{headers:{'x-hive-key':KEY}});if(r.status===401){$('#gateMsg').textContent='Chave errada.';return}if(!r.ok){const j=await r.json().catch(()=>({}));$('#gateMsg').textContent=j.error||'Servidor indisponível.';return}
-    try{localStorage.setItem('maker.key',KEY)}catch{}$('#gate').classList.remove('open');pull();push();pollJobs()}catch{$('#gateMsg').textContent='Sem ligação.'}};
+    try{localStorage.setItem('maker.key',KEY)}catch{}$('#gate').classList.remove('open');pull();push()}catch{$('#gateMsg').textContent='Sem ligação.'}};
 
 /* ---------- share to apps (ChatGPT, 3D sites) ---------- */
 async function shareFlow(btn,build){
@@ -1025,10 +1033,17 @@ $('#mList').addEventListener('click',e=>{
   const d=e.target.closest('[data-m3d]');if(d){if(!d.dataset.arm){d.dataset.arm='1';d.textContent='Confirmar';return}const id=d.dataset.m3d;upsert('models',{id,del:true});api('model?id='+encodeURIComponent(id),{method:'DELETE'}).catch(()=>{});glbCache.delete(id);if(v3.sel[cur]===id)v3.sel[cur]=null;render3dList();v3show()}
 });
 
-/* ---------- 3D generation in the app (fal.ai) ----------
-   A running job lives in the shared state as a pending model record, so either phone can follow it and pick up the result. */
-let G3=false,genNote={};
-const pendings=()=>ST.models.filter(m=>m.pending&&!m.del);
+/* ---------- 3D generation, free only ----------
+   1) open-source 3D AIs (Hunyuan3D-2, Hunyuan3D-2mv, TRELLIS) on Hugging Face Spaces, called from this phone with the Gradio client;
+   2) the "escultor das medidas": a visual hull carved on the phone from the calibrated front and side photos, coloured from the photos. */
+const GRADIO='https://cdn.jsdelivr.net/npm/@gradio/client@1/dist/index.min.js';
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const SPACES={hy2:'tencent/Hunyuan3D-2',hy2mv:'tencent/Hunyuan3D-2mv',trellis:'trellis-community/TRELLIS'};
+const ENG_NAME={hy2:'Hunyuan3D-2',hy2mv:'Hunyuan3D-2 multi-vista',trellis:'TRELLIS',local:'Escultor das medidas'};
+let genBusy=false,genNote={};
+try{$('#hfTok').value=localStorage.getItem('maker.hf')||''}catch{}
+$('#hfTok').addEventListener('change',e=>{try{localStorage.setItem('maker.hf',e.target.value.trim())}catch{}});
+const hfTok=()=>{const t=$('#hfTok').value.trim();return /^hf_\w{10,}$/.test(t)?t:''};
 const sn=k=>({'3d':'Imagem 3D','folha3d':'Folha 3D'})[k]||(STYLES.find(s=>s[0]===k)||[,'Outro'])[1];
 function genOptions(){const rs=renders().filter(r=>r.char===cur&&r.style!=='3d'&&r.style!=='folha3d').slice(0,24);
   return[['body','Fotos de corpo inteiro (frente, perfil, costas)'],['head','Fotos da cabeça (frente, perfis, nuca)'],...rs.map((r,i)=>['r:'+r.id,`Galeria ${i+1}: ${sn(r.style)}${r.score?' · '+r.score+'★':''}`])]}
@@ -1037,37 +1052,174 @@ function genPick(src){const last=s=>lastWith(cur,s,()=>true);
   if(src==='head')return{front:last('front'),left:last('profl'),right:last('profr'),back:last('back')};
   const r=renders().find(r=>'r:'+r.id===src);return{front:r}}
 const VN={front:'frente',left:'esquerda',right:'direita',back:'costas'};
-const elapsed=at=>{const s=Math.max(0,Math.floor((Date.now()-at)/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const localReady=k=>{const f=lastWith(k,'bodyf',p=>p.cal),s=lastWith(k,'bodys',p=>p.cal);return f&&s?{f,s,b:lastWith(k,'bodyb',p=>p.cal)}:null};
 function renderGen(){
   const sel=$('#genSrc'),was=sel.value,opts=genOptions();sel.innerHTML=opt(opts,opts.some(o=>o[0]===was)?was:'body');
-  const pk=genPick(sel.value);$('#genThumbs').innerHTML=Object.entries(pk).filter(([,p])=>p).map(([v,p])=>`<button type="button" disabled><img data-pid="${esc(p.id)}" alt=""><span class="tag">${VN[v]}</span></button>`).join('');hydrate($('#genThumbs'));
-  const mine=pendings().find(j=>j.char===cur),note=genNote[cur];
-  $('#genBtn').disabled=!G3||!pk.front||!!mine;$('#genBtn').textContent=mine?'A esculpir…':'Gerar escultura 3D';
-  $('#genMsg').textContent=!G3?'Para gerar aqui falta a FAL_KEY no Render (conta em fal.ai; cada escultura custa cerca de 0,35–0,65 €).'
-    :mine?(mine.stage==='IN_QUEUE'?`Na fila${mine.pos!=null?' (posição '+(mine.pos+1)+')':''}`:'A esculpir')+` · ${elapsed(mine.at)} — podem sair da página, a escultura aparece sozinha.`
-    :note&&Date.now()-note.at<120000?note.t
+  const eng=$('#genEng').value,pk=genPick(sel.value),loc=localReady(cur);
+  $('#genThumbs').innerHTML=Object.entries(pk).filter(([,p])=>p).map(([v,p])=>`<button type="button" disabled><img data-pid="${esc(p.id)}" alt=""><span class="tag">${VN[v]}</span></button>`).join('');hydrate($('#genThumbs'));
+  $('#genFlipL').style.display=(eng==='local'||eng==='auto')?'':'none';$('#genSrc').disabled=eng==='local';
+  const note=genNote[cur],can=eng==='local'?!!loc:!!pk.front;
+  $('#genBtn').disabled=genBusy||!can;
+  if(genBusy)return;
+  $('#genMsg').textContent=note&&Date.now()-note.at<180000?note.t
+    :eng==='local'?(loc?'Usa a foto de frente e a de perfil calibradas (e a de costas, se houver) — a forma sai das vossas silhuetas e medidas.':'O escultor precisa das fotos “Corpo inteiro · frente” e “· perfil” com a altura calibrada (abram a foto e “Só a altura”).')
     :!pk.front?(sel.value==='head'?'Falta a foto “Cara de frente”.':'Falta a foto “Corpo inteiro · frente”.')
-    :`${Object.values(pk).filter(Boolean).length} imagem(ns). Mais vistas = escultura mais fiel. Fundo liso e roupa justa ajudam.`;
+    :`${Object.values(pk).filter(Boolean).length} imagem(ns). Fundo liso e roupa justa ajudam. Mantenham esta página aberta enquanto esculpe.`;
 }
-$('#genSrc').onchange=renderGen;
+$('#genSrc').onchange=renderGen;$('#genEng').onchange=renderGen;
+const say=t=>{$('#genMsg').textContent=t};
+
+/* --- Hugging Face Spaces through the Gradio client --- */
+const urlOf=v=>{if(!v)return null;if(typeof v==='string')return /\.(glb|gltf)(\?|$)/i.test(v)?v:null;if(v.url||v.path){const u=v.url||v.path;return /\.(glb|gltf)(\?|$)/i.test(u)||/\.(glb|gltf)$/i.test(v.orig_name||'')?u:null}if(v.value)return urlOf(v.value);return null};
+function pickGlb(data){const urls=(Array.isArray(data)?data:[data]).map(urlOf).filter(Boolean);return urls.find(u=>/textured/i.test(u))||urls[0]||null}
+async function runJob(client,ep,payload,label){
+  const job=client.submit(ep,payload);let out=null;
+  for await(const m of job){
+    if(m.type==='status'){if(m.stage==='error')throw new Error(m.message||'erro no Space');if(m.stage==='pending'&&m.position!=null)say(`${label}: na fila do Hugging Face (posição ${m.position+1})…`);else if(m.stage==='pending'||m.stage==='generating')say(`${label}: a esculpir…`)}
+    if(m.type==='data'){out=m.data;break}}
+  if(!out)throw new Error('o Space não devolveu nada');return out;
+}
+function fillParams(params,files,F){
+  const o={};
+  for(const p of params){const n=p.parameter_name||p.label||'';let v;
+    if(/^mv_image_(front|back|left|right)$/.test(n)){const k=n.slice(9);v=files[k]?F(files[k]):null}
+    else if(/^(image|image_prompt|input_image)$/.test(n))v=files.front?F(files.front):null;
+    else if(n==='caption'||n==='prompt')v='';
+    else if(/rembg|remove_bg/.test(n))v=true;
+    else if(n==='randomize_seed')v=true;
+    else if(n==='multiimages')v=[];
+    else if(p.parameter_has_default)continue;
+    else if(n==='seed')v=0;else if(n==='steps')v=30;else if(n==='guidance_scale')v=5;else if(n==='octree_resolution')v=256;else if(n==='num_chunks')v=8000;
+    else if(n==='multiimage_algo')v='stochastic';else if(n==='mesh_simplify')v=.95;else if(n==='texture_size')v=1024;
+    else if(/ss_guidance|slat_guidance/.test(n))v=7.5;else if(/sampling_steps/.test(n))v=12;
+    else v=null;
+    o[n]=v}
+  return o;
+}
+async function hfGenerate(eng,files){
+  const space=SPACES[eng],label=ENG_NAME[eng];say(`${label}: a ligar ao Hugging Face…`);
+  const {Client,handle_file}=await import(GRADIO),tok=hfTok();
+  const client=await Client.connect(space,tok?{hf_token:tok}:{});
+  const api=await client.view_api(),eps=api.named_endpoints||{};
+  let data;
+  if(eng==='trellis'){
+    if(eps['/start_session'])await client.predict('/start_session',{}).catch(()=>{});
+    const ep=eps['/image_to_3d']?'/image_to_3d':Object.keys(eps).find(k=>/image_to_3d|generate/.test(k));if(!ep)throw new Error('o TRELLIS mudou de formato');
+    await runJob(client,ep,fillParams(eps[ep].parameters,files,handle_file),label);
+    const ex=eps['/extract_glb']?'/extract_glb':Object.keys(eps).find(k=>/glb/.test(k));if(!ex)throw new Error('o TRELLIS não tem extract_glb');
+    say(`${label}: a montar o .glb…`);data=await runJob(client,ex,fillParams(eps[ex].parameters,files,handle_file),label);
+  }else{
+    const prefer=eng==='hy2'?['/generation_all','/shape_generation']:['/shape_generation','/generation_all'];
+    const ep=prefer.find(k=>eps[k])||Object.keys(eps).find(k=>/generat/.test(k));if(!ep)throw new Error(`o ${label} mudou de formato`);
+    data=await runJob(client,ep,fillParams(eps[ep].parameters,files,handle_file),label);
+  }
+  const url=pickGlb(data);if(!url)throw new Error('o Space não devolveu um .glb');
+  say(`${label}: a descarregar a escultura…`);
+  const r=await fetch(url,tok?{headers:{Authorization:'Bearer '+tok}}:{});if(!r.ok)throw new Error('download falhou ('+r.status+')');
+  const buf=await r.arrayBuffer();if(String.fromCharCode(...new Uint8Array(buf,0,4))!=='glTF')throw new Error('o ficheiro não é .glb');
+  return buf;
+}
+
+/* --- the measurement sculptor (runs on the phone) --- */
+async function loadImg(id){const b=await fullBlob(id);if(!b)throw new Error('foto em falta');return createImageBitmap(b)}
+function toCanvas(img,maxH=640){const s=Math.min(1,maxH/img.height),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+let segmenter=null;
+async function segAI(c){
+  if(segmenter===false)return null;
+  try{if(!segmenter){const v=await import(MP+'/vision_bundle.mjs'),fs=await v.FilesetResolver.forVisionTasks(MP+'/wasm');
+      segmenter=await v.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'},outputCategoryMask:true,outputConfidenceMasks:false,runningMode:'IMAGE'})}
+    const r=segmenter.segment(c),m=r.categoryMask,a=m.getAsUint8Array(),w=m.width,h=m.height,out=new Uint8Array(c.width*c.height);
+    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)out[y*c.width+x]=a[Math.floor(y*h/c.height)*w+Math.floor(x*w/c.width)]>0?1:0;
+    m.close?.();return out}
+  catch(e){console.warn('[maker] segmentação IA indisponível',e);segmenter=false;return null}
+}
+/* fallback: everything connected to the border that looks like the border is background */
+function segPlain(c){
+  const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,bg=new Uint8Array(w*h),q=[];
+  const px=i=>[d[i*4],d[i*4+1],d[i*4+2]];const border=[];for(let x=0;x<w;x+=3){border.push(x,(h-1)*w+x)}for(let y=0;y<h;y+=3){border.push(y*w,y*w+w-1)}
+  const near=(a,b,t)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])<t;
+  /* the background colour of each row, from both edges, so a gradient wall still works and skin never counts as wall */
+  const ref=[];for(let y=0;y<h;y++){const a=[0,0,0];let n=0;for(let x=0;x<6;x++)for(const X of [x,w-1-x]){const c=px(y*w+X);a[0]+=c[0];a[1]+=c[1];a[2]+=c[2];n++}ref.push(a.map(v=>v/n))}
+  for(const i of border){if(!bg[i]){bg[i]=1;q.push(i)}}
+  while(q.length){const i=q.pop(),c0=px(i),x=i%w,y=(i/w)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const j=Y*w+X;if(bg[j])continue;const cj=px(j);if(near(cj,c0,40)&&near(cj,ref[Y],70)){bg[j]=1;q.push(j)}}}
+  const out=new Uint8Array(w*h);for(let i=0;i<w*h;i++)out[i]=bg[i]?0:1;return out;
+}
+async function maskOf(p){const img=await loadImg(p.id),c=toCanvas(img);let m=await segAI(c);const how=m?'ia':'fundo';if(!m)m=segPlain(c);
+  const t=Math.floor(p.cal.top*c.height)-2,b=Math.ceil(p.cal.bottom*c.height)+2;for(let y=0;y<c.height;y++)if(y<t||y>b)m.fill(0,y*c.width,(y+1)*c.width);
+  /* an eroded copy for colour picking, so edge pixels (half wall, half person) never paint the sculpture */
+  const w=c.width,h=c.height;let e=m;for(let r=0;r<2;r++){const o=new Uint8Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;o[i]=e[i]&&e[i-1]&&e[i+1]&&e[i-w]&&e[i+w]?1:0}e=o}
+  return{c,m,e,w,h,cal:p.cal,how,img:c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data}}
+const runsOf=(row)=>{const r=[];let s=-1;for(let i=0;i<=row.length;i++){const on=i<row.length&&row[i];if(on&&s<0)s=i;if(!on&&s>=0){r.push([s,i-1]);s=-1}}return r};
+async function sculptLocal(k,flip){
+  const L=localReady(k);if(!L)throw new Error('faltam as fotos de frente e perfil calibradas');
+  say('Escultor: a recortar as silhuetas…');
+  const F=await maskOf(L.f),S=await maskOf(L.s),B=L.b?await maskOf(L.b):null;
+  const H=heightM(k),NY=200,d=H/NY,NX=Math.ceil(1.1/d),NZ=Math.ceil(.8/d),X0=-NX*d/2,Z0=-NZ*d/2;
+  const mpp=M=>H/((M.cal.bottom-M.cal.top)*M.h);const fm=mpp(F),sm=mpp(S);
+  const at=(M,u,v)=>{u=Math.round(u);v=Math.round(v);return u>=0&&v>=0&&u<M.w&&v<M.h?M.m[v*M.w+u]:0};
+  say('Escultor: a esculpir…');await new Promise(r=>setTimeout(r,20));
+  const G=new Float32Array((NX+1)*(NY+1)*(NZ+1)),idx=(i,j,k2)=>(j*(NZ+1)+k2)*(NX+1)+i;
+  for(let j=0;j<=NY;j++){const y=j*d,vf=F.cal.bottom*F.h-y/fm,vs=S.cal.bottom*S.h-y/sm;
+    const rowF=new Uint8Array(NX+1),rowS=new Uint8Array(NZ+1);
+    for(let i=0;i<=NX;i++)rowF[i]=at(F,F.cal.cx*F.w+(X0+i*d)/fm,vf);
+    for(let k2=0;k2<=NZ;k2++){const z=Z0+k2*d;rowS[k2]=at(S,S.cal.cx*S.w+(flip?-z:z)/sm,vs)}
+    const rf=runsOf(rowF),rs=runsOf(rowS);if(!rf.length||!rs.length)continue;
+    for(const [a,b] of rf){const cx=(a+b)/2,rx=(b-a)/2+.6;
+      for(const [c2,e] of rs){const cz=(c2+e)/2,rz=Math.min((e-c2)/2+.6,rx*1.25);
+        for(let i=a;i<=b;i++)for(let k2=Math.max(0,Math.floor(cz-rz));k2<=Math.min(NZ,Math.ceil(cz+rz));k2++){const q=((i-cx)/rx)**2+((k2-cz)/rz)**2;if(q<=1)G[idx(i,j,k2)]=1}}}}
+  /* soften the voxels so the surface comes out smooth */
+  for(let pass=0;pass<3;pass++){const T=G.slice();for(let j=1;j<NY;j++)for(let k2=1;k2<NZ;k2++)for(let i=1;i<NX;i++){let s=0;for(const [a,b,c] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])s+=T[idx(i+a,j+b,k2+c)];G[idx(i,j,k2)]=s/7}}
+  say('Escultor: a fazer a malha…');await new Promise(r=>setTimeout(r,20));
+  /* surface nets on the 0.5 level */
+  const {THREE}=V||{THREE:await import('three')};
+  const vid=new Int32Array(NX*NY*NZ).fill(-1),pos=[],cidx=(i,j,k2)=>(j*NZ+k2)*NX+i;
+  for(let j=0;j<NY;j++)for(let k2=0;k2<NZ;k2++)for(let i=0;i<NX;i++){
+    let mask=0,sx=0,sy=0,sz=0,n=0;const c=[];
+    for(let q=0;q<8;q++){const v=G[idx(i+(q&1),j+((q>>1)&1),k2+((q>>2)&1))];c.push(v);if(v>.5)mask|=1<<q}
+    if(mask===0||mask===255)continue;
+    for(const [a,b] of [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]]){if((c[a]>.5)===(c[b]>.5))continue;const t=(.5-c[a])/(c[b]-c[a]);
+      const ax=a&1,ay=(a>>1)&1,az=(a>>2)&1,bx=b&1,by=(b>>1)&1,bz=(b>>2)&1;sx+=ax+(bx-ax)*t;sy+=ay+(by-ay)*t;sz+=az+(bz-az)*t;n++}
+    vid[cidx(i,j,k2)]=pos.length/3;pos.push(X0+(i+sx/n)*d,(j+sy/n)*d,Z0+(k2+sz/n)*d)}
+  const ind=[];
+  for(let j=0;j<NY;j++)for(let k2=0;k2<NZ;k2++)for(let i=0;i<NX;i++){
+    const v0=G[idx(i,j,k2)]>.5;
+    if(j>0&&k2>0&&i<NX){const v1=G[idx(i+1,j,k2)]>.5;if(v0!==v1){const a=vid[cidx(i,j-1,k2-1)],b=vid[cidx(i,j,k2-1)],c=vid[cidx(i,j,k2)],e=vid[cidx(i,j-1,k2)];if(a>=0&&b>=0&&c>=0&&e>=0)v0?ind.push(a,b,c,a,c,e):ind.push(a,c,b,a,e,c)}}
+    if(i>0&&k2>0&&j<NY){const v1=G[idx(i,j+1,k2)]>.5;if(v0!==v1){const a=vid[cidx(i-1,j,k2-1)],b=vid[cidx(i,j,k2-1)],c=vid[cidx(i,j,k2)],e=vid[cidx(i-1,j,k2)];if(a>=0&&b>=0&&c>=0&&e>=0)v0?ind.push(a,c,b,a,e,c):ind.push(a,b,c,a,c,e)}}
+    if(i>0&&j>0&&k2<NZ){const v1=G[idx(i,j,k2+1)]>.5;if(v0!==v1){const a=vid[cidx(i-1,j-1,k2)],b=vid[cidx(i,j-1,k2)],c=vid[cidx(i,j,k2)],e=vid[cidx(i-1,j,k2)];if(a>=0&&b>=0&&c>=0&&e>=0)v0?ind.push(a,b,c,a,c,e):ind.push(a,c,b,a,e,c)}}}
+  if(ind.length<300)throw new Error('a silhueta não deu forma — fundo da foto demasiado confuso?');
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(ind);geo.computeVertexNormals();
+  /* colour from the photos: front faces from the front photo, back faces from the back photo (or a shaded front) */
+  const P=geo.attributes.position,N=geo.attributes.normal,col=new Float32Array(P.count*3),lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
+  const sample=(M,u,v)=>{u=Math.max(0,Math.min(M.w-1,Math.round(u)));v=Math.max(0,Math.min(M.h-1,Math.round(v)));if(!M.e[v*M.w+u])for(let n=1;n<20;n++){if(u+n<M.w&&M.e[v*M.w+u+n]){u+=n;break}if(u-n>=0&&M.e[v*M.w+u-n]){u-=n;break}}const o=(v*M.w+u)*4;return[M.img[o],M.img[o+1],M.img[o+2]]};
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),nz=N.getZ(i);let c;
+    if(nz<0&&B){const bm=mpp(B);c=sample(B,B.cal.cx*B.w-x/bm,B.cal.bottom*B.h-y/bm)}
+    else{c=sample(F,F.cal.cx*F.w+x/fm,F.cal.bottom*F.h-y/fm);if(nz<0)c=c.map(v=>v*.8)}
+    col[i*3]=lin(c[0]);col[i*3+1]=lin(c[1]);col[i*3+2]=lin(c[2])}
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}));
+  const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
+  const buf=await new Promise((res,rej)=>new GLTFExporter().parse(mesh,res,rej,{binary:true}));
+  return{buf,how:F.how};
+}
 $('#genBtn').onclick=async()=>{
-  const src=$('#genSrc').value,pk=genPick(src),k=cur;if(!pk.front)return;const b=$('#genBtn');b.disabled=true;$('#genMsg').textContent='A enviar para o gerador…';
-  try{const body={front:pk.front.id,type:$('#genType').value,pbr:$('#genPbr').checked};for(const v of ['left','right','back'])if(pk[v])body[v]=pk[v].id;
-    const r=await api('gen3d',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);
-    const label=(genOptions().find(o=>o[0]===src)||[,''])[1].split(' (')[0];
-    upsert('models',{id:'job-'+j.job,pending:j.job,char:k,name:`Gerada · ${label} · ${$('#genType').selectedOptions[0].textContent.split(' —')[0]}`,at:Date.now(),stage:'IN_QUEUE'});delete genNote[k];render3dList();pollJobs()}
-  catch(e){genNote[k]={t:'Não arrancou: '+e.message,at:Date.now()};renderGen()}
+  const eng=$('#genEng').value,src=$('#genSrc').value,k=cur,pk=genPick(src),flip=$('#genFlip').checked;
+  genBusy=true;$('#genBtn').disabled=true;$('#genBtn').textContent='A esculpir…';delete genNote[k];
+  const files={};const fails=[];
+  try{
+    let buf=null,used='';
+    const ais=eng==='auto'?(src==='body'&&pk.left?['hy2mv','hy2','trellis']:['hy2','trellis','hy2mv']):eng==='local'?[]:[eng];
+    if(ais.length){say('A preparar as fotos…');for(const [v,p] of Object.entries(pk))if(p){const b=await fullBlob(p.id);if(b)files[v]=b}if(!files.front)throw new Error('falta a imagem de frente')}
+    for(const e of ais){try{buf=await hfGenerate(e,e==='hy2mv'?files:{front:files.front});used=ENG_NAME[e];break}catch(er){const m=String(er?.message||er);fails.push(`${ENG_NAME[e]}: ${/quota|ZeroGPU|GPU/i.test(m)?'sem quota de GPU grátis agora':m}`);console.warn('[maker]',e,er)}}
+    if(!buf&&(eng==='local'||eng==='auto')){if(!localReady(k))throw new Error((fails.length?fails.join(' · ')+' — e o escultor ':'O escultor ')+'precisa das fotos de frente e perfil calibradas.');const r=await sculptLocal(k,flip);buf=r.buf;used=ENG_NAME.local+(r.how==='fundo'?' (recorte pelo fundo)':'')}
+    if(!buf)throw new Error(fails.join(' · ')||'nenhum motor respondeu');
+    say('A guardar a escultura…');
+    const label=eng==='local'?'medidas':(genOptions().find(o=>o[0]===src)||[,''])[1].split(' (')[0];
+    const id=await uploadGLB(buf,k,`${used} · ${label}`);v3.sel[k]=id;
+    genNote[k]={t:`Pronta (${used}).${fails.length?' As IAs grátis estavam ocupadas: '+fails.join(' · ')+'.':''} Usem “Afinar” e as camadas para a acertar às vossas linhas.`,at:Date.now()};
+    toast(`Escultura 3D de ${ch(k).name} pronta!`);render3dList();if(view==='modelo3d')v3show()}
+  catch(e){genNote[k]={t:'Não consegui: '+(e.message||e)+(fails.length&&!hfTok()?' Uma chave grátis do Hugging Face (em baixo) dá mais quota.':''),at:Date.now()}}
+  finally{genBusy=false;$('#genBtn').textContent='Gerar escultura 3D';renderGen()}
 };
-let pollT=null,polling=false;
-async function pollJobs(){
-  clearTimeout(pollT);pollT=null;if(polling||!KEY)return;const list=pendings();if(!list.length)return;polling=true;
-  try{for(const j of list){try{const r=await api('gen3d?job='+encodeURIComponent(j.pending)),d=await r.json().catch(()=>({}));
-    if(d.done){upsert('models',{id:d.id,char:j.char,name:j.name,size:d.size||0,at:Date.now(),gen:true});upsert('models',{id:j.id,del:true});v3.sel[j.char]=d.id;genNote[j.char]={t:'Pronta — já está na lista e no visualizador.',at:Date.now()};toast(`Escultura 3D de ${ch(j.char).name} pronta!`);render3dList();if(view==='modelo3d'&&(v3.both||j.char===cur))v3show()}
-    else if(d.failed||r.status===404){upsert('models',{id:j.id,del:true});genNote[j.char]={t:'O gerador falhou: '+(d.error||'trabalho perdido')+'. Tentem outra vez com fotos de fundo mais limpo.',at:Date.now()};render3dList()}
-    else if(d.status&&d.status!=='UNKNOWN'){j.stage=d.status;j.pos=d.position??null;if(view==='modelo3d'&&j.char===cur)renderGen()}}
-  catch{}}}finally{polling=false}
-  if(pendings().length)pollT=setTimeout(pollJobs,6000);
-}
 
 /* ---------- character package: the context + reference files that go with every prompt ---------- */
 let pk='paulo';
@@ -1150,7 +1302,7 @@ function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice
 window.addEventListener('hashchange',route);
 function renderAll(){whoSwitch();renderLineup();renderCapture();renderIdentity();renderLab();renderGallery();render3dList();if(view==='pacote'&&!$('#v-pacote').contains(document.activeElement))renderPack()}
 buildLab();route();renderAll();
-if(KEY){pull();pollJobs()}else openGate('');
+if(KEY)pull();else openGate('');
 }
 </script>
 </body>

@@ -58,7 +58,7 @@ export async function GET(request: Request) {
   const no = makerGate(request);
   if (no) return no;
   if (await rateLimited(request, "maker-g", 180)) return json({ error: "devagar" }, 429);
-  return json({ state: await load(), ai: !!process.env.ANTHROPIC_API_KEY, gen3d: !!process.env.FAL_KEY });
+  return json({ state: await load(), ai: !!process.env.ANTHROPIC_API_KEY });
 }
 
 export async function PUT(request: Request) {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import path from "node:path";
 
 /* Maker — Paulo & Luna's character studio (public/maker/, APIs in app/maker/api/).
@@ -35,21 +35,3 @@ export function makerGate(request: Request): NextResponse | null {
 export const validId = (id: string | null): id is string => !!id && /^[a-z0-9-]{8,64}$/.test(id);
 export const photoPath = (id: string, thumb: boolean) => path.join(photoDir, `${id}${thumb ? ".t" : ""}.jpg`);
 export const modelPath = (id: string) => path.join(modelDir, `${id}.glb`);
-export const jobDir = path.join(makerDir, "jobs");
-
-/* Short-lived signed links to one full-size photo, so an outside 3D generator can fetch it
-   without the hive key. Signed with the same secret that guards the Maker. */
-const secret = () => process.env.MAKER_KEY || process.env.EVERYDAY_KEY || "";
-export function photoSig(id: string, exp: number): string {
-  return createHmac("sha256", secret()).update(`maker-photo:${id}:${exp}`).digest("hex").slice(0, 40);
-}
-export function photoSigOk(id: string, exp: number, sig: string): boolean {
-  if (!secret() || !Number.isFinite(exp) || exp < Date.now() / 1000) return false;
-  const want = Buffer.from(photoSig(id, exp)), got = Buffer.from(sig);
-  return want.length === got.length && timingSafeEqual(want, got);
-}
-export function signedPhotoUrl(request: Request, id: string, ttlSec = 3600): string {
-  const exp = Math.floor(Date.now() / 1000) + ttlSec;
-  const base = (process.env.PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin).replace(/\/$/, "");
-  return `${base}/maker/api/pub?id=${id}&exp=${exp}&sig=${photoSig(id, exp)}`;
-}
