@@ -93,6 +93,19 @@ ol{padding-left:20px;margin:6px 0}
         <div class="row"><button class="btn pri" type="button" id="save" disabled>Gravar no Maker</button><button class="btn" type="button" id="dl" disabled>Descarregar .glb</button><button class="btn" type="button" id="shot" disabled>Imagem</button></div>
         <p class="muted">Tudo é calculado neste telemóvel com software aberto: MediaPipe (Google, Apache 2.0) para os 478 pontos da cara e o recorte do cabelo, three.js (MIT) para o 3D. As fotos não saem do aparelho; só o modelo gravado vai para o Maker.</p>
       </div>
+      <div class="card" id="expr" hidden style="margin-top:12px">
+        <h2>Expressões e lipsync</h2>
+        <p class="muted">Depois do scan, de frente para o telemóvel: a app pede uma posição de boca ou expressão de cada vez, com contagem 3-2-1 e bips (dá para fazer de olhos fechados). Cada uma vira um blend shape da vossa cabeça, com nomes padrão (viseme_aa, viseme_PP…) para lipsync, Blender, Unity e Unreal.</p>
+        <div class="row"><button class="btn hot" type="button" id="exGo">Capturar expressões</button><button class="btn" type="button" id="exStop">Parar</button><label class="ck"><input type="checkbox" id="exAuto" checked> Seguir sozinho para a próxima</label></div>
+        <div id="exChips"></div><p class="muted" id="exCount"></p>
+        <div class="row"><button class="btn pri" type="button" id="exApply" disabled>Aplicar ao modelo</button></div>
+        <div id="exPlay" hidden style="margin-top:10px">
+          <h2 style="font-size:14px">Falar</h2>
+          <div class="row"><input type="text" id="exText" value="Olá! Eu sou o Paulo, feito na Maia." style="flex:1"><button class="btn pri" type="button" id="exSay">Falar</button></div>
+          <div class="row" style="margin-top:6px"><label class="ck"><input type="checkbox" id="exMic"> Microfone: a boca segue a vossa voz</label><label class="ck"><input type="checkbox" id="exBlink" checked> Piscar os olhos sozinho</label></div>
+          <h2 style="font-size:14px;margin-top:8px">Misturar à mão</h2><div id="exSl"></div>
+        </div>
+      </div>
       <div class="card" id="styles" hidden style="margin-top:12px">
         <h2>Estilos e efeitos</h2>
         <div class="row" style="gap:6px"><button class="btn" type="button" data-preset="disney">Disney</button><button class="btn" type="button" data-preset="anime">Anime</button><button class="btn" type="button" data-preset="chibi">Chibi</button><button class="btn" type="button" data-preset="caric">Caricatura</button><button class="btn" type="button" data-preset="miller">Frank Miller</button><button class="btn" type="button" data-preset="aqua">Aguarela</button><button class="btn" type="button" data-preset="retro">Pixel</button><button class="btn" type="button" data-preset="reset">Original</button></div>
@@ -117,7 +130,7 @@ let who='paulo',facing='user',stream=null,running=false,lmk=null,seg=null;
 const TG=[[0,0],[20,0],[-20,0],[0,15],[0,-15],[15,11],[-15,11],[15,-11],[-15,-11],[38,0],[-38,0],[52,0],[-52,0],[38,13],[-38,13],[38,-12],[-38,-12],[0,-26],[26,-22],[-26,-22],[0,24],[25,18],[-25,18]];
 const NEED=[0,9,10]; // front + both sides at ~40°
 const KF=new Array(TG.length).fill(null);
-let prevLm=null,pose=null,sp=null,lostAt=0,lastHint='',acc={bin:-1,L:[],mv:0};const AVG=6; // landmarks averaged over 6 still frames per photo
+let MODE='scan',prevLm=null,pose=null,sp=null,lostAt=0,lastHint='',acc={bin:-1,L:[],mv:0};const AVG=6; // landmarks averaged over 6 still frames per photo
 
 /* ---------- the key ---------- */
 async function api(p,o={}){const r=await fetch(API+p,{...o,headers:{...(o.headers||{}),'x-hive-key':KEY}});if(r.status===401){$('#gate').hidden=false;throw new Error('chave')}return r}
@@ -165,6 +178,7 @@ function loop(){
       // smoothed pose for the dot (no more jitter)
       sp=sp?{yaw:sp.yaw+(pose.yaw-sp.yaw)*.45,pitch:sp.pitch+(pose.pitch-sp.pitch)*.45}:{yaw:pose.yaw,pitch:pose.pitch};
       let mv=99;if(prevLm){let s=0;for(let i=0;i<468;i+=4)s+=Math.hypot((lm[i].x-prevLm[i].x)*W,(lm[i].y-prevLm[i].y)*H);mv=s/117}prevLm=lm;
+      if(MODE==='expr'){if(EXA.on)exFrame(lm,W,H);drawHud(lm,W,H,-1,99,0);requestAnimationFrame(loop);return}
       const sc=1024/Math.max(W,H),iris=pose.iris*sc,still=mv*sc<2.4;
       let bi=-1,bd=1e9;TG.forEach(([y,p],i)=>{const d=Math.hypot(pose.yaw-y,(pose.pitch-p)*1.2);if(d<bd){bd=d;bi=i}});
       const box=lm.reduce((b,p)=>[Math.min(b[0],p.x),Math.min(b[1],p.y),Math.max(b[2],p.x),Math.max(b[3],p.y)],[1,1,0,0]),fh=box[3]-box[1];
@@ -336,6 +350,9 @@ function buildMesh(lod){
   const D=morphs(P0,M.nu,M.nv,Fd.C),names=SHAPES.map(s=>s[0]),mp=[],mn=[];
   for(const k of names){const d=D[k],pos=new Float32Array(P0.length);for(let i=0;i<pos.length;i++)pos[i]=P0[i]+d[i];const N=HS.gridNormals(pos,M.idx,M.nu,M.nv),dn=new Float32Array(N.length),dp=new Float32Array(d.length);
     for(let i=0;i<N.length;i++){dn[i]=N[i]-M.nrm[i];dp[i]=d[i]/100}mp.push(new THREE.BufferAttribute(dp,3));mn.push(new THREE.BufferAttribute(dn,3))}
+  const ED=Object.keys(EXD).length?exMorphs(P0,Fd.C):{};
+  for(const k in ED){const d=ED[k],pos=new Float32Array(P0.length);for(let i=0;i<pos.length;i++)pos[i]=P0[i]+d[i];const N=HS.gridNormals(pos,M.idx,M.nu,M.nv),dn=new Float32Array(N.length),dp=new Float32Array(d.length);
+    for(let i=0;i<N.length;i++){dn[i]=N[i]-M.nrm[i];dp[i]=d[i]/100}mp.push(new THREE.BufferAttribute(dp,3));mn.push(new THREE.BufferAttribute(dn,3));names.push(k)}
   g.morphAttributes.position=mp;g.morphAttributes.normal=mn;g.morphTargetsRelative=true;
   g.computeBoundingBox();return{g,tris:M.tris,verts:M.verts,names};
 }
@@ -386,8 +403,9 @@ function liveWeights(t){
 let lastTexT=0,lastLook='';
 function applyStyles(now){
   if(!V3?.mesh)return;const {sh,lk}=liveWeights(now/1000),m=V3.mesh;
-  if(m.morphTargetInfluences)SHAPES.forEach(([k],i)=>m.morphTargetInfluences[i]=sh[k]);
-  if(V3.outline&&V3.outline.morphTargetInfluences)SHAPES.forEach(([k],i)=>V3.outline.morphTargetInfluences[i]=sh[k]);
+  const ew=exLive(now),dict=m.morphTargetDictionary||{};
+  if(m.morphTargetInfluences){SHAPES.forEach(([k],i)=>m.morphTargetInfluences[i]=sh[k]);for(const k in dict)if(!(k in ST.shape))m.morphTargetInfluences[dict[k]]=Math.min(1,ew[k]||0)}
+  if(V3.outline&&V3.outline.morphTargetInfluences)V3.outline.morphTargetInfluences.forEach((_,i)=>V3.outline.morphTargetInfluences[i]=m.morphTargetInfluences[i]);
   const key=LOOKS.map(([k])=>lk[k].toFixed(2)).join(',')+ST.fx;
   if(key!==lastLook&&now-lastTexT>(ST.dyn?180:0)){lastLook=key;lastTexT=now;setMaterial(lk)}
 }
@@ -406,7 +424,7 @@ function setMaterial(lk){
   const was=m.material;m.material=mat;if(was&&was!==mat)was.dispose();
   // ink outline (inverted hull) for comic and Frank Miller
   if(ink>.05&&!['holo','wire'].includes(ST.fx)){if(!V3.outline){const om=new THREE.MeshBasicMaterial({color:0x0b0b0b,side:THREE.BackSide});om.onBeforeCompile=sh=>{sh.uniforms.thick={value:0};V3.thickU=sh.uniforms.thick;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed += normalize(normal) * thick;').replace('void main() {','uniform float thick;\nvoid main() {')};
-      V3.outline=new THREE.Mesh(m.geometry,om);V3.outline.morphTargetInfluences=m.morphTargetInfluences.slice();V3.obj.add(V3.outline)}V3.outline.visible=true;V3.outlineThick=.0016+.0022*ink}
+      V3.outline=new THREE.Mesh(m.geometry,om);V3.outline.morphTargetInfluences=m.morphTargetInfluences.slice();V3.outline.morphTargetDictionary=m.morphTargetDictionary;V3.obj.add(V3.outline)}V3.outline.visible=true;V3.outlineThick=.0016+.0022*ink}
   else if(V3.outline)V3.outline.visible=false;
   V3.scene.background=new THREE.Color(ink>.5&&(lk.miller||0)>.4?0xece7dc:ST.fx==='holo'?0x07131a:0x1d2027);
 }
@@ -420,7 +438,7 @@ async function show(fresh){
   const h=g.boundingBox.max.y;if(fresh){V3.ctl.target.set(0,h*.62,0);V3.cam.position.set(0,h*.68,h*3);V3.ctl.update()}
   const mm=(R.err.reduce((a,b)=>a+b,0)/R.err.length*10).toFixed(1),hf=Fd.hf;
   $('#stats').innerHTML=(R.stats?.ba?.ok?`<div><b>${R.stats.ba.tracks}</b>pontos seguidos</div><div><b>${R.stats.ba.after} px</b>erro de reprojeção</div>`:'')+`<div><b>${tris.toLocaleString('pt-PT')}</b>triângulos</div><div><b>${size}×${size/2}</b>textura</div><div><b>${R.toHead.length}</b>fotos usadas</div><div><b>${mm} mm</b>desvio médio entre fotos</div><div><b>${(hf.faceW).toFixed(1)} cm</b>largura da cara</div><div><b>${(hf.faceH).toFixed(1)} cm</b>testa ao queixo</div>`;
-  $('#styles').hidden=false;
+  $('#styles').hidden=false;$('#expr').hidden=false;renderExpr();
 }
 function renderStyles(){
   const sl=(grp,k,l,mn,mx,v)=>`<label for="st-${k}">${l}: <b id="stv-${k}">${v}%</b></label><input type="range" id="st-${k}" data-g="${grp}" data-k="${k}" min="${mn}" max="${mx}" value="${v}" style="width:100%;padding:0">`;
@@ -442,13 +460,123 @@ $('#spin').onchange=e=>{if(V3)V3.spin=e.target.checked};
 $('#ver').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b||building||!PRECISE)return;VER=b.dataset.v;$$('#ver button').forEach(x=>x.classList.toggle('on',x===b));
   ({R,Fd}=VER==='fast'?FAST:PRECISE);TEX=TEXV[VER];for(const k in LOOKTEX)delete LOOKTEX[k];if(!TEX[1024]){prog(.9,'A pintar a textura desta versão…');await bakeTex(1024,.9);prog(1,'')}show()};
 
+/* ================= Expressões e lipsync ================= */
+const EXI=[ // [name, label, instruction, group]
+ ['neutral','Neutra','Cara relaxada, boca fechada, olhos abertos','base'],
+ ['viseme_aa','A','Boca bem aberta, como em “pá”','lip'],['viseme_E','E','Como em “pé”: meio aberta, cantos para os lados','lip'],['viseme_I','I','Como em “vi”: sorriso apertado, dentes quase juntos','lip'],
+ ['viseme_O','O','Como em “pó”: lábios redondos','lip'],['viseme_U','U','Como em “tu”: lábios em bico','lip'],['viseme_PP','M B P','Lábios fechados e apertados','lip'],
+ ['viseme_FF','F V','Dentes de cima a tocar no lábio de baixo','lip'],['viseme_DD','T D','Boca um pouco aberta, língua atrás dos dentes','lip'],['viseme_kk','K G','Boca aberta, como em “cá”','lip'],
+ ['viseme_CH','X CH','Lábios para a frente, como em “chá”','lip'],['viseme_SS','S Z','Dentes juntos e lábios afastados, como em “sss”','lip'],['viseme_nn','N','Boca pouco aberta, como em “nó”','lip'],['viseme_RR','R L','Como em “lá”: boca meio aberta','lip'],
+ ['mouthSmile','Sorriso','Sorriso de boca fechada','exp'],['smileOpen','Sorriso aberto','Sorriso grande a mostrar os dentes','exp'],['surprise','Surpresa','Sobrancelhas em cima e boca em O','exp'],
+ ['angry','Zangado','Sobrancelhas para baixo, maxilar apertado','exp'],['sad','Triste','Cantos da boca para baixo','exp'],['browUp','Sobrancelhas','Só as sobrancelhas para cima','exp'],
+ ['eyeBlinkLeft','Piscar esq.','Fechem só o olho esquerdo (o vosso)','exp'],['eyeBlinkRight','Piscar dir.','Fechem só o olho direito (o vosso)','exp'],['eyesClosed','Olhos fechados','Fechem os dois olhos (há bips)','exp'],
+ ['kiss','Beijinho','Lábios em beijo','exp'],['cheekPuff','Bochechas cheias','Encham as bochechas de ar','exp']];
+const EXC={};            // captures: name → {lm, W, H}
+let EXD={},EXW={};       // deltas per landmark in head space (cm) and live weights
+const EXA={on:false,i:0,phase:'idle',t0:0,acc:[],auto:true,beepT:-1};
+let actx=null;const beep=(f=880,d=.09)=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch{}};
+function renderExpr(){
+  const chip=([k,l])=>`<button type="button" class="btn${EXC[k]?' pri':''}" data-ex="${k}" style="min-height:36px;padding:4px 10px;font-size:13px${EXA.on&&EXI[EXA.i][0]===k?';outline:3px solid var(--hot)':''}">${EXC[k]?'✓ ':''}${l}</button>`;
+  $('#exChips').innerHTML=['base','lip','exp'].map(g=>`<p class="muted" style="margin:8px 0 4px">${{base:'Referência',lip:'Lipsync (visemas)',exp:'Expressões'}[g]}</p><div class="row" style="gap:4px">${EXI.filter(e=>e[3]===g).map(chip).join('')}</div>`).join('');
+  const n=Object.keys(EXC).length;$('#exApply').disabled=!EXC.neutral||n<2||!Fd;$('#exCount').textContent=`${n} / ${EXI.length} capturadas`;
+  const have=Object.keys(EXD);
+  $('#exSl').innerHTML=have.length?have.map(k=>{const l=EXI.find(e=>e[0]===k)[1];return`<label for="ew-${k}">${l}: <b id="ewv-${k}">${Math.round((EXW[k]||0)*100)}%</b></label><input type="range" id="ew-${k}" data-ew="${k}" min="0" max="100" value="${Math.round((EXW[k]||0)*100)}" style="width:100%;padding:0">`}).join(''):'<p class="muted">Capturem e apliquem para aparecerem aqui.</p>';
+  $('#exPlay').hidden=!have.length;
+}
+function exStart(i){EXA.on=true;EXA.i=i;EXA.phase='count';EXA.t0=performance.now();EXA.acc=[];EXA.beepT=-1;renderExpr()}
+function exNext(){const i=EXI.findIndex((e,j)=>j>EXA.i&&!EXC[e[0]]);if(i<0){EXA.on=false;EXA.phase='idle';setHint('Expressões capturadas! Carreguem em “Aplicar ao modelo”.');beep(660,.2);renderExpr();return}if(EXA.auto)setTimeout(()=>exStart(i),900);else{EXA.i=i;EXA.phase='idle';renderExpr()}}
+/* called from the camera loop while in expression mode */
+function exFrame(lm,W,H){
+  const it=EXI[EXA.i],now=performance.now(),el=(now-EXA.t0)/1000;
+  if(EXA.phase==='count'){
+    const left=3-Math.floor(el);if(left!==EXA.beepT&&left>0){EXA.beepT=left;beep(left===1?990:740)}
+    if(Math.abs(pose.yaw)>18||Math.abs(pose.pitch)>15){setHint(`${it[1]}: olhem de frente para o telemóvel`);EXA.t0=now;EXA.beepT=-1;return}
+    setHint(`${it[1]} — ${it[2]} · ${Math.max(1,3-Math.floor(el))}`);
+    if(el>=3){EXA.phase='grab';EXA.acc=[]}
+  }else if(EXA.phase==='grab'){
+    EXA.acc.push(lm.map(p=>[p.x,p.y,p.z]));setHint(`${it[1]} — aguentem…`);
+    if(EXA.acc.length>=6){const n=EXA.acc.length,s=Math.min(1,1024/Math.max(W,H));EXC[it[0]]={lm:lm.map((_,i)=>{let x=0,y=0,z=0;for(const L of EXA.acc){x+=L[i][0];y+=L[i][1];z+=L[i][2]}return{x:x/n,y:y/n,z:z/n}}),W:Math.round(W*s),H:Math.round(H*s)};
+      EXA.phase='done';beep(1320,.15);if(navigator.vibrate)navigator.vibrate(30);renderExpr();exNext()}
+  }
+}
+/* expression capture → per-landmark displacement in head space, aligned on the parts of the face that don't move */
+const RIGID=[10,151,9,8,168,6,197,195,108,337,67,297,103,332,109,338,54,284,21,251,127,356,234,454,193,417,122,351,33,263,133,362];
+function exDeltas(){
+  const f=R.f||Math.max(EXC.neutral.W,EXC.neutral.H)*.8,P=c=>HS.frame3Dp(c.lm,c.W,c.H,f),N=P(EXC.neutral);
+  const w=new Float64Array(468);for(const i of RIGID)w[i]=1;
+  const Tn=HS.similarity(N,R.face,null,468,true),out={};
+  for(const [k] of EXI){if(k==='neutral'||!EXC[k])continue;const E=P(EXC[k]),T=HS.similarity(E,N,w,468,true),d=new Float32Array(468*3);
+    for(let i=0;i<468;i++){const a=HS.apply(T,E[i*3],E[i*3+1],E[i*3+2]),dl=[a[0]-N[i*3],a[1]-N[i*3+1],a[2]-N[i*3+2]],r=HS.apply({s:Tn.s,R:Tn.R,t:[0,0,0]},dl[0],dl[1],dl[2]);d[i*3]=r[0];d[i*3+1]=r[1];d[i*3+2]=r[2]*.6} // depth from the tracker is less sure
+    out[k]=d}
+  return out;
+}
+/* spread the landmark displacements over the mesh (k nearest landmarks, gaussian weights), open mouths get a cavity */
+const INNER_LIP=[78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191];
+function exMorphs(P0,C){
+  const n=P0.length/3,face=R.face,K=10,s2=1/(1.0*1.0),idx=new Int16Array(n*K).fill(-1),wt=new Float32Array(n*K),tot=new Float32Array(n);
+  for(let v=0;v<n;v++){const x=P0[v*3],y=P0[v*3+1],z=P0[v*3+2];if(z<C[2]-1)continue;const best=[];
+    for(let i=0;i<468;i++){const dx=x-face[i*3],dy=y-face[i*3+1],dz=z-face[i*3+2],q=(dx*dx+dy*dy+dz*dz)*s2;if(q>12)continue;const g=Math.exp(-q);if(best.length<K||g>best[K-1][1]){best.push([i,g]);best.sort((a,b)=>b[1]-a[1]);if(best.length>K)best.pop()}}
+    let W=0;best.forEach(([i,g],j)=>{idx[v*K+j]=i;wt[v*K+j]=g;W+=g});tot[v]=W}
+  const out={};
+  for(const k in EXD){const d=EXD[k],o=new Float32Array(P0.length);
+    for(let v=0;v<n;v++){const W=tot[v];if(W<1e-5)continue;let a=0,b=0,c=0;for(let j=0;j<K;j++){const i=idx[v*K+j];if(i<0)break;const g=wt[v*K+j];a+=g*d[i*3];b+=g*d[i*3+1];c+=g*d[i*3+2]}const f=Math.min(1,W/.5)/W;o[v*3]=a*f;o[v*3+1]=b*f;o[v*3+2]=c*f}
+    // mouth cavity: inside the (moved) inner lip contour the surface goes in
+    const L=i=>[face[i*3]+d[i*3],face[i*3+1]+d[i*3+1],face[i*3+2]+d[i*3+2]],poly=INNER_LIP.map(L),open=Math.hypot(...[0,1,2].map(j=>L(13)[j]-L(14)[j]));
+    if(open>.35){const depth=Math.min(2,open*1.1),cz=(L(13)[2]+L(14)[2])/2;
+      for(let v=0;v<n;v++){const x=P0[v*3]+o[v*3],y=P0[v*3+1]+o[v*3+1],z=P0[v*3+2]+o[v*3+2];if(z<cz-2.5)continue;let ins=false;for(let a=0,b=poly.length-1;a<poly.length;b=a++){const pa=poly[a],pb=poly[b];if((pa[1]>y)!==(pb[1]>y)&&x<(pb[0]-pa[0])*(y-pa[1])/(pb[1]-pa[1])+pa[0])ins=!ins}
+        if(ins){let md=9;for(let a=0;a<poly.length;a++)md=Math.min(md,Math.hypot(x-poly[a][0],y-poly[a][1]));o[v*3+2]-=depth*Math.min(1,md/.35)}}}
+    out[k]=o}
+  return out;
+}
+$('#exGo').onclick=async()=>{if(!running){try{await mpLoad()}catch{toast('Não consegui carregar o MediaPipe.');return}if(!await camStart())return;running=true;$('#stop').disabled=false;loop()}
+  MODE='expr';const i=EXI.findIndex(e=>!EXC[e[0]]);exStart(i<0?0:i);$('#stage').scrollIntoView({behavior:'smooth',block:'center'})};
+$('#exStop').onclick=()=>{EXA.on=false;MODE='scan';renderExpr();setHint('Sequência parada.')};
+$('#exAuto').onchange=e=>{EXA.auto=e.target.checked};
+$('#exChips').onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;const i=EXI.findIndex(x=>x[0]===b.dataset.ex);if(!running){toast('Carreguem primeiro em “Capturar expressões”.');return}MODE='expr';delete EXC[b.dataset.ex];exStart(i)};
+$('#exApply').onclick=async()=>{try{EXD=exDeltas();for(const k in EXD)EXW[k]=EXW[k]||0;renderExpr();await show();toast(`${Object.keys(EXD).length} expressões aplicadas ao modelo.`)}catch(e){toast('Não apliquei: '+(e.message||e))}};
+$('#exSl').addEventListener('input',e=>{const k=e.target.dataset.ew;if(!k)return;EXW[k]=e.target.value/100;$('#ewv-'+k).textContent=e.target.value+'%'});
+/* ---- talking: Portuguese text → visemes, spoken by the phone's voice ---- */
+function textVisemes(t){
+  t=t.toLowerCase().normalize('NFD');const out=[];const base=t.replace(/[̀-ͯ]/g,''),raw=t;
+  for(let i=0;i<base.length;i++){const c=base[i],nx=base[i+1]||'';let v=null,d=.075;
+    if(c==='c'&&nx==='h'){v='viseme_CH';i++}else if(c==='n'&&nx==='h'){v='viseme_nn';i++}else if(c==='l'&&nx==='h'){v='viseme_RR';i++}else if(c==='q'&&nx==='u'){v='viseme_kk';i++}
+    else if('a'.includes(c)){v='viseme_aa';d=.12}else if(c==='e'){v='viseme_E';d=.11}else if(c==='i'||c==='y'){v='viseme_I';d=.1}else if(c==='o'){v='viseme_O';d=.12}else if(c==='u'){v='viseme_U';d=.11}
+    else if('pbm'.includes(c))v='viseme_PP';else if('fv'.includes(c))v='viseme_FF';else if('td'.includes(c))v='viseme_DD';else if('kgq'.includes(c))v='viseme_kk';else if(c==='c')v='ei'.includes(nx)?'viseme_SS':'viseme_kk';
+    else if('szç'.includes(c))v='viseme_SS';else if('xj'.includes(c))v='viseme_CH';else if(c==='n')v='viseme_nn';else if('lr'.includes(c))v='viseme_RR';else if(c===' '){v='sil';d=.09}else if('.,!?;:'.includes(c)){v='sil';d=.28}else continue;
+    out.push({v,d,ci:i})}
+  return out;
+}
+const TALK={seq:null,t0:0,pos:0,mic:null,blink:true,nextBlink:0};
+const FALLBACK={viseme_aa:['viseme_kk','surprise'],viseme_kk:['viseme_aa'],viseme_E:['viseme_aa'],viseme_I:['viseme_E','mouthSmile'],viseme_O:['viseme_U','surprise'],viseme_U:['viseme_O','kiss'],viseme_CH:['viseme_U','kiss'],viseme_SS:['viseme_I'],viseme_DD:['viseme_nn','viseme_E'],viseme_nn:['viseme_DD'],viseme_RR:['viseme_E','viseme_DD'],viseme_FF:['viseme_PP'],viseme_PP:[]};
+const visOf=v=>{if(v==='sil')return null;if(EXD[v])return v;for(const f of FALLBACK[v]||[])if(EXD[f])return f;return null};
+$('#exSay').onclick=()=>{const t=$('#exText').value.trim();if(!t)return;const seq=textVisemes(t);let tt=0;for(const s of seq){s.t=tt;tt+=s.d}TALK.seq=seq;TALK.dur=tt;TALK.t0=performance.now();TALK.rate=1;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-PT';const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang));u.voice=vs.find(v=>/PT/i.test(v.lang))||vs[0]||null;
+    u.onstart=()=>{TALK.t0=performance.now()};u.onboundary=e=>{const s=seq.find(x=>x.ci>=e.charIndex);if(s)TALK.t0=performance.now()-s.t*1000/TALK.rate};speechSynthesis.speak(u)}catch{}};
+$('#exMic').onchange=async e=>{if(!e.target.checked){TALK.mic?.stream.getTracks().forEach(t=>t.stop());TALK.mic=null;return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true}),ctx=actx=actx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);TALK.mic={stream,an,buf:new Float32Array(an.frequencyBinCount),lvl:0,low:0,hi:0,noise:-70}}
+  catch(er){e.target.checked=false;toast('Microfone bloqueado.')}};
+$('#exBlink').onchange=e=>{TALK.blink=e.target.checked};
+/* every frame: talk timeline / microphone / blinking → expression weights */
+function exLive(now){
+  const w={...EXW};
+  if(TALK.seq){const t=(now-TALK.t0)/1000;if(t>TALK.dur+.3)TALK.seq=null;else{for(const s of TALK.seq){const k=visOf(s.v);if(!k)continue;const a=Math.max(0,1-Math.abs(t-(s.t+s.d/2))/(s.d*.9+.04));if(a>0)w[k]=Math.max(w[k]||0,a)}}}
+  if(TALK.mic){const m=TALK.mic;m.an.getFloatFrequencyData(m.buf);const bin=actx.sampleRate/2/m.buf.length;let lo=0,mid=0,hi=0,tot=0;
+    for(let i=2;i<m.buf.length;i++){const f=i*bin,p=Math.pow(10,m.buf[i]/20);if(f<700)lo+=p;else if(f<2200)mid+=p;else if(f<5000)hi+=p}tot=lo+mid+hi;const db=20*Math.log10(tot+1e-9);
+    m.noise=Math.min(m.noise+.02,db);const open=Math.max(0,Math.min(1,(db-m.noise-6)/22));m.lvl+=(open-m.lvl)*.45;const L=m.lvl;
+    const fl=lo/(tot||1),fh=hi/(tot||1),vO=visOf('viseme_O'),vA=visOf('viseme_aa'),vI=visOf('viseme_I'),vE=visOf('viseme_E');
+    if(vA)w[vA]=Math.max(w[vA]||0,L*(1-Math.abs(fl-.5)));if(vO&&fl>.55)w[vO]=Math.max(w[vO]||0,L*(fl-.5)*2);if(vI&&fh>.25)w[vI]=Math.max(w[vI]||0,L*Math.min(1,fh*2));else if(vE)w[vE]=Math.max(w[vE]||0,L*.4)}
+  if(TALK.blink&&(EXD.eyesClosed||(EXD.eyeBlinkLeft&&EXD.eyeBlinkRight))){if(!TALK.nextBlink)TALK.nextBlink=now+2500;const d=now-TALK.nextBlink;if(d>0){const a=Math.max(0,1-Math.abs(d-90)/90);if(EXD.eyesClosed)w.eyesClosed=Math.max(w.eyesClosed||0,a);else{w.eyeBlinkLeft=Math.max(w.eyeBlinkLeft||0,a);w.eyeBlinkRight=Math.max(w.eyeBlinkRight||0,a)}if(d>200)TALK.nextBlink=now+2200+Math.random()*3500}}
+  return w;
+}
+
 async function glb(){
   const {THREE}=V3,{GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
   const {lk,sh}=liveWeights(performance.now()/1000),size=LODTEX[cur.lod],c=LOOKS.some(([k])=>lk[k]>.001)?blendLooks(size,lk):TEX[size],cc=document.createElement('canvas');cc.width=c.width;cc.height=c.height;cc.getContext('2d').drawImage(c,0,0);
   const tex=new THREE.CanvasTexture(cc);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;
   const me=new THREE.Mesh(V3.mesh.geometry,new THREE.MeshStandardMaterial({map:tex,roughness:.72,metalness:0,name:'pele'}));me.name=V3.mesh.name;
   // the blend shapes travel in the .glb (Blender/Unity/Unreal see them as shape keys), set to the current mix
-  me.morphTargetDictionary={...V3.mesh.morphTargetDictionary};me.morphTargetInfluences=SHAPES.map(([k])=>sh[k]);
+  const eg=V3.mesh.geometry.clone();eg.morphAttributes={position:V3.mesh.geometry.morphAttributes.position};eg.morphTargetsRelative=true;me.geometry=eg; // shape keys without their normals: half the size
+  me.morphTargetDictionary={...V3.mesh.morphTargetDictionary};me.morphTargetInfluences=Object.keys(me.morphTargetDictionary).map(k=>k in sh?sh[k]:(EXW[k]||0));
   const g=new THREE.Group();g.name=me.name;g.add(me);
   return await new Promise((res,rej)=>new GLTFExporter().parse(g,res,rej,{binary:true,maxTextureSize:4096}));
 }
@@ -459,7 +587,7 @@ $('#save').onclick=async()=>{
   try{
     const buf=await glb(),id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
     let r=await api('model?id='+id,{method:'POST',headers:{'content-type':'model/gltf-binary'},body:buf});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);
-    const name=`Cabeça 3D · scan · ${HS.LODS[cur.lod].n} · ${Math.round(V3.tris/1000)} mil tri`,now=Date.now();
+    const ne=Object.keys(EXD).length,name=`Cabeça 3D · scan · ${HS.LODS[cur.lod].n} · ${Math.round(V3.tris/1000)} mil tri${ne?` · ${ne} expressões`:''}`,now=Date.now();
     r=await api('state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state:{models:[{id,char:who,name,size:buf.byteLength,at:now,u:now,kind:'head',scan:{photos:R.toHead.length,f:Math.round(R.f||0),errMm:+(R.err.reduce((a,b)=>a+b,0)/R.err.length*10).toFixed(2)}}]}})});
     if(!r.ok)throw new Error('estado '+r.status);
     toast('Gravada no Maker, no separador 3D.');
