@@ -69,12 +69,12 @@ ol{padding-left:20px;margin:6px 0}
         </div>
         <ol class="muted">
           <li>Luz de frente e suave (janela ou candeeiro à frente), sem sombras fortes. Cabelo arrumado, sem óculos.</li>
-          <li>Cabeça inteira dentro do oval, com o cabelo todo à vista. O telemóvel fica parado; quem mexe é a cabeça.</li>
-          <li>Rodem a cabeça devagar até o ponto branco passar por todos os círculos e parem um instante em cada um: o círculo fica verde. Os de lado são os mais importantes; os de cima e de baixo mostram o topo da cabeça e o queixo.</li>
+          <li>Braço esticado: a cabeça inteira dentro do oval, com o cabelo e o queixo à vista (a app avisa se estiverem perto demais). O telemóvel fica parado; quem mexe é a cabeça.</li>
+          <li>Rodem a cabeça devagar até o ponto branco passar por todos os círculos e parem um instante em cada um: o círculo fica verde. Não é preciso rodar até ficar de perfil completo. Os de lado são os mais importantes; os de cima e de baixo mostram o topo da cabeça e o queixo.</li>
         </ol>
         <div class="row"><button class="btn pri" type="button" id="start">Ligar a câmara</button><button class="btn" type="button" id="stop" disabled>Parar</button><button class="btn" type="button" id="reset">Recomeçar</button></div>
       </div>
-      <div id="stage"><video id="v" playsinline webkit-playsinline muted autoplay></video><canvas id="hud"></canvas><div id="count">0 / 25</div><div id="hint">Liguem a câmara para começar.</div><div id="tap">Toquem aqui para ligar a câmara</div></div>
+      <div id="stage"><video id="v" playsinline webkit-playsinline muted autoplay></video><canvas id="hud"></canvas><div id="count">0 / 23</div><div id="hint">Liguem a câmara para começar.</div><div id="tap">Toquem aqui para ligar a câmara</div></div>
       <div class="thumbs" id="thumbs"></div>
     </section>
     <section>
@@ -87,7 +87,7 @@ ol{padding-left:20px;margin:6px 0}
       </div>
       <div id="view"><canvas id="c3"></canvas><div id="vmsg">A cabeça aparece aqui depois de construída.</div></div>
       <div class="card" style="margin-top:12px">
-        <div class="row" style="justify-content:space-between"><div class="seg" id="lod"></div></div>
+        <div class="row" style="justify-content:space-between"><div class="seg" id="lod"></div><div class="seg" id="ver" hidden><button type="button" data-v="fast">Rápida</button><button type="button" data-v="precise" class="on">Precisa</button></div></div>
         <div class="row" style="margin-top:8px"><label class="ck"><input type="checkbox" id="spin"> Rodar</label></div>
         <div class="stats" id="stats"></div>
         <div class="row"><button class="btn pri" type="button" id="save" disabled>Gravar no Maker</button><button class="btn" type="button" id="dl" disabled>Descarregar .glb</button><button class="btn" type="button" id="shot" disabled>Imagem</button></div>
@@ -114,10 +114,10 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 let KEY='';try{KEY=localStorage.getItem('maker.key')||''}catch{}
 let who='paulo',facing='user',stream=null,running=false,lmk=null,seg=null;
 /* poses to collect (yaw, pitch in degrees): front, a ring around it, and the sides */
-const TG=[[0,0],[22,0],[-22,0],[0,16],[0,-16],[16,12],[-16,12],[16,-12],[-16,-12],[42,0],[-42,0],[58,0],[-58,0],[72,0],[-72,0],[42,14],[-42,14],[42,-12],[-42,-12],[0,-30],[30,-26],[-30,-26],[0,28],[28,22],[-28,22]];
-const NEED=[0,9,10]; // front + both 45° sides
+const TG=[[0,0],[20,0],[-20,0],[0,15],[0,-15],[15,11],[-15,11],[15,-11],[-15,-11],[38,0],[-38,0],[52,0],[-52,0],[38,13],[-38,13],[38,-12],[-38,-12],[0,-26],[26,-22],[-26,-22],[0,24],[25,18],[-25,18]];
+const NEED=[0,9,10]; // front + both sides at ~40°
 const KF=new Array(TG.length).fill(null);
-let prevLm=null,pose=null,lastHint='',acc={bin:-1,L:[],mv:0};const AVG=6; // landmarks averaged over 6 still frames per photo
+let prevLm=null,pose=null,sp=null,lostAt=0,lastHint='',acc={bin:-1,L:[],mv:0};const AVG=6; // landmarks averaged over 6 still frames per photo
 
 /* ---------- the key ---------- */
 async function api(p,o={}){const r=await fetch(API+p,{...o,headers:{...(o.headers||{}),'x-hive-key':KEY}});if(r.status===401){$('#gate').hidden=false;throw new Error('chave')}return r}
@@ -128,7 +128,7 @@ if(!KEY)$('#gate').hidden=false;
 let vision=null,visionFs=null;
 async function mpLoad(){
   if(lmk)return;vision=await import(MP+'/vision_bundle.mjs');const fs=await vision.FilesetResolver.forVisionTasks(MP+'/wasm');
-  const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:.6,minTrackingConfidence:.6});
+  const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:.45,minFacePresenceConfidence:.45,minTrackingConfidence:.45});
   try{lmk=await vision.FaceLandmarker.createFromOptions(fs,opts('GPU'))}catch{lmk=await vision.FaceLandmarker.createFromOptions(fs,opts('CPU'))}
   visionFs=fs;
 }
@@ -161,52 +161,62 @@ function loop(){
   if(v.readyState>=2&&v.videoWidth){
     const now=performance.now(),r=lmk.detectForVideo(v,now),W=v.videoWidth,H=v.videoHeight,lm=r.faceLandmarks?.[0];
     if(lm&&lm.length>=478){
-      pose=poseOf(lm,W,H);
+      pose=poseOf(lm,W,H);lostAt=0;
+      // smoothed pose for the dot (no more jitter)
+      sp=sp?{yaw:sp.yaw+(pose.yaw-sp.yaw)*.45,pitch:sp.pitch+(pose.pitch-sp.pitch)*.45}:{yaw:pose.yaw,pitch:pose.pitch};
       let mv=99;if(prevLm){let s=0;for(let i=0;i<468;i+=4)s+=Math.hypot((lm[i].x-prevLm[i].x)*W,(lm[i].y-prevLm[i].y)*H);mv=s/117}prevLm=lm;
-      const sc=1024/Math.max(W,H),iris=pose.iris*sc,still=mv*sc<2.2;
-      // nearest target
+      const sc=1024/Math.max(W,H),iris=pose.iris*sc,still=mv*sc<2.4;
       let bi=-1,bd=1e9;TG.forEach(([y,p],i)=>{const d=Math.hypot(pose.yaw-y,(pose.pitch-p)*1.2);if(d<bd){bd=d;bi=i}});
+      const box=lm.reduce((b,p)=>[Math.min(b[0],p.x),Math.min(b[1],p.y),Math.max(b[2],p.x),Math.max(b[3],p.y)],[1,1,0,0]),fh=box[3]-box[1];
+      // the whole head (hair and chin included) must fit: the face may take at most ~40 % of the picture height
       let hint='';
-      const box=lm.reduce((b,p)=>[Math.min(b[0],p.x),Math.min(b[1],p.y),Math.max(b[2],p.x),Math.max(b[3],p.y)],[1,1,0,0]);
-      if(iris<11)hint='Aproximem-se um bocadinho';else if(box[1]<.12)hint='Baixem o telemóvel: o cabelo tem de caber';else if(box[3]>.9||box[0]<.03||box[2]>.97)hint='A cabeça está a sair da imagem';
+      if(fh>.44)hint='Afastem o telemóvel: a cabeça toda tem de caber, com o cabelo';
+      else if(iris<9)hint='Aproximem-se um bocadinho';
+      else if(box[1]<fh*.45)hint='Baixem o telemóvel: falta espaço para o cabelo';
+      else if(box[3]>.92||box[0]<.03||box[2]>.97)hint='A cabeça está a sair da imagem';
       else if(!still)hint='Devagar…';
-      if(!hint&&bd<8&&(!KF[bi]||KF[bi].mv>mv*sc+.3)){if(acc.bin!==bi){acc={bin:bi,L:[],mv:0}}acc.L.push(lm.map(p=>[p.x,p.y,p.z]));acc.mv=Math.max(acc.mv,mv*sc);
+      if(!hint&&bd<9&&(!KF[bi]||KF[bi].mv>mv*sc+.3)){if(acc.bin!==bi){acc={bin:bi,L:[],mv:0}}acc.L.push(lm.map(p=>[p.x,p.y,p.z]));acc.mv=Math.max(acc.mv,mv*sc);
         if(acc.L.length>=AVG){const n=acc.L.length,avg=lm.map((_,i)=>{let x=0,y=0,z=0;for(const L of acc.L){x+=L[i][0];y+=L[i][1];z+=L[i][2]}return{x:x/n,y:y/n,z:z/n}});grab(bi,avg,acc.mv);acc={bin:-1,L:[],mv:0}}}
       else acc={bin:-1,L:[],mv:0};
       if(!hint){const left=TG.map((t,i)=>KF[i]?null:t).filter(Boolean);hint=left.length?'Rodem a cabeça até ao próximo círculo':'Está tudo! Já podem construir.'}
-      setHint(hint);drawHud(lm,W,H,bi,bd);
-    }else{prevLm=null;setHint('Não vejo a cara: olhem para o telemóvel');drawHud(null,W,H)}
+      setHint(hint);drawHud(lm,W,H,bi,bd,1);
+    }else{
+      prevLm=null;acc={bin:-1,L:[],mv:0};if(!lostAt)lostAt=performance.now();const lost=performance.now()-lostAt;
+      if(lost>500){setHint(sp&&Math.abs(sp.yaw)>40?'Rodaram demais: voltem um pouco para o telemóvel':'Não vejo a cara: olhem para o telemóvel')}
+      drawHud(null,W,H,-1,99,lost<1200?.45:0);
+    }
   }
   requestAnimationFrame(loop);
 }
 function setHint(h){if(h!==lastHint){$('#hint').textContent=h;lastHint=h}}
 function grab(i,lm,mv){
   const v=$('#v'),W=v.videoWidth,H=v.videoHeight,s=Math.min(1,1024/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*s);c.height=Math.round(H*s);
-  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-  KF[i]={c,lm:lm.map(p=>({x:p.x,y:p.y,z:p.z})),W:c.width,H:c.height,yaw:pose.yaw,pitch:pose.pitch,mv};
+  const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);const img=g.getImageData(0,0,c.width,c.height);
+  const t=document.createElement('canvas');t.width=96;t.height=Math.round(96*c.height/c.width);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  KF[i]={img,thumb:t.toDataURL('image/jpeg',.6),lm:lm.map(p=>({x:p.x,y:p.y,z:p.z})),W:c.width,H:c.height,yaw:pose.yaw,pitch:pose.pitch,mv};c.width=c.height=0;
   if(navigator.vibrate)navigator.vibrate(15);renderThumbs();updCount();
 }
 function updCount(){const n=KF.filter(Boolean).length,ok=NEED.every(i=>KF[i]);$('#count').textContent=`${n} / ${TG.length}`;$('#build').disabled=!ok||building;
-  $('#bmsg').textContent=ok?(n>=15?`${n} fotos — ótimo.`:`${n} fotos. Já dá para construir; com os círculos de lado a 60° e 72° a parte de trás fica muito melhor.`):'Faltam fotos: pelo menos a de frente e uma de cada lado a 45°. Com todas fica muito melhor.'}
-function renderThumbs(){$('#thumbs').innerHTML='';KF.forEach(k=>{if(!k)return;const im=new Image();im.src=k.c.toDataURL('image/jpeg',.5);$('#thumbs').append(im)})}
+  $('#bmsg').textContent=ok?(n>=18?`${n} fotos — ótimo.`:`${n} fotos. Já dá para construir; com os círculos de lado a 52° e os de cima e de baixo fica muito melhor.`):'Faltam fotos: pelo menos a de frente e uma de cada lado a 40°. Com todas fica muito melhor.'}
+function renderThumbs(){$('#thumbs').innerHTML='';KF.forEach(k=>{if(!k)return;const im=new Image();im.src=k.thumb;$('#thumbs').append(im)})}
 
 /* HUD: face oval, the pose targets and the current pose */
-function drawHud(lm,W,H,bi,bd){
+function drawHud(lm,W,H,bi,bd,dot=1){
   const c=$('#hud'),r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
   const g=c.getContext('2d'),cw=c.width,chh=c.height;g.clearRect(0,0,cw,chh);
   // object-fit: cover mapping from video to the canvas
   const s=Math.max(cw/W,chh/H),ox=(cw-W*s)/2,oy=(chh-H*s)/2,P=p=>[ox+p.x*W*s,oy+p.y*H*s];
-  g.lineWidth=3*dpr;g.strokeStyle='#ffffff55';g.setLineDash([8*dpr,8*dpr]);g.beginPath();g.ellipse(cw/2,chh*.46,cw*.3,chh*.3,0,0,Math.PI*2);g.stroke();g.setLineDash([]);
+  g.lineWidth=3*dpr;g.strokeStyle='#ffffff55';g.setLineDash([8*dpr,8*dpr]);g.beginPath();g.ellipse(cw/2,chh*.56,Math.min(cw*.3,chh*.2),chh*.27,0,0,Math.PI*2);g.stroke();g.setLineDash([]);
   if(lm){g.fillStyle='#7aa5ffaa';for(let i=0;i<468;i+=3){const [x,y]=P(lm[i]);g.fillRect(x-dpr,y-dpr,2*dpr,2*dpr)}}
   // target map (the canvas is mirrored with the video for selfies, so yaw maps straight to x)
   const cx=cw/2,cy=chh*.15,k=cw*.0052;
   g.fillStyle='#000a';g.beginPath();g.roundRect?g.roundRect(cx-80*k,cy-36*k,160*k,72*k,12*dpr):g.rect(cx-80*k,cy-36*k,160*k,72*k);g.fill();
   TG.forEach(([y,p],i)=>{g.beginPath();g.arc(cx+y*k,cy-p*k,5*k,0,Math.PI*2);g.fillStyle=KF[i]?'#4fd08a':i===bi&&bd<8?'#ff8a3d':'#ffffff33';g.fill()});
-  if(pose&&lm){g.beginPath();g.arc(cx+Math.max(-78,Math.min(78,pose.yaw))*k,cy-Math.max(-34,Math.min(34,pose.pitch))*k,3.5*k,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle='#000';g.lineWidth=dpr;g.stroke()}
+  if(sp&&dot>0){g.globalAlpha=dot;g.beginPath();g.arc(cx+Math.max(-70,Math.min(70,sp.yaw))*k,cy-Math.max(-34,Math.min(34,sp.pitch))*k,3.5*k,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle='#000';g.lineWidth=dpr;g.stroke();g.globalAlpha=1}
 }
 
 /* ---------- build ---------- */
-let building=false,R=null,Fd=null,TEX={},V3=null,cur={lod:'med',look:'tex'};
+let building=false,R=null,Fd=null,FAST=null,PRECISE=null,VER='fast',TEXV={},TEX={},V3=null,cur={lod:'med',look:'tex'};
 const prog=(p,m)=>{$('#prog').style.width=Math.round(p*100)+'%';if(m)$('#pmsg').textContent=m};
 $('#build').onclick=async()=>{
   if(building)return;building=true;updCount();const t0=performance.now(),Q=$('#mvs').checked;
@@ -220,13 +230,13 @@ $('#build').onclick=async()=>{
       let bx=[1,1,0,0];for(const p of k.lm){bx=[Math.min(bx[0],p.x),Math.min(bx[1],p.y),Math.max(bx[2],p.x),Math.max(bx[3],p.y)]}
       const fx=(bx[0]+bx[2])/2*k.W,fy=(bx[1]+bx[3])/2*k.H,side=Math.min(Math.max(k.W,k.H),Math.max((bx[2]-bx[0])*k.W,(bx[3]-bx[1])*k.H)*2.3);
       const x0=Math.max(0,Math.round(fx-side/2)),y0=Math.max(0,Math.round(fy-side*.55)),cw=Math.min(k.W-x0,Math.round(side)),chh=Math.min(k.H-y0,Math.round(side));
-      const crop=document.createElement('canvas');crop.width=512;crop.height=Math.round(512*chh/cw);crop.getContext('2d').drawImage(k.c,x0,y0,cw,chh,0,0,crop.width,crop.height);
+      const full=document.createElement('canvas');full.width=k.W;full.height=k.H;full.getContext('2d').putImageData(k.img,0,0);const crop=document.createElement('canvas');crop.width=512;crop.height=Math.round(512*chh/cw);crop.getContext('2d').drawImage(full,x0,y0,cw,chh,0,0,crop.width,crop.height);full.width=full.height=0;
       const r=seg.segment(crop),cm=r.categoryMask,a=cm.getAsUint8Array(),w=cm.width,h=cm.height;
       const ms=Math.min(1,720/Math.max(k.W,k.H)),mw=Math.round(k.W*ms),mh=Math.round(k.H*ms),cat=new Uint8Array(mw*mh),mask=new Uint8Array(mw*mh);
       for(let y=0;y<mh;y++){const Y=y/ms;if(Y<y0||Y>=y0+chh)continue;const cy=Math.min(h-1,Math.floor((Y-y0)/chh*h));
         for(let x=0;x<mw;x++){const X=x/ms;if(X<x0||X>=x0+cw)continue;const c=a[cy*w+Math.min(w-1,Math.floor((X-x0)/cw*w))];cat[y*mw+x]=c;mask[y*mw+x]=c===1||c===2||c===3||c===5?1:0}}
       cm.close?.();
-      views.push({k:n,mask,cat,ms,mw,mh,W:k.W,H:k.H,yaw:k.yaw,img:k.c.getContext('2d').getImageData(0,0,k.W,k.H).data,q:1});
+      views.push({k:n,mask,cat,ms,mw,mh,W:k.W,H:k.H,yaw:k.yaw,img:k.img.data,q:1});
       prog(.02+.1*(n+1)/keys.length);await tick();
     }
     const frames=keys.map(k=>({lm:k.lm,W:k.W,H:k.H,yaw:k.yaw,pitch:k.pitch})),M=Math.max(keys[0].W,keys[0].H);
@@ -235,25 +245,35 @@ $('#build').onclick=async()=>{
     const sub=(a,b)=>async p=>{prog(a+(b-a)*p);await tick()};
     Fd=await HS.field(R,{prior:MP_FACE,views,nu:256,nv:160,tick:sub(.15,.22)});
     R.stats={};
+    const me0=R.err.slice().sort((a,b)=>a-b)[R.err.length>>1];views.forEach(v=>{v.q=Math.max(.15,Math.min(1,me0*1.5/Math.max(1e-3,R.err[v.k])))});
+    FAST={R:{...R,toHead:R.toHead.map(t=>({...t})),stats:{}},Fd};VER='fast';
     if(Q){
+      // every precise step must prove it helps, otherwise the fast result stays
       prog(.22,'A seguir pontos da pele entre fotos e a acertar a lente…');
+      const save={toHead:R.toHead.map(t=>({...t})),f:R.f};
       const b1=await HS.bundle(R,Fd,views,{tick:sub(.22,.38)});
-      if(b1.ok){
+      const good=b=>b&&b.ok&&b.tracks>=150&&b.after<Math.min(1.6,b.before*.8);
+      if(good(b1)&&R.f/save.f>.72&&R.f/save.f<1.4){
         const R2=HS.fuseAuto(frames,MP_FACE,{fk:R.f/M});R2.stats={};Object.assign(R,R2);
         Fd=await HS.field(R,{prior:MP_FACE,views,nu:256,nv:160,tick:sub(.38,.44)});
         prog(.44,'A acertar a posição de cada foto ao décimo de píxel…');
         const b2=await HS.bundle(R,Fd,views,{focal:false,tick:sub(.44,.56)});R.stats.ba=b2;
-        prog(.56,'A esculpir ao milímetro com as fotos (estéreo)…');
-        let Fr=await HS.refine(Fd,R,views,{tick:sub(.56,.72)});
-        const b3=await HS.bundle(R,Fr,views,{focal:false,tick:sub(.72,.8)});if(b3.ok)R.stats.ba=b3;
-        Fr=await HS.refine(Fd,R,views,{tick:sub(.8,.9)});R.stats.mvs=Fr.mvs;Fd=Fr;
-      }else R.stats.ba=b1;
+        if(good(b2)){
+          prog(.56,'A esculpir ao milímetro com as fotos (estéreo)…');
+          let Fr=await HS.refine(Fd,R,views,{tick:sub(.56,.72)});
+          const b3=await HS.bundle(R,Fr,views,{focal:false,tick:sub(.72,.8)});if(good(b3))R.stats.ba=b3;
+          Fr=await HS.refine(Fd,R,views,{tick:sub(.8,.9)});R.stats.mvs=Fr.mvs;Fd=Fr;VER='precise';
+        }else{Object.assign(R,FAST.R,{toHead:FAST.R.toHead.map(t=>({...t}))});Fd=FAST.Fd;R.stats.note='A afinação não melhorou: fica a versão rápida.'}
+      }else{R.toHead=save.toHead;R.f=save.f;R.stats.ba=b1;R.stats.note='Poucos pontos de pele para seguir (luz, desfoque): fica a versão rápida.'}
+      if(VER==='precise')PRECISE={R,Fd};
     }
+    for(const v of views){delete v.gray;delete v.gb1;delete v.gb3;delete v.gb2;delete v.gb4} // free memory
     // photos that disagree a lot (blur, wrong detection) count less in the texture
     const me=R.err.slice().sort((a,b)=>a-b)[R.err.length>>1];views.forEach(v=>{v.q=Math.max(.15,Math.min(1,me*1.5/Math.max(1e-3,R.err[v.k])))});
     prog(.9,'A pintar a textura com as fotos…');
-    const hair=HS.hairColor(views);TEX={};R.views=views;R.hair=hair;
+    const hair=HS.hairColor(views);TEXV={fast:{},precise:{}};TEX=TEXV[VER];R.views=views;R.hair=hair;FAST.R.views=views;FAST.R.hair=hair;for(const k in LOOKTEX)delete LOOKTEX[k];
     await bakeTex(1024,.9);
+    $('#ver').hidden=!PRECISE;$$('#ver button').forEach(b=>b.classList.toggle('on',b.dataset.v===VER));if(R.stats.note)toast(R.stats.note);
     prog(1,`Pronto em ${((performance.now()-t0)/1000).toFixed(0)} s.`);
     await show(true);
     $('#save').disabled=$('#dl').disabled=$('#shot').disabled=false;
@@ -322,7 +342,7 @@ function buildMesh(lod){
 /* texture looks, computed once per size from the photo texture */
 const LOOKTEX={};
 function lookTextures(size){
-  if(LOOKTEX[size])return LOOKTEX[size];
+  size=Math.min(size,1024);if(LOOKTEX[size])return LOOKTEX[size];
   const c=TEX[size],W=c.width,H=c.height,src=c.getContext('2d').getImageData(0,0,W,H).data,N=W*H;
   const blur=(a,r)=>{const o=new Float32Array(a.length),t=new Float32Array(a.length);for(let ch=0;ch<3;ch++){for(let y=0;y<H;y++){let s=0;for(let x=-r;x<=r;x++)s+=a[(y*W+((x+W)%W))*4+ch];for(let x=0;x<W;x++){t[(y*W+x)*4+ch]=s/(2*r+1);s+=a[(y*W+(x+r+1)%W)*4+ch]-a[(y*W+(x-r+W)%W)*4+ch]}}
       for(let x=0;x<W;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[(Math.max(0,Math.min(H-1,y))*W+x)*4+ch];for(let y=0;y<H;y++){o[(y*W+x)*4+ch]=s/(2*r+1);s+=t[(Math.min(H-1,y+r+1)*W+x)*4+ch]-t[(Math.max(0,y-r)*W+x)*4+ch]}}}return o};
@@ -330,7 +350,7 @@ function lookTextures(size){
   const lum=(a,i)=>a[i*4]*.299+a[i*4+1]*.587+a[i*4+2]*.114;
   const edges=new Float32Array(N);for(let y=1;y<H-1;y++)for(let x=0;x<W;x++){const i=y*W+x,l=y*W+(x+W-1)%W,r=y*W+(x+1)%W,gx=lum(b2,r)-lum(b2,l),gy=lum(b2,i+W)-lum(b2,i-W);edges[i]=Math.hypot(gx,gy)}
   let lm=[];for(let i=0;i<N;i+=97)lm.push(lum(b2,i));lm.sort((a,b)=>a-b);const med=lm[lm.length>>1];
-  const out={};for(const [k] of LOOKS)out[k]=new Float32Array(N*4);
+  const out={};for(const [k] of LOOKS)out[k]=new Uint8ClampedArray(N*4);
   let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   const PX=Math.round(96*sc),PY=Math.round(48*sc),bw=W/PX,bh=H/PY;
   for(let i=0;i<N;i++){
@@ -352,6 +372,7 @@ function lookTextures(size){
 }
 let blendCanvas=null;
 function blendLooks(size,w){ // weighted mix of the photo texture and the looks
+  size=Math.min(size,1024);
   const {src,out,W,H}=lookTextures(size);if(!blendCanvas||blendCanvas.width!==W){blendCanvas=document.createElement('canvas');blendCanvas.width=W;blendCanvas.height=H}
   const ctx=blendCanvas.getContext('2d'),img=ctx.createImageData(W,H),d=img.data,ks=LOOKS.map(l=>l[0]).filter(k=>w[k]>.001),tot=ks.reduce((a,k)=>a+w[k],0),sc=tot>1?1/tot:1,w0=Math.max(0,1-tot*sc);
   for(let i=0;i<W*H*4;i+=4){let r=src[i]*w0,g=src[i+1]*w0,b=src[i+2]*w0;for(const k of ks){const a=out[k],f=w[k]*sc;r+=a[i]*f;g+=a[i+1]*f;b+=a[i+2]*f}d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}
@@ -418,6 +439,8 @@ $('#styles').addEventListener('click',e=>{const b=e.target.closest('[data-preset
 $('#lod').innerHTML=Object.entries(HS.LODS).map(([k,l])=>`<button type="button" data-lod="${k}" class="${k===cur.lod?'on':''}">${l.n}</button>`).join('');
 $('#lod').onclick=e=>{const b=e.target.closest('[data-lod]');if(!b||!Fd)return;cur.lod=b.dataset.lod;$$('#lod button').forEach(x=>x.classList.toggle('on',x===b));show()};
 $('#spin').onchange=e=>{if(V3)V3.spin=e.target.checked};
+$('#ver').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b||building||!PRECISE)return;VER=b.dataset.v;$$('#ver button').forEach(x=>x.classList.toggle('on',x===b));
+  ({R,Fd}=VER==='fast'?FAST:PRECISE);TEX=TEXV[VER];for(const k in LOOKTEX)delete LOOKTEX[k];if(!TEX[1024]){prog(.9,'A pintar a textura desta versão…');await bakeTex(1024,.9);prog(1,'')}show()};
 
 async function glb(){
   const {THREE}=V3,{GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
