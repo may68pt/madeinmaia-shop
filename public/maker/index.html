@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15171c">
+<meta name="robots" content="noindex">
+<title>Maker · Paulo & Luna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+/* Maker — the animator's model sheet for Paulo & Luna: blue-pencil height grid, red-pencil guides. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf7,#15171c);--paper:light-dark(#ffffff,#1d2027);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#5d6370,#9aa1ae);--blue:light-dark(#2f6fe4,#7aa5ff);--grid:light-dark(#2f6fe41f,#7aa5ff22);--red:light-dark(#e5352b,#ff6b5e);--line:light-dark(#dfe2e8,#2d313b);--ok:light-dark(#1f8a4c,#4fd08a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.band{padding:clamp(16px,3.5vw,44px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:900;margin:0;letter-spacing:-.01em}
+h2{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:900}
+h3{font-size:17px;margin:0;font-weight:700}
+p{margin:.3em 0}
+.sub{color:var(--mute);max-width:64ch}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
+#status{font-size:14px;color:var(--mute)}#status.err{color:var(--red)}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px;margin-top:16px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.fig{position:relative;height:420px}
+@media(max-width:600px){.fig{height:320px}}
+.ax{position:absolute;left:0;right:0;border-top:1px solid var(--grid);font-size:13px;color:var(--blue)}
+.ax.major{border-top-color:light-dark(#2f6fe455,#7aa5ff55)}
+.ax span{position:absolute;left:0;top:-10px;background:var(--paper);padding-right:4px}
+.col{position:absolute;top:0;bottom:0;overflow:hidden}
+.col img{position:absolute;max-width:none;pointer-events:none}
+.col svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+.hl{position:absolute;border-top:2px solid var(--red)}
+.hl b{position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:13px;color:var(--red);white-space:nowrap}
+.cap{display:flex;justify-content:space-around;padding-left:40px;font-size:13px;color:var(--mute);margin-top:6px}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line)}
+nav a{flex:none;padding:12px 14px;text-decoration:none;color:var(--mute);font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav a.on{color:var(--ink);border-color:var(--blue)}
+.who{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--paper)}
+.who button{border:0;background:none;border-radius:999px;padding:0 18px;min-height:40px;font:inherit;font-weight:700;color:var(--mute);cursor:pointer}
+.who button.on{background:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:18px 0 12px}
+.grid2{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.hot{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.slot{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px}
+.slot.done{border-color:var(--ok)}
+.slot h3 small{font-weight:500;color:var(--mute);font-size:13px}
+.slot .d{font-size:14px;color:var(--mute)}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.thumbs button{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:8px;overflow:hidden;background:var(--line);cursor:pointer}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:3px;bottom:3px;background:var(--red);color:#fff;font-size:11px;border-radius:4px;padding:0 4px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.add{display:flex;align-items:center;justify-content:center;min-height:44px;border:2px dashed var(--line);border-radius:10px;color:var(--blue);font-weight:700;cursor:pointer;font-size:15px;background:none;font-family:inherit}
+.add input{display:none}
+.add.cam{border-style:solid;border-color:var(--red);color:var(--red)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--red);color:var(--red);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+.chip button{border:0;background:none;color:inherit;font-size:18px;cursor:pointer;min-width:28px;min-height:28px}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.styles button{min-height:52px;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.styles button.on{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;font:15px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.gal .card{padding:0;overflow:hidden}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--line)}
+.gal .in{padding:10px 12px}
+.stars button{border:0;background:none;font-size:22px;color:var(--line);cursor:pointer;min-width:34px;min-height:40px;padding:0}
+.stars button.on{color:var(--red)}
+.muted{color:var(--mute);font-size:14px}
+ol.steps{padding-left:1.2em}ol.steps li{margin:.5em 0;max-width:72ch}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.open{display:flex}
+.modal .box{background:var(--paper);border-radius:14px;max-width:980px;width:100%;max-height:94vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:16px}
+@media(max-width:720px){.modal .box{grid-template-columns:minmax(0,1fr)}}
+.iw{position:relative;align-self:start}.iw img{width:100%;display:block;border-radius:8px;cursor:crosshair;background:var(--line);min-height:120px}
+.mk{position:absolute;left:0;right:0;border-top:2px dashed var(--red);pointer-events:none}
+.mk span{position:absolute;right:4px;top:-22px;background:var(--red);color:#fff;font-size:12px;padding:0 6px;border-radius:4px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+/* gate */
+#gate{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;align-items:center;justify-content:center;padding:24px}
+#gate.open{display:flex}
+#gate .card{max-width:420px;width:100%}
+/* camera */
+#cam{position:fixed;inset:0;background:#000;color:#f2f3f6;z-index:20;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#cam.open{display:flex}
+.cbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px}
+.cbar .t{font-weight:900;font-size:17px;text-align:center;flex:1}
+.cbar .t small{display:block;font-weight:400;color:#9aa1ae;font-size:13px}
+.pill{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:0;background:#1d2027;color:#f2f3f6;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.snav{display:flex;gap:6px;overflow-x:auto;padding:0 10px 6px}
+.snav button{flex:none;border:1px solid #2d313b;background:#15171c;color:#9aa1ae;border-radius:999px;padding:0 12px;min-height:36px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.snav button.on{border-color:#ff4a3d;color:#fff}.snav button.done{color:#41d38a}
+.stagewrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage{position:relative;aspect-ratio:3/4;height:100%;max-width:100%;overflow:hidden;background:#111}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror{transform:scaleX(-1)}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:900;color:#fff;text-shadow:0 4px 24px #000;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#level{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000a;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;display:none}
+#level.ok{color:#41d38a}
+#upq{position:absolute;right:8px;bottom:8px;background:#000a;border-radius:8px;padding:2px 8px;font-size:12px;display:none}
+.controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 14px 14px;gap:10px}
+.shutter{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#ff4a3d;box-shadow:0 0 0 3px #000 inset;cursor:pointer}
+.shutter:active{transform:scale(.94)}
+.side{display:flex;gap:8px}.side.r{justify-content:flex-end}
+@media(prefers-reduced-motion:reduce){.toast,#flash{transition:none}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <div class="top">
+    <div><h1>Maker · Paulo & Luna</h1>
+      <p class="sub">A ficha de personagem viva dos dois: câmara guiada, alturas reais, identidade escrita e um laboratório de estilos que aprende com as vossas correções.</p></div>
+    <div id="status">A ligar…</div>
+  </div>
+  <div class="sheet">
+    <div class="fig" id="lineup" aria-label="Comparação de alturas de Paulo e Luna, de frente e de perfil"></div>
+    <div class="cap"><span>Paulo · frente</span><span>Paulo · perfil</span><span>Luna · frente</span><span>Luna · perfil</span></div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <nav id="tabs">
+    <a href="#captura" data-v="captura">Captura</a>
+    <a href="#identidade" data-v="identidade">Identidade</a>
+    <a href="#estilos" data-v="estilos">Estilos</a>
+    <a href="#galeria" data-v="galeria">Galeria</a>
+    <a href="#exportar" data-v="exportar">Exportar e 3D</a>
+  </nav>
+
+  <section id="v-captura">
+    <div class="row">
+      <div class="who" data-who></div>
+      <button class="btn hot" id="camAll">Câmara guiada</button>
+      <div style="flex:1 1 260px;max-width:420px"><div class="muted" id="readyTxt"></div><div class="meter"><i id="readyBar" style="width:0"></i></div></div>
+    </div>
+    <div class="grid2">
+      <form id="stats" onsubmit="return false"></form>
+      <div class="slots" id="slots"></div>
+    </div>
+  </section>
+
+  <section id="v-identidade" hidden>
+    <div class="row"><div class="who" data-who></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="analyse">Analisar fotos com Claude</button><button class="btn" id="captionBtn">Legendar fotos para treino</button></div>
+    </div>
+    <p class="muted" id="idMsg"></p>
+    <div class="grid2">
+      <div>
+        <div class="card"><h3>Resumo</h3><p id="idSummary" class="muted"></p><div id="idTraits"></div></div>
+        <div class="card"><h3>Correções aprendidas</h3><p class="muted">Tudo o que sai mal nas gerações vem para aqui e entra em todos os prompts.</p>
+          <div style="display:flex;gap:8px;margin-top:8px"><input id="corrIn" placeholder="ex.: nariz um pouco mais largo"><button class="btn" id="corrAdd">Juntar</button></div>
+          <div class="chips" id="corrList"></div></div>
+      </div>
+      <div class="card">
+        <label for="idPrompt">Prompt de identidade (inglês, editável — é a “pessoa real” em texto)</label>
+        <textarea id="idPrompt" style="min-height:180px"></textarea>
+        <label for="idNeg">O que evitar (negativo)</label>
+        <textarea id="idNeg" style="min-height:80px"></textarea>
+        <p class="muted" id="capCount"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-estilos" hidden>
+    <div class="grid2" style="margin-top:18px">
+      <div id="labCtl"></div>
+      <div class="card"><div class="row" style="margin:0"><h3>Prompt pronto</h3><button class="btn pri" id="copyP">Copiar prompt</button></div><pre id="outP"></pre>
+        <div class="row" style="margin:6px 0 0"><h3>Negativo</h3><button class="btn" id="copyN">Copiar negativo</button></div><pre id="outN"></pre>
+        <p class="muted">Com o modelo treinado (LoRA), a palavra-gatilho faz o trabalho pesado; sem ele, o prompt de identidade aproxima o mais possível.</p></div>
+    </div>
+  </section>
+
+  <section id="v-galeria" hidden>
+    <div class="card" style="margin-top:18px">
+      <h3>Guardar uma geração</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end">
+        <div><label for="gWho">Personagem</label><select id="gWho"><option value="paulo">Paulo</option><option value="luna">Luna</option><option value="both">Os dois</option></select></div>
+        <div><label for="gStyle">Estilo</label><select id="gStyle"></select></div>
+        <label class="add" style="margin:0">+ Carregar imagens<input type="file" id="gFile" accept="image/*" multiple></label>
+      </div>
+    </div>
+    <div class="row"><div class="who" id="gFilter"></div><span class="muted" id="gCount"></span></div>
+    <div class="gal" id="gal"></div>
+  </section>
+
+  <section id="v-exportar" hidden>
+    <div class="row"><div class="who" data-who></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="zipBtn">Dataset de treino (.zip)</button><button class="btn" id="zip3d">Frames 3D (.zip)</button></div></div>
+    <p class="muted" id="zipMsg"></p>
+    <div class="grid2">
+      <div class="card"><h3>O que vai em cada .zip</h3><p class="muted"><b>Dataset:</b> as fotos da personagem em JPG, cada uma com o seu .txt de legenda (formato padrão LoRA), mais a ficha.json com alturas, idade e identidade.</p><p class="muted"><b>Frames 3D:</b> as voltas 360° da cabeça e do corpo, numeradas por ordem, para fotogrametria ou Gaussian splats.</p></div>
+      <div class="card">
+        <h3>Do Maker para a arte e para o 3D</h3>
+        <ol class="steps">
+          <li><b>Treinar o modelo de cada um.</b> Levem o dataset a um treinador de LoRA (fal.ai, Replicate, ou local com ai-toolkit/kohya) com a palavra-gatilho da ficha. 25–40 fotos variadas chegam.</li>
+          <li><b>Gerar arte.</b> Em Estilos escolham idade, estilo, cabelo e roupa e copiem o prompt para o gerador com o vosso LoRA.</li>
+          <li><b>Modelo 3D.</b> Os frames 3D vão para uma app de fotogrametria ou Gaussian splats, que reconstrói a cabeça ou o corpo real; ou usem a “Folha para 3D” de Estilos num gerador imagem-para-3D (Meshy, Tripo, Hunyuan3D). Escalem à altura da ficha.</li>
+          <li><b>Fechar o ciclo.</b> Carreguem as gerações na Galeria, deem estrelas e mandem as notas para “Correções”.</li>
+        </ol>
+        <p class="muted"><button class="btn" id="logout" style="margin-top:6px">Esquecer a chave neste aparelho</button></p>
+      </div>
+    </div>
+  </section>
+</div></main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Foto">
+  <div class="box">
+    <div class="iw" id="mImgWrap"><img id="mImg" alt=""></div>
+    <div>
+      <div class="row" style="margin:0 0 6px"><h3 id="mTitle"></h3><button class="btn" id="mClose">Fechar</button></div>
+      <div id="mCal"></div>
+      <label for="mCap">Legenda de treino</label>
+      <textarea id="mCap" placeholder="Gerada em Identidade, ou escrevam à mão"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="mSave">Guardar legenda</button><button class="btn red" id="mDel">Apagar foto</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="cam" role="dialog" aria-label="Câmara guiada">
+  <div class="cbar"><button class="pill" id="cBack">Sair</button><div class="t"><span id="cTitle"></span><small id="cHint"></small></div><button class="pill" id="cWho"></button></div>
+  <div class="snav" id="cNav"></div>
+  <div class="stagewrap"><div class="stage">
+    <video id="v" playsinline muted autoplay></video>
+    <svg id="ov" viewBox="0 0 300 400" preserveAspectRatio="none"></svg>
+    <div id="level"></div><div id="count"></div><div id="flash"></div><div id="upq"></div>
+  </div></div>
+  <div class="controls">
+    <div class="side"><button class="pill" id="cFlip">Virar</button><button class="pill" id="cTimer">0 s</button></div>
+    <button class="shutter" id="cShoot" aria-label="Tirar foto"></button>
+    <div class="side r"><button class="pill" id="cNext">Seguinte</button></div>
+  </div>
+</div>
+
+<div id="gate"><form class="card" id="gateForm">
+  <h2>Maker</h2>
+  <p class="muted">Entrem com a chave da colmeia — a mesma da Every Day. Fica guardada neste aparelho.</p>
+  <label for="gateKey">Chave</label><input id="gateKey" type="password" autocomplete="current-password" required>
+  <p id="gateMsg" class="muted" style="color:var(--red)"></p>
+  <button class="btn pri" style="width:100%;margin-top:8px">Entrar</button>
+</form></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+const status=(m,err)=>{const s=$('#status');s.textContent=m;s.classList.toggle('err',!!err)};
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+const API='/maker/api/';
+let KEY='';try{KEY=localStorage.getItem('maker.key')||''}catch{}
+
+/* ---------- data model ---------- */
+const SLOTS=[
+ {k:'front',t:'Cara de frente',d:'Neutro, olhos na linha, nariz no centro',min:3,kind:'face'},
+ {k:'smile',t:'Frente a sorrir',d:'Sorriso natural e sorriso largo',min:2,kind:'face'},
+ {k:'q34l',t:'3/4 esquerda',d:'Rodem a cara ~45° até à linha curva',min:2,kind:'q34'},
+ {k:'q34r',t:'3/4 direita',d:'Rodem a cara ~45° para o outro lado',min:2,kind:'q34r'},
+ {k:'profl',t:'Perfil esquerdo',d:'De lado, orelha no círculo',min:2,kind:'prof'},
+ {k:'profr',t:'Perfil direito',d:'De lado, orelha no círculo',min:2,kind:'profr'},
+ {k:'back',t:'Nuca e cabelo atrás',d:'De costas para a câmara',min:1,kind:'back'},
+ {k:'bodyf',t:'Corpo inteiro · frente',d:'Cabeça na linha de cima, pés na de baixo',min:2,kind:'bodyf',cal:1},
+ {k:'bodys',t:'Corpo inteiro · perfil',d:'De lado, mesma distância',min:2,kind:'bodys',cal:1},
+ {k:'bodyb',t:'Corpo inteiro · costas',d:'De costas, mesma distância',min:1,kind:'bodyb',cal:1},
+ {k:'expr',t:'Expressões',d:'Riso, surpresa, zangado, sério, piscar',min:4,kind:'face'},
+ {k:'detail',t:'Detalhes',d:'Olhos, mãos, tatuagens, sinais, óculos',min:3,kind:'free'},
+ {k:'light',t:'Luz e sítios diferentes',d:'Exterior, noite, flash, sol forte',min:4,kind:'free'},
+ {k:'outfit',t:'Roupa do dia-a-dia',d:'Estilos que usam mesmo',min:3,kind:'free'},
+ {k:'turn',t:'Volta à cabeça (3D)',d:'Câmara parada; rodem devagar 360° no lugar (~18 s)',min:36,kind:'turn',seq:1},
+ {k:'turnb',t:'Volta ao corpo (3D)',d:'Câmara parada; corpo inteiro, rodem devagar 360°',min:36,kind:'turnb',seq:1}];
+const SL=Object.fromEntries(SLOTS.map(s=>[s.k,s]));
+const SEQ=k=>!!SL[k]?.seq;
+const FIELDS=[['height','Altura (cm)','number'],['age','Idade','number'],['gender','Género para prompts (inglês)','text','man / woman'],['build','Constituição','text','ex.: atlético, ombros largos'],['skin','Tom de pele','text'],['eyes','Olhos — cor e forma','text'],['hair','Cabelo — cor, comprimento, textura','text'],['facial','Barba e sobrancelhas','text'],['marks','Sinais, tatuagens, óculos, piercings','text'],['trigger','Palavra-gatilho do modelo','text']];
+const blank=(id,name,trigger,gender)=>({id,name,trigger,gender,height:'',age:'',build:'',skin:'',eyes:'',hair:'',facial:'',marks:'',identity:'',negative:'',summary:'',traits:null,corrections:[],u:0});
+const DEF={paulo:blank('paulo','Paulo','p4ulo_mim','man'),luna:blank('luna','Luna','lun4_mim','woman')};
+let ST={chars:[],photos:[],renders:[]},AI=false;
+try{const c=JSON.parse(localStorage.getItem('maker.state')||'null');if(c&&c.chars)ST=c}catch{}
+const ch=k=>{const it=ST.chars.find(c=>c.id===k);return it?{...DEF[k],...it,corrections:[...(it.corrections||[])]}:{...DEF[k],corrections:[]}};
+const photos=()=>ST.photos.filter(p=>!p.del).sort((a,b)=>(a.at||0)-(b.at||0));
+const renders=()=>ST.renders.filter(r=>!r.del).sort((a,b)=>(b.at||0)-(a.at||0));
+let cur='paulo',view='captura',gFilter='all';
+
+/* ---------- sync ---------- */
+function mergeInto(dst,src){for(const k of ['chars','photos','renders']){const m=new Map(dst[k].map(i=>[i.id,i]));for(const it of src[k]||[]){const x=m.get(it.id);if(!x||(it.u||0)>(x.u||0))m.set(it.id,it)}dst[k]=[...m.values()]}}
+const saveLocal=()=>{try{localStorage.setItem('maker.state',JSON.stringify(ST))}catch{}};
+const dirty=new Map();let pushT=null,pushing=null;
+function upsert(col,item){item.u=Date.now();const i=ST[col].findIndex(x=>x.id===item.id);if(i<0)ST[col].push(item);else ST[col][i]=item;dirty.set(col+'|'+item.id,item);saveLocal();clearTimeout(pushT);pushT=setTimeout(push,700)}
+function saveChar(k,patch){upsert('chars',{...ch(k),...patch,id:k})}
+async function api(path,opt={}){const r=await fetch(API+path,{...opt,headers:{...(opt.headers||{}),'x-hive-key':KEY}});if(r.status===401){openGate('Chave errada.');throw new Error('chave')}return r}
+async function push(){
+  if(pushing)return pushing.then(push);if(!dirty.size)return;
+  const batch=[...dirty.entries()],state={chars:[],photos:[],renders:[]};for(const [key,it] of batch){state[key.split('|')[0]].push(it)}dirty.clear();
+  pushing=(async()=>{try{const r=await api('state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);mergeInto(ST,j.state);saveLocal();status('Sincronizado.')}
+    catch(e){for(const [key,it] of batch)if(!dirty.has(key))dirty.set(key,it);status('Sem ligação — guardado neste aparelho, envio quando puder.',true);clearTimeout(pushT);pushT=setTimeout(push,15000)}
+    finally{pushing=null}})();
+  return pushing;
+}
+async function pull(){
+  if(!KEY)return;try{const r=await api('state');const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);AI=!!j.ai;mergeInto(ST,j.state);saveLocal();status(AI?'Ligado. Tudo fica guardado no madeinmaia.pt.':'Ligado. (IA desligada: falta ANTHROPIC_API_KEY no Render.)',!AI);renderAll()}
+  catch(e){if(e.message!=='chave')status('Sem ligação ao servidor — a trabalhar com o que está neste aparelho.',true)}
+}
+setInterval(()=>{if(!document.hidden&&!$('#cam').classList.contains('open'))pull()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+
+/* ---------- photos on the server ---------- */
+const imgs=new Map(),fulls=new Map(),loading=new Map();
+async function photoURL(id,thumb=true){
+  const m=thumb?imgs:fulls;if(m.has(id))return m.get(id);const key=id+(thumb?'t':'f');if(loading.has(key))return loading.get(key);
+  const p=api('photo?id='+encodeURIComponent(id)+'&t='+(thumb?1:0)).then(async r=>{if(!r.ok)throw new Error('falta');const b=await r.blob();const u=URL.createObjectURL(b);m.set(id,u);if(!thumb)fullBlobs.set(id,b);return u}).finally(()=>loading.delete(key));
+  loading.set(key,p);return p;
+}
+const fullBlobs=new Map();
+async function fullBlob(id){if(fullBlobs.has(id))return fullBlobs.get(id);await photoURL(id,false);return fullBlobs.get(id)}
+function hydrate(root=document){for(const im of root.querySelectorAll('img[data-pid]:not([data-ok])')){im.dataset.ok='1';const full=im.dataset.full==='1';photoURL(im.dataset.pid,!full).then(u=>{im.src=u}).catch(()=>{im.alt='foto em falta'})}}
+async function prepCanvas(src,w,h,max=2048){const s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return{blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.9)),w:c.width,h:c.height,c}}
+async function prepFile(file){let b;try{b=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{throw new Error('Formato não suportado (HEIC?). Escolham “Mais compatível” na câmara do iPhone.')}return prepFrom(b,b.width,b.height)}
+async function prepFrom(src,w,h){const full=await prepCanvas(src,w,h,2048);const th=await prepCanvas(full.c,full.w,full.h,640);return{blob:full.blob,thumb:th.blob,w:full.w,h:full.h}}
+const queue=[];let qRun=0;
+function enqueue(job){queue.push(job);imgs.set(job.rec.id,URL.createObjectURL(job.thumb));upq();runQ()}
+function upq(){const n=queue.length+qRun;const e=$('#upq');e.style.display=n?'block':'none';e.textContent='a enviar '+n;if(n)status('A enviar '+n+' foto(s)…')}
+async function runQ(){while(qRun<2&&queue.length){const job=queue.shift();qRun++;upq();(async()=>{try{
+    for(const [t,b] of [[0,job.blob],[1,job.thumb]]){let ok=false;for(let a=0;a<3&&!ok;a++){try{const r=await api(`photo?id=${job.rec.id}&t=${t}`,{method:'POST',headers:{'content-type':'image/jpeg'},body:b});ok=r.ok;if(!ok&&r.status<500)throw new Error((await r.json().catch(()=>({}))).error||r.status)}catch(e){if(a===2||e.message==='chave')throw e;await new Promise(r=>setTimeout(r,1500*(a+1)))}}if(!ok)throw new Error('servidor')}
+    fullBlobs.set(job.rec.id,job.blob);upsert(job.col,job.rec);renderSoon();
+  }catch(e){toast('Uma foto não foi enviada ('+e.message+').')}finally{qRun--;upq();if(!queue.length&&!qRun)status('Fotos enviadas.');runQ()}})()}}
+async function addFiles(col,files,extra){let n=0;for(const f of files){try{const p=await prepFile(f);enqueue({col,blob:p.blob,thumb:p.thumb,rec:{id:uid(),w:p.w,h:p.h,at:Date.now()+(n++),...extra}})}catch(e){toast(e.message)}}}
+let rsT=null;const renderSoon=()=>{clearTimeout(rsT);rsT=setTimeout(renderAll,250)};
+
+/* ---------- lineup ---------- */
+const FIGS=[['paulo','bodyf'],['paulo','bodys'],['luna','bodyf'],['luna','bodys']];
+const SIL={f:'M20 1a6.3 6.3 0 1 0 .01 0zM12 15q8-3 16 0l3.5 30-4 1.2-1.6-15-.8 27 1.8 41h-5.2L20 62l-1.7 37.2h-5.2l1.8-41-.8-27-1.6 15-4-1.2z',s:'M21 1a6.3 6.3 0 1 0 .01 0zM16 15q6-2 10 1l1.5 14-1 1 1 27 .5 41h-5L22 64l-2 35h-5l1-41-1.5-27-1.6-2z'};
+function renderLineup(){
+  const el=$('#lineup'),H=el.clientHeight,W=el.clientWidth;if(!H||!W)return;
+  const C={paulo:ch('paulo'),luna:ch('luna')};const top=Math.max(190,+C.paulo.height||0,+C.luna.height||0)+12,ppc=(H-4)/top,base=H-1;
+  let h='';for(let cm=0;cm<=top;cm+=10)h+=`<div class="ax${cm%50?'':' major'}" style="top:${base-cm*ppc}px">${cm%20?'':`<span>${cm}</span>`}</div>`;
+  const left=40,cw=(W-left)/4,ps=photos();
+  FIGS.forEach(([k,s],i)=>{const real=+C[k].height,hg=real||(k==='paulo'?178:165),fp=hg*ppc,x=left+i*cw;
+    const p=[...ps].reverse().find(p=>p.char===k&&p.slot===s&&p.cal&&p.w);let inner;
+    if(p){const ih=fp/Math.max(.05,p.cal.bottom-p.cal.top),iw=ih*p.w/p.h;inner=`<img data-pid="${esc(p.id)}" alt="" style="height:${ih}px;width:${iw}px;top:${base-p.cal.bottom*ih}px;left:${cw/2-p.cal.cx*iw}px">`}
+    else inner=`<svg viewBox="0 0 40 100" style="height:${fp}px;width:${fp*.4}px" aria-hidden="true"><path d="${s==='bodys'?SIL.s:SIL.f}" fill="var(--grid)" stroke="var(--blue)" stroke-dasharray="2 1.5" stroke-width=".6"/></svg>`;
+    h+=`<div class="col" style="left:${x}px;width:${cw}px">${inner}</div>`;
+    if(s==='bodyf')h+=`<div class="hl" style="left:${x+8}px;width:${cw*2-16}px;top:${base-fp}px"><b>${esc(C[k].name)} · ${real?real+' cm':'altura por definir'}</b></div>`});
+  el.innerHTML=h;hydrate(el);
+}
+new ResizeObserver(()=>renderLineup()).observe($('#lineup'));
+
+/* ---------- capture ---------- */
+function whoSwitch(){for(const w of $$('[data-who]'))w.innerHTML=['paulo','luna'].map(k=>`<button type="button" data-k="${k}" class="${k===cur?'on':''}">${esc(ch(k).name)}</button>`).join('')}
+function readiness(k){const mine=photos().filter(p=>p.char===k&&!SEQ(p.slot));let need=0,have=0;for(const s of SLOTS){if(s.seq)continue;need+=s.min;have+=Math.min(s.min,mine.filter(p=>p.slot===s.k).length)}return{pct:Math.round(have/need*100),n:mine.length}}
+function renderCapture(){
+  const f=$('#stats'),c=ch(cur);
+  if(!f.contains(document.activeElement))f.innerHTML=`<div class="card"><h3>Ficha de ${esc(c.name)}</h3>`+FIELDS.map(([k,l,t,ph])=>`<label for="f-${k}">${l}</label><input id="f-${k}" data-f="${k}" type="${t}" ${t==='number'?'inputmode="numeric"':''} placeholder="${esc(ph||'')}" value="${esc(c[k])}">`).join('')+`<p class="muted" style="margin-top:12px">Medidas reais = proporções reais. A altura alinha o desenho lá em cima.</p></div>`;
+  const r=readiness(cur),n3=photos().filter(p=>p.char===cur&&SEQ(p.slot)).length;
+  $('#readyTxt').textContent=`${r.n} fotos${n3?` + ${n3} frames 3D`:''} · ${r.pct}% da lista mínima para treinar o modelo`;$('#readyBar').style.width=r.pct+'%';
+  $('#slots').innerHTML=SLOTS.map((s,i)=>{const mine=photos().filter(p=>p.char===cur&&p.slot===s.k);return `<div class="slot${mine.length>=s.min?' done':''}"><h3>${s.t} <small>${mine.length}/${s.min}</small></h3><div class="d">${s.d}</div>
+    ${mine.length?`<div class="thumbs">${(s.seq?mine.filter((_,j)=>j%9===0).slice(0,4):mine).map(p=>`<button type="button" data-ph="${esc(p.id)}" aria-label="Abrir foto"><img loading="lazy" data-pid="${esc(p.id)}" alt="">${s.cal?(p.cal?'<span class="tag">altura ✓</span>':'<span class="tag">calibrar</span>'):''}</button>`).join('')}</div>`:''}
+    <div class="acts"><button type="button" class="add cam" data-cam="${i}">${s.seq?'Gravar volta':'Câmara'}</button>${s.seq?(mine.length?`<button type="button" class="add" data-clr="${s.k}">Apagar volta</button>`:''):`<label class="add">+ Galeria<input type="file" accept="image/*" multiple data-slot="${s.k}"></label>`}</div></div>`}).join('');
+  hydrate($('#slots'));
+}
+
+/* ---------- identity ---------- */
+async function askAI(prompt,ids){const r=await api('ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,images:ids})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('erro '+r.status));return j.text}
+function parseJSON(t){try{return JSON.parse(t)}catch{}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)try{return JSON.parse(m[1])}catch{}const a=Math.min(...['{','['].map(c=>{const i=t.indexOf(c);return i<0?1e9:i})),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a<b)try{return JSON.parse(t.slice(a,b+1))}catch{}return null}
+function renderIdentity(){
+  const c=ch(cur);
+  $('#idSummary').textContent=c.summary||'Ainda sem análise. Tirem fotos na Captura e carreguem em “Analisar”.';
+  $('#idTraits').innerHTML=c.traits?Object.entries(c.traits).map(([k,v])=>`<p><b>${esc(k)}:</b> <span class="muted">${esc(v)}</span></p>`).join(''):'';
+  if(document.activeElement!==$('#idPrompt'))$('#idPrompt').value=c.identity||'';
+  if(document.activeElement!==$('#idNeg'))$('#idNeg').value=c.negative||'';
+  $('#corrList').innerHTML=c.corrections.map((t,i)=>`<span class="chip">${esc(t)}<button type="button" data-rc="${i}" aria-label="Remover">×</button></span>`).join('')||'<span class="muted">Nenhuma ainda.</span>';
+  const mine=photos().filter(p=>p.char===cur&&!SEQ(p.slot));$('#capCount').textContent=`${mine.filter(p=>p.caption).length} de ${mine.length} fotos com legenda de treino.`;
+  $('#analyse').disabled=$('#captionBtn').disabled=!AI||!mine.length;
+  if(!AI&&!$('#idMsg').dataset.busy)$('#idMsg').textContent='A IA fica ativa quando a ANTHROPIC_API_KEY estiver no Render.';
+}
+const ORDER=['front','q34l','q34r','profl','profr','smile','bodyf','bodys','detail','expr','light'];
+async function analyse(){
+  const c=ch(cur),mine=photos().filter(p=>p.char===cur&&!SEQ(p.slot)),pick=[];
+  for(const s of ORDER){const p=mine.find(p=>p.slot===s);if(p&&pick.length<10)pick.push(p)}for(const p of mine)if(pick.length<10&&!pick.includes(p))pick.push(p);
+  const msg=$('#idMsg');msg.dataset.busy='1';$('#analyse').disabled=true;msg.textContent=`O Claude está a estudar ${pick.length} fotos de ${c.name}… (até um minuto)`;
+  try{const stats=FIELDS.filter(([k])=>c[k]&&k!=='trigger').map(([k,l])=>`${l}: ${c[k]}`).join('\n');const views=pick.map((p,i)=>`image ${i+1}: ${SL[p.slot]?.t||p.slot}`).join('\n');
+    const t=await askAI(`These photos show ${c.name}, who took them of themselves to build a consistent character reference for their own art projects. Known facts they gave:\n${stats||'(none)'}\nViews:\n${views}\n\nStudy the photos and describe only stable physical traits that matter for recreating this likeness in any art style: face shape, eyebrows, eyes (shape, colour, spacing), nose, mouth and lips, jaw and chin, ears, facial hair, hair (colour, texture, length, hairline, parting), skin tone, build and proportions, distinctive features. Do not guess what is not visible, and do not try to identify anyone.\nReply with only JSON: {"summary_pt":"3-4 frases em português de Portugal","traits":{"rosto":"","olhos":"","nariz":"","boca":"","cabelo":"","pele":"","corpo":"","marcas":""},"identity_prompt":"one English paragraph of 60-90 words of comma-separated visual descriptors, starting with 'a ${c.age||'adult'}${c.age?'-year-old':''} ${c.gender||'person'}'","negative":"short English comma list of features to avoid that would break the likeness"}`,pick.map(p=>p.id));
+    const r=parseJSON(t);if(!r||typeof r!=='object')throw new Error('resposta ilegível');
+    saveChar(cur,{summary:String(r.summary_pt||''),traits:r.traits&&typeof r.traits==='object'?Object.fromEntries(Object.entries(r.traits).map(([k,v])=>[String(k),String(v)])):null,identity:String(r.identity_prompt||''),negative:String(r.negative||'')});
+    msg.textContent='Identidade atualizada. Revejam e corrijam o texto à vontade.'}
+  catch(e){msg.textContent='Não correu bem: '+e.message}finally{delete msg.dataset.busy;renderIdentity();renderLab()}
+}
+async function captions(){
+  const c=ch(cur),todo=photos().filter(p=>p.char===cur&&!p.caption&&!SEQ(p.slot)).slice(0,8),msg=$('#idMsg');
+  if(!todo.length){msg.textContent='Todas as fotos já têm legenda.';return}
+  msg.dataset.busy='1';$('#captionBtn').disabled=true;msg.textContent=`A legendar ${todo.length} fotos…`;
+  try{const t=await askAI(`Write LoRA training captions for photos of one person (they took these of themselves). Trigger word: ${c.trigger}. Images in order, ids: ${todo.map((p,i)=>`${i+1}=${p.id} (${SL[p.slot]?.t||''})`).join(', ')}.\nEach caption is one English line starting with "${c.trigger}, a ${c.gender||'person'}," then describes camera angle, framing, expression, clothing, background and lighting. Do NOT describe fixed facial features or hair colour — the trigger word learns those.\nReply with only a JSON array: [{"id":"...","caption":"..."}]`,todo.map(p=>p.id));
+    const r=parseJSON(t);let n=0;for(const it of Array.isArray(r)?r:[]){const p=todo.find(p=>p.id===String(it.id));if(p&&it.caption){upsert('photos',{...p,caption:String(it.caption)});n++}}
+    const left=photos().filter(p=>p.char===cur&&!p.caption&&!SEQ(p.slot)).length;msg.textContent=`${n} legendas escritas.${left?` Faltam ${left} — carreguem outra vez para continuar.`:''}`}
+  catch(e){msg.textContent='Não correu bem: '+e.message}finally{delete msg.dataset.busy;renderIdentity()}
+}
+
+/* ---------- style lab ---------- */
+const STYLES=[
+ ['real','Fotográfico','photorealistic photograph, 85mm lens, natural skin texture, soft daylight'],
+ ['anim3d','Animação 3D (tipo Disney)','3D animated feature film character, stylized proportions, large expressive eyes, soft subsurface skin, warm cinematic lighting'],
+ ['aguarela','Aguarela','loose watercolor painting, soft bleeding pigments, visible paper grain, delicate ink outlines'],
+ ['noir','Noir (tipo Frank Miller)','high-contrast black and white noir comic art, heavy black ink shadows, stark silhouettes, rain, selective red accents, graphic novel panel'],
+ ['jrpg','Fantasia JRPG (tipo Final Fantasy)','high-fantasy JRPG CGI hero render, ornate detailed costume, glossy hair strands, dramatic rim light, epic key art'],
+ ['pixel','Pixel 16-bit','16-bit pixel art sprite, limited palette, crisp pixels, SNES-era game character'],
+ ['anime','Anime','anime cel-shaded illustration, clean line art, flat shading, vibrant colors'],
+ ['clara','Linha clara (BD europeia)','European ligne claire comic style, clean uniform outlines, flat bright colors'],
+ ['oleo','Óleo clássico','classical oil painting portrait, rich brushwork, chiaroscuro lighting'],
+ ['vinil','Boneco de vinil','collectible vinyl toy figure, chibi proportions, glossy plastic, studio product shot']];
+const HAIR=[['','O cabelo atual'],['buzz cut','Rapado'],['short textured crop','Curto texturizado'],['classic pompadour','Pompadour'],['long loose hair','Comprido solto'],['high ponytail','Rabo de cavalo'],['messy bun','Coque'],['braids','Tranças'],['blunt bangs','Franja'],['big voluminous curls','Encaracolado volumoso'],['80s mullet','Mullet anos 80'],['mohawk','Moicano'],['platinum blonde hair','Platinado'],['copper red hair','Ruivo'],['pastel blue hair','Azul pastel']];
+const OUTFIT=[['','A roupa do costume'],['tailored suit','Fato elegante'],['elegant evening gown','Vestido de gala'],['streetwear with a graphic t-shirt','Streetwear Made in Maia'],['medieval knight armor','Armadura de cavaleiro'],['wizard robes','Mago / maga'],['noir detective trench coat and fedora','Detetive noir'],['astronaut suit','Astronauta'],['surf wear on the beach','Surf'],['80s racing driver jacket','Piloto anos 80'],['traditional Portuguese Minho folk costume','Traje minhoto'],['cyberpunk techwear','Cyberpunk']];
+const SCENE=[['plain white background','Fundo branco'],['Porto Ribeira riverside at sunset','Ribeira ao pôr do sol'],['sunny Atlantic beach','Praia'],['neon city street at night','Cidade néon à noite'],['enchanted forest','Floresta mágica'],['photo studio backdrop','Estúdio fotográfico']];
+const FRAME=[['portrait','Retrato','head and shoulders portrait'],['half','Meio corpo','half body shot'],['full','Corpo inteiro','full body shot, feet visible'],['turn','Folha turnaround','character turnaround sheet: front view, side view, back view, same character, consistent proportions'],['expr','Folha de expressões','character expression sheet, 6 facial expressions, same character'],['t3d','Folha para 3D','orthographic character sheet for 3D modeling, T-pose, front view and side view, neutral lighting, plain white background, no perspective distortion']];
+const lab={who:'paulo',off:0,style:'anim3d',inten:70,hair:'',hairF:'',outfit:'',outfitF:'',scene:'plain white background',sceneF:'',frame:'portrait',lora:true};
+const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
+function buildLab(){
+  $('#labCtl').innerHTML=`<div class="card">
+  <label>Personagem</label><div class="who" id="lWho">${[['paulo','Paulo'],['luna','Luna'],['both','Os dois']].map(([k,l])=>`<button type="button" data-l="${k}" class="${k===lab.who?'on':''}">${l}</button>`).join('')}</div>
+  <label for="lOff">Idade: <b id="lOffT"></b></label><input id="lOff" type="range" min="-40" max="40" step="1" value="0" style="padding:0">
+  <label>Estilo</label><div class="styles" id="lStyles">${STYLES.map(([k,l])=>`<button type="button" data-s="${k}" class="${k===lab.style?'on':''}">${esc(l)}</button>`).join('')}</div>
+  <label for="lInt">Intensidade do estilo: <b id="lIntT"></b></label><input id="lInt" type="range" min="0" max="100" value="${lab.inten}" style="padding:0">
+  <label for="lHair">Penteado</label><select id="lHair">${opt(HAIR,lab.hair)}</select><input id="lHairF" placeholder="…ou descrevam outro" style="margin-top:6px">
+  <label for="lOut">Roupa</label><select id="lOut">${opt(OUTFIT,lab.outfit)}</select><input id="lOutF" placeholder="…ou descrevam outra" style="margin-top:6px">
+  <label for="lScene">Cenário</label><select id="lScene">${opt(SCENE,lab.scene)}</select><input id="lSceneF" placeholder="…ou outro cenário" style="margin-top:6px">
+  <label for="lFrame">Enquadramento</label><select id="lFrame">${opt(FRAME,lab.frame)}</select>
+  <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="lLora" checked style="width:22px;min-height:22px"> Já temos o modelo treinado (usar palavra-gatilho)</label></div>`;
+}
+function ident(c){if(c.identity)return c.identity;return[c.age?`a ${c.age}-year-old ${c.gender||'person'}`:`a ${c.gender||'person'}`,c.build&&c.build+' build',c.skin&&c.skin+' skin',c.eyes&&c.eyes+' eyes',c.hair&&c.hair+' hair',c.facial,c.marks].filter(Boolean).join(', ')}
+function ageBit(c){const a=+c.age;if(!lab.off)return'';if(!a)return lab.off>0?`aged up by about ${lab.off} years`:`de-aged by about ${-lab.off} years`;const n=Math.max(3,a+lab.off);return `shown at about ${n} years old`+(n<13?', as a child':n<20?', as a teenager':n>65?', elderly, grey hair, wrinkles':n>50?', mature, some grey hair':'')}
+function person(k){const c=ch(k),corr=c.corrections.length?`, important likeness notes: ${c.corrections.join('; ')}`:'',hair=lab.hairF||lab.hair,out=lab.outfitF||lab.outfit;return[lab.lora?c.trigger:'',ident(c)+corr,ageBit(c),hair&&`with ${hair}`,out&&`wearing ${out}`].filter(Boolean).join(', ')}
+function renderLab(){
+  if(!$('#lOff'))return;
+  $('#lOffT').textContent=lab.off?(lab.off>0?'+':'')+lab.off+' anos':'a idade atual';$('#lIntT').textContent=lab.inten+'%';
+  const st=STYLES.find(s=>s[0]===lab.style),fr=FRAME.find(f=>f[0]===lab.frame);
+  const sty=(lab.inten<35?'subtle touch of ':lab.inten>75?'fully stylized, strongly in the style of: ':'')+st[2];
+  let who;if(lab.who==='both'){const hp=+ch('paulo').height,hl=+ch('luna').height;who=`two people side by side. Left: ${person('paulo')}. Right: ${person('luna')}.`+(hp&&hl?` Accurate height difference: he is ${hp} cm, she is ${hl} cm.`:'')}else who=person(lab.who);
+  const scene=lab.sceneF||lab.scene;
+  $('#outP').textContent=[fr[2],who,scene&&`setting: ${scene}`,sty,'consistent identity, faithful likeness'].filter(Boolean).join('. ').replace(/\.\./g,'.');
+  const negs=(lab.who==='both'?['paulo','luna']:[lab.who]).map(k=>ch(k).negative).filter(Boolean);
+  $('#outN').textContent=[...negs,'different person, distorted face, extra fingers, blurry, watermark, text'].join(', ');
+}
+
+/* ---------- gallery ---------- */
+$('#gStyle').innerHTML=opt([...STYLES.map(s=>[s[0],s[1]]),['outro','Outro']],'anim3d');
+function renderGallery(){
+  $('#gFilter').innerHTML=[['all','Todas'],['paulo','Paulo'],['luna','Luna'],['both','Os dois']].map(([k,l])=>`<button type="button" data-g="${k}" class="${k===gFilter?'on':''}">${l}</button>`).join('');
+  const list=renders().filter(r=>gFilter==='all'||r.char===gFilter),sn=k=>(STYLES.find(s=>s[0]===k)||[,'Outro'])[1];
+  $('#gCount').textContent=list.length+' imagem(ns)';
+  if($('#gal').contains(document.activeElement))return;
+  $('#gal').innerHTML=list.map(r=>`<div class="card"><img loading="lazy" data-pid="${esc(r.id)}" alt="Geração ${esc(sn(r.style))}"><div class="in">
+    <div class="muted">${esc(r.char==='both'?'Os dois':ch(r.char).name)} · ${esc(sn(r.style))}</div>
+    <div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-rs="${esc(r.id)}" data-n="${n}" class="${n<=(r.score||0)?'on':''}" aria-label="${n} estrelas">★</button>`).join('')}</div>
+    <input data-rn="${esc(r.id)}" placeholder="O que falhou na parecença?" value="${esc(r.note||'')}">
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${r.char!=='both'?`<button class="btn" type="button" data-rc2="${esc(r.id)}">→ Correção</button>`:''}<button class="btn red" type="button" data-rd="${esc(r.id)}">Apagar</button></div></div></div>`).join('')||'<p class="muted">Ainda nada. Carreguem aqui o que gerarem lá fora para avaliar parecença.</p>';
+  hydrate($('#gal'));
+}
+
+/* ---------- export ---------- */
+async function saveFile(blob,name){const file=new File([blob],name,{type:'application/zip'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove()}
+async function zip(three){
+  const c=ch(cur),mine=photos().filter(p=>p.char===cur&&(three?SEQ(p.slot):!SEQ(p.slot))),msg=$('#zipMsg');
+  if(!mine.length){msg.textContent=three?'Ainda não há voltas 3D de '+c.name+'.':'Ainda não há fotos de '+c.name+'.';return}
+  if(!window.JSZip){msg.textContent='O compressor não carregou. Recarreguem a página.';return}
+  try{const z=new JSZip(),t=(c.trigger||c.name).replace(/[^\w-]/g,''),cnt={};let i=0;
+    for(const p of mine){i++;msg.textContent=`A juntar ${i} de ${mine.length}…`;const b=await fullBlob(p.id);if(!b)continue;
+      if(three){cnt[p.slot]=(cnt[p.slot]||0)+1;z.file(`${p.slot}/${String(cnt[p.slot]).padStart(3,'0')}.jpg`,b)}
+      else{const n=`${t}_${String(i).padStart(3,'0')}`;z.file(n+'.jpg',b);z.file(n+'.txt',p.caption||`${c.trigger}, a ${c.gender||'person'}, ${SL[p.slot]?.t||p.slot}`)}}
+    if(!three)z.file('ficha.json',JSON.stringify({...c,fotos:mine.length,exportado:new Date().toISOString()},null,2));
+    msg.textContent='A comprimir…';await saveFile(await z.generateAsync({type:'blob'}),`${three?'frames3d':'dataset'}-${t}.zip`);msg.textContent='Pronto.'}
+  catch(e){msg.textContent='Falhou: '+e.message}
+}
+
+/* ---------- photo modal ---------- */
+let mp=null,calStep=null,calTmp={};
+function openPhoto(id){mp=photos().find(p=>p.id===id);if(!mp)return;calStep=null;const im=$('#mImg');im.removeAttribute('src');photoURL(mp.id,false).then(u=>{if(mp&&mp.id===id)im.src=u}).catch(()=>toast('Foto em falta no servidor.'));
+  $('#mTitle').textContent=`${ch(mp.char).name} · ${SL[mp.slot]?.t||''}`;$('#mCap').value=mp.caption||'';$('#mDel').textContent='Apagar foto';delete $('#mDel').dataset.arm;drawCal();$('#modal').classList.add('open')}
+function drawCal(){
+  $$('#mImgWrap .mk').forEach(m=>m.remove());const cal=calStep?calTmp:mp.cal;
+  if(cal)for(const [k,l] of [['top','topo da cabeça'],['bottom','planta dos pés']])if(cal[k]!=null){const d=document.createElement('div');d.className='mk';d.style.top=cal[k]*100+'%';d.innerHTML=`<span>${l}</span>`;$('#mImgWrap').append(d)}
+  $('#mCal').innerHTML=!SL[mp.slot]?.cal?'':calStep?`<p><b>${calStep==='top'?'1. Toquem no topo da cabeça':'2. Agora na planta dos pés'}</b></p>`:`<p class="muted">${mp.cal?'Altura calibrada — esta foto entra no desenho de alturas.':'Calibrem para esta foto entrar no desenho de alturas à escala real.'}</p><button class="btn" type="button" id="calGo">${mp.cal?'Recalibrar':'Calibrar altura'}</button>`;
+}
+$('#mImg').addEventListener('click',e=>{if(!calStep)return;const r=e.target.getBoundingClientRect(),y=(e.clientY-r.top)/r.height,x=(e.clientX-r.left)/r.width;
+  if(calStep==='top'){calTmp={top:y,cx:x};calStep='bottom';drawCal();return}
+  if(y<=calTmp.top){toast('Os pés têm de ficar abaixo da cabeça.');calStep='top';calTmp={};drawCal();return}
+  const cal={top:+calTmp.top.toFixed(4),bottom:+y.toFixed(4),cx:+((calTmp.cx+x)/2).toFixed(4)};calStep=null;mp={...mp,cal};upsert('photos',mp);drawCal();renderSoon();toast('Altura calibrada.')});
+const closeM=()=>{$('#modal').classList.remove('open');mp=null};
+$('#mClose').onclick=closeM;$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+$('#mCal').addEventListener('click',e=>{if(e.target.id==='calGo'){calStep='top';calTmp={};drawCal()}});
+$('#mSave').onclick=()=>{if(!mp)return;mp={...mp,caption:$('#mCap').value.trim()};upsert('photos',mp);toast('Legenda guardada.')};
+$('#mDel').onclick=()=>{const b=$('#mDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Toquem outra vez para apagar de vez';return}const p=mp;closeM();delPhoto('photos',p);toast('Foto apagada.')};
+function delPhoto(col,p){upsert(col,{id:p.id,del:true});api('photo?id='+encodeURIComponent(p.id),{method:'DELETE'}).catch(()=>{});renderSoon()}
+
+/* ---------- guided camera ---------- */
+const CAL={top:24/400,bottom:384/400,cx:.5};
+let ci=0,cwho='paulo',facing='user',timer=0,stream=null,busy=false,prog=-1,levelOn=false;
+const PROF='M170 82Q236 86 240 166Q242 230 214 262L210 304H160L158 282Q130 286 119 270L117 249L107 241L113 233Q101 225 105 215L93 205Q97 197 105 193Q104 150 121 118Q140 84 170 82Z';
+const S='stroke="#ff4a3d" stroke-width="2.2" fill="none" vector-effect="non-scaling-stroke"',SD='stroke="#000" stroke-opacity=".55" stroke-width="4.5" fill="none" vector-effect="non-scaling-stroke"';
+const both=el=>el.replace('/>',` ${SD}/>`)+el.replace('/>',` ${S}/>`);
+const hl=(y,d)=>both(`<line x1="20" x2="280" y1="${y}" y2="${y}" ${d?'stroke-dasharray="6 5"':''}/>`);
+const txt=(x,y,t,a='end')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="11" font-weight="700" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke" font-family="Archivo,sans-serif">${t}</text>`;
+function overlay(kind){
+  let g='',lab=[];const face=(rx)=>both(`<ellipse cx="150" cy="180" rx="${rx}" ry="98" stroke-dasharray="7 5"/>`),sh=both('<path d="M30 400Q55 312 150 302Q245 312 270 400"/>'),flip=x=>`<g transform="translate(300 0) scale(-1 1)">${x}</g>`;
+  if(kind==='face'){g=face(72)+both('<line x1="150" x2="150" y1="70" y2="300" stroke-dasharray="3 5"/>')+hl(168)+hl(212,1)+hl(240,1)+hl(278)+both('<circle cx="122" cy="168" r="9"/>')+both('<circle cx="178" cy="168" r="9"/>')+sh;lab=[[168,'olhos'],[212,'base do nariz'],[240,'boca'],[278,'queixo']]}
+  else if(kind==='q34'||kind==='q34r'){const i=face(64)+both('<path d="M176 84Q194 180 172 278" stroke-dasharray="3 5"/>')+hl(168)+hl(212,1)+hl(278)+both('<circle cx="134" cy="168" r="8"/>')+both('<circle cx="186" cy="168" r="6"/>')+sh;g=kind==='q34r'?flip(i):i;lab=[[168,'olhos'],[212,'nariz'],[278,'queixo']]}
+  else if(kind==='prof'||kind==='profr'){const i=both(`<path d="${PROF}" stroke-dasharray="7 5"/>`)+both('<circle cx="192" cy="186" r="13"/>')+hl(168)+hl(212,1)+both('<path d="M150 304Q120 330 70 400M215 304Q250 330 270 400"/>');g=kind==='profr'?flip(i):i;lab=[[168,'olhos'],[212,'nariz']]}
+  else if(kind==='back'){g=face(74)+sh+hl(278);lab=[[278,'nuca']]}
+  else if(kind==='turn'){g=face(72)+both('<line x1="150" x2="150" y1="70" y2="300" stroke-dasharray="3 5"/>')+hl(168)+hl(278)+sh;lab=[[168,'olhos'],[278,'queixo']]}
+  else if(kind.startsWith('body')||kind==='turnb'){g=both(`<path d="${kind==='bodys'?SIL.s:SIL.f}" transform="translate(78 24) scale(3.6)" stroke-dasharray="1.6 1.2"/>`)+hl(24)+hl(384)+both('<line x1="150" x2="150" y1="24" y2="384" stroke-dasharray="2 6"/>');lab=[[24,'topo da cabeça'],[384,'planta dos pés']]}
+  else g=[100,200].map(x=>both(`<line x1="${x}" x2="${x}" y1="0" y2="400" stroke-opacity=".6"/>`)).join('')+[133,266].map(y=>both(`<line x1="0" x2="300" y1="${y}" y2="${y}" stroke-opacity=".6"/>`)).join('');
+  let dial='';
+  if(kind==='turn'||kind==='turnb'){const p=Math.max(0,prog),a=p*2*Math.PI-Math.PI/2,x=252+26*Math.cos(a),y=56+26*Math.sin(a);
+    dial=`<circle cx="252" cy="56" r="26" fill="#000" fill-opacity=".45" stroke="#fff" stroke-opacity=".5" stroke-width="2" vector-effect="non-scaling-stroke"/>`+(prog>=0?`<path d="M252 30A26 26 0 ${p>.5?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)}" stroke="#41d38a" stroke-width="4" fill="none" vector-effect="non-scaling-stroke"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#41d38a"/>`:'')+txt(252,60,prog>=0?Math.round(p*360)+'°':'360°','middle')}
+  $('#ov').innerHTML=(facing==='user'?flip(g):g)+dial+lab.map(([y,t])=>txt(286,y-5,t)).join('')+(kind==='prof'||kind==='profr'?txt(facing==='user'^kind==='profr'?108:192,214,'orelha','middle'):'');
+}
+async function camStart(){
+  camStop();
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}}});const v=$('#v');v.srcObject=stream;await v.play().catch(()=>{});v.classList.toggle('mirror',facing==='user');return true}
+  catch(e){toast(e.name==='NotAllowedError'?'Câmara bloqueada — autorizem a câmara para madeinmaia.pt nas definições do browser.':'Não consegui abrir a câmara ('+e.name+').');return false}
+}
+function camStop(){stream?.getTracks().forEach(t=>t.stop());stream=null}
+async function camOpen(i){ci=i;cwho=cur;$('#cam').classList.add('open');startLevel();if(!await camStart()){$('#cam').classList.remove('open');return}camRender()}
+function camClose(){camStop();$('#cam').classList.remove('open');renderAll()}
+const nOf=(c,k)=>photos().filter(p=>p.char===c&&p.slot===k).length+queue.filter(j=>j.rec.char===c&&j.rec.slot===k).length;
+function camRender(){
+  const s=SLOTS[ci];$('#cTitle').textContent=`${s.t} · ${nOf(cwho,s.k)}/${s.min}`;$('#cHint').textContent=s.d;$('#cWho').textContent=ch(cwho).name;
+  $('#cNav').innerHTML=SLOTS.map((x,i)=>`<button data-ci="${i}" class="${i===ci?'on':''} ${nOf(cwho,x.k)>=x.min?'done':''}">${esc(x.t)}</button>`).join('');
+  $('#cNav').children[ci]?.scrollIntoView({inline:'center',block:'nearest'});$('#level').style.display=(s.kind==='free'||!levelOn)?'none':'block';overlay(s.kind);
+}
+async function grab(){
+  const v=$('#v');if(!v.videoWidth)return null;const vw=v.videoWidth,vh=v.videoHeight;let sx=0,sy=0,sw=vw,sh=vh;
+  if(vw/vh>.75){sw=vh*.75;sx=(vw-sw)/2}else{sh=vw/.75;sy=(vh-sh)/2}
+  const c=document.createElement('canvas');c.width=Math.round(sw);c.height=Math.round(sh);c.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);return prepFrom(c,c.width,c.height);
+}
+async function shootOne(seq){
+  const s=SLOTS[ci],p=await grab();if(!p)return;
+  enqueue({col:'photos',blob:p.blob,thumb:p.thumb,rec:{id:uid(),char:cwho,slot:s.k,w:p.w,h:p.h,cal:(s.cal||s.kind==='turnb')?CAL:null,at:Date.now()}});
+  if(seq){navigator.vibrate?.(10);return}
+  const f=$('#flash');f.style.opacity=.8;setTimeout(()=>f.style.opacity=0,80);navigator.vibrate?.(30);camRender();
+  if(nOf(cwho,s.k)===s.min&&!SLOTS[ci+1]?.seq&&ci<SLOTS.length-1){toast('Caixa completa! A passar à seguinte.');setTimeout(()=>{ci++;camRender()},700)}
+}
+async function shoot(){
+  if(busy)return;busy=true;try{
+  for(let n=timer;n>0;n--){$('#count').textContent=n;await new Promise(r=>setTimeout(r,1000))}$('#count').textContent='';
+  const s=SLOTS[ci];
+  if(s.seq){for(const p of photos().filter(p=>p.char===cwho&&p.slot===s.k))delPhoto('photos',p);toast('Rodem devagar e sempre ao mesmo ritmo…');
+    for(let i=0;i<36;i++){prog=i/36;overlay(s.kind);const t0=Date.now();await shootOne(true);await new Promise(r=>setTimeout(r,Math.max(0,500-(Date.now()-t0))))}
+    prog=-1;camRender();toast('Volta completa: 36 frames a caminho do servidor.')}
+  else await shootOne(false)}finally{busy=false}
+}
+function onOri(e){if(e.beta==null)return;levelOn=true;const L=$('#level');if(!$('#cam').classList.contains('open')||SLOTS[ci].kind==='free'){L.style.display='none';return}L.style.display='block';
+  const tilt=Math.abs(Math.abs(e.beta)-90),roll=Math.abs(e.gamma||0),ok=tilt<5&&roll<4;L.classList.toggle('ok',ok);L.textContent=ok?'Nivelado':tilt>=5?'Endireitem o telemóvel ('+Math.round(tilt)+'°)':'Rodem para nivelar ('+Math.round(roll)+'°)'}
+let levelAsked=false;async function startLevel(){if(levelAsked)return;levelAsked=true;try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()!=='granted')return}window.addEventListener('deviceorientation',onOri)}catch{}}
+$('#cBack').onclick=camClose;$('#cShoot').onclick=shoot;
+$('#cWho').onclick=()=>{cwho=cwho==='paulo'?'luna':'paulo';camRender()};
+$('#cNav').onclick=e=>{const b=e.target.closest('[data-ci]');if(b&&!busy){ci=+b.dataset.ci;camRender()}};
+$('#cNext').onclick=()=>{if(!busy){ci=(ci+1)%SLOTS.length;camRender()}};
+$('#cFlip').onclick=async()=>{facing=facing==='user'?'environment':'user';await camStart();camRender()};
+$('#cTimer').onclick=()=>{timer=timer===0?3:timer===3?10:0;$('#cTimer').textContent=timer+' s'};
+document.addEventListener('visibilitychange',()=>{if(!$('#cam').classList.contains('open'))return;if(document.hidden)camStop();else camStart()});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-who] button');if(w){cur=w.dataset.k;renderAll();return}
+  const cm=e.target.closest('[data-cam]');if(cm){camOpen(+cm.dataset.cam);return}
+  const clr=e.target.closest('[data-clr]');if(clr){if(!clr.dataset.arm){clr.dataset.arm='1';clr.textContent='Confirmar';return}for(const p of photos().filter(p=>p.char===cur&&p.slot===clr.dataset.clr))delPhoto('photos',p);return}
+  const ph=e.target.closest('[data-ph]');if(ph){openPhoto(ph.dataset.ph);return}
+  const rc=e.target.closest('[data-rc]');if(rc){const c=ch(cur);c.corrections.splice(+rc.dataset.rc,1);saveChar(cur,{corrections:c.corrections});renderIdentity();renderLab();return}
+  const lw=e.target.closest('[data-l]');if(lw){lab.who=lw.dataset.l;$$('#lWho button').forEach(b=>b.classList.toggle('on',b===lw));renderLab();return}
+  const ls=e.target.closest('[data-s]');if(ls){lab.style=ls.dataset.s;$$('#lStyles button').forEach(b=>b.classList.toggle('on',b===ls));renderLab();return}
+  const g=e.target.closest('[data-g]');if(g){gFilter=g.dataset.g;renderGallery();return}
+  const rs=e.target.closest('[data-rs]');if(rs){const r=renders().find(x=>x.id===rs.dataset.rs);if(r){upsert('renders',{...r,score:+rs.dataset.n});renderGallery()}return}
+  const r2=e.target.closest('[data-rc2]');if(r2){const r=renders().find(x=>x.id===r2.dataset.rc2),t=document.querySelector(`[data-rn="${CSS.escape(r2.dataset.rc2)}"]`)?.value.trim();if(!r||!t){toast('Escrevam primeiro a nota.');return}const c=ch(r.char);c.corrections.push(t);saveChar(r.char,{corrections:c.corrections});renderIdentity();renderLab();toast('Entrou nas correções de '+c.name+'.');return}
+  const rd=e.target.closest('[data-rd]');if(rd){if(!rd.dataset.arm){rd.dataset.arm='1';rd.textContent='Confirmar';return}const r=renders().find(x=>x.id===rd.dataset.rd);if(r)delPhoto('renders',r);return}
+});
+document.addEventListener('change',e=>{
+  const s=e.target.dataset.slot;if(s){addFiles('photos',[...e.target.files],{char:cur,slot:s});e.target.value='';return}
+  if(e.target.id==='gFile'){addFiles('renders',[...e.target.files],{char:$('#gWho').value,style:$('#gStyle').value,score:0,note:''});e.target.value='';return}
+  const rn=e.target.dataset.rn;if(rn){const r=renders().find(x=>x.id===rn);if(r)upsert('renders',{...r,note:e.target.value.trim()})}
+});
+const fT={};
+document.addEventListener('input',e=>{
+  const f=e.target.dataset.f;if(f){const k=cur,v=e.target.value.trim();clearTimeout(fT[f]);fT[f]=setTimeout(()=>{saveChar(k,{[f]:v});renderLineup();renderLab()},400);return}
+  const id=e.target.id,v=e.target.value;
+  if(id==='idPrompt'||id==='idNeg'){const k=cur;clearTimeout(fT[id]);fT[id]=setTimeout(()=>{saveChar(k,{[id==='idPrompt'?'identity':'negative']:v});renderLab()},500);return}
+  const map={lOff:['off',+v],lInt:['inten',+v],lHair:['hair',v],lHairF:['hairF',v.trim()],lOut:['outfit',v],lOutF:['outfitF',v.trim()],lScene:['scene',v],lSceneF:['sceneF',v.trim()],lFrame:['frame',v],lLora:['lora',e.target.checked]};
+  if(map[id]){lab[map[id][0]]=map[id][1];renderLab()}
+});
+$('#corrAdd').onclick=()=>{const t=$('#corrIn').value.trim();if(!t)return;const c=ch(cur);c.corrections.push(t);$('#corrIn').value='';saveChar(cur,{corrections:c.corrections});renderIdentity();renderLab()};
+$('#corrIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#corrAdd').click()}});
+$('#analyse').onclick=analyse;$('#captionBtn').onclick=captions;$('#zipBtn').onclick=()=>zip(false);$('#zip3d').onclick=()=>zip(true);
+$('#camAll').onclick=()=>{const i=SLOTS.findIndex(s=>!s.seq&&photos().filter(p=>p.char===cur&&p.slot===s.k).length<s.min);camOpen(i<0?0:i)};
+const copy=async sel=>{try{await navigator.clipboard.writeText($(sel).textContent);toast('Copiado.')}catch{toast('Selecionem o texto e copiem à mão.')}};
+$('#copyP').onclick=()=>copy('#outP');$('#copyN').onclick=()=>copy('#outN');
+$('#logout').onclick=()=>{try{localStorage.removeItem('maker.key')}catch{}KEY='';openGate('')};
+
+/* ---------- gate ---------- */
+function openGate(m){$('#gate').classList.add('open');$('#gateMsg').textContent=m||'';setTimeout(()=>$('#gateKey').focus(),50)}
+$('#gateForm').onsubmit=async e=>{e.preventDefault();KEY=$('#gateKey').value.trim();$('#gateMsg').textContent='A verificar…';
+  try{const r=await fetch(API+'state',{headers:{'x-hive-key':KEY}});if(r.status===401){$('#gateMsg').textContent='Chave errada.';return}if(!r.ok){const j=await r.json().catch(()=>({}));$('#gateMsg').textContent=j.error||'Servidor indisponível.';return}
+    try{localStorage.setItem('maker.key',KEY)}catch{}$('#gate').classList.remove('open');pull();push()}catch{$('#gateMsg').textContent='Sem ligação.'}};
+
+/* ---------- routing ---------- */
+const VIEWS=['captura','identidade','estilos','galeria','exportar'];
+function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'captura';for(const v of VIEWS)$('#v-'+v).hidden=v!==view;$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===view))}
+window.addEventListener('hashchange',route);
+function renderAll(){whoSwitch();renderLineup();renderCapture();renderIdentity();renderLab();renderGallery()}
+buildLab();route();renderAll();
+if(KEY)pull();else openGate('');
+}
+</script>
+</body>
+</html>

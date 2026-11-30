@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
       // "Every Day" — Paulo & Luna's 16-bit life organizer (static files in public/everydaylife-app/, sync API in app/everydaylife-app/api)
       {source:"/everydaylife-app",destination:"/everydaylife-app/index.html"},
       {source:"/everyday",destination:"/everydaylife-app/index.html"},
+      // "Maker" — Paulo & Luna's character studio with guided camera (static files in public/maker/, APIs in app/maker/api)
+      {source:"/maker",destination:"/maker/index.html"},
     ],
     afterFiles:[],
     fallback:[],
@@ -45,6 +47,9 @@ const nextConfig: NextConfig = {
       {key:"Referrer-Policy",value:"strict-origin-when-cross-origin"},
       {key:"Permissions-Policy",value:"camera=(), microphone=(), geolocation=()"},
     ]},
+    // Maker needs the camera (guided photo capture); later entries override the site-wide policy above.
+    {source:"/maker",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(), geolocation=()"}]},
+    {source:"/maker/:path*",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(), geolocation=()"}]},
     {source:"/badsamaritan-sw.js",headers:[
       {key:"Cache-Control",value:"no-cache"},
       {key:"Content-Type",value:"application/javascript; charset=utf-8"},
