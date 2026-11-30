@@ -275,6 +275,26 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .anim .beat{animation:beat 1.2s ease-in-out infinite}
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
 .achimg{width:96px;display:block;margin:0 auto 4px}
+/* Tissot */
+.catw{position:absolute;bottom:11px;left:var(--x,40%);z-index:3;cursor:pointer}
+.anim .catw.walk{animation:stroll var(--dur) linear infinite;animation-delay:var(--dl)}
+.anim .catw.walk>.av{animation:flipx var(--dur) steps(1) infinite;animation-delay:var(--dl)}
+@keyframes flipx{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.zzz{position:absolute;right:-8px;top:-12px;font-family:'Press Start 2P';font-size:7px;color:var(--cyan);text-shadow:1px 1px 0 #000}
+.anim .zzz{animation:zz 2.4s steps(6) infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(8px,-10px)}}
+.catw .say{font-size:14px}
+.cameo{position:fixed;z-index:6;cursor:pointer;bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+.cameo.cross{left:-70px;animation:cross 11s linear forwards}
+@keyframes cross{to{left:calc(100% + 70px)}}
+.cameo.peek{right:-4px;animation:peek 5s ease-in-out forwards}
+.cameo.peek .av{transform:scaleX(-1)}
+@keyframes peek{0%{transform:translateX(80px)}18%,82%{transform:translateX(0)}100%{transform:translateX(80px)}}
+.cameo .say{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#f4f4f4;color:#1a1c2c;border:2px solid #000;font-size:15px;padding:0 5px;white-space:nowrap}
+.tcard{display:flex;gap:10px;align-items:center;border-top:6px solid #5d275d}
+.tcard .needs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.tcard .needs span{font-size:15px;padding:1px 6px;border:2px solid #000;background:#12131f}
+.tcard .needs span.ok{background:#257a46}
 .syncwarn{display:block;width:calc(100% - 20px);margin:0 10px 8px;background:var(--red);color:#fff;font-size:8px;line-height:1.5;text-align:left;padding:8px 10px}
 .anim .syncwarn{animation:blinkbg 2s steps(1) infinite}
 @keyframes blinkbg{50%{background:#7a2a3a}}.hub button small{font-family:'VT323';font-size:15px}
@@ -316,7 +336,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.7.1-alpha';
+const VERSION='0.7.2-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -414,6 +434,12 @@ function seedFamily(){let ch=false;const add=e=>{if(!S.events.some(x=>x.id===e.i
   add({id:'ev_kids_wed',title:'👧👦 Kids night (final do dia)',date:'2026-11-04',time:'',who:'paulo',cat:'family',rep:'w1',days:1});
   add({id:'ev_kids_we',title:'👧👦 Kids weekend',date:'2026-12-05',time:'',who:'paulo',cat:'family',rep:'w2',days:2});
   if(ch)save();}
+function seedTissot(){let ch=false;const Q=[['feed','Dar comida ao Tissot','daily','team',5],['water','Água fresca para o Tissot','daily','team',3],['litter','Limpar a areia do Tissot','daily','team',5],['play','Brincar 10 min com o Tissot','daily','each',5],
+    ['brush','Escovar o pelo do Tissot','weekly','team',15],['nails','Cortar as unhas do Tissot','monthly','team',20],['worm','Desparasitar o Tissot','monthly','team',30],['vet','Consulta de rotina do Tissot no veterinário','yearly','team',80]];
+  for(const [k,t,cad,who,h] of Q)if(!S.quests.some(q=>q.id==='q_tissot_'+k)){S.quests.push({id:'q_tissot_'+k,title:t,cad,who,cat:'family',honey:h,by:'system',ts:now(),u:1});ch=true;}
+  const P=[['1','Ração do Tissot','🐈‍⬛'],['2','Areia do Tissot','🪣'],['3','Snacks do Tissot','🐟'],['4','Brinquedo para o Tissot','🧶']];
+  if(S.shopCats.some(c=>c.id==='sc_anim'))for(const [k,n,i] of P)if(!S.shopProds.some(x=>x.id==='sp_tissot_'+k)){S.shopProds.push({id:'sp_tissot_'+k,cat:'sc_anim',name:n,icon:i,by:'system',ts:now(),u:1});ch=true;}
+  if(ch)save();}
 function seedShop(){let ch=false;
   if(!S.shopCats.some(c=>c.id.startsWith('sc_'))){SHOP_SEED.cats.forEach(c=>S.shopCats.push(Object.assign({by:'system',ts:now(),u:1},c)));SHOP_SEED.prods.forEach(p=>S.shopProds.push(Object.assign({by:'system',ts:now(),u:1},p)));ch=true;}
   if(!S.lists.some(l=>l.id==='l_super')){S.lists.push({id:'l_super',name:'Supermercado',icon:'🛒',kind:'super',by:'system',ts:now(),u:1});ch=true;}
@@ -466,6 +492,8 @@ const ACH=[
   {id:'tree3',i:'🎖️',n:'Grão-Mestre',d:'A colmeia chega a um Nível III',h:250,t:s=>s.treeMax},
   {id:'shop1',i:'🛍️',n:'Mimo Merecido',d:'Troca uma recompensa',h:10,t:s=>s.shop},
   {id:'gift1',i:'🎁',n:'Partilhar é Amar',d:'Oferece mel ao teu par',h:10,t:s=>s.gift},
+  {id:'pet1',i:'😻',n:'Festinhas',d:'Faz festas ao Tissot',h:5,t:s=>s.pet>=1},
+  {id:'tissot10',i:'🐈‍⬛',n:'Melhor Amigo do Tissot',d:'Completa 10 missões do Tissot',h:30,t:s=>s.tissot>=10},
   {id:'cart1',i:'🛒',n:'Às Compras!',d:'Faz as primeiras compras da lista',h:10,t:s=>s.bought>=1},
   {id:'cart100',i:'🧺',n:'Despensa Cheia',d:'Compra 100 produtos da lista',h:60,t:s=>s.bought>=100},
   {id:'claim1',i:'📜',n:'Lenda Verificada',d:'Vê uma conquista de vida verificada',h:30,t:s=>s.claim>=1},
@@ -484,7 +512,9 @@ function stats(u){
     treeAll:Object.keys(CATS).every(c=>treeLevel(c)>=1),treeMax:Object.keys(CATS).some(c=>treeLevel(c)>=3),
     shop:live('redemptions').some(r=>r.by===u),gift:live('ledger').some(l=>l.user===u&&l.gift&&l.honey<0),
     claim:live('claims').filter(c=>c.by===u&&c.verified).length,tok:earnedTokens(u),
-    bought:live('ledger').filter(l=>l.user===u&&l.buy).reduce((a,l)=>a+l.buy,0)};
+    bought:live('ledger').filter(l=>l.user===u&&l.buy).reduce((a,l)=>a+l.buy,0),
+    pet:live('ledger').filter(l=>l.user===u&&String(l.id).startsWith('pet_')).length,
+    tissot:live('completions').filter(c=>c.user===u&&String(c.questId).startsWith('q_tissot')).length};
 }
 let achQueue=[];
 function checkAch(){applyCfg();
@@ -568,7 +598,7 @@ function avRects(grid){let r='';grid.forEach((row,y)=>{let x=0;while(x<row.lengt
 let avKey='';
 function avDefs(){const k=JSON.stringify([avOf('paulo'),avOf('luna')]);if(k===avKey)return;avKey=k;
   let h='';for(const u of ['paulo','luna']){const a=avOf(u);for(const fr of ['i0','i1','w0','w1','h0','h1'])h+=`<symbol id="av-${u}-${fr}" viewBox="0 0 18 22">${avRects(avPixels(a,fr))}</symbol>`;}
-  document.getElementById('avdefs').innerHTML=h;}
+  document.getElementById('avdefs').innerHTML=h+catDefs();}
 function av(u,sc=2,mode='idle',cls=''){if(!USERS[u])return sprite('hive',sc*.8);const m=mode[0];
   return `<svg class="av ${mode==='happy'?'happy':''} ${cls}" width="${Math.round(18*sc)}" height="${Math.round(22*sc)}" viewBox="0 0 18 22" shape-rendering="crispEdges" style="--ad:-${(Math.random()*3.6).toFixed(2)}s" aria-label="${USERS[u].name}"><use class="f1 ${m}" href="#av-${u}-${m}0"/><use class="f2 ${m}" href="#av-${u}-${m}1"/></svg>`;}
 const whoAv=(w,sc=1.1,mode='idle')=>w==='team'||w==='each'||w==='both'?`<span class="duo">${av('paulo',sc,mode)}${av('luna',sc,mode)}</span>`:av(w,sc,mode);
@@ -578,7 +608,7 @@ function doCheer(u){cheer={u,until:now()+2800};setTimeout(()=>{if(cheer&&cheer.u
 function lastSay(u){const f=feedItems().find(x=>x.who===u);return f?f.txt:(u===me?'Bora lá! 🐝':'Olá! 👋');}
 function stage(){const mk=(u,dur,x)=>{const ch=cheer&&cheer.u===u&&cheer.until>now();const dl=-(((Date.now()/1000)+(u==='luna'?dur*.5:0))%dur).toFixed(2);
     return `<div class="walker ${ch?'cheer':''}" style="--dur:${dur}s;--dl:${dl}s;--x:${x};--sd:${u==='paulo'?-1:-7}s"><span class="say">${esc(ch?'🎉 Boa!':lastSay(u).slice(0,26))}</span>${av(u,2.4,ch?'happy':'walk')}</div>`;};
-  return `<div class="stage"><span class="moon"></span><span class="hv">${sprite('hive',2)}</span>${mk('paulo',19,'18%')}${mk('luna',23,'62%')}<span class="ground"></span></div>`;}
+  return `<div class="stage"><span class="moon"></span><span class="hv">${sprite('hive',2)}</span>${mk('paulo',19,'18%')}${mk('luna',23,'62%')}${tissotStage()}<span class="ground"></span></div>`;}
 
 
 /* ---------- celebrations ---------- */
@@ -590,7 +620,7 @@ const ico=(k,w=20,fb='')=>icoSrc(k)?`<img class="ico" src="${icoSrc(k)}" alt="" 
 const cadIc=(c,w=18)=>ico('cad_'+c,w,CADS[c]?CADS[c].i:'');
 const catIc=(c,w=18)=>ico('cat_'+c,w,CATS[c]?CATS[c].i:'');
 CEL_IMG.walk='icons/passeio-dia.png';CEL_IMG.rent='icons/pagar-renda.png';
-const ART_RULES=[['rent',/renda|hipoteca|comprar a nossa casa|casa própria|senhorio/],['walk',/passeio|caminhada|sítio novo|piquenique|trilho/],['billwater',/conta.{0,4}(da )?água|fatura da água|factura da água/],['billpower',/\bluz\b|eletric|electric|\bgás\b|internet|pagar|fatura|factura/],
+const ART_RULES=[['tissot',/tissot|gato|ração|areia|veterin|desparasit|unhas do/],['rent',/renda|hipoteca|comprar a nossa casa|casa própria|senhorio/],['walk',/passeio|caminhada|sítio novo|piquenique|trilho/],['billwater',/conta.{0,4}(da )?água|fatura da água|factura da água/],['billpower',/\bluz\b|eletric|electric|\bgás\b|internet|pagar|fatura|factura/],
   ['wallet',/poup|dinheiro|despesas|orçament|investi|mealheiro|subscri/],['laundry',/roupa|máquina|estender|passar a ferro|lavandaria/],
   ['water',/água|agua|beber|hidrat/],['bed',/cama|lençó|lenço|dormir|sono|sesta|acordar/],['sponge',/loiça|louça|cozinha|limp|lavar|aspirar|lixo|casa de banho|esfreg|arrum|pó\b/],
   ['date',/jantar|encontro|saída a dois|restaurante|vinho|\bdate\b|romant|a dois|sem telemóveis|cinema/],['travel',/viaj|país|viagem|férias|\bvoo\b|passeio|sítio novo|fim de semana fora|explor|caminhada|praia/],
@@ -612,6 +642,47 @@ function celebrate(kind,text){if(!animOn())return;if(!CEL_IMG[kind]&&!icoSrc(kin
 function onceToday(k){const key='everyday.cel.'+k+'.'+ymd();if(localStorage.getItem(key))return false;localStorage.setItem(key,'1');return true;}
 const dailyDone=u=>{const qs=activeQ().filter(q=>q.cad==='daily'&&(q.who==='team'||q.who==='each'||q.who===u));return qs.length>0&&qs.every(q=>doneFor(q,u));};
 const isLove=t=>/❤|😘|💋|💕|💖|💗|💞|😍|🥰|beij/i.test(t||'');
+
+
+/* ---------- Tissot, o gato preto ---------- */
+const CAT_PAL={K:'#262634',H:'#4b4b66',E:'#b8f55e',N:'#ef7da8',I:'#7a3a6a',C:'#b13e53',B:'#ffcd75',L:'#7a7a99'};
+const CAT_TOP=["................K...K...","...............KIK.KIK..","...............KKKKKKK..",".KK...........KKKKKKKKK.","KHK...........KKEKKKEKK.","KK............KKKKNKKKK.",".KK...........KKKKKKKKK.","..KK.....HHHHHHKKKKKKK..","...KKKKKKKKKKKKKCBKKK...","...KKKKKKKKKKKKKKKKKK...","...HKKKKKKKKKKKKKKKKH...","....KKKKKKKKKKKKKKKK...."];
+const CAT_FR={
+  w0:[...CAT_TOP,"....KK..KK....KK..KK....","....KK..KK....KK..KK....","...KKK.KKK...KKK.KKK....",""],
+  w1:[...CAT_TOP,"...KK....KK..KK....KK...","..KK......KKKK......KK..","..KK......KK.KK.....KK..",""],
+  s0:["................K...K...","...............KIK.KIK..","...............KKKKKKK..","..............KKKKKKKKK.","..............KKEKKKEKK.","..............KKKKNKKKK.","..............KKKKKKKKK.","...............KKKKKKK..","...........HHHKKCBKKKK..","..........KKKKKKKKKKKK..","..KK.....KKKKKKKKKKKKK..",".KHK....KKKKKKKKKKKKKK..",".KK.....KKKKKKKKKKKKK...",".KK.....KHKKKKKKKKKKK...","..KKKKKKKKKKKKKKKKKKKK..","...KKKKKKKK..KK..KK....."],
+  z0:["","","","","","","","","..............K...K.....",".............KIK.KIK....",".....HHHHHHHKKKKKKKKK...","...KKKKKKKKKKKKKKKKKKK..","..KKKKKKKKKKKKKCBKLKLK..",".KKKKKKKKKKKKKKKKKKNKK..","KHKKKKKKKKKKKKKKKKKKKK..","KKKKKKKKKKKKKKKKKKKKKK.."]};
+CAT_FR.s1=CAT_FR.s0.map(r=>r.replace(/E/g,'L'));
+function catPixels(rows){const W=26,H=18,g=Array.from({length:H},()=>Array(W).fill(null));
+  rows.forEach((r,y)=>[...r.padEnd(24,'.')].forEach((ch,x)=>{if(CAT_PAL[ch])g[y+1][x+1]=CAT_PAL[ch];}));
+  const o=g.map(r=>r.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!g[y][x]&&((g[y-1]&&g[y-1][x])||(g[y+1]&&g[y+1][x])||g[y][x-1]||g[y][x+1]))o[y][x]='#000';return o;}
+const catDefs=()=>Object.keys(CAT_FR).map(k=>`<symbol id="cat-${k}" viewBox="0 0 26 18">${avRects(catPixels(CAT_FR[k]))}</symbol>`).join('');
+CEL_IMG.tissot='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 18" shape-rendering="crispEdges">${avRects(catPixels(CAT_FR.s0))}</svg>`);
+function catSvg(mode='sit',sc=2,cls=''){const w=Math.round(26*sc),h=Math.round(18*sc);
+  const inner=mode==='walk'?`<use class="f1 w" href="#cat-w0"/><use class="f2 w" href="#cat-w1"/>`:mode==='sleep'?`<use href="#cat-z0"/>`:`<use class="f1 i" href="#cat-s0"/><use class="f2 i" href="#cat-s1"/>`;
+  return `<svg class="av cat ${cls}" width="${w}" height="${h}" viewBox="0 0 26 18" shape-rendering="crispEdges" style="--ad:-${(Math.random()*3.6).toFixed(2)}s" aria-label="Tissot">${inner}</svg>`;}
+const T_NEEDS=[['q_tissot_feed','🍽️ Comida'],['q_tissot_water','💧 Água'],['q_tissot_litter','🧹 Areia'],['q_tissot_play','🧶 Brincar']];
+function tNeedDone(id){const q=live('quests').find(x=>x.id===id&&!x.paused);if(!q)return null;return !!(doneFor(q,'paulo')||doneFor(q,'luna'));}
+function tissotMood(){const st=T_NEEDS.map(([id])=>tNeedDone(id)).filter(v=>v!==null);const ok=st.filter(Boolean).length;const pet=live('ledger').some(l=>String(l.id).startsWith('pet_')&&String(l.id).endsWith(ymd()));
+  if(st.length&&ok===st.length)return['😻','Felicíssimo',ok,st.length];if(ok>=Math.ceil(st.length/2)||pet)return['😺','Contente',ok,st.length];return['😿','Precisa de mimos',ok,st.length];}
+const tissotOn=()=>localStorage.getItem('everyday.tissot')!=='0';
+function tissotSay(){if(tNeedDone('q_tissot_feed')===false&&new Date().getHours()>=8)return '🍽️ Miau! Fome!';if(tNeedDone('q_tissot_water')===false)return '💧 Miau?';
+  const L=['Miau!','Purrr…','😺','🐟?','Festinhas?','Miau miau','💤?'];return L[Math.floor(Date.now()/40000)%L.length];}
+function tissotStage(){if(!tissotOn())return '';const sleeping=Math.floor(Date.now()/90000)%4===0;const dur=17,dl=-(((Date.now()/1000)+5)%dur).toFixed(2);
+  return sleeping?`<div class="catw" data-act="pet" style="--x:44%">${catSvg('sleep',1.9)}<span class="zzz">z z</span></div>`
+    :`<div class="catw walk" data-act="pet" style="--dur:${dur}s;--dl:${dl}s;--sd:-4s"><span class="say">${esc(tissotSay())}</span>${catSvg('walk',1.9)}</div>`;}
+function tissotCard(compact){if(!tissotOn()&&compact)return '';const [f,m,ok,n]=tissotMood();
+  return `<div class="card px tcard"><div data-act="pet" style="cursor:pointer">${catSvg(m==='Felicíssimo'?'sit':'sit',compact?2.2:3)}</div><div style="flex:1"><b class="pf" style="font-size:9px">TISSOT ${f}</b> <small>${m}${n?` · ${ok}/${n} cuidados hoje`:''}</small>
+   <div class="needs">${T_NEEDS.map(([id,l])=>{const d=tNeedDone(id);return d===null?'':`<span class="${d?'ok':''}">${d?'✔':'·'} ${l}</span>`;}).join('')}</div>
+   ${compact?'':'<button class="gold" data-act="pet">😻 FAZER FESTAS</button>'}</div></div>`;}
+function purr(){try{for(let i=0;i<8;i++)tone(70+(i%2)*12,.09,i*.11,.035);}catch(e){}}
+function meow(){try{tone(760,.09,0,.04);tone(620,.12,.08,.04);tone(480,.16,.18,.035);}catch(e){}}
+function petTissot(x,y){purr();burst(x,y,'hearts',10);const id='pet_'+me+'_'+ymd();
+  if(!S.ledger.some(l=>l.id===id)){put('ledger',{id,user:me,honey:2,xp:2,tokens:{family:1},reason:'😻 Festas ao Tissot',ts:now()});floatText('+2 🍯');checkAch();toast('Purrr… o Tissot adorou! 😻');}else toast(['Purrr… 😻','Miau! 💕','O Tissot ronrona… 😽'][Math.floor(Math.random()*3)]);}
+function tissotCameo(){if(!me||document.hidden||$('#modal').innerHTML||!animOn()||!tissotOn()||document.querySelector('.cameo'))return;
+  const d=document.createElement('div');const cross=Math.random()<.55;d.className='cameo '+(cross?'cross':'peek');d.dataset.act='pet';
+  d.innerHTML=(cross?'':`<span class="say">${esc(tissotSay())}</span>`)+catSvg(cross?'walk':'sit',2.2);document.body.appendChild(d);if(!cross)meow();setTimeout(()=>d.remove(),cross?11500:5200);}
+function scheduleCameo(first){setTimeout(()=>{tissotCameo();scheduleCameo();},first?25000:70000+Math.random()*110000);}
 
 /* ---------- sound ---------- */
 let AC;const soundOn=()=>localStorage.getItem('everyday.snd')!=='0';
@@ -669,8 +740,8 @@ function periodLabel(c){const d=new Date();return c==='daily'?'Hoje · '+fmtDate
 function vQuests(){
   const list=activeQ().filter(q=>q.cad===questFilter).sort((a,b)=>{const ad=!!doneFor(a,me),bd=!!doneFor(b,me);return ad-bd||(a.ts||0)-(b.ts||0);});
   return `<div class="chips">${Object.keys(CADS).map(c=>{const n=countOpen(c);return `<button class="chip ${c===questFilter?'on':''}" data-act="qf" data-v="${c}">${cadIc(c,22)} ${CADS[c].n}${n?`<em>${n}</em>`:''}</button>`;}).join('')}</div>
-  <div class="period">${cadIc(questFilter,26)} ${periodLabel(questFilter)} · <span style="color:var(--cyan)">toca numa missão para editar</span></div>
-  <ul class="quests">${list.map(questRow).join('')||`<div class="empty">${whoAv('team',2.4)}<br>Ainda não há missões ${CADS[questFilter].n.toLowerCase()}.</div>`}</ul>
+  ${questFilter==='daily'?tissotCard(true):''}<div class="period">${cadIc(questFilter,26)} ${periodLabel(questFilter)} · <span style="color:var(--cyan)">toca numa missão para editar</span></div>
+  <ul class="quests">${list.map(questRow).join('')||`<div class="empty">${whoAv('team',2.4)}${catSvg('sleep',2)}<br>Ainda não há missões ${CADS[questFilter].n.toLowerCase()}.</div>`}</ul>
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA MISSÃO</b>
    <input id="nq_t" data-keep placeholder="ex.: Fazer o jantar juntos" maxlength="80">
    <div class="row"><select id="nq_c" data-keep>${opts(CADS,questFilter)}</select><select id="nq_w" data-keep>${whoOpts('team')}</select></div>
@@ -691,7 +762,7 @@ function toggleQuest(id){const q=live('quests').find(x=>x.id===id);if(!q)return;
   put('ledger',{id:'c_'+cid,user:me,honey:h,xp:h,tokens:{[q.cat]:tok},reason:'✔ '+q.title+(focusCat()===q.cat?` (foco x${FOCUS_X})`:''),ts:now()});
   sfx('coin');floatText('+'+h+' 🍯');doCheer(me);if(lastTap)burst(lastTap[0],lastTap[1],q.cat==='love'?'hearts':q.cat==='learn'?'sparkle':'confetti',14);lastTap=null;checkAch();const after=levelOf(xpOf(me)).lv;if(after>before)levelUp(after);render();
   if(q.cad==='daily'&&dailyDone(me)){if(dailyDone(partner())&&onceToday('kiss'))setTimeout(()=>celebrate('kiss','💞 Dia perfeito a dois!'),500);else if(onceToday('daily_'+me))setTimeout(()=>celebrate('jump','☀️ Diárias completas!'),500);}
-  else{const art=questArt(q);if(art)setTimeout(()=>celebrate(art,'✔ '+q.title),350);}}
+  else{const art=questArt(q);if(art){setTimeout(()=>celebrate(art,art==='tissot'?'😺 Miau! Obrigado!':'✔ '+q.title),350);if(art==='tissot')setTimeout(meow,500);}}}
 
 /* ---- calendar ---- */
 const dDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
@@ -960,6 +1031,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
   <div class="vs">${head('paulo')}<img class="pix beat" src="img/kiss.png" alt="💞" style="width:64px">${head('luna')}</div>
   <div class="subtabs">${[['1','HOJE'],['7','7 DIAS'],['30','30 DIAS'],['all','SEMPRE']].map(([k,n])=>`<button class="${dashRange===k?'on':''}" data-act="dr2" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="lead px">${ld} ${lead}</div>
+  ${tissotCard(false)}
   <div class="card px"><div class="legend"><span><i style="background:var(--sky)"></i>Paulo</span><span><i style="background:var(--org)"></i>Luna</span></div>
    ${duel('🍯 Mel ganho',A.honey,B.honey)}${duel('⚔️ Missões feitas',A.quests,B.quests)}${duel('🔥 Dias seguidos (agora)',streakOf('paulo'),streakOf('luna'))}
    ${duel('🏆 Conquistas',A.achs,B.achs)}${duel('🛒 Produtos comprados',A.bought,B.bought)}${duel('💬 Mensagens',A.msgs,B.msgs)}${duel('📅 Eventos criados',A.events,B.events)}${duel('📷 Memórias',A.mems,B.mems)}</div>
@@ -974,6 +1046,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.7.2',d:'30 nov 2026',t:['Chegou o Tissot 🐈‍⬛: passeia no palco, dorme, aparece aqui e acolá e adora festas','Missões do Tissot (comida, água, areia, brincar, pelo, unhas, desparasitar, veterinário) e cartão com o estado dele','Conquistas Festinhas e Melhor Amigo do Tissot; produtos do Tissot nas compras']},
   {v:'0.7.1',d:'30 nov 2026',t:['Ícones 16-bit novos para Mente (flor de lótus) e Família — agora todas as categorias têm ícone']},
   {v:'0.7.0',d:'29 nov 2026',t:['Reações com emojis em cada missão (toca para reagir)','Comentários em cada missão: deixem recados um ao outro','🔔 Centro de notificações: tudo o que o outro faz, mais o que está à tua espera','Notificações push também para reações e comentários']},
   {v:'0.6.1',d:'29 nov 2026',t:['Ícones 16-bit também nas conquistas, verificações e gestor de missões']},
@@ -1092,7 +1165,7 @@ function vSet(){const prof=live('profiles').find(p=>p.id==='p_'+me);const ps=pus
   <div class="card px"><b class="pf" style="font-size:9px">GESTORES</b><small style="display:block;margin-top:6px">Edita, cria e apaga tudo o que está na app.</small>
    <div class="hub">${hub.map(([k,i,n,c])=>`<button data-act="manage" data-k="${k}"><span>${i}</span>${n}<small>${c}</small></button>`).join('')}</div></div>
   <div class="card px"><b class="pf" style="font-size:9px">AVATAR & ANIMAÇÕES</b><div class="row" style="margin-top:8px;align-items:flex-end"><span class="fit">${av(me,3,'happy')}</span><button class="gold" data-act="aved">✎ EDITAR O MEU AVATAR</button></div>
-   <div class="row" style="margin-top:8px"><button class="${animOn()?'gold':'ghost'}" data-act="animt">${animOn()?'✨ ANIMAÇÕES ON':'ANIMAÇÕES OFF'}</button><button class="${localStorage.getItem('everyday.stage')!=='0'?'gold':'ghost'}" data-act="staget">${localStorage.getItem('everyday.stage')!=='0'?'🌙 PALCO ON':'PALCO OFF'}</button></div>
+   <div class="row" style="margin-top:8px"><button class="${animOn()?'gold':'ghost'}" data-act="animt">${animOn()?'✨ ANIMAÇÕES ON':'ANIMAÇÕES OFF'}</button><button class="${localStorage.getItem('everyday.stage')!=='0'?'gold':'ghost'}" data-act="staget">${localStorage.getItem('everyday.stage')!=='0'?'🌙 PALCO ON':'PALCO OFF'}</button><button class="${tissotOn()?'gold':'ghost'}" data-act="tist">${tissotOn()?'🐈‍⬛ TISSOT ON':'TISSOT OFF'}</button></div>
    <small>O palco é a faixa onde o Paulo e a Luna passeiam no topo de cada separador.</small></div>
   <div class="card px"><b class="pf" style="font-size:9px">🔔 NOTIFICAÇÕES PUSH</b><p style="margin:8px 0">${({on:'🔔 Ativas neste aparelho',off:'🔕 Desligadas neste aparelho',blocked:'🚫 Bloqueadas no browser',unsupported:'📵 Não suportadas aqui'+(/iPhone|iPad/.test(navigator.userAgent)&&!isApp()?' — instala a app no ecrã principal':'')})[ps]}</p>
    <div class="row">${ps==='off'?'<button class="gold" data-act="pushon">🔔 ATIVAR</button>':ps==='on'?'<button class="gold" data-act="pushtest">📨 TESTAR</button>':''}<button class="ghost" data-act="manage" data-k="notif">⚙ GERIR</button></div></div>
@@ -1181,6 +1254,8 @@ function login(u){me=u;localStorage.setItem('everyday.me',u);closeModal();sfx('l
 
 /* ---------- actions ---------- */
 const ACTS={
+  pet:(b,e)=>{const r=b.getBoundingClientRect();petTissot(e&&e.clientX?e.clientX:r.left+r.width/2,e&&e.clientY?e.clientY:r.top);},
+  tist:()=>{localStorage.setItem('everyday.tissot',tissotOn()?'0':'1');render();},
   rx:(b,e)=>{toggleReact(b.dataset.q,b.dataset.e);if(e&&e.clientX)burst(e.clientX,e.clientY,'sparkle',8);},
   qsoc:b=>{socQ=b.dataset.q;socSheet();},
   csend:b=>{const el=document.getElementById('cm_in');const t=(el&&el.value||'').trim();if(!t)return;put('comments',{id:uid(),quest:b.dataset.q,user:me,text:t.slice(0,500),ts:now()});el.value='';sfx('blip');render();},
@@ -1318,6 +1393,8 @@ applyCfg();
 seed();
 seedShop();
 seedFamily();
+seedTissot();
+scheduleCameo(true);
 {const t=new URLSearchParams(location.search).get('tab');if(t&&VIEWS[t]&&me)tab=t;}
 render();
 if(me)setTimeout(()=>touchDevice(),1500);
