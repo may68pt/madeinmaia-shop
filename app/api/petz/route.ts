@@ -40,6 +40,8 @@ export async function GET(request: Request) {
   try {
     const r = await load(clean(u.searchParams.get("id"), 16), clean(u.searchParams.get("key"), 64));
     if (!r) return json({ ok: false, error: "not found" }, 404);
+    // ?peek=1: read-only look for companion apps (Every Day) — never consumes ops or gifts meant for the pet app
+    if (u.searchParams.get("peek") === "1") return json(out(r));
     // live ops from the back office ride along with every pull; a failure here never blocks the save
     const facts = { id: r.id, createdAt: r.created_at, data: r.data as Record<string, unknown> };
     const ops = await pendingOps(facts).catch(() => []);
