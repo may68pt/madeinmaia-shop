@@ -1052,7 +1052,6 @@ function genPick(src){const last=s=>lastWith(cur,s,()=>true);
   if(src==='head')return{front:last('front'),left:last('profl'),right:last('profr'),back:last('back')};
   const r=renders().find(r=>'r:'+r.id===src);return{front:r}}
 const VN={front:'frente',left:'esquerda',right:'direita',back:'costas'};
-const localReady=k=>{const f=lastWith(k,'bodyf',p=>p.cal),s=lastWith(k,'bodys',p=>p.cal);return f&&s?{f,s,b:lastWith(k,'bodyb',p=>p.cal)}:null};
 function renderGen(){
   const sel=$('#genSrc'),was=sel.value,opts=genOptions();sel.innerHTML=opt(opts,opts.some(o=>o[0]===was)?was:'body');
   const eng=$('#genEng').value,pk=genPick(sel.value),loc=localReady(cur);
@@ -1062,7 +1061,7 @@ function renderGen(){
   $('#genBtn').disabled=genBusy||!can;
   if(genBusy)return;
   $('#genMsg').textContent=note&&Date.now()-note.at<180000?note.t
-    :eng==='local'?(loc?'Usa a foto de frente e a de perfil calibradas (e a de costas, se houver) — a forma sai das vossas silhuetas e medidas.':'O escultor precisa das fotos “Corpo inteiro · frente” e “· perfil” com a altura calibrada (abram a foto e “Só a altura”).')
+    :eng==='local'?(loc?.turn?`Usa a volta 360° ao corpo (${loc.turn.length} fotos): forma redonda a toda a volta e cor de todos os lados.`:loc?'Usa as fotos de frente e perfil calibradas. Para muito mais qualidade, gravem a “Volta ao corpo (3D)” na Captura.':'O escultor precisa da “Volta ao corpo (3D)” (melhor) ou das fotos de corpo inteiro de frente e perfil com a altura calibrada.')
     :!pk.front?(sel.value==='head'?'Falta a foto “Cara de frente”.':'Falta a foto “Corpo inteiro · frente”.')
     :`${Object.values(pk).filter(Boolean).length} imagem(ns). Fundo liso e roupa justa ajudam. Mantenham esta página aberta enquanto esculpe.`;
 }
@@ -1088,6 +1087,9 @@ function fillParams(params,files,F){
     else if(/rembg|remove_bg/.test(n))v=true;
     else if(n==='randomize_seed')v=true;
     else if(n==='multiimages')v=[];
+    /* quality over speed (still free): more diffusion steps, finer octree, bigger textures */
+    else if(n==='steps')v=50;else if(n==='octree_resolution')v=384;else if(n==='num_chunks')v=200000;else if(n==='guidance_scale')v=5.5;
+    else if(/sampling_steps/.test(n))v=25;else if(n==='texture_size')v=2048;else if(n==='mesh_simplify')v=.9;else if(n==='decimation_target')v=500000;
     else if(p.parameter_has_default)continue;
     else if(n==='seed')v=0;else if(n==='steps')v=30;else if(n==='guidance_scale')v=5;else if(n==='octree_resolution')v=256;else if(n==='num_chunks')v=8000;
     else if(n==='multiimage_algo')v='stochastic';else if(n==='mesh_simplify')v=.95;else if(n==='texture_size')v=1024;
@@ -1095,6 +1097,16 @@ function fillParams(params,files,F){
     else v=null;
     o[n]=v}
   return o;
+}
+/* the person big in frame on a white square (the 3D AIs work at ~512–1024 px, so every pixel of you counts) */
+async function aiInput(p){
+  const b=await fullBlob(p.id);if(!b)return null;
+  try{const img=await createImageBitmap(b);let M=null;try{M=p.cal?null:await maskOf(p,true,640)}catch{}
+    const cal=p.cal||M?.cal;if(!cal)return b;
+    const ph=(cal.bottom-cal.top)*img.height,side=Math.round(ph*1.12),cx=cal.cx*img.width,cy=(cal.top+cal.bottom)/2*img.height;
+    const S=Math.min(1024,side),c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);
+    x.drawImage(img,cx-side/2,cy-side/2,side,side,0,0,S,S);return await new Promise(r=>c.toBlob(r,'image/jpeg',.94))}
+  catch{return b}
 }
 async function hfGenerate(eng,files){
   const space=SPACES[eng],label=ENG_NAME[eng];say(`${label}: a ligar ao Hugging Face…`);
@@ -1122,84 +1134,150 @@ async function hfGenerate(eng,files){
 
 /* --- the measurement sculptor (runs on the phone) --- */
 async function loadImg(id){const b=await fullBlob(id);if(!b)throw new Error('foto em falta');return createImageBitmap(b)}
-function toCanvas(img,maxH=640){const s=Math.min(1,maxH/img.height),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+function toCanvas(img,maxH=640){const s=Math.min(1,maxH/img.height),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,c.width,c.height);return c}
+const tick=()=>new Promise(r=>setTimeout(r,0));
 let segmenter=null;
+/* person cut-out with MediaPipe (free, on the phone); smooth edges from the confidence mask */
 async function segAI(c){
   if(segmenter===false)return null;
   try{if(!segmenter){const v=await import(MP+'/vision_bundle.mjs'),fs=await v.FilesetResolver.forVisionTasks(MP+'/wasm');
-      segmenter=await v.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'},outputCategoryMask:true,outputConfidenceMasks:false,runningMode:'IMAGE'})}
-    const r=segmenter.segment(c),m=r.categoryMask,a=m.getAsUint8Array(),w=m.width,h=m.height,out=new Uint8Array(c.width*c.height);
-    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)out[y*c.width+x]=a[Math.floor(y*h/c.height)*w+Math.floor(x*w/c.width)]>0?1:0;
-    m.close?.();return out}
+      segmenter=await v.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'},outputCategoryMask:true,outputConfidenceMasks:true,runningMode:'IMAGE'})}
+    const r=segmenter.segment(c),W=c.width,H=c.height,out=new Uint8Array(W*H),bgm=r.confidenceMasks?.[0];
+    if(bgm){const a=bgm.getAsFloat32Array(),w=bgm.width,h=bgm.height;
+      for(let y=0;y<H;y++){const fy=Math.min(h-1.001,Math.max(0,(y+.5)*h/H-.5)),y0=fy|0,ty=fy-y0;
+        for(let x=0;x<W;x++){const fx=Math.min(w-1.001,Math.max(0,(x+.5)*w/W-.5)),x0=fx|0,tx=fx-x0,i=y0*w+x0;
+          const v=(a[i]*(1-tx)+a[i+1]*tx)*(1-ty)+(a[i+w]*(1-tx)+a[i+w+1]*tx)*ty;out[y*W+x]=v<.5?1:0}}}
+    else{const m=r.categoryMask,a=m.getAsUint8Array(),w=m.width,h=m.height;for(let y=0;y<H;y++)for(let x=0;x<W;x++)out[y*W+x]=a[Math.floor(y*h/H)*w+Math.floor(x*w/W)]>0?1:0}
+    r.categoryMask?.close?.();r.confidenceMasks?.forEach(m=>m.close?.());return out}
   catch(e){console.warn('[maker] segmentação IA indisponível',e);segmenter=false;return null}
 }
-/* fallback: everything connected to the border that looks like the border is background */
+/* fallback: everything connected to the border that looks like that row's wall is background */
 function segPlain(c){
-  const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,bg=new Uint8Array(w*h),q=[];
+  const w=c.width,h=c.height,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,bg=new Uint8Array(w*h),q=[];
   const px=i=>[d[i*4],d[i*4+1],d[i*4+2]];const border=[];for(let x=0;x<w;x+=3){border.push(x,(h-1)*w+x)}for(let y=0;y<h;y+=3){border.push(y*w,y*w+w-1)}
   const near=(a,b,t)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])<t;
-  /* the background colour of each row, from both edges, so a gradient wall still works and skin never counts as wall */
   const ref=[];for(let y=0;y<h;y++){const a=[0,0,0];let n=0;for(let x=0;x<6;x++)for(const X of [x,w-1-x]){const c=px(y*w+X);a[0]+=c[0];a[1]+=c[1];a[2]+=c[2];n++}ref.push(a.map(v=>v/n))}
   for(const i of border){if(!bg[i]){bg[i]=1;q.push(i)}}
   while(q.length){const i=q.pop(),c0=px(i),x=i%w,y=(i/w)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const j=Y*w+X;if(bg[j])continue;const cj=px(j);if(near(cj,c0,40)&&near(cj,ref[Y],70)){bg[j]=1;q.push(j)}}}
   const out=new Uint8Array(w*h);for(let i=0;i<w*h;i++)out[i]=bg[i]?0:1;return out;
 }
-async function maskOf(p){const img=await loadImg(p.id),c=toCanvas(img);let m=await segAI(c);const how=m?'ia':'fundo';if(!m)m=segPlain(c);
-  const t=Math.floor(p.cal.top*c.height)-2,b=Math.ceil(p.cal.bottom*c.height)+2;for(let y=0;y<c.height;y++)if(y<t||y>b)m.fill(0,y*c.width,(y+1)*c.width);
-  /* an eroded copy for colour picking, so edge pixels (half wall, half person) never paint the sculpture */
-  const w=c.width,h=c.height;let e=m;for(let r=0;r<2;r++){const o=new Uint8Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;o[i]=e[i]&&e[i-1]&&e[i+1]&&e[i-w]&&e[i+w]?1:0}e=o}
-  return{c,m,e,w,h,cal:p.cal,how,img:c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data}}
+/* keep the person (the biggest blob and anything sizeable, like an arm held away), drop specks and stray bits */
+function biggest(m,w,h){const lab=new Int32Array(w*h),q=new Int32Array(w*h),sizes=[0];let id=0;
+  for(let s=0;s<w*h;s++){if(!m[s]||lab[s])continue;id++;let n=0,qh=0,qt=0;q[qt++]=s;lab[s]=id;
+    while(qh<qt){const i=q[qh++];n++;const x=i%w;for(const j of [i-1,i+1,i-w,i+w]){if(j<0||j>=w*h||(j===i-1&&x===0)||(j===i+1&&x===w-1))continue;if(m[j]&&!lab[j]){lab[j]=id;q[qt++]=j}}}
+    sizes.push(n)}
+  const top=Math.max(0,...sizes),keep=sizes.map(n=>n>=top*.03);
+  for(let i=0;i<w*h;i++)m[i]=keep[lab[i]]&&lab[i]?1:0;return top}
+/* auto: calibrate from the cut-out itself (top of head, soles, body axis) — used for the 360° turn */
+async function maskOf(p,auto,maxH=640){
+  const img=await loadImg(p.id),c=toCanvas(img,maxH),w=c.width,h=c.height;let m=await segAI(c);const how=m?'ia':'fundo';if(!m)m=segPlain(c);
+  let cal=p.cal;
+  if(!auto&&cal){const t=Math.floor(cal.top*h)-2,b=Math.ceil(cal.bottom*h)+2;for(let y=0;y<h;y++)if(y<t||y>b)m.fill(0,y*w,(y+1)*w)}
+  if(!biggest(m,w,h))throw new Error('não encontrei a pessoa numa das fotos');
+  if(auto||!cal){let t=-1,b=-1,sx=0,n=0;for(let y=0;y<h;y++){let k=0;for(let x=0;x<w;x++)if(m[y*w+x]){k++;sx+=x;n++}if(k>1){if(t<0)t=y;b=y}}cal={top:t/h,bottom:(b+1)/h,cx:n?sx/n/w:.5}}
+  let e=m;for(let r=0;r<2;r++){const o=new Uint8Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;o[i]=e[i]&&e[i-1]&&e[i+1]&&e[i-w]&&e[i+w]?1:0}e=o}
+  return{c,m,e,w,h,cal,how,img:c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data}}
 const runsOf=(row)=>{const r=[];let s=-1;for(let i=0;i<=row.length;i++){const on=i<row.length&&row[i];if(on&&s<0)s=i;if(!on&&s>=0){r.push([s,i-1]);s=-1}}return r};
-async function sculptLocal(k,flip){
-  const L=localReady(k);if(!L)throw new Error('faltam as fotos de frente e perfil calibradas');
-  say('Escultor: a recortar as silhuetas…');
-  const F=await maskOf(L.f),S=await maskOf(L.s),B=L.b?await maskOf(L.b):null;
-  const H=heightM(k),NY=200,d=H/NY,NX=Math.ceil(1.1/d),NZ=Math.ceil(.8/d),X0=-NX*d/2,Z0=-NZ*d/2;
-  const mpp=M=>H/((M.cal.bottom-M.cal.top)*M.h);const fm=mpp(F),sm=mpp(S);
+const turnFrames=k=>photos().filter(p=>p.char===k&&p.slot==='turnb').sort((a,b)=>(a.at||0)-(b.at||0));
+const localReady=k=>{const t=turnFrames(k),f=lastWith(k,'bodyf',p=>p.cal),s=lastWith(k,'bodys',p=>p.cal),b=lastWith(k,'bodyb',p=>p.cal);
+  if(t.length>=12)return{turn:t,f,b};return f&&s?{f,s,b}:null};
+/* view: a cut-out seen from angle a (person turned by a): u = axis + (x·cos a + z·sin a)/mpp */
+const mkView=(M,a,axis,H)=>({M,a,c:Math.cos(a),s:Math.sin(a),mpp:H/((M.cal.bottom-M.cal.top)*M.h),cu:(axis??M.cal.cx)*M.w});
+/* space carving: a voxel stays if (almost) every view sees it inside the silhouette */
+async function carve(views,H,NY,R,tol,progress){
+  const d=H/NY,NX=Math.ceil(2*R/d),NZ=NX,X0=-NX*d/2,Z0=X0,G=new Float32Array((NX+1)*(NY+1)*(NZ+1));let kept=0;
+  for(let j=0;j<=NY;j++){const y=j*d;
+    const rows=views.map(v=>{const vv=Math.round(v.M.cal.bottom*v.M.h-y/v.mpp);return vv>=0&&vv<v.M.h?v.M.m.subarray(vv*v.M.w,(vv+1)*v.M.w):null});
+    if(rows.filter(r=>!r).length>tol)continue;
+    for(let k2=0;k2<=NZ;k2++){const z=Z0+k2*d,base=(j*(NZ+1)+k2)*(NX+1);
+      for(let i=0;i<=NX;i++){const x=X0+i*d;let out=0;
+        for(let q=0;q<views.length;q++){const r=rows[q],v=views[q];if(!r){if(++out>tol)break;continue}const u=Math.round(v.cu+(x*v.c+z*v.s)/v.mpp);if(u<0||u>=v.M.w||!r[u]){if(++out>tol)break}}
+        if(out<=tol){G[base+i]=1;kept++}}}
+    if(progress&&j%24===0){progress(j/NY);await tick()}}
+  return{G,NX,NY,NZ,X0,Z0,d,kept};
+}
+/* front + side only: ellipse cross-sections inside the two silhouettes */
+async function ellipses(F,S,flip,H,NY){
+  const d=H/NY,NX=Math.ceil(1.1/d),NZ=Math.ceil(.8/d),X0=-NX*d/2,Z0=-NZ*d/2,fm=H/((F.cal.bottom-F.cal.top)*F.h),sm=H/((S.cal.bottom-S.cal.top)*S.h);
   const at=(M,u,v)=>{u=Math.round(u);v=Math.round(v);return u>=0&&v>=0&&u<M.w&&v<M.h?M.m[v*M.w+u]:0};
-  say('Escultor: a esculpir…');await new Promise(r=>setTimeout(r,20));
   const G=new Float32Array((NX+1)*(NY+1)*(NZ+1)),idx=(i,j,k2)=>(j*(NZ+1)+k2)*(NX+1)+i;
-  for(let j=0;j<=NY;j++){const y=j*d,vf=F.cal.bottom*F.h-y/fm,vs=S.cal.bottom*S.h-y/sm;
-    const rowF=new Uint8Array(NX+1),rowS=new Uint8Array(NZ+1);
+  for(let j=0;j<=NY;j++){const y=j*d,vf=F.cal.bottom*F.h-y/fm,vs=S.cal.bottom*S.h-y/sm,rowF=new Uint8Array(NX+1),rowS=new Uint8Array(NZ+1);
     for(let i=0;i<=NX;i++)rowF[i]=at(F,F.cal.cx*F.w+(X0+i*d)/fm,vf);
     for(let k2=0;k2<=NZ;k2++){const z=Z0+k2*d;rowS[k2]=at(S,S.cal.cx*S.w+(flip?-z:z)/sm,vs)}
     const rf=runsOf(rowF),rs=runsOf(rowS);if(!rf.length||!rs.length)continue;
-    for(const [a,b] of rf){const cx=(a+b)/2,rx=(b-a)/2+.6;
-      for(const [c2,e] of rs){const cz=(c2+e)/2,rz=Math.min((e-c2)/2+.6,rx*1.25);
-        for(let i=a;i<=b;i++)for(let k2=Math.max(0,Math.floor(cz-rz));k2<=Math.min(NZ,Math.ceil(cz+rz));k2++){const q=((i-cx)/rx)**2+((k2-cz)/rz)**2;if(q<=1)G[idx(i,j,k2)]=1}}}}
-  /* soften the voxels so the surface comes out smooth */
-  for(let pass=0;pass<3;pass++){const T=G.slice();for(let j=1;j<NY;j++)for(let k2=1;k2<NZ;k2++)for(let i=1;i<NX;i++){let s=0;for(const [a,b,c] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])s+=T[idx(i+a,j+b,k2+c)];G[idx(i,j,k2)]=s/7}}
-  say('Escultor: a fazer a malha…');await new Promise(r=>setTimeout(r,20));
-  /* surface nets on the 0.5 level */
-  const {THREE}=V||{THREE:await import('three')};
-  const vid=new Int32Array(NX*NY*NZ).fill(-1),pos=[],cidx=(i,j,k2)=>(j*NZ+k2)*NX+i;
-  for(let j=0;j<NY;j++)for(let k2=0;k2<NZ;k2++)for(let i=0;i<NX;i++){
-    let mask=0,sx=0,sy=0,sz=0,n=0;const c=[];
-    for(let q=0;q<8;q++){const v=G[idx(i+(q&1),j+((q>>1)&1),k2+((q>>2)&1))];c.push(v);if(v>.5)mask|=1<<q}
-    if(mask===0||mask===255)continue;
-    for(const [a,b] of [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]]){if((c[a]>.5)===(c[b]>.5))continue;const t=(.5-c[a])/(c[b]-c[a]);
-      const ax=a&1,ay=(a>>1)&1,az=(a>>2)&1,bx=b&1,by=(b>>1)&1,bz=(b>>2)&1;sx+=ax+(bx-ax)*t;sy+=ay+(by-ay)*t;sz+=az+(bz-az)*t;n++}
+    for(const [a,b] of rf){const cx=(a+b)/2,rx=(b-a)/2+.6;for(const [c2,e] of rs){const cz=(c2+e)/2,rz=Math.min((e-c2)/2+.6,rx*1.25);
+      for(let i=a;i<=b;i++)for(let k2=Math.max(0,Math.floor(cz-rz));k2<=Math.min(NZ,Math.ceil(cz+rz));k2++)if(((i-cx)/rx)**2+((k2-cz)/rz)**2<=1)G[idx(i,j,k2)]=1}}
+    if(j%32===0)await tick()}
+  return{G,NX,NY,NZ,X0,Z0,d};
+}
+/* surface nets on the 0.5 level → smooth indexed mesh */
+function surfaceNets({G,NX,NY,NZ,X0,Z0,d}){
+  const idx=(i,j,k2)=>(j*(NZ+1)+k2)*(NX+1)+i,vid=new Int32Array(NX*NY*NZ).fill(-1),pos=[],cidx=(i,j,k2)=>(j*NZ+k2)*NX+i,E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],c=new Float32Array(8);
+  for(let j=0;j<NY;j++)for(let k2=0;k2<NZ;k2++)for(let i=0;i<NX;i++){let mask=0;
+    for(let q=0;q<8;q++){const v=G[idx(i+(q&1),j+((q>>1)&1),k2+((q>>2)&1))];c[q]=v;if(v>.5)mask|=1<<q}
+    if(mask===0||mask===255)continue;let sx=0,sy=0,sz=0,n=0;
+    for(const [a,b] of E){if((c[a]>.5)===(c[b]>.5))continue;const t=(.5-c[a])/(c[b]-c[a]);sx+=(a&1)+((b&1)-(a&1))*t;sy+=((a>>1)&1)+(((b>>1)&1)-((a>>1)&1))*t;sz+=((a>>2)&1)+(((b>>2)&1)-((a>>2)&1))*t;n++}
     vid[cidx(i,j,k2)]=pos.length/3;pos.push(X0+(i+sx/n)*d,(j+sy/n)*d,Z0+(k2+sz/n)*d)}
-  const ind=[];
-  for(let j=0;j<NY;j++)for(let k2=0;k2<NZ;k2++)for(let i=0;i<NX;i++){
-    const v0=G[idx(i,j,k2)]>.5;
-    if(j>0&&k2>0&&i<NX){const v1=G[idx(i+1,j,k2)]>.5;if(v0!==v1){const a=vid[cidx(i,j-1,k2-1)],b=vid[cidx(i,j,k2-1)],c=vid[cidx(i,j,k2)],e=vid[cidx(i,j-1,k2)];if(a>=0&&b>=0&&c>=0&&e>=0)v0?ind.push(a,b,c,a,c,e):ind.push(a,c,b,a,e,c)}}
-    if(i>0&&k2>0&&j<NY){const v1=G[idx(i,j+1,k2)]>.5;if(v0!==v1){const a=vid[cidx(i-1,j,k2-1)],b=vid[cidx(i,j,k2-1)],c=vid[cidx(i,j,k2)],e=vid[cidx(i-1,j,k2)];if(a>=0&&b>=0&&c>=0&&e>=0)v0?ind.push(a,c,b,a,e,c):ind.push(a,b,c,a,c,e)}}
-    if(i>0&&j>0&&k2<NZ){const v1=G[idx(i,j,k2+1)]>.5;if(v0!==v1){const a=vid[cidx(i-1,j-1,k2)],b=vid[cidx(i,j-1,k2)],c=vid[cidx(i,j,k2)],e=vid[cidx(i-1,j,k2)];if(a>=0&&b>=0&&c>=0&&e>=0)v0?ind.push(a,b,c,a,c,e):ind.push(a,c,b,a,e,c)}}}
-  if(ind.length<300)throw new Error('a silhueta não deu forma — fundo da foto demasiado confuso?');
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(ind);geo.computeVertexNormals();
-  /* colour from the photos: front faces from the front photo, back faces from the back photo (or a shaded front) */
+  const ind=[],quad=(v0,a,b,c2,e,flipw)=>{if(a<0||b<0||c2<0||e<0)return;(v0!==flipw)?ind.push(a,b,c2,a,c2,e):ind.push(a,c2,b,a,e,c2)};
+  for(let j=0;j<NY;j++)for(let k2=0;k2<NZ;k2++)for(let i=0;i<NX;i++){const v0=G[idx(i,j,k2)]>.5;
+    if(j>0&&k2>0&&v0!==(G[idx(i+1,j,k2)]>.5))quad(v0,vid[cidx(i,j-1,k2-1)],vid[cidx(i,j,k2-1)],vid[cidx(i,j,k2)],vid[cidx(i,j-1,k2)],false);
+    if(i>0&&k2>0&&v0!==(G[idx(i,j+1,k2)]>.5))quad(v0,vid[cidx(i-1,j,k2-1)],vid[cidx(i,j,k2-1)],vid[cidx(i,j,k2)],vid[cidx(i-1,j,k2)],true);
+    if(i>0&&j>0&&v0!==(G[idx(i,j,k2+1)]>.5))quad(v0,vid[cidx(i-1,j-1,k2)],vid[cidx(i,j-1,k2)],vid[cidx(i,j,k2)],vid[cidx(i-1,j,k2)],false)}
+  return{pos:new Float32Array(pos),ind};
+}
+/* Taubin smoothing: removes the voxel steps without shrinking the body */
+function taubin(pos,ind,iters){
+  const n=pos.length/3,deg=new Int32Array(n+1);for(const v of ind)deg[v+1]+=2;for(let i=0;i<n;i++)deg[i+1]+=deg[i];
+  const nb=new Int32Array(deg[n]),fill=deg.slice(0,n);for(let t=0;t<ind.length;t+=3){const a=ind[t],b=ind[t+1],c=ind[t+2];nb[fill[a]++]=b;nb[fill[a]++]=c;nb[fill[b]++]=a;nb[fill[b]++]=c;nb[fill[c]++]=a;nb[fill[c]++]=b}
+  const tmp=new Float32Array(pos.length);
+  for(let it=0;it<iters*2;it++){const f=it%2?-.53:.5;
+    for(let i=0;i<n;i++){const s=deg[i],e=deg[i+1],m=e-s;if(!m){tmp[i*3]=pos[i*3];tmp[i*3+1]=pos[i*3+1];tmp[i*3+2]=pos[i*3+2];continue}let sx=0,sy=0,sz=0;for(let q=s;q<e;q++){const j=nb[q]*3;sx+=pos[j];sy+=pos[j+1];sz+=pos[j+2]}
+      tmp[i*3]=pos[i*3]+f*(sx/m-pos[i*3]);tmp[i*3+1]=pos[i*3+1]+f*(sy/m-pos[i*3+1]);tmp[i*3+2]=pos[i*3+2]+f*(sz/m-pos[i*3+2])}
+    pos.set(tmp)}
+}
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+async function sculptLocal(k,flip){
+  const L=localReady(k);if(!L)throw new Error('faltam a volta 360° ao corpo, ou as fotos de frente e perfil calibradas');
+  const H=heightM(k),THREE=V?.THREE||await import('three');let grid,views,how,mode;
+  if(L.turn){
+    mode='volta 360°';const fr=L.turn,Ms=[];
+    for(let i=0;i<fr.length;i++){say(`Escultor: a recortar a volta ${i+1}/${fr.length}…`);Ms.push(await maskOf(fr[i],true,520));await tick()}
+    how=Ms[0].how;const axis=median(Ms.map(M=>M.cal.cx)),n=Ms.length,tol=Math.max(1,Math.round(n*.06));
+    /* which way did they turn? try both on a coarse grid and keep the more consistent one */
+    const mk=dir=>Ms.map((M,i)=>mkView(M,dir*i*2*Math.PI/n,axis,H));
+    say('Escultor: a descobrir o sentido da volta…');
+    const a=await carve(mk(1),H,64,.5,tol),b=await carve(mk(-1),H,64,.5,tol);const dir=(a.kept>=b.kept?1:-1)*(flip?-1:1);
+    views=mk(dir);
+    grid=await carve(views,H,240,.5,tol,f=>say(`Escultor: a esculpir ${Math.round(f*100)}%…`));
+  }else{
+    mode='frente e perfil';say('Escultor: a recortar as silhuetas…');
+    const F=await maskOf(L.f,false),S=await maskOf(L.s,false),B=L.b?await maskOf(L.b,false):null;how=F.how;
+    say('Escultor: a esculpir…');grid=await ellipses(F,S,flip,H,240);
+    views=[mkView(F,0,null,H)];if(B)views.push(mkView(B,Math.PI,null,H));
+  }
+  /* one light blur so the 0.5 surface sits between voxels */
+  {const {G,NX,NY,NZ}=grid,T=G.slice(),idx=(i,j,k2)=>(j*(NZ+1)+k2)*(NX+1)+i;for(let j=1;j<NY;j++)for(let k2=1;k2<NZ;k2++)for(let i=1;i<NX;i++){const o=idx(i,j,k2);G[o]=(T[o]*2+T[o-1]+T[o+1]+T[o-(NX+1)]+T[o+(NX+1)]+T[idx(i,j-1,k2)]+T[idx(i,j+1,k2)])/8}}
+  say('Escultor: a fazer a malha e a alisar…');await tick();
+  const {pos,ind}=surfaceNets(grid);if(ind.length<300)throw new Error('a silhueta não deu forma — fundo da foto demasiado confuso?');
+  taubin(pos,ind,12);
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setIndex(ind);geo.computeVertexNormals();
+  /* colour: each point takes the photo that looks at it most squarely */
+  say('Escultor: a pintar com as fotos…');await tick();
   const P=geo.attributes.position,N=geo.attributes.normal,col=new Float32Array(P.count*3),lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
   const sample=(M,u,v)=>{u=Math.max(0,Math.min(M.w-1,Math.round(u)));v=Math.max(0,Math.min(M.h-1,Math.round(v)));if(!M.e[v*M.w+u])for(let n=1;n<20;n++){if(u+n<M.w&&M.e[v*M.w+u+n]){u+=n;break}if(u-n>=0&&M.e[v*M.w+u-n]){u-=n;break}}const o=(v*M.w+u)*4;return[M.img[o],M.img[o+1],M.img[o+2]]};
-  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),nz=N.getZ(i);let c;
-    if(nz<0&&B){const bm=mpp(B);c=sample(B,B.cal.cx*B.w-x/bm,B.cal.bottom*B.h-y/bm)}
-    else{c=sample(F,F.cal.cx*F.w+x/fm,F.cal.bottom*F.h-y/fm);if(nz<0)c=c.map(v=>v*.8)}
-    col[i*3]=lin(c[0]);col[i*3+1]=lin(c[1]);col[i*3+2]=lin(c[2])}
+  /* a view only counts if nothing of the body (an arm, the other leg) stands between that camera and the point */
+  const {G,NX,NY,NZ,X0,Z0,d}=grid,occ=(x,y,z,v)=>{const dx=-v.s,dz=v.c;for(let t=d*3;t<.45;t+=d){const i=Math.round((x+dx*t-X0)/d),j=Math.round(y/d),k2=Math.round((z+dz*t-Z0)/d);if(i<0||k2<0||i>NX||k2>NZ||j<0||j>NY)return false;if(G[(j*(NZ+1)+k2)*(NX+1)+i]>.5)return true}return false};
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),nx=N.getX(i),nz=N.getZ(i);
+    const cand=views.map(v=>({v,dd:-nx*v.s+nz*v.c})).sort((a,b)=>b.dd-a.dd);let got=[];
+    for(const c0 of cand){if(c0.dd<.05&&got.length)break;if(views.length>2&&occ(x,y,z,c0.v))continue;got.push(c0);if(got.length===2)break}
+    if(!got.length)got=[cand[0]];
+    let r=0,g=0,b=0,wsum=0;for(const {v,dd} of got){const wgt=Math.max(.05,dd)**2,c=sample(v.M,v.cu+(x*v.c+z*v.s)/v.mpp,v.M.cal.bottom*v.M.h-y/v.mpp);r+=lin(c[0])*wgt;g+=lin(c[1])*wgt;b+=lin(c[2])*wgt;wsum+=wgt}
+    const dim=got[0].dd<-.2?.65:1;col[i*3]=r/wsum*dim;col[i*3+1]=g/wsum*dim;col[i*3+2]=b/wsum*dim}
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));
   const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}));
   const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
   const buf=await new Promise((res,rej)=>new GLTFExporter().parse(mesh,res,rej,{binary:true}));
-  return{buf,how:F.how};
+  return{buf,how,mode,verts:P.count};
 }
 $('#genBtn').onclick=async()=>{
   const eng=$('#genEng').value,src=$('#genSrc').value,k=cur,pk=genPick(src),flip=$('#genFlip').checked;
@@ -1208,12 +1286,12 @@ $('#genBtn').onclick=async()=>{
   try{
     let buf=null,used='';
     const ais=eng==='auto'?(src==='body'&&pk.left?['hy2mv','hy2','trellis']:['hy2','trellis','hy2mv']):eng==='local'?[]:[eng];
-    if(ais.length){say('A preparar as fotos…');for(const [v,p] of Object.entries(pk))if(p){const b=await fullBlob(p.id);if(b)files[v]=b}if(!files.front)throw new Error('falta a imagem de frente')}
+    if(ais.length){say('A preparar as fotos…');for(const [v,p] of Object.entries(pk))if(p){const b=await aiInput(p);if(b)files[v]=b}if(!files.front)throw new Error('falta a imagem de frente')}
     for(const e of ais){try{buf=await hfGenerate(e,e==='hy2mv'?files:{front:files.front});used=ENG_NAME[e];break}catch(er){const m=String(er?.message||er);fails.push(`${ENG_NAME[e]}: ${/quota|ZeroGPU|GPU/i.test(m)?'sem quota de GPU grátis agora':m}`);console.warn('[maker]',e,er)}}
-    if(!buf&&(eng==='local'||eng==='auto')){if(!localReady(k))throw new Error((fails.length?fails.join(' · ')+' — e o escultor ':'O escultor ')+'precisa das fotos de frente e perfil calibradas.');const r=await sculptLocal(k,flip);buf=r.buf;used=ENG_NAME.local+(r.how==='fundo'?' (recorte pelo fundo)':'')}
+    if(!buf&&(eng==='local'||eng==='auto')){if(!localReady(k))throw new Error((fails.length?fails.join(' · ')+' — e o escultor ':'O escultor ')+'precisa da volta 360° ou das fotos de frente e perfil calibradas.');const r=await sculptLocal(k,flip);buf=r.buf;used=`${ENG_NAME.local} (${r.mode}${r.how==='fundo'?', recorte pelo fundo':''})`}
     if(!buf)throw new Error(fails.join(' · ')||'nenhum motor respondeu');
     say('A guardar a escultura…');
-    const label=eng==='local'?'medidas':(genOptions().find(o=>o[0]===src)||[,''])[1].split(' (')[0];
+    const label=used.startsWith(ENG_NAME.local)?'medidas':(genOptions().find(o=>o[0]===src)||[,''])[1].split(' (')[0];
     const id=await uploadGLB(buf,k,`${used} · ${label}`);v3.sel[k]=id;
     genNote[k]={t:`Pronta (${used}).${fails.length?' As IAs grátis estavam ocupadas: '+fails.join(' · ')+'.':''} Usem “Afinar” e as camadas para a acertar às vossas linhas.`,at:Date.now()};
     toast(`Escultura 3D de ${ch(k).name} pronta!`);render3dList();if(view==='modelo3d')v3show()}
