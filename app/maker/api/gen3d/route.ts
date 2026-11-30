@@ -63,12 +63,23 @@ export async function POST(request: Request) {
   }
 }
 
+/* both phones may poll the same job; only one of them fetches and stores the finished model */
+const inflight = new Map<string, Promise<Record<string, unknown>>>();
+
 export async function GET(request: Request) {
   const no = makerGate(request);
   if (no) return no;
   if (await rateLimited(request, "maker-g3s", 60)) return json({ error: "devagar" }, 429);
   const id = new URL(request.url).searchParams.get("job");
   if (!validId(id)) return json({ error: "job inválido" }, 400);
+  let p = inflight.get(id);
+  if (!p) { p = poll(id).finally(() => inflight.delete(id)); inflight.set(id, p); }
+  const { code, ...out } = await p;
+  return json(out, typeof code === "number" ? code : 200);
+}
+
+async function poll(id: string): Promise<Record<string, unknown>> {
+  const json = (o: Record<string, unknown>, code?: number) => (code ? { ...o, code } : o);
   const job = await readJob(id);
   if (!job) return json({ error: "job desconhecido" }, 404);
   if (job.modelId) return json({ done: true, id: job.modelId, size: job.size });

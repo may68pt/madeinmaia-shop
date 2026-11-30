@@ -429,7 +429,7 @@ ST.models=ST.models||[];
 const ch=k=>{const it=ST.chars.find(c=>c.id===k);return it?{...DEF[k],...it,corrections:[...(it.corrections||[])]}:{...DEF[k],corrections:[]}};
 const photos=()=>ST.photos.filter(p=>!p.del).sort((a,b)=>(a.at||0)-(b.at||0));
 const renders=()=>ST.renders.filter(r=>!r.del).sort((a,b)=>(b.at||0)-(a.at||0));
-const models=()=>ST.models.filter(m=>!m.del).sort((a,b)=>(b.at||0)-(a.at||0));
+const models=()=>ST.models.filter(m=>!m.del&&!m.pending).sort((a,b)=>(b.at||0)-(a.at||0));
 let cur='paulo',view='captura',gFilter='all';
 
 /* ---------- sync ---------- */
@@ -448,7 +448,7 @@ async function push(){
   return pushing;
 }
 async function pull(){
-  if(!KEY)return;try{const r=await api('state');const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);AI=!!j.ai;G3=!!j.gen3d;mergeInto(ST,j.state);saveLocal();status(AI?'Ligado. Tudo fica guardado no madeinmaia.pt.':'Ligado. (IA desligada: falta ANTHROPIC_API_KEY no Render.)',!AI);renderAll()}
+  if(!KEY)return;try{const r=await api('state');const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);AI=!!j.ai;G3=!!j.gen3d;mergeInto(ST,j.state);saveLocal();if(pendings().length&&!pollT)pollJobs();status(AI?'Ligado. Tudo fica guardado no madeinmaia.pt.':'Ligado. (IA desligada: falta ANTHROPIC_API_KEY no Render.)',!AI);renderAll()}
   catch(e){if(e.message!=='chave')status('Sem ligação ao servidor — a trabalhar com o que está neste aparelho.',true)}
 }
 setInterval(()=>{if(!document.hidden&&!$('#cam').classList.contains('open'))pull()},20000);
@@ -893,14 +893,14 @@ function v3guides(){
     const line=(pts,color,dash,layer)=>{const geo=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p)));const mat=dash?new THREE.LineDashedMaterial({color,dashSize:.02,gapSize:.014,depthTest:false,transparent:true}):new THREE.LineBasicMaterial({color,depthTest:false,transparent:true});const l=new THREE.Line(geo,mat);if(dash)l.computeLineDistances();l.renderOrder=6;l.userData.layer=layer;g.add(l)};
     const lab=(t,pos,color,layer,h=.04,right)=>{const s=spriteLabel(t,color,h,right);s.position.set(...pos);s.userData.layer=layer;s.userData.label=1;g.add(s)};
     line([[-.45,0,0],[-.45,H,0]],0x7aa5ff,0,'ruler');
-    for(let cm=10;cm<=H*100+.01;cm+=10){const y=cm/100;line([[-.45,y,0],[-.45+(cm%50?.02:.05),y,0]],0x7aa5ff,0,'ruler');if(cm%50===0)lab(String(cm),[-.47,y,0],'#9cc0ff','ruler',.035,1)}
-    line([[-.5,H,0],[.3,H,0]],0xff4a3d,0,'ruler');lab(`${ch(o.k).name} · ${Math.round(H*100)} cm`,[-.45,H+.06,0],'#ff8a80','ruler',.05);
-    if(hasB)for(const [key,l] of BODY_L)if(key!=='top'&&key!=='bottom'&&b[key]!=null){const y=b[key]*H;line([[-.34,y,.02],[.34,y,.02]],0xff4a3d,1,'body');lab(`${l.split(' (')[0]} · ${Math.round(y*100)}`,[.36,y,0],'#ff8a80','body',.032)}
+    for(let cm=10;cm<=H*100+.01;cm+=10){const y=cm/100;line([[-.45,y,0],[-.45+(cm%50?.02:.05),y,0]],0x7aa5ff,0,'ruler');if(cm%50===0)lab(String(cm),[-.47,y,0],'#9cc0ff','ruler',.045,1)}
+    line([[-.5,H,0],[.3,H,0]],0xff4a3d,0,'ruler');lab(`${ch(o.k).name} · ${Math.round(H*100)} cm`,[-.45,H+.06,0],'#ff8a80','ruler',.065);
+    if(hasB)for(const [key,l] of BODY_L)if(key!=='top'&&key!=='bottom'&&b[key]!=null){const y=b[key]*H;line([[-.34,y,.02],[.34,y,.02]],0xff4a3d,1,'body');lab(`${l.split(' (')[0]} · ${Math.round(y*100)}`,[.36,y,0],'#ff8a80','body',.042)}
     const headH=b.chin!=null?(1-b.chin)*H:H/7.5;
-    for(let i=1;H-i*headH>-.001;i++){const y=H-i*headH;line([[-.3,y,0],[.3,y,0]],0x41d38a,1,'heads');lab(String(i),[-.31,y+headH/2,0],'#6fe3a5','heads',.035,1)}
-    lab(`${(H/headH).toFixed(1)} cabeças`,[-.31,H+.02,0],'#6fe3a5','heads',.032,1);
+    for(let i=1;H-i*headH>-.001;i++){const y=H-i*headH;line([[-.3,y,0],[.3,y,0]],0x41d38a,1,'heads');lab(String(i),[-.31,y+headH/2,0],'#6fe3a5','heads',.042,1)}
+    lab(`${(H/headH).toFixed(1)} cabeças`,[-.31,H+.02,0],'#6fe3a5','heads',.04,1);
     const F={...FACE0,...(P.face||{})};
-    for(const key of Object.keys(FACE0)){const y=H-F[key]*headH;line([[-.13,y,.16],[.13,y,.16]],0xffc04a,1,'face');lab(FACE_EN[key],[.15,y,.16],'#ffd27a','face',.022)}
+    for(const key of Object.keys(FACE0)){const y=H-F[key]*headH;line([[-.13,y,.16],[.13,y,.16]],0xffc04a,1,'face');lab(FACE_EN[key],[.15,y,.16],'#ffd27a','face',.026)}
     line([[0,0,0],[0,H*1.06,0]],0x41d38a,1,'axis');line([[0,.001,-.4],[0,.001,.4]],0x41d38a,1,'axis');
     for(const [layer,slot] of [['photoF','bodyf'],['photoS','bodys']]){
       const p=lastWith(o.k,slot,p=>p.cal&&p.w);if(!p)continue;
@@ -999,15 +999,16 @@ $('#v3Shot').onclick=async()=>{
 $('#v3Sheet').onclick=async()=>{
   if(!V||!V.objs.length){toast('Ainda não há escultura no ecrã.');return}
   const {THREE}=V,R=V.renderer,PW=560,PH=1000,views=[['FRENTE',0],['3/4',45],['PERFIL',90],['COSTAS',180]];
-  const hm=Math.max(...V.objs.map(o=>o.h)),xs=V.objs.map(o=>o.x),cx=(Math.min(...xs)+Math.max(...xs))/2,wide=Math.max(...xs)-Math.min(...xs)+1.3;
+  const hm=Math.max(...V.objs.map(o=>o.h)),xs=V.objs.map(o=>o.x),cx=(Math.min(...xs)+Math.max(...xs))/2,wide=Math.max(...xs)-Math.min(...xs)+1.7;
   const fh=Math.max(hm*1.16,wide*PH/PW),fw=fh*PW/PH,cy=hm*.53,cam=new THREE.OrthographicCamera(-fw/2,fw/2,fh/2,-fh/2,.01,50);
-  const out=document.createElement('canvas');out.width=PW*4;out.height=PH+80;const x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,out.width,out.height);
-  const bg=V.scene.background,spin=V.objs.map(o=>o.root.rotation.y),cf=R.domElement.style.filter;V.scene.background=new THREE.Color(0xffffff);V.objs.forEach(o=>o.root.rotation.y=0);
+  const out=document.createElement('canvas');out.width=PW*4;out.height=PH+110;const x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,out.width,out.height);
+  const bg=V.scene.background,spin=V.objs.map(o=>o.root.rotation.y),cf=R.domElement.style.filter,keepLY={...LY},keepF=v3.filter;V.scene.background=new THREE.Color(0xffffff);V.objs.forEach(o=>o.root.rotation.y=0);
+  Object.assign(LY,{mesh:true,tex:true,meshOp:100,wire:false,floor:false,photoF:false,photoS:false,axis:false,ruler:true,body:true,labels:true});if(['holo','pixel','noir'].includes(v3.filter))v3.filter='orig';v3apply();V.scene.background=new THREE.Color(0xffffff);
   try{R.setPixelRatio(1);R.setSize(PW,PH,false);
     views.forEach(([t,deg],i)=>{const a=deg*Math.PI/180;cam.position.set(cx+Math.sin(a)*8,cy,Math.cos(a)*8);cam.lookAt(cx,cy,0);R.render(V.scene,cam);x.drawImage(R.domElement,i*PW,0,PW,PH);
       x.fillStyle='#16181d';x.font='700 26px Archivo,sans-serif';x.fillText(t,i*PW+18,PH+36);if(i){x.fillStyle='#dfe2e8';x.fillRect(i*PW,0,2,PH)}})}
-  finally{V.scene.background=bg;V.objs.forEach((o,i)=>o.root.rotation.y=spin[i]);V.w=0;R.domElement.style.filter=cf}
-  x.fillStyle='#5d6370';x.font='500 22px Archivo,sans-serif';x.fillText(V.objs.map(o=>`${ch(o.k).name} ${Math.round(o.h*100)} cm`).join(' · ')+' — escultura 3D à escala real, vista ortográfica',PW+18,PH+36);
+  finally{Object.assign(LY,keepLY);v3.filter=keepF;v3apply();V.scene.background=bg;V.objs.forEach((o,i)=>o.root.rotation.y=spin[i]);V.w=0;R.domElement.style.filter=cf}
+  x.fillStyle='#5d6370';x.font='500 22px Archivo,sans-serif';x.fillText(V.objs.map(o=>`${ch(o.k).name} ${Math.round(o.h*100)} cm`).join(' · ')+' — escultura 3D à escala real, vista ortográfica, linhas medidas nas fotos',18,PH+82);
   const p=await prepFrom(out,out.width,out.height);enqueue({col:'renders',blob:p.blob,thumb:p.thumb,rec:{id:uid(),char:V.objs.length>1?'both':V.objs[0].k,style:'folha3d',note:'',score:0,w:p.w,h:p.h,at:Date.now()}});
   toast('Folha 3D guardada — já entra no Pacote.');
 };
@@ -1024,9 +1025,10 @@ $('#mList').addEventListener('click',e=>{
   const d=e.target.closest('[data-m3d]');if(d){if(!d.dataset.arm){d.dataset.arm='1';d.textContent='Confirmar';return}const id=d.dataset.m3d;upsert('models',{id,del:true});api('model?id='+encodeURIComponent(id),{method:'DELETE'}).catch(()=>{});glbCache.delete(id);if(v3.sel[cur]===id)v3.sel[cur]=null;render3dList();v3show()}
 });
 
-/* ---------- 3D generation in the app (fal.ai) ---------- */
-let G3=false,JOBS=[];try{JOBS=JSON.parse(localStorage.getItem('maker.jobs')||'[]')}catch{}
-const saveJobs=()=>{try{localStorage.setItem('maker.jobs',JSON.stringify(JOBS))}catch{}};
+/* ---------- 3D generation in the app (fal.ai) ----------
+   A running job lives in the shared state as a pending model record, so either phone can follow it and pick up the result. */
+let G3=false,genNote={};
+const pendings=()=>ST.models.filter(m=>m.pending&&!m.del);
 const sn=k=>({'3d':'Imagem 3D','folha3d':'Folha 3D'})[k]||(STYLES.find(s=>s[0]===k)||[,'Outro'])[1];
 function genOptions(){const rs=renders().filter(r=>r.char===cur&&r.style!=='3d'&&r.style!=='folha3d').slice(0,24);
   return[['body','Fotos de corpo inteiro (frente, perfil, costas)'],['head','Fotos da cabeça (frente, perfis, nuca)'],...rs.map((r,i)=>['r:'+r.id,`Galeria ${i+1}: ${sn(r.style)}${r.score?' · '+r.score+'★':''}`])]}
@@ -1035,14 +1037,17 @@ function genPick(src){const last=s=>lastWith(cur,s,()=>true);
   if(src==='head')return{front:last('front'),left:last('profl'),right:last('profr'),back:last('back')};
   const r=renders().find(r=>'r:'+r.id===src);return{front:r}}
 const VN={front:'frente',left:'esquerda',right:'direita',back:'costas'};
+const elapsed=at=>{const s=Math.max(0,Math.floor((Date.now()-at)/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 function renderGen(){
   const sel=$('#genSrc'),was=sel.value,opts=genOptions();sel.innerHTML=opt(opts,opts.some(o=>o[0]===was)?was:'body');
   const pk=genPick(sel.value);$('#genThumbs').innerHTML=Object.entries(pk).filter(([,p])=>p).map(([v,p])=>`<button type="button" disabled><img data-pid="${esc(p.id)}" alt=""><span class="tag">${VN[v]}</span></button>`).join('');hydrate($('#genThumbs'));
-  const mine=JOBS.filter(j=>j.char===cur);
-  $('#genBtn').disabled=!G3||!pk.front||mine.length>0;
-  if(!G3)$('#genMsg').textContent='Para gerar aqui falta a FAL_KEY no Render (conta grátis em fal.ai; cada escultura custa cerca de 0,35–0,65 €).';
-  else if(!pk.front)$('#genMsg').textContent=sel.value==='head'?'Falta a foto “Cara de frente”.':'Falta a foto “Corpo inteiro · frente”.';
-  else if(!mine.length)$('#genMsg').textContent=`${Object.values(pk).filter(Boolean).length} imagem(ns). Mais vistas = escultura mais fiel.`;
+  const mine=pendings().find(j=>j.char===cur),note=genNote[cur];
+  $('#genBtn').disabled=!G3||!pk.front||!!mine;$('#genBtn').textContent=mine?'A esculpir…':'Gerar escultura 3D';
+  $('#genMsg').textContent=!G3?'Para gerar aqui falta a FAL_KEY no Render (conta em fal.ai; cada escultura custa cerca de 0,35–0,65 €).'
+    :mine?(mine.stage==='IN_QUEUE'?`Na fila${mine.pos!=null?' (posição '+(mine.pos+1)+')':''}`:'A esculpir')+` · ${elapsed(mine.at)} — podem sair da página, a escultura aparece sozinha.`
+    :note&&Date.now()-note.at<120000?note.t
+    :!pk.front?(sel.value==='head'?'Falta a foto “Cara de frente”.':'Falta a foto “Corpo inteiro · frente”.')
+    :`${Object.values(pk).filter(Boolean).length} imagem(ns). Mais vistas = escultura mais fiel. Fundo liso e roupa justa ajudam.`;
 }
 $('#genSrc').onchange=renderGen;
 $('#genBtn').onclick=async()=>{
@@ -1050,19 +1055,18 @@ $('#genBtn').onclick=async()=>{
   try{const body={front:pk.front.id,type:$('#genType').value,pbr:$('#genPbr').checked};for(const v of ['left','right','back'])if(pk[v])body[v]=pk[v].id;
     const r=await api('gen3d',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);
     const label=(genOptions().find(o=>o[0]===src)||[,''])[1].split(' (')[0];
-    JOBS.push({job:j.job,char:k,name:`Gerada · ${label} · ${$('#genType').selectedOptions[0].textContent.split(' —')[0]}`,at:Date.now()});saveJobs();pollJobs()}
-  catch(e){$('#genMsg').textContent='Não arrancou: '+e.message;b.disabled=false}
+    upsert('models',{id:'job-'+j.job,pending:j.job,char:k,name:`Gerada · ${label} · ${$('#genType').selectedOptions[0].textContent.split(' —')[0]}`,at:Date.now(),stage:'IN_QUEUE'});delete genNote[k];render3dList();pollJobs()}
+  catch(e){genNote[k]={t:'Não arrancou: '+e.message,at:Date.now()};renderGen()}
 };
-let pollT=null;
+let pollT=null,polling=false;
 async function pollJobs(){
-  clearTimeout(pollT);if(!JOBS.length||!KEY)return;
-  for(const j of [...JOBS]){try{const r=await api('gen3d?job='+encodeURIComponent(j.job)),d=await r.json().catch(()=>({}));
-    const mine=j.char===cur,mins=Math.floor((Date.now()-j.at)/60000),secs=Math.floor((Date.now()-j.at)/1000)%60;
-    if(d.done){JOBS=JOBS.filter(x=>x!==j);saveJobs();upsert('models',{id:d.id,char:j.char,name:j.name,size:d.size||0,at:Date.now(),gen:true});v3.sel[j.char]=d.id;toast(`Escultura 3D de ${ch(j.char).name} pronta!`);if(mine)$('#genMsg').textContent='Pronta — já está na lista e no visualizador.';render3dList();if(view==='modelo3d')v3show()}
-    else if(d.failed||r.status===404){JOBS=JOBS.filter(x=>x!==j);saveJobs();if(mine)$('#genMsg').textContent='O gerador falhou: '+(d.error||'job perdido');renderGen()}
-    else if(mine)$('#genMsg').textContent=(d.status==='IN_QUEUE'?`Na fila${d.position!=null?' (posição '+(d.position+1)+')':''}…`:'A esculpir…')+` ${mins}:${String(secs).padStart(2,'0')} — podem sair desta página, a escultura fica guardada.`}
-  catch{}}
-  if(JOBS.length)pollT=setTimeout(pollJobs,6000);
+  clearTimeout(pollT);pollT=null;if(polling||!KEY)return;const list=pendings();if(!list.length)return;polling=true;
+  try{for(const j of list){try{const r=await api('gen3d?job='+encodeURIComponent(j.pending)),d=await r.json().catch(()=>({}));
+    if(d.done){upsert('models',{id:d.id,char:j.char,name:j.name,size:d.size||0,at:Date.now(),gen:true});upsert('models',{id:j.id,del:true});v3.sel[j.char]=d.id;genNote[j.char]={t:'Pronta — já está na lista e no visualizador.',at:Date.now()};toast(`Escultura 3D de ${ch(j.char).name} pronta!`);render3dList();if(view==='modelo3d'&&(v3.both||j.char===cur))v3show()}
+    else if(d.failed||r.status===404){upsert('models',{id:j.id,del:true});genNote[j.char]={t:'O gerador falhou: '+(d.error||'trabalho perdido')+'. Tentem outra vez com fotos de fundo mais limpo.',at:Date.now()};render3dList()}
+    else if(d.status&&d.status!=='UNKNOWN'){j.stage=d.status;j.pos=d.position??null;if(view==='modelo3d'&&j.char===cur)renderGen()}}
+  catch{}}}finally{polling=false}
+  if(pendings().length)pollT=setTimeout(pollJobs,6000);
 }
 
 /* ---------- character package: the context + reference files that go with every prompt ---------- */
