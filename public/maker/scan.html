@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="/maker/faceprior.js?v=1"></script>
-<script src="/maker/headscan.js?v=1"></script>
+<script src="/maker/headscan.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{--bg:#111318;--paper:#1b1e25;--ink:#eceef2;--mute:#9aa1ae;--blue:#7aa5ff;--ok:#4fd08a;--hot:#ff8a3d;--red:#ff6b5e;--line:#2d313b}
@@ -70,27 +70,36 @@ ol{padding-left:20px;margin:6px 0}
         <ol class="muted">
           <li>Luz de frente e suave (janela ou candeeiro à frente), sem sombras fortes. Cabelo arrumado, sem óculos.</li>
           <li>Cabeça inteira dentro do oval, com o cabelo todo à vista. O telemóvel fica parado; quem mexe é a cabeça.</li>
-          <li>Rodem a cabeça devagar até o ponto branco passar por todos os círculos. Cada círculo fica verde quando a foto é boa. Os de lado são os mais importantes.</li>
+          <li>Rodem a cabeça devagar até o ponto branco passar por todos os círculos e parem um instante em cada um: o círculo fica verde. Os de lado são os mais importantes; os de cima e de baixo mostram o topo da cabeça e o queixo.</li>
         </ol>
         <div class="row"><button class="btn pri" type="button" id="start">Ligar a câmara</button><button class="btn" type="button" id="stop" disabled>Parar</button><button class="btn" type="button" id="reset">Recomeçar</button></div>
       </div>
-      <div id="stage"><video id="v" playsinline webkit-playsinline muted autoplay></video><canvas id="hud"></canvas><div id="count">0 / 19</div><div id="hint">Liguem a câmara para começar.</div><div id="tap">Toquem aqui para ligar a câmara</div></div>
+      <div id="stage"><video id="v" playsinline webkit-playsinline muted autoplay></video><canvas id="hud"></canvas><div id="count">0 / 25</div><div id="hint">Liguem a câmara para começar.</div><div id="tap">Toquem aqui para ligar a câmara</div></div>
       <div class="thumbs" id="thumbs"></div>
     </section>
     <section>
       <div class="card">
         <h2>Construir</h2>
         <p class="muted" id="bmsg">Faltam fotos: pelo menos a de frente e uma de cada lado a 45°. Com todas fica muito melhor.</p>
+        <label class="ck"><input type="checkbox" id="mvs" checked> Precisão máxima: seguir pontos entre fotos, acertar a lente e esculpir ao milímetro (demora mais 1 a 2 minutos)</label>
         <div class="row"><button class="btn hot" type="button" id="build" disabled>Construir a cabeça 3D</button></div>
         <div class="bar"><i id="prog"></i></div><p class="muted" id="pmsg"></p>
       </div>
       <div id="view"><canvas id="c3"></canvas><div id="vmsg">A cabeça aparece aqui depois de construída.</div></div>
       <div class="card" style="margin-top:12px">
         <div class="row" style="justify-content:space-between"><div class="seg" id="lod"></div></div>
-        <div class="row" style="margin-top:8px"><div class="seg" id="look"><button type="button" data-l="tex" class="on">Fotos</button><button type="button" data-l="clay">Barro</button><button type="button" data-l="wire">Malha</button></div><label class="ck"><input type="checkbox" id="spin"> Rodar</label></div>
+        <div class="row" style="margin-top:8px"><label class="ck"><input type="checkbox" id="spin"> Rodar</label></div>
         <div class="stats" id="stats"></div>
         <div class="row"><button class="btn pri" type="button" id="save" disabled>Gravar no Maker</button><button class="btn" type="button" id="dl" disabled>Descarregar .glb</button><button class="btn" type="button" id="shot" disabled>Imagem</button></div>
         <p class="muted">Tudo é calculado neste telemóvel com software aberto: MediaPipe (Google, Apache 2.0) para os 478 pontos da cara e o recorte do cabelo, three.js (MIT) para o 3D. As fotos não saem do aparelho; só o modelo gravado vai para o Maker.</p>
+      </div>
+      <div class="card" id="styles" hidden style="margin-top:12px">
+        <h2>Estilos e efeitos</h2>
+        <div class="row" style="gap:6px"><button class="btn" type="button" data-preset="disney">Disney</button><button class="btn" type="button" data-preset="anime">Anime</button><button class="btn" type="button" data-preset="chibi">Chibi</button><button class="btn" type="button" data-preset="caric">Caricatura</button><button class="btn" type="button" data-preset="miller">Frank Miller</button><button class="btn" type="button" data-preset="aqua">Aguarela</button><button class="btn" type="button" data-preset="retro">Pixel</button><button class="btn" type="button" data-preset="reset">Original</button></div>
+        <div class="grid" style="margin-top:8px"><div><h2 style="font-size:14px">Forma (blend shapes)</h2><div id="stShape"></div></div><div><h2 style="font-size:14px">Visual</h2><div id="stLook"></div>
+          <label for="stFx">Efeito</label><select id="stFx" style="width:100%;min-height:44px;border-radius:10px;background:#111318;color:var(--ink);border:1px solid var(--line);font:inherit;padding:6px"><option value="normal">Normal</option><option value="clay">Barro</option><option value="marble">Estátua de mármore</option><option value="gold">Ouro</option><option value="holo">Holograma</option><option value="wire">Malha</option></select>
+          <label class="ck"><input type="checkbox" id="stDyn"> Dinâmico: os estilos oscilam e misturam-se</label><label for="stSpeed">Velocidade</label><input type="range" id="stSpeed" min="5" max="150" value="40" style="width:100%;padding:0"></div></div>
+        <p class="muted">As formas são blend shapes: vão no .glb como shape keys (Blender, Unity, Unreal) com a mistura atual. O visual vai na textura.</p>
       </div>
     </section>
   </div>
@@ -105,10 +114,10 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 let KEY='';try{KEY=localStorage.getItem('maker.key')||''}catch{}
 let who='paulo',facing='user',stream=null,running=false,lmk=null,seg=null;
 /* poses to collect (yaw, pitch in degrees): front, a ring around it, and the sides */
-const TG=[[0,0],[22,0],[-22,0],[0,16],[0,-16],[16,12],[-16,12],[16,-12],[-16,-12],[42,0],[-42,0],[58,0],[-58,0],[72,0],[-72,0],[42,14],[-42,14],[42,-12],[-42,-12]];
+const TG=[[0,0],[22,0],[-22,0],[0,16],[0,-16],[16,12],[-16,12],[16,-12],[-16,-12],[42,0],[-42,0],[58,0],[-58,0],[72,0],[-72,0],[42,14],[-42,14],[42,-12],[-42,-12],[0,-30],[30,-26],[-30,-26],[0,28],[28,22],[-28,22]];
 const NEED=[0,9,10]; // front + both 45° sides
 const KF=new Array(TG.length).fill(null);
-let prevLm=null,pose=null,lastHint='',hold=0;
+let prevLm=null,pose=null,lastHint='',acc={bin:-1,L:[],mv:0};const AVG=6; // landmarks averaged over 6 still frames per photo
 
 /* ---------- the key ---------- */
 async function api(p,o={}){const r=await fetch(API+p,{...o,headers:{...(o.headers||{}),'x-hive-key':KEY}});if(r.status===401){$('#gate').hidden=false;throw new Error('chave')}return r}
@@ -161,7 +170,9 @@ function loop(){
       const box=lm.reduce((b,p)=>[Math.min(b[0],p.x),Math.min(b[1],p.y),Math.max(b[2],p.x),Math.max(b[3],p.y)],[1,1,0,0]);
       if(iris<11)hint='Aproximem-se um bocadinho';else if(box[1]<.12)hint='Baixem o telemóvel: o cabelo tem de caber';else if(box[3]>.9||box[0]<.03||box[2]>.97)hint='A cabeça está a sair da imagem';
       else if(!still)hint='Devagar…';
-      if(!hint&&bd<8){hold++;if(hold>=2&&(!KF[bi]||KF[bi].mv>mv*sc+.3)){grab(bi,lm,mv*sc);hold=0}}else hold=0;
+      if(!hint&&bd<8&&(!KF[bi]||KF[bi].mv>mv*sc+.3)){if(acc.bin!==bi){acc={bin:bi,L:[],mv:0}}acc.L.push(lm.map(p=>[p.x,p.y,p.z]));acc.mv=Math.max(acc.mv,mv*sc);
+        if(acc.L.length>=AVG){const n=acc.L.length,avg=lm.map((_,i)=>{let x=0,y=0,z=0;for(const L of acc.L){x+=L[i][0];y+=L[i][1];z+=L[i][2]}return{x:x/n,y:y/n,z:z/n}});grab(bi,avg,acc.mv);acc={bin:-1,L:[],mv:0}}}
+      else acc={bin:-1,L:[],mv:0};
       if(!hint){const left=TG.map((t,i)=>KF[i]?null:t).filter(Boolean);hint=left.length?'Rodem a cabeça até ao próximo círculo':'Está tudo! Já podem construir.'}
       setHint(hint);drawHud(lm,W,H,bi,bd);
     }else{prevLm=null;setHint('Não vejo a cara: olhem para o telemóvel');drawHud(null,W,H)}
@@ -188,48 +199,70 @@ function drawHud(lm,W,H,bi,bd){
   g.lineWidth=3*dpr;g.strokeStyle='#ffffff55';g.setLineDash([8*dpr,8*dpr]);g.beginPath();g.ellipse(cw/2,chh*.46,cw*.3,chh*.3,0,0,Math.PI*2);g.stroke();g.setLineDash([]);
   if(lm){g.fillStyle='#7aa5ffaa';for(let i=0;i<468;i+=3){const [x,y]=P(lm[i]);g.fillRect(x-dpr,y-dpr,2*dpr,2*dpr)}}
   // target map (the canvas is mirrored with the video for selfies, so yaw maps straight to x)
-  const cx=cw/2,cy=chh*.13,k=cw*.0052;
-  g.fillStyle='#000a';g.beginPath();g.roundRect?g.roundRect(cx-80*k,cy-24*k,160*k,48*k,12*dpr):g.rect(cx-80*k,cy-24*k,160*k,48*k);g.fill();
-  TG.forEach(([y,p],i)=>{g.beginPath();g.arc(cx+y*k,cy-p*k,5.5*k,0,Math.PI*2);g.fillStyle=KF[i]?'#4fd08a':i===bi&&bd<8?'#ff8a3d':'#ffffff33';g.fill()});
-  if(pose&&lm){g.beginPath();g.arc(cx+Math.max(-78,Math.min(78,pose.yaw))*k,cy-Math.max(-22,Math.min(22,pose.pitch))*k,3.5*k,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle='#000';g.lineWidth=dpr;g.stroke()}
+  const cx=cw/2,cy=chh*.15,k=cw*.0052;
+  g.fillStyle='#000a';g.beginPath();g.roundRect?g.roundRect(cx-80*k,cy-36*k,160*k,72*k,12*dpr):g.rect(cx-80*k,cy-36*k,160*k,72*k);g.fill();
+  TG.forEach(([y,p],i)=>{g.beginPath();g.arc(cx+y*k,cy-p*k,5*k,0,Math.PI*2);g.fillStyle=KF[i]?'#4fd08a':i===bi&&bd<8?'#ff8a3d':'#ffffff33';g.fill()});
+  if(pose&&lm){g.beginPath();g.arc(cx+Math.max(-78,Math.min(78,pose.yaw))*k,cy-Math.max(-34,Math.min(34,pose.pitch))*k,3.5*k,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle='#000';g.lineWidth=dpr;g.stroke()}
 }
 
 /* ---------- build ---------- */
 let building=false,R=null,Fd=null,TEX={},V3=null,cur={lod:'med',look:'tex'};
 const prog=(p,m)=>{$('#prog').style.width=Math.round(p*100)+'%';if(m)$('#pmsg').textContent=m};
 $('#build').onclick=async()=>{
-  if(building)return;building=true;updCount();const t0=performance.now();
+  if(building)return;building=true;updCount();const t0=performance.now(),Q=$('#mvs').checked;
   try{
     running=false;camStop();
     const keys=KF.map((k,i)=>k?{...k,i}:null).filter(Boolean);
     prog(.02,'A recortar o cabelo e a cabeça em cada foto…');await segLoad();
     const views=[];
     for(const [n,k] of keys.entries()){
-      const ms=Math.min(1,480/Math.max(k.W,k.H)),mw=Math.round(k.W*ms),mh=Math.round(k.H*ms),sc=document.createElement('canvas');sc.width=mw;sc.height=mh;sc.getContext('2d').drawImage(k.c,0,0,mw,mh);
-      const r=seg.segment(sc),cm=r.categoryMask,a=cm.getAsUint8Array(),w=cm.width,h=cm.height,cat=new Uint8Array(mw*mh),mask=new Uint8Array(mw*mh);
-      for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const c=a[Math.min(h-1,Math.floor(y*h/mh))*w+Math.min(w-1,Math.floor(x*w/mw))];cat[y*mw+x]=c;mask[y*mw+x]=c===1||c===2||c===3||c===5?1:0}
+      // segment a square crop around the head (the model works at 256 px, so cropping = sharper outline)
+      let bx=[1,1,0,0];for(const p of k.lm){bx=[Math.min(bx[0],p.x),Math.min(bx[1],p.y),Math.max(bx[2],p.x),Math.max(bx[3],p.y)]}
+      const fx=(bx[0]+bx[2])/2*k.W,fy=(bx[1]+bx[3])/2*k.H,side=Math.min(Math.max(k.W,k.H),Math.max((bx[2]-bx[0])*k.W,(bx[3]-bx[1])*k.H)*2.3);
+      const x0=Math.max(0,Math.round(fx-side/2)),y0=Math.max(0,Math.round(fy-side*.55)),cw=Math.min(k.W-x0,Math.round(side)),chh=Math.min(k.H-y0,Math.round(side));
+      const crop=document.createElement('canvas');crop.width=512;crop.height=Math.round(512*chh/cw);crop.getContext('2d').drawImage(k.c,x0,y0,cw,chh,0,0,crop.width,crop.height);
+      const r=seg.segment(crop),cm=r.categoryMask,a=cm.getAsUint8Array(),w=cm.width,h=cm.height;
+      const ms=Math.min(1,720/Math.max(k.W,k.H)),mw=Math.round(k.W*ms),mh=Math.round(k.H*ms),cat=new Uint8Array(mw*mh),mask=new Uint8Array(mw*mh);
+      for(let y=0;y<mh;y++){const Y=y/ms;if(Y<y0||Y>=y0+chh)continue;const cy=Math.min(h-1,Math.floor((Y-y0)/chh*h));
+        for(let x=0;x<mw;x++){const X=x/ms;if(X<x0||X>=x0+cw)continue;const c=a[cy*w+Math.min(w-1,Math.floor((X-x0)/cw*w))];cat[y*mw+x]=c;mask[y*mw+x]=c===1||c===2||c===3||c===5?1:0}}
       cm.close?.();
-      views.push({k:n,mask,cat,ms,mw,mh,W:k.W,H:k.H,img:k.c.getContext('2d').getImageData(0,0,k.W,k.H).data,q:1});
-      prog(.02+.18*(n+1)/keys.length);await tick();
+      views.push({k:n,mask,cat,ms,mw,mh,W:k.W,H:k.H,yaw:k.yaw,img:k.c.getContext('2d').getImageData(0,0,k.W,k.H).data,q:1});
+      prog(.02+.1*(n+1)/keys.length);await tick();
     }
-    prog(.22,'A juntar os 478 pontos de todas as fotos e a descobrir a lente…');await tick();
-    R=HS.fuseAuto(keys.map(k=>({lm:k.lm,W:k.W,H:k.H,yaw:k.yaw,pitch:k.pitch})),MP_FACE);
+    const frames=keys.map(k=>({lm:k.lm,W:k.W,H:k.H,yaw:k.yaw,pitch:k.pitch})),M=Math.max(keys[0].W,keys[0].H);
+    prog(.13,'A juntar os 478 pontos de todas as fotos…');await tick();
+    R=HS.fuseAuto(frames,MP_FACE);
+    const sub=(a,b)=>async p=>{prog(a+(b-a)*p);await tick()};
+    Fd=await HS.field(R,{prior:MP_FACE,views,nu:256,nv:160,tick:sub(.15,.22)});
+    R.stats={};
+    if(Q){
+      prog(.22,'A seguir pontos da pele entre fotos e a acertar a lente…');
+      const b1=await HS.bundle(R,Fd,views,{tick:sub(.22,.38)});
+      if(b1.ok){
+        const R2=HS.fuseAuto(frames,MP_FACE,{fk:R.f/M});R2.stats={};Object.assign(R,R2);
+        Fd=await HS.field(R,{prior:MP_FACE,views,nu:256,nv:160,tick:sub(.38,.44)});
+        prog(.44,'A acertar a posição de cada foto ao décimo de píxel…');
+        const b2=await HS.bundle(R,Fd,views,{focal:false,tick:sub(.44,.56)});R.stats.ba=b2;
+        prog(.56,'A esculpir ao milímetro com as fotos (estéreo)…');
+        let Fr=await HS.refine(Fd,R,views,{tick:sub(.56,.72)});
+        const b3=await HS.bundle(R,Fr,views,{focal:false,tick:sub(.72,.8)});if(b3.ok)R.stats.ba=b3;
+        Fr=await HS.refine(Fd,R,views,{tick:sub(.8,.9)});R.stats.mvs=Fr.mvs;Fd=Fr;
+      }else R.stats.ba=b1;
+    }
     // photos that disagree a lot (blur, wrong detection) count less in the texture
     const me=R.err.slice().sort((a,b)=>a-b)[R.err.length>>1];views.forEach(v=>{v.q=Math.max(.15,Math.min(1,me*1.5/Math.max(1e-3,R.err[v.k])))});
-    prog(.3,'A esculpir a cabeça e o cabelo pelas silhuetas…');
-    Fd=await HS.field(R,{prior:MP_FACE,views,nu:256,nv:160,tick:async p=>{prog(.3+.35*p);await tick()}});
-    prog(.66,'A pintar a textura com as fotos…');
+    prog(.9,'A pintar a textura com as fotos…');
     const hair=HS.hairColor(views);TEX={};R.views=views;R.hair=hair;
-    await bakeTex(1024);
+    await bakeTex(1024,.9);
     prog(1,`Pronto em ${((performance.now()-t0)/1000).toFixed(0)} s.`);
     await show(true);
     $('#save').disabled=$('#dl').disabled=$('#shot').disabled=false;
   }catch(e){console.error(e);prog(0,'Não consegui construir: '+(e.message||e))}
   finally{building=false;updCount()}
 };
-async function bakeTex(size){
+async function bakeTex(size,from=.66){
   if(TEX[size])return TEX[size];
-  const Tw=size,Th=size/2,rgba=await HS.texture(Fd,R,R.views,Tw,Th,{hair:R.hair||undefined,tick:async p=>{prog(.66+.33*p);await tick()}});
+  const Tw=size,Th=size/2,rgba=await HS.texture(Fd,R,R.views,Tw,Th,{hair:R.hair||undefined,tick:async p=>{prog(from+(1-from)*p);await tick()}});
   const c=document.createElement('canvas');c.width=Tw;c.height=Th;c.getContext('2d').putImageData(new ImageData(rgba,Tw,Th),0,0);return TEX[size]=c;
 }
 
@@ -240,42 +273,160 @@ async function v3init(){
   const cv=$('#c3'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});renderer.outputColorSpace=THREE.SRGBColorSpace;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x1d2027);const cam=new THREE.PerspectiveCamera(30,1,.01,20);cam.position.set(0,.16,.95);
   const ctl=new OrbitControls(cam,cv);ctl.target.set(0,.14,0);ctl.enableDamping=true;ctl.minDistance=.15;ctl.maxDistance=3;
-  scene.add(new THREE.HemisphereLight(0xffffff,0x40444f,1.6));const d=new THREE.DirectionalLight(0xffffff,1.3);d.position.set(.6,1,1.2);scene.add(d);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x40444f,1.1));const d=new THREE.DirectionalLight(0xffffff,1.9);d.position.set(1.1,.9,.9);scene.add(d);const r=new THREE.DirectionalLight(0x9fb8ff,.6);r.position.set(-1,.4,-.6);scene.add(r);
   V3={THREE,renderer,scene,cam,ctl,obj:null,spin:false};
   const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const pr=Math.min(2,devicePixelRatio||1);if(V3.w!==w||V3.h!==h){V3.w=w;V3.h=h;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}};
-  const loop=()=>{requestAnimationFrame(loop);fit();if(V3.spin&&V3.obj)V3.obj.rotation.y+=.01;ctl.update();renderer.render(scene,cam)};loop();return V3;
+  const loop=()=>{requestAnimationFrame(loop);fit();if(V3.spin&&V3.obj)V3.obj.rotation.y+=.01;applyStyles(performance.now());if(V3.thickU)V3.thickU.value=V3.outlineThick||0;ctl.update();renderer.render(scene,cam)};loop();return V3;
 }
 const LODTEX={low:1024,med:1024,high:2048,ultra:2048};
+/* ---------- blend shapes (shape styles) ---------- */
+const SHAPES=[['caric','Caricatura',-100,200,0],['relief','Relevo',0,200,0],['eyes','Olhos grandes',0,100,0],['nose','Nariz pequeno',0,100,0],['big','Cabeçudo',0,100,0],['chin','Queixo de anime',0,100,0],['cheeks','Bochechas',0,100,0]];
+/* ---------- looks (texture + shading styles) ---------- */
+const LOOKS=[['cartoon','Cartoon'],['comic','Banda desenhada'],['miller','Frank Miller'],['aqua','Aguarela'],['pixel','Pixel']];
+const ST={shape:Object.fromEntries(SHAPES.map(s=>[s[0],s[4]])),look:Object.fromEntries(LOOKS.map(l=>[l[0],0])),fx:'normal',dyn:false,speed:40};
+function morphs(P0,nu,nv,C){ // P0 in cm (head space) → {name: Float32Array delta (cm)}
+  const n=P0.length/3,face=R.face,hf=Fd.hf,L=i=>[face[i*3],face[i*3+1],face[i*3+2]],avg=ids=>{const s=[0,0,0];for(const i of ids){const p=L(i);s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]}return s.map(x=>x/ids.length)};
+  const out={},mk=()=>new Float32Array(P0.length),sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t),fall=t=>t>=1?0:(1-t*t)**2;
+  // caricature: how this face differs from MediaPipe's average face, spread over the surface
+  {const T=HS.similarity(Float64Array.from(MP_FACE.V),face,null,468,true),dev=new Float32Array(468*3);for(let i=0;i<468;i++){const m=HS.apply(T,MP_FACE.V[i*3],MP_FACE.V[i*3+1],MP_FACE.V[i*3+2]);for(let k=0;k<3;k++)dev[i*3+k]=face[i*3+k]-m[k]}
+    const d=mk(),s2=1/(1.1*1.1);for(let v=0;v<n;v++){const x=P0[v*3],y=P0[v*3+1],z=P0[v*3+2];if(z<C[2]-2)continue;let W=0,a=0,b=0,c=0;for(let i=0;i<468;i++){const dx=x-face[i*3],dy=y-face[i*3+1],dz=z-face[i*3+2],q=(dx*dx+dy*dy+dz*dz)*s2;if(q>9)continue;const w=Math.exp(-q);W+=w;a+=w*dev[i*3];b+=w*dev[i*3+1];c+=w*dev[i*3+2]}
+      if(W>1e-4){const k=Math.min(1,W/.6)/W;d[v*3]=a*k;d[v*3+1]=b*k;d[v*3+2]=c*k}}out.caric=d}
+  // relief: surface detail = surface − heavily smoothed surface
+  {const S=HS.smoothed(Fd,16),d=mk();for(let v=0;v<=nv;v++)for(let u=0;u<=nu;u++){const i=v*(nu+1)+u,p=HS.pointAt(S,-Math.PI+u/nu*2*Math.PI,v/nv*Math.PI);for(let k=0;k<3;k++)d[i*3+k]=P0[i*3+k]-p[k]}out.relief=d}
+  // big eyes
+  {const d=mk();for(const c of [avg([33,133,159,145]),avg([362,263,386,374])])for(let v=0;v<n;v++){const dx=P0[v*3]-c[0],dy=P0[v*3+1]-c[1],dz=P0[v*3+2]-c[2],f=fall(Math.hypot(dx,dy,dz)/2.3)*.45;d[v*3]+=dx*f;d[v*3+1]+=dy*f;d[v*3+2]+=dz*f*.5}out.eyes=d}
+  // smaller nose (pulled back towards the cheeks)
+  {const d=mk(),tip=L(1),base=avg([98,327,168]),c=[(tip[0]+base[0])/2,(tip[1]+base[1])/2,(tip[2]+base[2])/2],back=[base[0],base[1],base[2]-1];
+    for(let v=0;v<n;v++){const p=[P0[v*3],P0[v*3+1],P0[v*3+2]],f=fall(Math.hypot(p[0]-c[0],(p[1]-c[1])*.8,p[2]-c[2])/2.8)*.75;if(p[2]<base[2]-1.5)continue;for(let k=0;k<3;k++)d[v*3+k]=(back[k]-p[k])*f*(k===2?1:.35)}out.nose=d}
+  // big cranium (chibi)
+  {const d=mk();for(let v=0;v<n;v++){const y=P0[v*3+1],z=P0[v*3+2],t=sm((y-(hf.eyeY-1.5))/9),fr=sm((z-C[2]-3)/5),f=.3*t*(1-.55*fr);for(let k=0;k<3;k++)d[v*3+k]=(P0[v*3+k]-C[k])*f}out.big=d}
+  // anime chin: narrow jaw, longer and pointier chin
+  {const d=mk(),my=L(13)[1],cy=hf.chinY;for(let v=0;v<n;v++){const x=P0[v*3],y=P0[v*3+1],z=P0[v*3+2];if(z<C[2]-1)continue;const t=sm((my+1-y)/(my+1-cy)),front=sm((z-C[2])/4);d[v*3]=-(x-C[0])*.32*t*front;d[v*3+1]=-1.1*t*t*front;d[v*3+2]=.5*t*t*front*(1-Math.min(1,Math.abs(x-C[0])/4))}out.chin=d}
+  // cheeks
+  {const d=mk();for(const i of [50,280]){const c=L(i);for(let v=0;v<n;v++){const p=[P0[v*3],P0[v*3+1],P0[v*3+2]],f=fall(Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2])/4)*.55,o=[p[0]-C[0],p[1]-C[1],p[2]-C[2]],l=Math.hypot(...o)||1;for(let k=0;k<3;k++)d[v*3+k]+=o[k]/l*f}}out.cheeks=d}
+  return out;
+}
 function buildMesh(lod){
-  const {THREE}=V3,L=HS.LODS[lod],M=HS.mesh(Fd,L.nu,L.nv),g=new THREE.BufferGeometry();
+  const {THREE}=V3,L=HS.LODS[lod],M=HS.mesh(Fd,L.nu,L.nv),g=new THREE.BufferGeometry(),P0=M.pos.slice();
   // cm → m, neck bottom on the floor, centred
   const P=M.pos;let minY=1e9;for(let i=1;i<P.length;i+=3)minY=Math.min(minY,P[i]);
-  for(let i=0;i<P.length;i+=3){P[i]=(P[i]-Fd.C[0])/100;P[i+1]=(P[i+1]-minY)/100;P[i+2]=(P[i+2]-Fd.C[2])/100}
+  const off=[Fd.C[0],minY,Fd.C[2]];for(let i=0;i<P.length;i+=3){P[i]=(P[i]-off[0])/100;P[i+1]=(P[i+1]-off[1])/100;P[i+2]=(P[i+2]-off[2])/100}
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(M.nrm,3));g.setAttribute('uv',new THREE.BufferAttribute(M.uv,2));g.setIndex(new THREE.BufferAttribute(M.idx,1));
-  g.computeBoundingBox();return{g,tris:M.tris,verts:M.verts};
+  // blend shapes, with their own normals (relative)
+  const D=morphs(P0,M.nu,M.nv,Fd.C),names=SHAPES.map(s=>s[0]),mp=[],mn=[];
+  for(const k of names){const d=D[k],pos=new Float32Array(P0.length);for(let i=0;i<pos.length;i++)pos[i]=P0[i]+d[i];const N=HS.gridNormals(pos,M.idx,M.nu,M.nv),dn=new Float32Array(N.length),dp=new Float32Array(d.length);
+    for(let i=0;i<N.length;i++){dn[i]=N[i]-M.nrm[i];dp[i]=d[i]/100}mp.push(new THREE.BufferAttribute(dp,3));mn.push(new THREE.BufferAttribute(dn,3))}
+  g.morphAttributes.position=mp;g.morphAttributes.normal=mn;g.morphTargetsRelative=true;
+  g.computeBoundingBox();return{g,tris:M.tris,verts:M.verts,names};
+}
+/* texture looks, computed once per size from the photo texture */
+const LOOKTEX={};
+function lookTextures(size){
+  if(LOOKTEX[size])return LOOKTEX[size];
+  const c=TEX[size],W=c.width,H=c.height,src=c.getContext('2d').getImageData(0,0,W,H).data,N=W*H;
+  const blur=(a,r)=>{const o=new Float32Array(a.length),t=new Float32Array(a.length);for(let ch=0;ch<3;ch++){for(let y=0;y<H;y++){let s=0;for(let x=-r;x<=r;x++)s+=a[(y*W+((x+W)%W))*4+ch];for(let x=0;x<W;x++){t[(y*W+x)*4+ch]=s/(2*r+1);s+=a[(y*W+(x+r+1)%W)*4+ch]-a[(y*W+(x-r+W)%W)*4+ch]}}
+      for(let x=0;x<W;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[(Math.max(0,Math.min(H-1,y))*W+x)*4+ch];for(let y=0;y<H;y++){o[(y*W+x)*4+ch]=s/(2*r+1);s+=t[(Math.min(H-1,y+r+1)*W+x)*4+ch]-t[(Math.max(0,y-r)*W+x)*4+ch]}}}return o};
+  const sc=size/1024,b2=blur(src,Math.max(1,Math.round(2*sc))),b4=blur(src,Math.max(2,Math.round(4*sc)));
+  const lum=(a,i)=>a[i*4]*.299+a[i*4+1]*.587+a[i*4+2]*.114;
+  const edges=new Float32Array(N);for(let y=1;y<H-1;y++)for(let x=0;x<W;x++){const i=y*W+x,l=y*W+(x+W-1)%W,r=y*W+(x+1)%W,gx=lum(b2,r)-lum(b2,l),gy=lum(b2,i+W)-lum(b2,i-W);edges[i]=Math.hypot(gx,gy)}
+  let lm=[];for(let i=0;i<N;i+=97)lm.push(lum(b2,i));lm.sort((a,b)=>a-b);const med=lm[lm.length>>1];
+  const out={};for(const [k] of LOOKS)out[k]=new Float32Array(N*4);
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const PX=Math.round(96*sc),PY=Math.round(48*sc),bw=W/PX,bh=H/PY;
+  for(let i=0;i<N;i++){
+    const o=i*4,r=b2[o],g=b2[o+1],b=b2[o+2],l=lum(b2,i),sat=1.35;
+    // cartoon: smoothed, more saturated, 5 flat tones
+    let cr=l+(r-l)*sat,cg=l+(g-l)*sat,cb=l+(b-l)*sat;const q=v=>Math.round(Math.max(0,Math.min(255,v))/51)*51+12;
+    out.cartoon[o]=q(cr);out.cartoon[o+1]=q(cg);out.cartoon[o+2]=q(cb);
+    // comic: cartoon + ink lines
+    const ink=edges[i]>22?.12:edges[i]>14?.55:1;out.comic[o]=out.cartoon[o]*ink;out.comic[o+1]=out.cartoon[o+1]*ink;out.comic[o+2]=out.cartoon[o+2]*ink;
+    // Frank Miller: hard black and white (and red lips stay red)
+    const red=r>g*1.45&&r>b*1.35&&r>90,bw2=l>med*.92?236:14;out.miller[o]=red?200:bw2;out.miller[o+1]=red?20:bw2;out.miller[o+2]=red?30:bw2;
+    // watercolour: soft washes, paper grain, darker pigment at the edges
+    const pg=(rnd()-.5)*14,ed=Math.min(1,edges[i]/40)*28,lift=.18;out.aqua[o]=b4[o]+(255-b4[o])*lift-ed+pg;out.aqua[o+1]=b4[o+1]+(255-b4[o+1])*lift-ed+pg;out.aqua[o+2]=b4[o+2]+(255-b4[o+2])*lift-ed+pg;
+  }
+  // pixel: big flat blocks
+  for(let by=0;by<PY;by++)for(let bx=0;bx<PX;bx++){let s=[0,0,0],n=0;for(let y=Math.floor(by*bh);y<Math.floor((by+1)*bh);y++)for(let x=Math.floor(bx*bw);x<Math.floor((bx+1)*bw);x++){const o=(y*W+x)*4;s[0]+=src[o];s[1]+=src[o+1];s[2]+=src[o+2];n++}
+    s=s.map(v=>Math.round(v/n/32)*32);for(let y=Math.floor(by*bh);y<Math.floor((by+1)*bh);y++)for(let x=Math.floor(bx*bw);x<Math.floor((bx+1)*bw);x++){const o=(y*W+x)*4;out.pixel[o]=s[0];out.pixel[o+1]=s[1];out.pixel[o+2]=s[2]}}
+  return LOOKTEX[size]={src,out,W,H};
+}
+let blendCanvas=null;
+function blendLooks(size,w){ // weighted mix of the photo texture and the looks
+  const {src,out,W,H}=lookTextures(size);if(!blendCanvas||blendCanvas.width!==W){blendCanvas=document.createElement('canvas');blendCanvas.width=W;blendCanvas.height=H}
+  const ctx=blendCanvas.getContext('2d'),img=ctx.createImageData(W,H),d=img.data,ks=LOOKS.map(l=>l[0]).filter(k=>w[k]>.001),tot=ks.reduce((a,k)=>a+w[k],0),sc=tot>1?1/tot:1,w0=Math.max(0,1-tot*sc);
+  for(let i=0;i<W*H*4;i+=4){let r=src[i]*w0,g=src[i+1]*w0,b=src[i+2]*w0;for(const k of ks){const a=out[k],f=w[k]*sc;r+=a[i]*f;g+=a[i+1]*f;b+=a[i+2]*f}d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}
+  ctx.putImageData(img,0,0);return blendCanvas;
+}
+/* the weights right now (the "Dinâmico" mode makes every slider breathe with its own rhythm) */
+function liveWeights(t){
+  const sh={},lk={},osc=(i)=>ST.dyn?.5+.5*Math.sin(t*ST.speed/1000+i*1.7):1;
+  SHAPES.forEach(([k],i)=>sh[k]=ST.shape[k]/100*osc(i));LOOKS.forEach(([k],i)=>lk[k]=ST.look[k]/100*osc(i+3));return{sh,lk};
+}
+let lastTexT=0,lastLook='';
+function applyStyles(now){
+  if(!V3?.mesh)return;const {sh,lk}=liveWeights(now/1000),m=V3.mesh;
+  if(m.morphTargetInfluences)SHAPES.forEach(([k],i)=>m.morphTargetInfluences[i]=sh[k]);
+  if(V3.outline&&V3.outline.morphTargetInfluences)SHAPES.forEach(([k],i)=>V3.outline.morphTargetInfluences[i]=sh[k]);
+  const key=LOOKS.map(([k])=>lk[k].toFixed(2)).join(',')+ST.fx;
+  if(key!==lastLook&&now-lastTexT>(ST.dyn?180:0)){lastLook=key;lastTexT=now;setMaterial(lk)}
+}
+function setMaterial(lk){
+  const {THREE}=V3,size=LODTEX[cur.lod],m=V3.mesh,ink=Math.min(1,(lk.comic||0)+(lk.miller||0)),toon=(lk.cartoon||0)+(lk.comic||0)+(lk.miller||0);
+  const any=LOOKS.some(([k])=>lk[k]>.001);const c=any?blendLooks(size,lk):TEX[size];
+  if(!V3.tex||V3.tex.image!==c){V3.tex?.dispose();V3.tex=new THREE.CanvasTexture(c);V3.tex.colorSpace=THREE.SRGBColorSpace;V3.tex.flipY=false;V3.tex.anisotropy=4}else V3.tex.needsUpdate=true;
+  let mat;
+  if(ST.fx==='marble')mat=new THREE.MeshStandardMaterial({color:0xf2efe9,roughness:.35,metalness:0});
+  else if(ST.fx==='gold')mat=new THREE.MeshStandardMaterial({color:0xd4a641,roughness:.28,metalness:1});
+  else if(ST.fx==='clay')mat=new THREE.MeshStandardMaterial({color:0xc9a48a,roughness:.92,metalness:0});
+  else if(ST.fx==='holo')mat=new THREE.MeshBasicMaterial({color:0x55ffee,wireframe:true,transparent:true,opacity:.55});
+  else if(ST.fx==='wire')mat=new THREE.MeshStandardMaterial({map:V3.tex,roughness:.72,metalness:0,wireframe:true});
+  else if(toon>.5){if(!V3.grad){const g=new THREE.DataTexture(new Uint8Array([90,90,90,255,175,175,175,255,255,255,255,255]),3,1,THREE.RGBAFormat);g.minFilter=g.magFilter=THREE.NearestFilter;g.needsUpdate=true;V3.grad=g}mat=new THREE.MeshToonMaterial({map:V3.tex,gradientMap:V3.grad})}
+  else mat=new THREE.MeshStandardMaterial({map:V3.tex,roughness:.72,metalness:0});
+  const was=m.material;m.material=mat;if(was&&was!==mat)was.dispose();
+  // ink outline (inverted hull) for comic and Frank Miller
+  if(ink>.05&&!['holo','wire'].includes(ST.fx)){if(!V3.outline){const om=new THREE.MeshBasicMaterial({color:0x0b0b0b,side:THREE.BackSide});om.onBeforeCompile=sh=>{sh.uniforms.thick={value:0};V3.thickU=sh.uniforms.thick;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed += normalize(normal) * thick;').replace('void main() {','uniform float thick;\nvoid main() {')};
+      V3.outline=new THREE.Mesh(m.geometry,om);V3.outline.morphTargetInfluences=m.morphTargetInfluences.slice();V3.obj.add(V3.outline)}V3.outline.visible=true;V3.outlineThick=.0016+.0022*ink}
+  else if(V3.outline)V3.outline.visible=false;
+  V3.scene.background=new THREE.Color(ink>.5&&(lk.miller||0)>.4?0xece7dc:ST.fx==='holo'?0x07131a:0x1d2027);
 }
 async function show(fresh){
   await v3init();const {THREE,scene}=V3;$('#vmsg').textContent='';
   const size=LODTEX[cur.lod];if(!TEX[size]){prog(.66,'A pintar a textura em alta…');await bakeTex(size);prog(1,'')}
-  if(V3.obj){scene.remove(V3.obj);V3.obj.traverse(n=>{n.geometry?.dispose?.()})}
-  const {g,tris,verts}=buildMesh(cur.lod),tex=new THREE.CanvasTexture(TEX[size]);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;
-  const mat=cur.look==='tex'?new THREE.MeshStandardMaterial({map:tex,roughness:.72,metalness:0}):new THREE.MeshStandardMaterial({color:0xc9a48a,roughness:.9,metalness:0});
-  const mesh=new THREE.Mesh(g,mat);mesh.name='Cabeça '+(who==='luna'?'Luna':'Paulo');const grp=new THREE.Group();grp.name=mesh.name;grp.add(mesh);
-  if(cur.look==='wire')grp.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x7aa5ff,wireframe:true,transparent:true,opacity:.35,depthWrite:false})));
-  scene.add(grp);V3.obj=grp;V3.mesh=mesh;V3.tex=tex;V3.tris=tris;
+  if(V3.obj){scene.remove(V3.obj);V3.obj.traverse(n=>{n.geometry?.dispose?.()})}V3.outline=null;V3.tex=null;
+  const {g,tris,names}=buildMesh(cur.lod);
+  const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xcccccc}));mesh.name='Cabeça '+(who==='luna'?'Luna':'Paulo');mesh.morphTargetDictionary=Object.fromEntries(names.map((n,i)=>[n,i]));mesh.morphTargetInfluences=names.map(()=>0);
+  const grp=new THREE.Group();grp.name=mesh.name;grp.add(mesh);scene.add(grp);V3.obj=grp;V3.mesh=mesh;V3.tris=tris;lastLook='';applyStyles(performance.now());
   const h=g.boundingBox.max.y;if(fresh){V3.ctl.target.set(0,h*.62,0);V3.cam.position.set(0,h*.68,h*3);V3.ctl.update()}
   const mm=(R.err.reduce((a,b)=>a+b,0)/R.err.length*10).toFixed(1),hf=Fd.hf;
-  $('#stats').innerHTML=`<div><b>${tris.toLocaleString('pt-PT')}</b>triângulos</div><div><b>${size}×${size/2}</b>textura</div><div><b>${R.toHead.length}</b>fotos usadas</div><div><b>${mm} mm</b>desvio médio entre fotos</div><div><b>${(hf.faceW).toFixed(1)} cm</b>largura da cara</div><div><b>${(hf.faceH).toFixed(1)} cm</b>testa ao queixo</div>`;
+  $('#stats').innerHTML=(R.stats?.ba?.ok?`<div><b>${R.stats.ba.tracks}</b>pontos seguidos</div><div><b>${R.stats.ba.after} px</b>erro de reprojeção</div>`:'')+`<div><b>${tris.toLocaleString('pt-PT')}</b>triângulos</div><div><b>${size}×${size/2}</b>textura</div><div><b>${R.toHead.length}</b>fotos usadas</div><div><b>${mm} mm</b>desvio médio entre fotos</div><div><b>${(hf.faceW).toFixed(1)} cm</b>largura da cara</div><div><b>${(hf.faceH).toFixed(1)} cm</b>testa ao queixo</div>`;
+  $('#styles').hidden=false;
 }
+function renderStyles(){
+  const sl=(grp,k,l,mn,mx,v)=>`<label for="st-${k}">${l}: <b id="stv-${k}">${v}%</b></label><input type="range" id="st-${k}" data-g="${grp}" data-k="${k}" min="${mn}" max="${mx}" value="${v}" style="width:100%;padding:0">`;
+  $('#stShape').innerHTML=SHAPES.map(([k,l,mn,mx])=>sl('shape',k,l,mn,mx,ST.shape[k])).join('');
+  $('#stLook').innerHTML=LOOKS.map(([k,l])=>sl('look',k,l,0,100,ST.look[k])).join('');
+  $('#stFx').value=ST.fx;$('#stDyn').checked=ST.dyn;$('#stSpeed').value=ST.speed;
+}
+renderStyles();
+$('#styles').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.g){ST[t.dataset.g][t.dataset.k]=+t.value;$('#stv-'+t.dataset.k).textContent=t.value+'%';return}
+  if(t.id==='stFx')ST.fx=t.value;if(t.id==='stDyn')ST.dyn=t.checked;if(t.id==='stSpeed')ST.speed=+t.value;lastLook=''});
+$('#styles').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;const P={
+  reset:{shape:{},look:{}},disney:{shape:{eyes:70,nose:45,cheeks:60,big:35,chin:20},look:{cartoon:80}},anime:{shape:{eyes:100,nose:80,chin:90,big:25},look:{cartoon:100}},
+  caric:{shape:{caric:180,relief:120,big:40},look:{comic:70}},miller:{shape:{relief:160,caric:60},look:{miller:100}},aqua:{shape:{relief:60},look:{aqua:90}},chibi:{shape:{big:100,eyes:80,nose:60,chin:40},look:{cartoon:70}},retro:{shape:{},look:{pixel:100}}}[b.dataset.preset];
+  for(const [k] of SHAPES)ST.shape[k]=P.shape[k]||0;for(const [k] of LOOKS)ST.look[k]=P.look[k]||0;renderStyles();lastLook=''});
 $('#lod').innerHTML=Object.entries(HS.LODS).map(([k,l])=>`<button type="button" data-lod="${k}" class="${k===cur.lod?'on':''}">${l.n}</button>`).join('');
 $('#lod').onclick=e=>{const b=e.target.closest('[data-lod]');if(!b||!Fd)return;cur.lod=b.dataset.lod;$$('#lod button').forEach(x=>x.classList.toggle('on',x===b));show()};
-$('#look').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cur.look=b.dataset.l;$$('#look button').forEach(x=>x.classList.toggle('on',x===b));if(Fd)show()};
 $('#spin').onchange=e=>{if(V3)V3.spin=e.target.checked};
 
 async function glb(){
   const {THREE}=V3,{GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
-  const size=LODTEX[cur.lod],tex=new THREE.CanvasTexture(TEX[size]);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;
-  const g=new THREE.Group();g.name='Cabeça '+(who==='luna'?'Luna':'Paulo');g.add(new THREE.Mesh(V3.mesh.geometry,new THREE.MeshStandardMaterial({map:tex,roughness:.72,metalness:0,name:'pele'})));
+  const {lk,sh}=liveWeights(performance.now()/1000),size=LODTEX[cur.lod],c=LOOKS.some(([k])=>lk[k]>.001)?blendLooks(size,lk):TEX[size],cc=document.createElement('canvas');cc.width=c.width;cc.height=c.height;cc.getContext('2d').drawImage(c,0,0);
+  const tex=new THREE.CanvasTexture(cc);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;
+  const me=new THREE.Mesh(V3.mesh.geometry,new THREE.MeshStandardMaterial({map:tex,roughness:.72,metalness:0,name:'pele'}));me.name=V3.mesh.name;
+  // the blend shapes travel in the .glb (Blender/Unity/Unreal see them as shape keys), set to the current mix
+  me.morphTargetDictionary={...V3.mesh.morphTargetDictionary};me.morphTargetInfluences=SHAPES.map(([k])=>sh[k]);
+  const g=new THREE.Group();g.name=me.name;g.add(me);
   return await new Promise((res,rej)=>new GLTFExporter().parse(g,res,rej,{binary:true,maxTextureSize:4096}));
 }
 $('#dl').onclick=async()=>{try{const b=await glb(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'model/gltf-binary'}));a.download=`cabeca-${who}-${cur.lod}.glb`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){toast('Não consegui: '+(e.message||e))}};

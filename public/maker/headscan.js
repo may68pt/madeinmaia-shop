@@ -95,11 +95,16 @@
   /* frames with raw landmarks {lm, W, H}: try focal lengths and keep the one where the photos agree best */
   function fuseAuto(frames, prior, opt = {}) {
     const W = frames[0].W, H = frames[0].H, M = Math.max(W, H), mk = f => frames.map(fr => ({ ...fr, P: frame3Dp(fr.lm, fr.W, fr.H, f) }));
+    if (opt.fk) { const r = fuse(mk(M * opt.fk), prior, { ...opt, cm: true }); r.f = M * opt.fk; r.fk = opt.fk; return r; }
     if (frames.length < 3) { const r = fuse(mk(M * .9), prior, { ...opt, cm: true }); r.f = M * .9; return r; }
     let best = null;
     for (const k of [.55, .65, .75, .85, 1, 1.2, 1.45, 1.8]) {
       const r = fuse(mk(M * k), prior, { ...opt, iters: 3, cm: true }), e = r.err.reduce((a, b) => a + b, 0) / r.err.length;
       if (!best || e < best.e) best = { e, k };
+    }
+    for (const step of [.06, .03, .015]) for (const k of [best.k * (1 - step), best.k * (1 + step)]) { // finer
+      const r = fuse(mk(M * k), prior, { ...opt, iters: 3, cm: true }), e = r.err.reduce((a, b) => a + b, 0) / r.err.length;
+      if (e < best.e) best = { e, k };
     }
     const r = fuse(mk(M * best.k), prior, { ...opt, cm: true }); r.f = M * best.k; r.fk = best.k; return r;
   }
@@ -227,15 +232,35 @@
       }
       if (v % 8 === 0) await tick(v / NV);
     }
-    /* the back of the head is never seen straight on (the face tracker stops near 75°), so the hull is loose there:
-       keep it inside a skull-shaped limit sized from the measured width (length ≈ 1.25 × width) */
-    if (opt.backLimit !== false) {
-      const at = (th, ph) => R[Math.round(ph / dv) * NU + Math.round((th + Math.PI) / du) % NU];
-      const ax = (at(Math.PI / 2, Math.PI / 2) + at(-Math.PI / 2, Math.PI / 2)) / 2, ay = at(0, 0) || hf.faceH * .7;
-      const glab = hf.noseZ - 2, bz = Math.max(ax, (2 * ax) * 1.25 - (glab - C[2])) * (opt.hairBack || 1.06);
+    /* the back of the head is never seen straight on (the face tracker stops near 75°) and the silhouettes of hair
+       are noisy, so the back half follows an anatomical skull: per row, a horizontal superellipse through the
+       measured sides and a sagittal back profile (crown → occiput → neck) sized from the measured breadth
+       (head length ≈ 1.27 × breadth) and height. The silhouettes may only push it in or out a little (hair). */
+    const T = new Float32Array(NU * NV), NK = new Float32Array(NU * NV);
+    if (opt.skull !== false) {
+      const at = (u, v) => R[v * NU + ((u % NU) + NU) % NU], uS = Math.round(NU / 4), uS2 = Math.round(3 * NU / 4), u0 = Math.round(NU / 2);
+      const side = new Float32Array(NV); for (let v = 0; v < NV; v++) { let s = 0, c = 0; for (let du2 = -2; du2 <= 2; du2++) { s += at(uS + du2, v) + at(uS2 + du2, v); c += 2; } side[v] = s / c * Math.sin(v * dv); } // horizontal half-breadth
+      for (let it = 0; it < 6; it++) for (let v = 1; v < NV - 1; v++) side[v] = (side[v - 1] + 2 * side[v] + side[v + 1]) / 4;
+      const breadth = 2 * Math.max(...side), glab = hf.noseZ - 2.2, Lb = Math.max(breadth * .55, breadth * (opt.lengthRatio || 1.2) - (glab - C[2]));
+      let top = 0; for (let u = 0; u < NU; u++) top += R[u]; top /= NU; const Ht = Math.max(hf.faceH * .55, top), Hb = Math.max(4, C[1] - hf.chinY + 1.5);
+      const back = ph => { const s = Math.sin(ph), c = Math.cos(ph), H = c >= 0 ? Ht : Hb, e = 2.3; return 1 / Math.pow(Math.pow(Math.abs(s / Lb), e) + Math.pow(Math.abs(c / H), e), 1 / e); };
+      for (let v = 0; v < NV; v++) {
+        const ph = v * dv, sp = Math.max(.05, Math.sin(ph)), X = Math.max(1, side[v]), Zb = Math.max(1, back(ph) * sp), e = 2.6;
+        for (let u = 0; u < NU; u++) {
+          const th = -Math.PI + u * du; if (Math.abs(th) < Math.PI / 2) continue;
+          const st = Math.abs(Math.sin(th)), ct = Math.abs(Math.cos(th)), rh = 1 / Math.pow(Math.pow(st / X, e) + Math.pow(ct / Zb, e), 1 / e);
+          let t = sp > .2 ? rh / sp : back(ph);
+          // under the occiput the skull turns in towards the neck
+          const y = C[1] + Math.cos(ph) * t, yOcc = C[1] - Hb * .42;
+          if (y < yOcc) { const k = Math.min(1, (yOcc - y) / 3.5), kk = k * k * (3 - 2 * k), nr = hf.faceW * (opt.neckW ?? .36) * 1.05, tn = Math.min(t, nr / sp); t = t * (1 - kk) + tn * kk; }
+          T[v * NU + u] = t; NK[v * NU + u] = Math.max(0, Math.min(1, (yOcc - 1 - y) / 3)); // below the skull: leave it to the neck
+        }
+      }
       for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) {
-        const i = v * NU + u; if (isFace[i]) continue; const d = dirOf(-Math.PI + u * du, v * dv); if (d[2] >= 0 || d[1] < -.35) continue;
-        const lim = 1 / Math.sqrt((d[0] / (ax * 1.04)) ** 2 + (d[1] / (ay * 1.04)) ** 2 + (d[2] / bz) ** 2); if (R[i] > lim) R[i] = lim;
+        const i = v * NU + u, th = -Math.PI + u * du, a = Math.abs(th); if (a < Math.PI / 2 || isFace[i]) continue;
+        const w = Math.min(1, (a - Math.PI / 2) / (Math.PI * .22)), ww = w * w * (3 - 2 * w) * (1 - NK[i]), t = T[i];
+        const clamped = Math.max(t * (opt.skullIn ?? .96), Math.min(t * (opt.hairOut ?? 1.1), R[i]));
+        R[i] = R[i] * (1 - ww) + clamped * ww;
       }
     }
     /* blend the seam between the face and the hull, then smooth the hull */
@@ -243,7 +268,8 @@
     for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) { const i = v * NU + u; if (!isFace[i]) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const vv = v + b; if (vv < 0 || vv >= NV) continue; if (!isFace[vv * NU + ((u + a) % NU + NU) % NU]) dist[i] = 0; } }
     for (let pass = 0; pass < 6; pass++) for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) { const i = v * NU + u; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const vv = v + b; if (vv < 0 || vv >= NV) continue; const j = vv * NU + ((u + a) % NU + NU) % NU; if (dist[j] + 1 < dist[i]) dist[i] = dist[j] + 1; } }
     const lap = (mask, iters) => { for (let it = 0; it < iters; it++) { const o = R.slice(); for (let v = 1; v < NV - 1; v++) for (let u = 0; u < NU; u++) { const i = v * NU + u; if (!mask(i)) continue; o[i] = (R[i] * 2 + R[i - NU] + R[i + NU] + R[v * NU + (u + 1) % NU] + R[v * NU + (u + NU - 1) % NU]) / 6; } R.set(o); } };
-    lap(i => !isFace[i], opt.smooth ?? 6);
+    lap(i => !isFace[i], opt.smooth ?? 2);
+    lap(i => !isFace[i] && Math.abs(-Math.PI + (i % NU) * du) > Math.PI * .6, opt.smoothBack ?? 8);
     lap(i => dist[i] <= 4, 10);
     for (const v of [0, NV - 1]) { let s = 0; for (let u = 0; u < NU; u++) s += R[v * NU + u]; R.fill(s / NU, v * NU, v * NU + NU); }
     return { R, isFace, NU, NV, C, hf, yCut };
@@ -254,6 +280,306 @@
     return (R[v0 * NU + a] * (1 - tu) + R[v0 * NU + b] * tu) * (1 - tv) + (R[(v0 + 1) * NU + a] * (1 - tu) + R[(v0 + 1) * NU + b] * tu) * tv;
   }
   const pointAt = (Fd, th, ph) => { const d = dirOf(th, ph), r = rAt(Fd, th, ph); return [Fd.C[0] + d[0] * r, Fd.C[1] + d[1] * r, Fd.C[2] + d[2] * r]; };
+
+  /* ---------- 2a. alinhamento fotométrico das fotos (pose de cada foto + lente) ----------
+     The poses from the landmarks are good to a few millimetres; stereo needs better. Each photo is moved
+     (3 rotations + 3 translations, in its camera frame) until its grey levels on the surface agree with the photos
+     already aligned (Levenberg–Marquardt on normalised intensities, blurred first for a wide basin, then sharp).
+     The frontal photo is the anchor. Then the focal length is searched for the best overall agreement. */
+  function blurGray(v, r) {
+    const key = 'gb' + r; if (v[key]) return v[key];
+    const g = grayOf(v), W = v.W, H = v.H, t = new Float32Array(W * H), o = new Float32Array(W * H), n = 2 * r + 1;
+    for (let y = 0; y < H; y++) { let s = 0; for (let x = -r; x <= r; x++) s += g[y * W + Math.max(0, Math.min(W - 1, x))]; for (let x = 0; x < W; x++) { t[y * W + x] = s / n; s += g[y * W + Math.min(W - 1, x + r + 1)] - g[y * W + Math.max(0, x - r)]; } }
+    for (let x = 0; x < W; x++) { let s = 0; for (let y = -r; y <= r; y++) s += t[Math.max(0, Math.min(H - 1, y)) * W + x]; for (let y = 0; y < H; y++) { o[y * W + x] = s / n; s += t[Math.min(H - 1, y + r + 1) * W + x] - t[Math.max(0, y - r) * W + x]; } }
+    return v[key] = o;
+  }
+  const rotv = w => { const a = Math.hypot(w[0], w[1], w[2]); if (a < 1e-12) return [1, 0, 0, 0, 1, 0, 0, 0, 1]; const k = w.map(x => x / a), c = Math.cos(a), s = Math.sin(a), C = 1 - c;
+    return [c + k[0] * k[0] * C, k[0] * k[1] * C - k[2] * s, k[0] * k[2] * C + k[1] * s, k[1] * k[0] * C + k[2] * s, c + k[1] * k[1] * C, k[1] * k[2] * C - k[0] * s, k[2] * k[0] * C - k[1] * s, k[2] * k[1] * C + k[0] * s, c + k[2] * k[2] * C]; };
+  function surfSamples(Fd, step) { // points + normals on the current surface (front 3/4 of the head)
+    const pts = [], nrm = [];
+    for (let v = step; v < Fd.NV - step; v += step) for (let u = 0; u < Fd.NU; u += step) {
+      const th = -Math.PI + u / Fd.NU * 2 * Math.PI, ph = v / (Fd.NV - 1) * Math.PI; if (Math.abs(th) > 2.2) continue;
+      const e = .01, p = pointAt(Fd, th, ph); if (p[1] < Fd.yCut + 1) continue;
+      const a = pointAt(Fd, th + e, ph), b = pointAt(Fd, th - e, ph), c = pointAt(Fd, th, ph + e), d = pointAt(Fd, th, ph - e);
+      const t1 = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], t2 = [c[0] - d[0], c[1] - d[1], c[2] - d[2]], n = norm3(cross3(t2, t1));
+      pts.push(p); nrm.push(n);
+    }
+    return { pts, nrm };
+  }
+  function setPose(res, k, Rd, tau) { // camera-space correction q' = Rd·q + tau  →  new toHead
+    const T = res.toHead[k], Rt = mat3T(T.R), b = mv(Rt, -T.t[0], -T.t[1], -T.t[2]).map(x => x / T.s);
+    const R2 = mat3mul(T.R, mat3T(Rd)), b2 = mv(Rd, b[0], b[1], b[2]).map((x, i) => x + tau[i]), t2 = mv(R2, b2[0], b2[1], b2[2]).map(x => -T.s * x);
+    res.toHead[k] = { s: T.s, R: R2, t: t2 };
+  }
+  async function align(res, Fd, views, opt = {}) {
+    const tick = opt.tick || (() => null), V = views.filter(v => v.img);
+    if (!res.f || V.length < 2) return { ok: false };
+    const { pts, nrm } = surfSamples(Fd, opt.step || 2), NPt = pts.length;
+    const proj = (k, f, W, H, Rd, tau, p) => { const T = res.toHead[k], q0 = unapply(T, p[0], p[1], p[2]), q = mv(Rd, q0[0], q0[1], q0[2]); q[0] += tau[0]; q[1] += tau[1]; q[2] += tau[2]; const Z = -q[2]; if (Z < 1) return null; return [W / 2 + f * q[0] / Z, H / 2 - f * q[1] / Z]; };
+    const samp = (g, W, H, x, y) => { if (x < 1 || y < 1 || x >= W - 2 || y >= H - 2) return NaN; const x0 = x | 0, y0 = y | 0, tx = x - x0, ty = y - y0, q = y0 * W + x0; return (g[q] * (1 - tx) + g[q + 1] * tx) * (1 - ty) + (g[q + W] * (1 - tx) + g[q + W + 1] * tx) * ty; };
+    const vis = V.map(v => { const d = mv(res.toHead[v.k].R, 0, 0, 1), m = new Float32Array(NPt); for (let i = 0; i < NPt; i++) { const c = nrm[i][0] * d[0] + nrm[i][1] * d[1] + nrm[i][2] * d[2]; m[i] = c > .3 ? c : 0; } return m; });
+    const order = V.map((v, j) => j).sort((a, b) => (V[a].k === res.frontal ? -1 : V[b].k === res.frontal ? 1 : Math.abs(V[a].yaw ?? 0) - Math.abs(V[b].yaw ?? 0)));
+    const norm = a => { let m = 0, c = 0; for (const x of a) if (!isNaN(x)) { m += x; c++; } m /= c || 1; let s = 0; for (const x of a) if (!isNaN(x)) s += (x - m) ** 2; s = Math.sqrt(s / (c || 1)) || 1; return a.map(x => isNaN(x) ? NaN : (x - m) / s); };
+    let score = 0;
+    const run = async (radii) => {
+      for (const [ri, r] of radii.entries()) for (let sweep = 0; sweep < (ri === 0 ? 1 : (opt.sweeps || 2)); sweep++) {
+        const G = V.map(v => blurGray(v, r)), done = new Set(ri === 0 && sweep === 0 ? [order[0]] : order);
+        for (const j of order.slice(1)) {
+          done.delete(j);
+          const v = V[j], k = v.k;
+          // reference: mean of the normalised intensities of the views already aligned
+          const ref = new Float32Array(NPt).fill(NaN), cnt = new Float32Array(NPt);
+          const acc = new Float32Array(NPt);
+          for (const a of done) { const va = V[a], raw = new Array(NPt).fill(NaN); for (let i = 0; i < NPt; i++) if (vis[a][i] && vis[j][i]) { const p = proj(va.k, res.f, va.W, va.H, [1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0], pts[i]); if (p) raw[i] = samp(G[a], va.W, va.H, p[0], p[1]); }
+            const nr = norm(raw); for (let i = 0; i < NPt; i++) if (!isNaN(nr[i])) { acc[i] += nr[i] * vis[a][i]; cnt[i] += vis[a][i]; } }
+          for (let i = 0; i < NPt; i++) if (cnt[i] > .2) ref[i] = acc[i] / cnt[i];
+          const idx = []; for (let i = 0; i < NPt; i++) if (!isNaN(ref[i])) idx.push(i);
+          if (idx.length < 80) { done.add(j); continue; }
+          const resid = (x) => { const Rd = rotv([x[0], x[1], x[2]]), tau = [x[3], x[4], x[5]], raw = idx.map(i => { const p = proj(k, res.f, v.W, v.H, Rd, tau, pts[i]); return p ? samp(G[j], v.W, v.H, p[0], p[1]) : NaN; }), nr = norm(raw); return nr.map((y, n) => isNaN(y) ? 0 : (y - ref[idx[n]]) * Math.sqrt(vis[j][idx[n]])); };
+          const cost = r => r.reduce((a, b) => a + b * b, 0);
+          let x = [0, 0, 0, 0, 0, 0], r0 = resid(x), c0 = cost(r0), lam = 1e-2;
+          const hs = [.002, .002, .002, .03, .03, .06]; // finite-difference steps (rad, cm)
+          for (let it = 0; it < (opt.iters || 15); it++) {
+            const J = hs.map((h, p) => { const xp = x.slice(); xp[p] += h; const rp = resid(xp); return rp.map((y, i) => (y - r0[i]) / h); });
+            const A = Array.from({ length: 6 }, (_, a) => Array.from({ length: 6 }, (_, b) => { let s = 0; for (let i = 0; i < r0.length; i++) s += J[a][i] * J[b][i]; return s; })), g = J.map(Ja => { let s = 0; for (let i = 0; i < r0.length; i++) s += Ja[i] * r0[i]; return s; });
+            let improved = false;
+            for (let tries = 0; tries < 6 && !improved; tries++) {
+              const M = A.map((row, a) => row.map((val, b) => a === b ? val * (1 + lam) + 1e-9 : val)), dx = solveN(M, g.map(y => -y));
+              if (!dx) { lam *= 10; continue; }
+              const xn = x.map((y, p) => y + dx[p]), rn = resid(xn), cn = cost(rn);
+              if (cn < c0) { x = xn; r0 = rn; c0 = cn; lam = Math.max(1e-4, lam / 3); improved = true; } else lam *= 8;
+            }
+            if (!improved) break;
+          }
+          setPose(res, k, rotv([x[0], x[1], x[2]]), [x[3], x[4], x[5]]);
+          done.add(j); await tick();
+        }
+      }
+    };
+    await run(opt.radii || [4, 2, 1, 1]);
+    // overall agreement (for the focal search)
+    const G = V.map(v => blurGray(v, 1)), all = V.map((v, j) => norm(pts.map((p, i) => { if (!vis[j][i]) return NaN; const q = proj(v.k, res.f, v.W, v.H, [1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0], p); return q ? samp(G[j], v.W, v.H, q[0], q[1]) : NaN; })));
+    let tot = 0, c = 0; for (let i = 0; i < NPt; i++) { let s = 0, s2 = 0, n = 0; for (const a of all) if (!isNaN(a[i])) { s += a[i]; s2 += a[i] * a[i]; n++; } if (n >= 2) { tot += s2 / n - (s / n) ** 2; c++; } }
+    score = c ? tot / c : 9;
+    return { ok: true, score };
+  }
+  function solveN(A, b) { const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+    for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (Math.abs(M[p][c]) < 1e-14) return null; [M[c], M[p]] = [M[p], M[c]];
+      for (let r = c + 1; r < n; r++) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; } }
+    const x = new Array(n); for (let r = n - 1; r >= 0; r--) { let s = M[r][n]; for (let k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / M[r][r]; } return x; }
+
+  /* ---------- 2c. pontos seguidos entre fotos + bundle adjustment ----------
+     Sub-pixel tracking (KLT with an affine pre-warp from the current surface, gain/bias invariant) of textured
+     surface points between neighbouring photos, then alternate: triangulate the points, re-fit each photo's pose
+     (the frontal photo is the anchor), and re-fit the focal length. This is the classic structure-from-motion step
+     that makes the stereo accurate. */
+  async function bundle(res, Fd, views, opt = {}) {
+    const tick = opt.tick || (() => null), V = views.filter(v => v.img); if (!res.f || V.length < 3) return { ok: false };
+    const byK = new Map(V.map(v => [v.k, v]));
+    const cam = k => { const T = res.toHead[k], Rt = mat3T(T.R); return { A: Rt.map(x => x / T.s), b: mv(Rt, -T.t[0], -T.t[1], -T.t[2]).map(x => x / T.s) }; };
+    const projC = (c, f, W, H, p) => { const X = c.A[0] * p[0] + c.A[1] * p[1] + c.A[2] * p[2] + c.b[0], Y = c.A[3] * p[0] + c.A[4] * p[1] + c.A[5] * p[2] + c.b[1], Z = -(c.A[6] * p[0] + c.A[7] * p[1] + c.A[8] * p[2] + c.b[2]); return Z < 1 ? null : [W / 2 + f * X / Z, H / 2 - f * Y / Z]; };
+    const samp = (g, W, H, x, y) => { if (x < 1 || y < 1 || x >= W - 2 || y >= H - 2) return NaN; const x0 = x | 0, y0 = y | 0, tx = x - x0, ty = y - y0, q = y0 * W + x0; return (g[q] * (1 - tx) + g[q + 1] * tx) * (1 - ty) + (g[q + W] * (1 - tx) + g[q + W + 1] * tx) * ty; };
+    const dirs = new Map(V.map(v => [v.k, mv(res.toHead[v.k].R, 0, 0, 1)]));
+    const { pts, nrm } = surfSamples(Fd, opt.step || 2);
+    /* 1) tracks */
+    const HP = opt.half || 4, PN = (2 * HP + 1) ** 2, obs = []; // obs: {pt, list:[[k,x,y]]}
+    const klt = (gi, gj, vi, vj, ci, Aff, cj0) => {
+      const T = new Float32Array(PN); let n = 0, m = 0;
+      for (let b = -HP; b <= HP; b++) for (let a = -HP; a <= HP; a++) { const val = samp(gi, vi.W, vi.H, ci[0] + a, ci[1] + b); if (isNaN(val)) return null; T[n++] = val; m += val; }
+      m /= PN; let sd = 0; for (let i = 0; i < PN; i++) { T[i] -= m; sd += T[i] * T[i]; } sd = Math.sqrt(sd / PN); if (sd < (opt.minTex ?? .006)) return null;
+      for (let i = 0; i < PN; i++) T[i] /= sd;
+      let d = [0, 0]; const I = new Float32Array(PN), Gx = new Float32Array(PN), Gy = new Float32Array(PN);
+      for (let it = 0; it < 14; it++) {
+        let k = 0, mi = 0;
+        for (let b = -HP; b <= HP; b++) for (let a = -HP; a <= HP; a++) {
+          const x = cj0[0] + d[0] + Aff[0] * a + Aff[1] * b, y = cj0[1] + d[1] + Aff[2] * a + Aff[3] * b, val = samp(gj, vj.W, vj.H, x, y);
+          if (isNaN(val)) return null; I[k] = val; Gx[k] = (samp(gj, vj.W, vj.H, x + .5, y) - samp(gj, vj.W, vj.H, x - .5, y)); Gy[k] = (samp(gj, vj.W, vj.H, x, y + .5) - samp(gj, vj.W, vj.H, x, y - .5)); mi += val; k++;
+        }
+        mi /= PN; let si = 0; for (let i = 0; i < PN; i++) { I[i] -= mi; si += I[i] * I[i]; } si = Math.sqrt(si / PN) || 1;
+        let a11 = 0, a12 = 0, a22 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < PN; i++) { const r = I[i] / si - T[i], gx = Gx[i] / si, gy = Gy[i] / si; a11 += gx * gx; a12 += gx * gy; a22 += gy * gy; b1 += gx * r; b2 += gy * r; }
+        const det = a11 * a22 - a12 * a12; if (det < 1e-9) return null;
+        const dx = -(a22 * b1 - a12 * b2) / det, dy = -(a11 * b2 - a12 * b1) / det; d[0] += Math.max(-2, Math.min(2, dx)); d[1] += Math.max(-2, Math.min(2, dy));
+        if (Math.hypot(d[0], d[1]) > (opt.maxShift || 12)) return null; if (Math.hypot(dx, dy) < .01) break;
+      }
+      let c = 0; for (let i = 0; i < PN; i++) c += I[i] * T[i]; let si2 = 0; for (let i = 0; i < PN; i++) si2 += I[i] * I[i]; const nccv = c / Math.sqrt(si2 * PN);
+      return nccv > (opt.minNcc ?? .85) ? [cj0[0] + d[0], cj0[1] + d[1], nccv] : null;
+    };
+    const G1 = new Map(V.map(v => [v.k, blurGray(v, 1)])), G3 = new Map(V.map(v => [v.k, blurGray(v, 3)]));
+    for (let pi = 0; pi < pts.length; pi++) {
+      const p = pts[pi], n = nrm[pi];
+      let bk = -1, bc = .55; for (const v of V) { const d = dirs.get(v.k), c = n[0] * d[0] + n[1] * d[1] + n[2] * d[2]; if (c > bc) { bc = c; bk = v.k; } }
+      if (bk < 0) continue; const vi = byK.get(bk), ci = projC(cam(bk), res.f, vi.W, vi.H, p); if (!ci) continue;
+      const t1 = Math.abs(n[1]) < .9 ? norm3(cross3([0, 1, 0], n)) : norm3(cross3([1, 0, 0], n)), t2 = cross3(n, t1), hh = .2;
+      const off = (k, v, q) => projC(cam(k), res.f, v.W, v.H, q);
+      const pi1 = off(bk, vi, [p[0] + t1[0] * hh, p[1] + t1[1] * hh, p[2] + t1[2] * hh]), pi2 = off(bk, vi, [p[0] + t2[0] * hh, p[1] + t2[1] * hh, p[2] + t2[2] * hh]); if (!pi1 || !pi2) continue;
+      const Mi = [pi1[0] - ci[0], pi2[0] - ci[0], pi1[1] - ci[1], pi2[1] - ci[1]], dI = Mi[0] * Mi[3] - Mi[1] * Mi[2]; if (Math.abs(dI) < 1e-6) continue;
+      const Mii = [Mi[3] / dI, -Mi[1] / dI, -Mi[2] / dI, Mi[0] / dI], list = [[bk, ci[0], ci[1]]];
+      for (const vj of V) {
+        if (vj.k === bk) continue; const d = dirs.get(vj.k), c = n[0] * d[0] + n[1] * d[1] + n[2] * d[2]; if (c < .35) continue;
+        const dd = dirs.get(bk); if (d[0] * dd[0] + d[1] * dd[1] + d[2] * dd[2] < Math.cos((opt.maxAngle || 38) * Math.PI / 180)) continue;
+        const cj = off(vj.k, vj, p), pj1 = off(vj.k, vj, [p[0] + t1[0] * hh, p[1] + t1[1] * hh, p[2] + t1[2] * hh]), pj2 = off(vj.k, vj, [p[0] + t2[0] * hh, p[1] + t2[1] * hh, p[2] + t2[2] * hh]); if (!cj || !pj1 || !pj2) continue;
+        const Mj = [pj1[0] - cj[0], pj2[0] - cj[0], pj1[1] - cj[1], pj2[1] - cj[1]], Aff = [Mj[0] * Mii[0] + Mj[1] * Mii[2], Mj[0] * Mii[1] + Mj[1] * Mii[3], Mj[2] * Mii[0] + Mj[3] * Mii[2], Mj[2] * Mii[1] + Mj[3] * Mii[3]];
+        const coarse = klt(G3.get(bk), G3.get(vj.k), vi, vj, ci, Aff, cj); if (!coarse) continue;
+        const fine = klt(G1.get(bk), G1.get(vj.k), vi, vj, ci, Aff, [coarse[0], coarse[1]]); if (!fine) continue;
+        list.push([vj.k, fine[0], fine[1]]);
+      }
+      if (list.length >= 2) obs.push({ X: p.slice(), list });
+      if (pi % 200 === 0) await tick(pi / pts.length * .6);
+    }
+    if (obs.length < 60) return { ok: false, tracks: obs.length };
+    /* 2) alternate: triangulate ↔ poses ↔ focal */
+    const anchor = res.frontal, poseOf = new Map(V.map(v => [v.k, cam(v.k)]));
+    const reproj = (c, f, v, X) => projC(c, f, v.W, v.H, X);
+    const errAll = () => { const e = []; for (const o of obs) for (const [k, x, y] of o.list) { const q = reproj(poseOf.get(k), res.f, byK.get(k), o.X); if (q) e.push(Math.hypot(q[0] - x, q[1] - y)); } e.sort((a, b) => a - b); return e; };
+    const tri = o => { // Gauss–Newton on the point
+      for (let it = 0; it < 4; it++) {
+        let H = [0, 0, 0, 0, 0, 0, 0, 0, 0], g = [0, 0, 0];
+        for (const [k, x, y] of o.list) { if (o.bad?.has(k)) continue; const v = byK.get(k), c = poseOf.get(k), q0 = reproj(c, res.f, v, o.X); if (!q0) continue; const J = [];
+          for (let a = 0; a < 3; a++) { const X2 = o.X.slice(); X2[a] += .01; const q = reproj(c, res.f, v, X2); J.push(q ? [(q[0] - q0[0]) / .01, (q[1] - q0[1]) / .01] : [0, 0]); }
+          const r = [q0[0] - x, q0[1] - y]; for (let a = 0; a < 3; a++) { g[a] += J[a][0] * r[0] + J[a][1] * r[1]; for (let b = 0; b < 3; b++) H[a * 3 + b] += J[a][0] * J[b][0] + J[a][1] * J[b][1]; } }
+        for (let a = 0; a < 3; a++) H[a * 4] += 1e-3; const dx = solve3(H, g.map(x => -x)); if (!dx) break; o.X = [o.X[0] + dx[0], o.X[1] + dx[1], o.X[2] + dx[2]]; if (Math.hypot(...dx) < 1e-4) break;
+      }
+    };
+    const poseFit = k => { // LM on a camera-space correction for photo k
+      const v = byK.get(k), c0 = poseOf.get(k), items = []; for (const o of obs) for (const [kk, x, y] of o.list) if (kk === k && !o.bad?.has(k)) items.push([o.X, x, y]); if (items.length < 12) return;
+      const mk = xv => { const Rd = rotv([xv[0], xv[1], xv[2]]); return { A: mat3mul(Rd, c0.A), b: mv(Rd, c0.b[0], c0.b[1], c0.b[2]).map((y, i) => y + xv[3 + i]) }; };
+      const resid = xv => { const c = mk(xv), r = []; for (const [X, x, y] of items) { const q = reproj(c, res.f, v, X); if (q) r.push(q[0] - x, q[1] - y); else r.push(0, 0); } return r; };
+      let xv = [0, 0, 0, 0, 0, 0], r0 = resid(xv), c = r0.reduce((a, b) => a + b * b, 0), lam = 1e-3; const hs = [1e-4, 1e-4, 1e-4, 1e-3, 1e-3, 1e-3];
+      for (let it = 0; it < 10; it++) {
+        const J = hs.map((h, p) => { const x2 = xv.slice(); x2[p] += h; const r = resid(x2); return r.map((y, i) => (y - r0[i]) / h); });
+        const A = Array.from({ length: 6 }, (_, a) => Array.from({ length: 6 }, (_, b) => { let s = 0; for (let i = 0; i < r0.length; i++) s += J[a][i] * J[b][i]; return s; })), g = J.map(Ja => { let s = 0; for (let i = 0; i < r0.length; i++) s += Ja[i] * r0[i]; return s; });
+        let ok = false; for (let t = 0; t < 6 && !ok; t++) { const dx = solveN(A.map((row, a) => row.map((val, b) => a === b ? val * (1 + lam) + 1e-9 : val)), g.map(y => -y)); if (!dx) { lam *= 10; continue; } const xn = xv.map((y, p) => y + dx[p]), rn = resid(xn), cn = rn.reduce((a, b) => a + b * b, 0); if (cn < c) { xv = xn; r0 = rn; c = cn; lam /= 3; ok = true; } else lam *= 8; }
+        if (!ok) break;
+      }
+      poseOf.set(k, mk(xv));
+    };
+    const e0 = errAll(), med0 = e0[e0.length >> 1];
+    for (let outer = 0; outer < (opt.outer || 8); outer++) {
+      for (const o of obs) tri(o);
+      for (const v of V) if (v.k !== anchor) poseFit(v.k);
+      // focal: each candidate gets its own re-fit of points and poses (poses and focal are coupled)
+      if (opt.focal !== false && (outer === 1 || outer === 3)) {
+        const f0 = res.f, sX = obs.map(o => o.X.slice()), sP = new Map(poseOf), trial = m => { res.f = f0 * m; obs.forEach((o, i) => o.X = sX[i].slice()); for (const [k, c] of sP) poseOf.set(k, c);
+          for (let r = 0; r < 3; r++) { for (const o of obs) tri(o); for (const v of V) if (v.k !== anchor) poseFit(v.k); } const e = errAll(); return e.reduce((a, b) => a + Math.min(b, 4) ** 2, 0); };
+        const ms = outer === 1 ? [.8, .88, .94, 1, 1.07, 1.15, 1.25] : [.97, .985, 1, 1.015, 1.03];
+        let bm = 1, be = Infinity; for (const m of ms) { const e = trial(m); if (e < be) { be = e; bm = m; } await tick(); }
+        trial(bm);
+      }
+      // drop outlier observations
+      const e = errAll(), cut = Math.max(1.5, e[e.length >> 1] * 3.5);
+      for (const o of obs) for (const [k, x, y] of o.list) { const q = reproj(poseOf.get(k), res.f, byK.get(k), o.X); if (!q || Math.hypot(q[0] - x, q[1] - y) > cut) (o.bad ||= new Set()).add(k); }
+      await tick(.6 + .4 * outer / (opt.outer || 8));
+    }
+    // write the poses back (A = R'ᵀ/s, b = -R'ᵀ t'/s)
+    for (const v of V) { const c = poseOf.get(v.k), s = res.toHead[v.k].s, Rt = c.A.map(x => x * s), R2 = mat3T(Rt), t2 = mv(R2, c.b[0], c.b[1], c.b[2]).map(x => -s * x); res.toHead[v.k] = { s, R: R2, t: t2 }; }
+    const e1 = errAll();
+    return { ok: true, tracks: obs.length, obs: obs.reduce((a, o) => a + o.list.length, 0), before: +med0.toFixed(2), after: +e1[e1.length >> 1].toFixed(2), f: res.f };
+  }
+
+  /* ---------- 2b. estéreo multi-vista: esculpir ao milímetro com os píxeis ----------
+     For every surface cell: slide along the normal, and at each depth compare a small 3D patch seen by the
+     photos that face it (normalised cross-correlation of the grey levels). The depth where the photos agree best wins.
+     Confident, textured cells move; flat or disagreeing ones stay on the shape from the landmarks/silhouettes.
+     Then a weighted median + smoothing keeps the surface clean. Two passes: coarse (±9 mm) then fine (±4 mm). */
+  function camOf(res, v) { // head → camera (cm) as A·h + b, plus pixels
+    const T = res.toHead[v.k], Rt = mat3T(T.R), A = Rt.map(x => x / T.s), b = mv(Rt, -T.t[0], -T.t[1], -T.t[2]).map(x => x / T.s);
+    return { A, b, f: res.f, cx: v.W / 2, cy: v.H / 2 };
+  }
+  function grayOf(v) {
+    if (v.gray) return v.gray; const { W, H, img } = v, g = new Float32Array(W * H), o = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) g[i] = (img[i * 4] * .299 + img[i * 4 + 1] * .587 + img[i * 4 + 2] * .114) / 255;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; o[i] = (g[i] * 4 + g[i - 1] + g[i + 1] + g[i - W] + g[i + W]) / 8; } // light denoise
+    return v.gray = o;
+  }
+  async function refine(Fd, res, views, opt = {}) {
+    const NU = opt.nu || 384, NV = opt.nv || 240, tick = opt.tick || (() => null), du = 2 * Math.PI / NU, dv = Math.PI / (NV - 1);
+    const R = new Float32Array(NU * NV), face = new Uint8Array(NU * NV);
+    for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) { const th = -Math.PI + u * du, ph = v * dv; R[v * NU + u] = rAt(Fd, th, ph); face[v * NU + u] = Fd.isFace[Math.round(ph / Math.PI * (Fd.NV - 1)) * Fd.NU + Math.round((th + Math.PI) / (2 * Math.PI) * Fd.NU) % Fd.NU]; }
+    const out = { ...Fd, R, NU, NV, isFace: face }, C = Fd.C;
+    const V = views.filter(v => v.img).map(v => ({ v, g: grayOf(v), cam: camOf(res, v), d: mv(res.toHead[v.k].R, 0, 0, 1), q: v.q || 1 }));
+    if (!res.f || V.length < 2) return out;
+    opt = { smooth: .15, pull: .002, minNcc: .35, minTex: .004, ...opt };
+    const PS = opt.patch || 2, NP = (2 * PS + 1) ** 2, h = opt.spacing || .14; // 5×5 patch, 1.4 mm apart
+    const passes = opt.passes || [{ D: .9, s: .15 }, { D: .4, s: .07 }];
+    const buf = V.map(() => new Float32Array(NP));
+    const sampleInto = (o, w, cx, cy, cz, t1, t2) => { // fills buf[w] with the patch seen by view o; false if outside
+      const { A, b, f, cx: px, cy: py } = o.cam, g = o.g, W = o.v.W, H = o.v.H, B = buf[w]; let k = 0;
+      for (let j = -PS; j <= PS; j++) for (let i = -PS; i <= PS; i++) {
+        const x = cx + (t1[0] * i + t2[0] * j) * h, y = cy + (t1[1] * i + t2[1] * j) * h, z = cz + (t1[2] * i + t2[2] * j) * h;
+        const X = A[0] * x + A[1] * y + A[2] * z + b[0], Y = A[3] * x + A[4] * y + A[5] * z + b[1], Z = -(A[6] * x + A[7] * y + A[8] * z + b[2]);
+        if (Z < 1) return false; const u = px + f * X / Z, vv = py - f * Y / Z; if (u < 1 || vv < 1 || u >= W - 2 || vv >= H - 2) return false;
+        const x0 = u | 0, y0 = vv | 0, tx = u - x0, ty = vv - y0, q = y0 * W + x0;
+        B[k++] = (g[q] * (1 - tx) + g[q + 1] * tx) * (1 - ty) + (g[q + W] * (1 - tx) + g[q + W + 1] * tx) * ty;
+      }
+      return true;
+    };
+    const ncc = (a, c) => { let ma = 0, mc = 0; for (let i = 0; i < NP; i++) { ma += a[i]; mc += c[i]; } ma /= NP; mc /= NP; let sab = 0, saa = 0, scc = 0; for (let i = 0; i < NP; i++) { const x = a[i] - ma, y = c[i] - mc; sab += x * y; saa += x * x; scc += y * y; } return saa < 1e-7 || scc < 1e-7 ? -1 : sab / Math.sqrt(saa * scc); };
+    const std = a => { let m = 0, s = 0; for (let i = 0; i < NP; i++) m += a[i]; m /= NP; for (let i = 0; i < NP; i++) s += (a[i] - m) ** 2; return Math.sqrt(s / NP); };
+    const P = new Float32Array(NU * NV * 3), N = new Float32Array(NU * NV * 3);
+    const geom = () => {
+      for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) { const i = v * NU + u, d = dirOf(-Math.PI + u * du, v * dv), r = R[i]; P[i * 3] = C[0] + d[0] * r; P[i * 3 + 1] = C[1] + d[1] * r; P[i * 3 + 2] = C[2] + d[2] * r; }
+      for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) {
+        const i = v * NU + u, l = v * NU + (u + NU - 1) % NU, r = v * NU + (u + 1) % NU, t = Math.max(0, v - 1) * NU + u, bo = Math.min(NV - 1, v + 1) * NU + u;
+        const a = [P[r * 3] - P[l * 3], P[r * 3 + 1] - P[l * 3 + 1], P[r * 3 + 2] - P[l * 3 + 2]], c = [P[bo * 3] - P[t * 3], P[bo * 3 + 1] - P[t * 3 + 1], P[bo * 3 + 2] - P[t * 3 + 2]];
+        let n = [c[1] * a[2] - c[2] * a[1], c[2] * a[0] - c[0] * a[2], c[0] * a[1] - c[1] * a[0]]; const ln = Math.hypot(n[0], n[1], n[2]);
+        if (ln < 1e-9) { const d = dirOf(-Math.PI + u * du, v * dv); n = d; } else n = n.map(x => x / ln);
+        N[i * 3] = n[0]; N[i * 3 + 1] = n[1]; N[i * 3 + 2] = n[2];
+      }
+    };
+    let moved = 0, tested = 0;
+    for (const [pi, pass] of passes.entries()) {
+      geom();
+      const Dl = new Float32Array(NU * NV), Wt = new Float32Array(NU * NV), steps = Math.round(pass.D / pass.s), sc = new Float32Array(2 * steps + 1);
+      for (let v = 1; v < NV - 1; v++) {
+        for (let u = 0; u < NU; u++) {
+          const i = v * NU + u, n = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]], p = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+          if (p[1] < Fd.yCut + 1) continue;
+          // photos that see this point well (facing it, and the point inside their silhouette)
+          const sel = [];
+          for (const o of V) { const c = (n[0] * o.d[0] + n[1] * o.d[1] + n[2] * o.d[2]); if (c < .35) continue; sel.push([c * o.q, o]); }
+          if (sel.length < 2) continue;
+          sel.sort((a, b) => b[0] - a[0]); const use = sel.slice(0, opt.k || 4).map(x => x[1]);
+          const t1 = Math.abs(n[1]) < .9 ? norm3(cross3([0, 1, 0], n)) : norm3(cross3([1, 0, 0], n)), t2 = cross3(n, t1);
+          let best = -2, bi = -1; tested++;
+          for (let s = -steps; s <= steps; s++) {
+            const dd = s * pass.s, cx = p[0] + n[0] * dd, cy = p[1] + n[1] * dd, cz = p[2] + n[2] * dd;
+            if (!sampleInto(use[0], 0, cx, cy, cz, t1, t2)) { sc[s + steps] = -2; continue; }
+            let tot = 0, cnt = 0;
+            for (let w = 1; w < use.length; w++) if (sampleInto(use[w], w, cx, cy, cz, t1, t2)) { tot += ncc(buf[0], buf[w]); cnt++; }
+            const val = cnt ? tot / cnt : -2; sc[s + steps] = val; if (val > best) { best = val; bi = s + steps; }
+          }
+          if (bi < 0 || best < (opt.minNcc ?? .55)) continue;
+          sampleInto(use[0], 0, p[0], p[1], p[2], t1, t2); const tex = std(buf[0]); if (tex < (opt.minTex ?? .012)) continue;
+          // sub-step peak and how sharp it is
+          let off = 0; if (bi > 0 && bi < 2 * steps && sc[bi - 1] > -2 && sc[bi + 1] > -2) { const a = sc[bi - 1], b = sc[bi], c = sc[bi + 1], den = a - 2 * b + c; if (den < -1e-6) off = Math.max(-.5, Math.min(.5, .5 * (a - c) / den)); }
+          let second = -2; for (let s = 0; s < sc.length; s++) if (Math.abs(s - bi) > 2 && sc[s] > second) second = sc[s];
+          const sharp = Math.max(0, best - Math.max(second, -1) * .7);
+          Dl[i] = ((bi - steps) + off) * pass.s; Wt[i] = Math.min(1, (best - .4) * 2) * Math.min(1, tex / .05) * Math.min(1, sharp * 3 + .2) * Math.min(1, use.length / 3);
+        }
+        if (v % 6 === 0) await tick((pi + v / NV) / passes.length);
+      }
+      /* robust: 5×5 weighted median against outliers, then smooth with the confidence as data weight */
+      const Med = new Float32Array(NU * NV), tmp = [];
+      for (let v = 2; v < NV - 2; v++) for (let u = 0; u < NU; u++) {
+        const i = v * NU + u; tmp.length = 0; let ws = 0;
+        for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const j = (v + b) * NU + (u + a + NU) % NU; if (Wt[j] > 0) { tmp.push([Dl[j], Wt[j]]); ws += Wt[j]; } }
+        if (ws < .6) { Med[i] = 0; Wt[i] = 0; continue; }
+        tmp.sort((x, y) => x[0] - y[0]); let acc = 0; for (const [d, w] of tmp) { acc += w; if (acc >= ws / 2) { Med[i] = d; break; } }
+        Wt[i] = Math.min(1, ws / 6);
+      }
+      const X = Med.slice(), lam = opt.smooth ?? .6;
+      for (let it = 0; it < 60; it++) for (let v = 1; v < NV - 1; v++) for (let u = 0; u < NU; u++) {
+        const i = v * NU + u, nb = X[i - NU] + X[i + NU] + X[v * NU + (u + 1) % NU] + X[v * NU + (u + NU - 1) % NU];
+        X[i] = (Wt[i] * Med[i] + lam * nb) / (Wt[i] + 4 * lam + (opt.pull ?? .03)); // the small pull to zero keeps unseen areas where they were
+      }
+      for (let i = 0; i < NU * NV; i++) { if (Math.abs(X[i]) > .02) moved++; R[i] = Math.max(1, R[i] + Math.max(-pass.D, Math.min(pass.D, X[i]))); }
+    }
+    out.mvs = { tested, moved };
+    return out;
+  }
+  const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
   /* ---------- 3. malha ---------- */
   const LODS = { low: { n: 'Baixo', nu: 64, nv: 40, tex: 1024 }, med: { n: 'Médio', nu: 128, nv: 80, tex: 1024 }, high: { n: 'Alto', nu: 256, nv: 160, tex: 2048 }, ultra: { n: 'Muito alto', nu: 400, nv: 250, tex: 2048 } };
@@ -268,8 +594,12 @@
       const a = v * row + u, b = a + 1, c = a + row, d = c + 1;
       if (v > 0) I.push(a, c, b); if (v < nv - 1) I.push(b, c, d);
     }
-    // outward normals (computed on the closed grid, seam-aware)
-    const pos = new Float32Array(P), N = new Float32Array(P.length);
+    const pos = new Float32Array(P), N = gridNormals(pos, I, nu, nv);
+    return { pos, nrm: N, uv: new Float32Array(UV), idx: new Uint32Array(I), tris: I.length / 3, verts: P.length / 3, nu, nv };
+  }
+  /* outward normals on the closed lat-long grid (the seam column and the poles are shared) */
+  function gridNormals(pos, I, nu, nv) {
+    const row = nu + 1, N = new Float32Array(pos.length);
     for (let t = 0; t < I.length; t += 3) {
       const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const q of [a, b, c]) { N[q] += nx; N[q + 1] += ny; N[q + 2] += nz; }
@@ -277,7 +607,13 @@
     for (let v = 0; v <= nv; v++) { const a = (v * row) * 3, b = (v * row + nu) * 3; for (let k = 0; k < 3; k++) { const s = N[a + k] + N[b + k]; N[a + k] = N[b + k] = s; } }
     for (const v of [0, nv]) { let s = [0, 0, 0]; for (let u = 0; u <= nu; u++) for (let k = 0; k < 3; k++) s[k] += N[(v * row + u) * 3 + k]; for (let u = 0; u <= nu; u++) for (let k = 0; k < 3; k++) N[(v * row + u) * 3 + k] = s[k]; }
     for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
-    return { pos, nrm: N, uv: new Float32Array(UV), idx: new Uint32Array(I), tris: I.length / 3, verts: P.length / 3 };
+    return N;
+  }
+  /* a heavily smoothed copy of the field (for the "relief" blend shape: detail = surface − smooth surface) */
+  function smoothed(Fd, iters = 14) {
+    const { NU, NV } = Fd, R = Fd.R.slice();
+    for (let it = 0; it < iters; it++) { const o = R.slice(); for (let v = 1; v < NV - 1; v++) for (let u = 0; u < NU; u++) { const i = v * NU + u; o[i] = (R[i] * 2 + R[i - NU] + R[i + NU] + R[v * NU + (u + 1) % NU] + R[v * NU + (u + NU - 1) % NU]) / 6; } R.set(o); }
+    return { ...Fd, R };
   }
 
   /* ---------- 4. textura ---------- */
@@ -328,5 +664,5 @@
     return n > 50 ? c.map(x => x / n) : null;
   }
 
-  window.HS = { IRIS_CM, LODS, frame3D, frame3Dp, fuseAuto, irisPx, pose, similarity, apply, unapply, fuse, headFrame, field, rAt, pointAt, mesh, texture, hairColor, toPix };
+  window.HS = { gridNormals, smoothed, dirOf, refine, align, bundle, IRIS_CM, LODS, frame3D, frame3Dp, fuseAuto, irisPx, pose, similarity, apply, unapply, fuse, headFrame, field, rAt, pointAt, mesh, texture, hairColor, toPix };
 })();
