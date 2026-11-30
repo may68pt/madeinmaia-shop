@@ -9,6 +9,7 @@ import path from "node:path";
 export const makerDir = process.env.MAKER_DATA_DIR
   ?? (process.env.UPLOADS_DIR ? path.join(path.dirname(process.env.UPLOADS_DIR), "maker") : path.join(process.cwd(), "data", "maker"));
 export const photoDir = path.join(makerDir, "photos");
+export const modelDir = path.join(makerDir, "models");
 
 export const noStore = { "Cache-Control": "no-store" };
 export const json = (o: unknown, status = 200) => NextResponse.json(o, { status, headers: noStore });
@@ -33,3 +34,4 @@ export function makerGate(request: Request): NextResponse | null {
 
 export const validId = (id: string | null): id is string => !!id && /^[a-z0-9-]{8,64}$/.test(id);
 export const photoPath = (id: string, thumb: boolean) => path.join(photoDir, `${id}${thumb ? ".t" : ""}.jpg`);
+export const modelPath = (id: string) => path.join(modelDir, `${id}.glb`);

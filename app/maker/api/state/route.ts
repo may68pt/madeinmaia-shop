@@ -3,14 +3,14 @@ import path from "node:path";
 import { rateLimited } from "@/lib/rate-limit";
 import { json, makerDir, makerGate } from "@/lib/maker";
 
-/* Maker shared state: characters, photo records and gallery renders.
+/* Maker shared state: characters, photo records, gallery renders and 3D model records.
    Each collection is a list of {id, u} items; PUT merges by id and the newest `u` wins,
    so Paulo's and Luna's phones never overwrite each other. Deletions travel as {del: true}. */
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const MAX = 8_000_000;
-const COLS = ["chars", "photos", "renders"] as const;
+const COLS = ["chars", "photos", "renders", "models"] as const;
 type Item = { id: string; u?: number; [k: string]: unknown };
 type State = Record<(typeof COLS)[number], Item[]>;
 

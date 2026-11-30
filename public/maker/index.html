@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 /* Maker — the animator's model sheet for Paulo & Luna: blue-pencil height grid, red-pencil guides. */
 :root{color-scheme:light dark;--bg:light-dark(#fbfbf7,#15171c);--paper:light-dark(#ffffff,#1d2027);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#5d6370,#9aa1ae);--blue:light-dark(#2f6fe4,#7aa5ff);--grid:light-dark(#2f6fe41f,#7aa5ff22);--red:light-dark(#e5352b,#ff6b5e);--line:light-dark(#dfe2e8,#2d313b);--ok:light-dark(#1f8a4c,#4fd08a)}
@@ -123,6 +124,13 @@ ol.steps{padding-left:1.2em}ol.steps li{margin:.5em 0;max-width:72ch}
 .shutter{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#ff4a3d;box-shadow:0 0 0 3px #000 inset;cursor:pointer}
 .shutter:active{transform:scale(.94)}
 .side{display:flex;gap:8px}.side.r{justify-content:flex-end}
+.v3wrap{position:relative;height:min(72vh,600px);background:#1d2027;border-radius:12px 12px 0 0;overflow:hidden}
+#v3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#v3msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#cfd3da;pointer-events:none}
+.v3bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}.mrow.on b{color:var(--blue)}
+.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.toast,#flash{transition:none}}
 </style>
 </head>
@@ -144,6 +152,7 @@ ol.steps{padding-left:1.2em}ol.steps li{margin:.5em 0;max-width:72ch}
     <a href="#captura" data-v="captura">Captura</a>
     <a href="#identidade" data-v="identidade">Identidade</a>
     <a href="#estilos" data-v="estilos">Estilos</a>
+    <a href="#modelo3d" data-v="modelo3d">3D</a>
     <a href="#galeria" data-v="galeria">Galeria</a>
     <a href="#exportar" data-v="exportar">Exportar e 3D</a>
   </nav>
@@ -187,7 +196,44 @@ ol.steps{padding-left:1.2em}ol.steps li{margin:.5em 0;max-width:72ch}
       <div id="labCtl"></div>
       <div class="card"><div class="row" style="margin:0"><h3>Prompt pronto</h3><button class="btn pri" id="copyP">Copiar prompt</button></div><pre id="outP"></pre>
         <div class="row" style="margin:6px 0 0"><h3>Negativo</h3><button class="btn" id="copyN">Copiar negativo</button></div><pre id="outN"></pre>
-        <p class="muted">Com o modelo treinado (LoRA), a palavra-gatilho faz o trabalho pesado; sem ele, o prompt de identidade aproxima o mais possível.</p></div>
+        <p class="muted">Com o modelo treinado (LoRA), a palavra-gatilho faz o trabalho pesado; sem ele, o prompt de identidade aproxima o mais possível.</p>
+        <div class="card" style="margin:14px 0 0;border-color:var(--red)">
+          <h3>Gerar a imagem no ChatGPT</h3>
+          <p class="muted">Junta as vossas melhores fotos de cara ao prompt e abre a partilha: escolham <b>ChatGPT</b>. O texto também fica copiado — se não aparecer, colem-no. Depois guardem o resultado e carreguem-no na Galeria.</p>
+          <button class="btn hot" id="gptBtn" style="margin-top:8px">Gerar no ChatGPT</button>
+          <p class="muted" id="gptMsg"></p>
+        </div></div>
+    </div>
+  </section>
+
+  <section id="v-modelo3d" hidden>
+    <div class="row"><div class="who" data-who></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pack3d">Pacote 3D (fotos)</button><label class="btn pri" style="cursor:pointer">Carregar modelo .glb<input type="file" id="glbIn" accept=".glb,model/gltf-binary" hidden></label></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="card"><h3>Modelos de <span id="m3Name"></span></h3><div id="mList" style="margin-top:6px"></div></div>
+        <div class="card"><h3>Filtros</h3>
+          <div class="styles" id="v3Filters" style="margin-top:8px"></div>
+          <label for="v3Tint">Cor por cima</label><div class="inline"><input type="color" id="v3Tint" value="#ff6b5e" style="width:64px;padding:4px"><input type="range" id="v3TintAmt" min="0" max="100" value="0" style="flex:1;padding:0"></div>
+          <label for="v3Bg">Cenário</label><select id="v3Bg"><option value="estudio">Estúdio escuro</option><option value="branco">Branco</option><option value="ribeira">Pôr do sol na Ribeira</option><option value="neon">Néon</option><option value="verde">Fundo verde (recorte)</option></select>
+          <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="v3Both" style="width:22px;min-height:22px"> Mostrar o Paulo e a Luna lado a lado</label>
+          <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="v3Spin" style="width:22px;min-height:22px"> Rodar sozinho</label>
+        </div>
+        <div class="card"><h3>Fazer o modelo 3D, sem pagar</h3>
+          <ol class="steps">
+            <li>Tirem as fotos de <b>corpo inteiro</b> (frente, perfil, costas) na Captura.</li>
+            <li>Carreguem em <b>Pacote 3D</b> e guardem as fotos no telemóvel.</li>
+            <li>Ponham a foto de frente (e as outras, se o site aceitar várias vistas) num gerador imagem-para-3D com plano gratuito — por exemplo Hunyuan3D, Tripo ou Meshy — e descarreguem em <b>.glb</b>.</li>
+            <li>Carreguem o .glb aqui. O Maker põe-no à vossa altura real e aplica os filtros.</li>
+          </ol>
+          <p class="muted">Para versões personalizadas (cavaleiro, anos 80, mais velhos…): gerem no ChatGPT com o enquadramento “Corpo inteiro” e fundo branco, e usem essa imagem no gerador 3D.</p>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;align-self:start">
+        <div class="v3wrap"><canvas id="v3"></canvas><div id="v3msg">A preparar o visualizador…</div></div>
+        <div class="v3bar"><button class="btn pri" id="v3Shot">Guardar imagem na Galeria</button><button class="btn" id="v3Dl">Descarregar .glb</button><span class="muted" style="align-self:center">Um dedo roda, dois aproximam.</span></div>
+      </div>
     </div>
   </section>
 
@@ -296,15 +342,17 @@ const SEQ=k=>!!SL[k]?.seq;
 const FIELDS=[['height','Altura (cm)','number'],['age','Idade','number'],['gender','Género para prompts (inglês)','text','man / woman'],['build','Constituição','text','ex.: atlético, ombros largos'],['skin','Tom de pele','text'],['eyes','Olhos — cor e forma','text'],['hair','Cabelo — cor, comprimento, textura','text'],['facial','Barba e sobrancelhas','text'],['marks','Sinais, tatuagens, óculos, piercings','text'],['trigger','Palavra-gatilho do modelo','text']];
 const blank=(id,name,trigger,gender)=>({id,name,trigger,gender,height:'',age:'',build:'',skin:'',eyes:'',hair:'',facial:'',marks:'',identity:'',negative:'',summary:'',traits:null,corrections:[],u:0});
 const DEF={paulo:blank('paulo','Paulo','p4ulo_mim','man'),luna:blank('luna','Luna','lun4_mim','woman')};
-let ST={chars:[],photos:[],renders:[]},AI=false;
-try{const c=JSON.parse(localStorage.getItem('maker.state')||'null');if(c&&c.chars)ST=c}catch{}
+let ST={chars:[],photos:[],renders:[],models:[]},AI=false;
+try{const c=JSON.parse(localStorage.getItem('maker.state')||'null');if(c&&c.chars)ST={...ST,...c}}catch{}
+ST.models=ST.models||[];
 const ch=k=>{const it=ST.chars.find(c=>c.id===k);return it?{...DEF[k],...it,corrections:[...(it.corrections||[])]}:{...DEF[k],corrections:[]}};
 const photos=()=>ST.photos.filter(p=>!p.del).sort((a,b)=>(a.at||0)-(b.at||0));
 const renders=()=>ST.renders.filter(r=>!r.del).sort((a,b)=>(b.at||0)-(a.at||0));
+const models=()=>ST.models.filter(m=>!m.del).sort((a,b)=>(b.at||0)-(a.at||0));
 let cur='paulo',view='captura',gFilter='all';
 
 /* ---------- sync ---------- */
-function mergeInto(dst,src){for(const k of ['chars','photos','renders']){const m=new Map(dst[k].map(i=>[i.id,i]));for(const it of src[k]||[]){const x=m.get(it.id);if(!x||(it.u||0)>(x.u||0))m.set(it.id,it)}dst[k]=[...m.values()]}}
+function mergeInto(dst,src){for(const k of ['chars','photos','renders','models']){const m=new Map((dst[k]||[]).map(i=>[i.id,i]));for(const it of src[k]||[]){const x=m.get(it.id);if(!x||(it.u||0)>(x.u||0))m.set(it.id,it)}dst[k]=[...m.values()]}}
 const saveLocal=()=>{try{localStorage.setItem('maker.state',JSON.stringify(ST))}catch{}};
 const dirty=new Map();let pushT=null,pushing=null;
 function upsert(col,item){item.u=Date.now();const i=ST[col].findIndex(x=>x.id===item.id);if(i<0)ST[col].push(item);else ST[col][i]=item;dirty.set(col+'|'+item.id,item);saveLocal();clearTimeout(pushT);pushT=setTimeout(push,700)}
@@ -312,7 +360,7 @@ function saveChar(k,patch){upsert('chars',{...ch(k),...patch,id:k})}
 async function api(path,opt={}){const r=await fetch(API+path,{...opt,headers:{...(opt.headers||{}),'x-hive-key':KEY}});if(r.status===401){openGate('Chave errada.');throw new Error('chave')}return r}
 async function push(){
   if(pushing)return pushing.then(push);if(!dirty.size)return;
-  const batch=[...dirty.entries()],state={chars:[],photos:[],renders:[]};for(const [key,it] of batch){state[key.split('|')[0]].push(it)}dirty.clear();
+  const batch=[...dirty.entries()],state={chars:[],photos:[],renders:[],models:[]};for(const [key,it] of batch){state[key.split('|')[0]].push(it)}dirty.clear();
   pushing=(async()=>{try{const r=await api('state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);mergeInto(ST,j.state);saveLocal();status('Sincronizado.')}
     catch(e){for(const [key,it] of batch)if(!dirty.has(key))dirty.set(key,it);status('Sem ligação — guardado neste aparelho, envio quando puder.',true);clearTimeout(pushT);pushT=setTimeout(push,15000)}
     finally{pushing=null}})();
@@ -448,17 +496,19 @@ function buildLab(){
 }
 function ident(c){if(c.identity)return c.identity;return[c.age?`a ${c.age}-year-old ${c.gender||'person'}`:`a ${c.gender||'person'}`,c.build&&c.build+' build',c.skin&&c.skin+' skin',c.eyes&&c.eyes+' eyes',c.hair&&c.hair+' hair',c.facial,c.marks].filter(Boolean).join(', ')}
 function ageBit(c){const a=+c.age;if(!lab.off)return'';if(!a)return lab.off>0?`aged up by about ${lab.off} years`:`de-aged by about ${-lab.off} years`;const n=Math.max(3,a+lab.off);return `shown at about ${n} years old`+(n<13?', as a child':n<20?', as a teenager':n>65?', elderly, grey hair, wrinkles':n>50?', mature, some grey hair':'')}
-function person(k){const c=ch(k),corr=c.corrections.length?`, important likeness notes: ${c.corrections.join('; ')}`:'',hair=lab.hairF||lab.hair,out=lab.outfitF||lab.outfit;return[lab.lora?c.trigger:'',ident(c)+corr,ageBit(c),hair&&`with ${hair}`,out&&`wearing ${out}`].filter(Boolean).join(', ')}
+function person(k,trig){const c=ch(k),corr=c.corrections.length?`, important likeness notes: ${c.corrections.join('; ')}`:'',hair=lab.hairF||lab.hair,out=lab.outfitF||lab.outfit;return[trig?c.trigger:'',ident(c)+corr,ageBit(c),hair&&`with ${hair}`,out&&`wearing ${out}`].filter(Boolean).join(', ')}
+function promptText(trig){
+  const st=STYLES.find(s=>s[0]===lab.style),fr=FRAME.find(f=>f[0]===lab.frame);
+  const sty=(lab.inten<35?'subtle touch of ':lab.inten>75?'fully stylized, strongly in the style of: ':'')+st[2];
+  let who;if(lab.who==='both'){const hp=+ch('paulo').height,hl=+ch('luna').height;who=`two people side by side. Left: ${person('paulo',trig)}. Right: ${person('luna',trig)}.`+(hp&&hl?` Accurate height difference: he is ${hp} cm, she is ${hl} cm.`:'')}else who=person(lab.who,trig);
+  const scene=lab.sceneF||lab.scene;
+  const negs=(lab.who==='both'?['paulo','luna']:[lab.who]).map(k=>ch(k).negative).filter(Boolean);
+  return{p:[fr[2],who,scene&&`setting: ${scene}`,sty,'consistent identity, faithful likeness'].filter(Boolean).join('. ').replace(/\.\./g,'.'),n:[...negs,'different person, distorted face, extra fingers, blurry, watermark, text'].join(', ')};
+}
 function renderLab(){
   if(!$('#lOff'))return;
   $('#lOffT').textContent=lab.off?(lab.off>0?'+':'')+lab.off+' anos':'a idade atual';$('#lIntT').textContent=lab.inten+'%';
-  const st=STYLES.find(s=>s[0]===lab.style),fr=FRAME.find(f=>f[0]===lab.frame);
-  const sty=(lab.inten<35?'subtle touch of ':lab.inten>75?'fully stylized, strongly in the style of: ':'')+st[2];
-  let who;if(lab.who==='both'){const hp=+ch('paulo').height,hl=+ch('luna').height;who=`two people side by side. Left: ${person('paulo')}. Right: ${person('luna')}.`+(hp&&hl?` Accurate height difference: he is ${hp} cm, she is ${hl} cm.`:'')}else who=person(lab.who);
-  const scene=lab.sceneF||lab.scene;
-  $('#outP').textContent=[fr[2],who,scene&&`setting: ${scene}`,sty,'consistent identity, faithful likeness'].filter(Boolean).join('. ').replace(/\.\./g,'.');
-  const negs=(lab.who==='both'?['paulo','luna']:[lab.who]).map(k=>ch(k).negative).filter(Boolean);
-  $('#outN').textContent=[...negs,'different person, distorted face, extra fingers, blurry, watermark, text'].join(', ');
+  const t=promptText(lab.lora);$('#outP').textContent=t.p;$('#outN').textContent=t.n;
 }
 
 /* ---------- gallery ---------- */
@@ -599,7 +649,7 @@ document.addEventListener('visibilitychange',()=>{if(!$('#cam').classList.contai
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-  const w=e.target.closest('[data-who] button');if(w){cur=w.dataset.k;renderAll();return}
+  const w=e.target.closest('[data-who] button');if(w){cur=w.dataset.k;renderAll();if(view==='modelo3d')v3show();return}
   const cm=e.target.closest('[data-cam]');if(cm){camOpen(+cm.dataset.cam);return}
   const clr=e.target.closest('[data-clr]');if(clr){if(!clr.dataset.arm){clr.dataset.arm='1';clr.textContent='Confirmar';return}for(const p of photos().filter(p=>p.char===cur&&p.slot===clr.dataset.clr))delPhoto('photos',p);return}
   const ph=e.target.closest('[data-ph]');if(ph){openPhoto(ph.dataset.ph);return}
@@ -638,11 +688,116 @@ $('#gateForm').onsubmit=async e=>{e.preventDefault();KEY=$('#gateKey').value.tri
   try{const r=await fetch(API+'state',{headers:{'x-hive-key':KEY}});if(r.status===401){$('#gateMsg').textContent='Chave errada.';return}if(!r.ok){const j=await r.json().catch(()=>({}));$('#gateMsg').textContent=j.error||'Servidor indisponível.';return}
     try{localStorage.setItem('maker.key',KEY)}catch{}$('#gate').classList.remove('open');pull();push()}catch{$('#gateMsg').textContent='Sem ligação.'}};
 
+/* ---------- share to apps (ChatGPT, 3D sites) ---------- */
+async function shareFlow(btn,build){
+  if(btn._ready){const {files,text,zipName}=btn._ready;btn._ready=null;btn.textContent=btn.dataset.label;
+    if(text)navigator.clipboard?.writeText(text).catch(()=>{});
+    if(navigator.canShare?.({files})){try{await navigator.share(text?{files,text}:{files});return}catch(e){if(e.name==='AbortError')return}}
+    if(!window.JSZip){toast('Não consegui partilhar. Recarreguem a página.');return}
+    const z=new JSZip();files.forEach(f=>z.file(f.name,f));if(text)z.file('prompt.txt',text);await saveFile(await z.generateAsync({type:'blob'}),zipName);
+    if(text)toast('Fotos descarregadas e texto copiado. Abram o ChatGPT e juntem tudo.');return}
+  btn.dataset.label=btn.dataset.label||btn.textContent;btn.disabled=true;btn.textContent='A preparar…';
+  try{btn._ready=await build();btn.textContent='Pronto — tocar para partilhar'}catch(e){toast(e.message);btn.textContent=btn.dataset.label}finally{btn.disabled=false}
+}
+function bestRefs(k,max){const ps=photos().filter(p=>p.char===k),out=[];for(const sl of ['front','q34l','q34r','profl','smile','profr','bodyf']){const p=[...ps].reverse().find(p=>p.slot===sl);if(p&&out.length<max)out.push(p)}return out}
+async function toFiles(list){const files=[];for(const {p,name} of list){const b=await fullBlob(p.id);if(b)files.push(new File([b],name,{type:'image/jpeg'}))}if(!files.length)throw new Error('Não consegui ir buscar as fotos.');return files}
+$('#gptBtn').onclick=()=>shareFlow($('#gptBtn'),async()=>{
+  const who=lab.who==='both'?['paulo','luna']:[lab.who],per=who.length>1?2:3;let n=0;const list=[],legend=[];
+  for(const k of who){const r=bestRefs(k,per);if(!r.length)throw new Error(`Faltam fotos de cara de ${ch(k).name} na Captura.`);const a=n+1;r.forEach(p=>list.push({p,name:`${ch(k).name.toLowerCase()}-${++n}.jpg`}));legend.push(`Photo${r.length>1?'s':''} ${a}${r.length>1?'–'+n:''}: ${ch(k).name} (${ch(k).gender||'person'}${ch(k).height?', '+ch(k).height+' cm':''})`)}
+  const t=promptText(false);
+  const text=`Create one image. Use the attached photos as the exact identity reference: the result must be clearly recognisable as these same real people — same face shape, eyes, nose, mouth, skin tone, hair line and body proportions. ${legend.join('. ')}.\n\nImage: ${t.p}\n\nAvoid: ${t.n}`;
+  $('#gptMsg').textContent='Fotos prontas. Toquem outra vez no botão para abrir a partilha.';
+  return{files:await toFiles(list),text,zipName:'para-chatgpt.zip'};
+});
+$('#pack3d').onclick=()=>shareFlow($('#pack3d'),async()=>{
+  const ps=photos().filter(p=>p.char===cur),list=[];
+  for(const [sl,nm] of [['bodyf','1-frente'],['bodys','2-perfil'],['bodyb','3-costas'],['front','4-cara']]){const p=[...ps].reverse().find(p=>p.slot===sl);if(p)list.push({p,name:`${ch(cur).name.toLowerCase()}-${nm}.jpg`})}
+  if(!list.some(x=>x.name.includes('frente')))throw new Error(`Falta a foto de corpo inteiro de frente de ${ch(cur).name}.`);
+  return{files:await toFiles(list),text:'',zipName:`pacote-3d-${ch(cur).name.toLowerCase()}.zip`};
+});
+
+/* ---------- 3D viewer ---------- */
+const FILTERS=[['orig','Original'],['toon','Desenho animado'],['barro','Barro'],['holo','Holograma'],['noir','Noir'],['pixel','Pixel']];
+const v3={filter:'orig',tint:'#ff6b5e',tintAmt:0,bg:'estudio',both:false,spin:false,sel:{paulo:null,luna:null}};
+let V=null,v3Busy=null;const glbCache=new Map();
+$('#v3Filters').innerHTML=FILTERS.map(([k,l])=>`<button type="button" data-f3="${k}" class="${k===v3.filter?'on':''}">${l}</button>`).join('');
+const v3msg=t=>{$('#v3msg').textContent=t};
+async function v3init(){
+  if(V)return V;
+  const THREE=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  const c=$('#v3'),renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.01,100);camera.position.set(0,1.1,4.2);
+  const controls=new OrbitControls(camera,c);controls.target.set(0,.9,0);controls.enableDamping=true;controls.minDistance=.4;controls.maxDistance=12;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x3a3f4a,1.3));const d=new THREE.DirectionalLight(0xffffff,1.7);d.position.set(2,4,3);scene.add(d);const r=new THREE.DirectionalLight(0x7aa5ff,.8);r.position.set(-3,2,-2);scene.add(r);
+  const grid=new THREE.GridHelper(4,40,0x7aa5ff,0x7aa5ff);grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
+  const grad=new THREE.DataTexture(new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]),3,1,THREE.RGBAFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
+  V={THREE,renderer,scene,camera,controls,loader:new GLTFLoader(),objs:[],grad,grid,pr:0};
+  const loop=()=>{requestAnimationFrame(loop);if(view!=='modelo3d')return;v3fit();if(v3.spin)V.objs.forEach(o=>o.obj.rotation.y+=.008);controls.update();renderer.render(scene,camera)};loop();
+  return V;
+}
+function v3fit(){const c=V.renderer.domElement,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const pr=v3.filter==='pixel'?.16:Math.min(devicePixelRatio||1,2);
+  if(V.pr!==pr||V.w!==w||V.h!==h){V.pr=pr;V.w=w;V.h=h;V.renderer.setPixelRatio(pr);V.renderer.setSize(w,h,false);V.camera.aspect=w/h;V.camera.updateProjectionMatrix()}}
+async function glbBuf(id){if(glbCache.has(id))return glbCache.get(id);const r=await api('model?id='+encodeURIComponent(id));if(!r.ok)throw new Error('modelo em falta no servidor');const b=await r.arrayBuffer();glbCache.set(id,b);return b}
+const modelOf=k=>{const ms=models().filter(m=>m.char===k);return ms.find(m=>m.id===v3.sel[k])||ms[0]||null};
+async function v3show(){
+  const run=(async()=>{
+  try{await v3init()}catch(e){v3msg('Não consegui abrir o motor 3D. Verifiquem a ligação à internet e recarreguem a página.');return}
+  const {THREE,scene}=V;for(const o of V.objs)scene.remove(o.obj);V.objs=[];
+  const list=(v3.both?['paulo','luna']:[cur]).map(k=>[k,modelOf(k)]).filter(([,m])=>m);
+  if(!list.length){v3msg(`Ainda não há modelo 3D de ${v3.both?'nenhum dos dois':ch(cur).name}. Carreguem um .glb.`);return}
+  v3msg('A carregar o modelo…');let x=list.length>1?-.45:0;
+  for(const [k,m] of list){try{
+    const buf=await glbBuf(m.id),g=await new Promise((res,rej)=>V.loader.parse(buf.slice(0),'',res,rej)),obj=g.scene;
+    const hm=(+ch(k).height||(k==='paulo'?178:165))/100,size=new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());obj.scale.multiplyScalar(hm/(size.y||1));
+    const b=new THREE.Box3().setFromObject(obj),c=b.getCenter(new THREE.Vector3());obj.position.x+=x-c.x;obj.position.z-=c.z;obj.position.y-=b.min.y;
+    obj.traverse(n=>{if(n.isMesh)n.userData.orig=n.material});scene.add(obj);V.objs.push({k,obj,h:hm});x+=.9}catch(e){toast(`Não abri o modelo de ${ch(k).name}: ${e.message||e}`)}}
+  v3apply();const hm=Math.max(1.6,...V.objs.map(o=>o.h));V.controls.target.set(0,hm*.52,0);V.camera.position.set(0,hm*.62,hm*2.3+(V.objs.length>1?.9:0));V.controls.update();v3msg(V.objs.length?'':'Não consegui abrir o modelo.');
+  })();v3Busy=run;return run;
+}
+function v3apply(){
+  if(!V)return;const {THREE}=V,f=v3.filter,tint=new THREE.Color(v3.tint),amt=v3.tintAmt/100;
+  for(const o of V.objs)o.obj.traverse(n=>{if(!n.isMesh)return;const orig=n.userData.orig;
+    const mk=om=>{let m;if(f==='toon'||f==='noir')m=new THREE.MeshToonMaterial({map:om.map||null,color:om.color?om.color.clone():new THREE.Color(1,1,1),gradientMap:V.grad});
+      else if(f==='barro')m=new THREE.MeshStandardMaterial({color:0xc9a48a,roughness:.95,metalness:0});
+      else if(f==='holo')m=new THREE.MeshBasicMaterial({color:0x55ffee,wireframe:true,transparent:true,opacity:.55});
+      else m=om.clone();
+      if(m.color&&amt>0&&f!=='holo')m.color.lerp(tint,amt);return m};
+    const was=n.material;if(was!==orig)(Array.isArray(was)?was:[was]).forEach(x=>x.dispose());n.material=Array.isArray(orig)?orig.map(mk):mk(orig)});
+  const c=V.renderer.domElement;c.style.filter=f==='noir'?'grayscale(1) contrast(1.35)':'';c.style.imageRendering=f==='pixel'?'pixelated':'';
+  V.scene.background=new THREE.Color({estudio:0x1d2027,branco:0xf4f4f0,ribeira:0xe9965a,neon:0x1a0b2e,verde:0x00b140}[v3.bg]);V.grid.visible=v3.bg!=='verde';
+}
+function render3dList(){
+  $('#m3Name').textContent=ch(cur).name;const ms=models().filter(m=>m.char===cur),act=modelOf(cur);
+  $('#mList').innerHTML=ms.map(m=>`<div class="mrow${act&&act.id===m.id?' on':''}"><div><b>${esc(m.name||'Modelo')}</b><div class="muted">${new Date(m.at||0).toLocaleDateString('pt-PT')}${m.size?' · '+(m.size/1e6).toFixed(1)+' MB':''}</div></div><div style="display:flex;gap:6px"><button class="btn" type="button" data-m3="${esc(m.id)}">Ver</button><button class="btn red" type="button" data-m3d="${esc(m.id)}">Apagar</button></div></div>`).join('')||'<p class="muted">Ainda nenhum. Usem o Pacote 3D e carreguem o .glb que o gerador vos der.</p>';
+}
+$('#glbIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const buf=await f.arrayBuffer(),h=new Uint8Array(buf,0,4);if(String.fromCharCode(...h)!=='glTF'){toast('Isto não é um ficheiro .glb.');return}
+  const id=uid(),k=cur;status('A enviar o modelo 3D…');
+  try{const r=await api('model?id='+id,{method:'POST',headers:{'content-type':'model/gltf-binary'},body:buf});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);
+    glbCache.set(id,buf);upsert('models',{id,char:k,name:f.name.replace(/\.glb$/i,'')||'Modelo',size:buf.byteLength,at:Date.now()});v3.sel[k]=id;status('Modelo 3D guardado.');render3dList();v3show()}
+  catch(er){status('O modelo não foi enviado: '+er.message,true)}
+});
+$('#v3Shot').onclick=async()=>{
+  if(!V||!V.objs.length){toast('Ainda não há modelo no ecrã.');return}
+  V.renderer.render(V.scene,V.camera);const src=V.renderer.domElement,W=1200,H=Math.round(W*src.height/src.width),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.imageSmoothingEnabled=v3.filter!=='pixel';if(v3.filter==='noir')x.filter='grayscale(1) contrast(1.35)';x.drawImage(src,0,0,W,H);
+  const p=await prepFrom(c,W,H);enqueue({col:'renders',blob:p.blob,thumb:p.thumb,rec:{id:uid(),char:v3.both?'both':cur,style:'3d',note:'',score:0,w:p.w,h:p.h,at:Date.now()}});toast('Imagem a caminho da Galeria.');
+};
+$('#v3Dl').onclick=async()=>{const m=modelOf(cur);if(!m){toast('Sem modelo para descarregar.');return}try{const b=await glbBuf(m.id),name=`${(m.name||'modelo').replace(/[^\w-]+/g,'-')}.glb`,file=new File([b],name,{type:'model/gltf-binary'});const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove()}catch(e){toast(e.message)}};
+$('#v3Filters').onclick=e=>{const b=e.target.closest('[data-f3]');if(!b)return;v3.filter=b.dataset.f3;$$('#v3Filters button').forEach(x=>x.classList.toggle('on',x===b));v3apply()};
+$('#v3Tint').oninput=e=>{v3.tint=e.target.value;v3apply()};$('#v3TintAmt').oninput=e=>{v3.tintAmt=+e.target.value;v3apply()};
+$('#v3Bg').onchange=e=>{v3.bg=e.target.value;v3apply()};$('#v3Both').onchange=e=>{v3.both=e.target.checked;v3show()};$('#v3Spin').onchange=e=>{v3.spin=e.target.checked};
+$('#mList').addEventListener('click',e=>{
+  const s=e.target.closest('[data-m3]');if(s){v3.sel[cur]=s.dataset.m3;render3dList();v3show();return}
+  const d=e.target.closest('[data-m3d]');if(d){if(!d.dataset.arm){d.dataset.arm='1';d.textContent='Confirmar';return}const id=d.dataset.m3d;upsert('models',{id,del:true});api('model?id='+encodeURIComponent(id),{method:'DELETE'}).catch(()=>{});glbCache.delete(id);if(v3.sel[cur]===id)v3.sel[cur]=null;render3dList();v3show()}
+});
+
 /* ---------- routing ---------- */
-const VIEWS=['captura','identidade','estilos','galeria','exportar'];
-function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'captura';for(const v of VIEWS)$('#v-'+v).hidden=v!==view;$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===view))}
+const VIEWS=['captura','identidade','estilos','modelo3d','galeria','exportar'];
+function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'captura';for(const v of VIEWS)$('#v-'+v).hidden=v!==view;$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));if(view==='modelo3d'){render3dList();v3show()}}
 window.addEventListener('hashchange',route);
-function renderAll(){whoSwitch();renderLineup();renderCapture();renderIdentity();renderLab();renderGallery()}
+function renderAll(){whoSwitch();renderLineup();renderCapture();renderIdentity();renderLab();renderGallery();render3dList()}
 buildLab();route();renderAll();
 if(KEY)pull();else openGate('');
 }
