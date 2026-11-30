@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
       {source:"/everyday",destination:"/everydaylife-app/index.html"},
       // "Maker" — Paulo & Luna's character studio with guided camera (static files in public/maker/, APIs in app/maker/api)
       {source:"/maker",destination:"/maker/index.html"},
+      // "Maker Animate" — face-tracked cartoon character, lip sync, cartoon voice, recording (static file in public/maker/animate/)
+      {source:"/maker/animate",destination:"/maker/animate/index.html"},
     ],
     afterFiles:[],
     fallback:[],
@@ -50,6 +52,9 @@ const nextConfig: NextConfig = {
     // Maker needs the camera (guided photo capture); later entries override the site-wide policy above.
     {source:"/maker",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(), geolocation=()"}]},
     {source:"/maker/:path*",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(), geolocation=()"}]},
+    // Maker Animate also needs the microphone (lip sync + cartoon voice changer).
+    {source:"/maker/animate",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(self), geolocation=()"}]},
+    {source:"/maker/animate/:path*",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(self), geolocation=()"}]},
     {source:"/badsamaritan-sw.js",headers:[
       {key:"Cache-Control",value:"no-cache"},
       {key:"Content-Type",value:"application/javascript; charset=utf-8"},
