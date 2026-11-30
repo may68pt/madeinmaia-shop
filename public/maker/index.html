@@ -102,12 +102,15 @@ ol.steps{padding-left:1.2em}ol.steps li{margin:.5em 0;max-width:72ch}
 .cbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px}
 .cbar .t{font-weight:900;font-size:17px;text-align:center;flex:1}
 .cbar .t small{display:block;font-weight:400;color:#9aa1ae;font-size:13px}
-.pill{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:0;background:#1d2027;color:#f2f3f6;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.pill{white-space:nowrap;min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:0;background:#1d2027;color:#f2f3f6;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .snav{display:flex;gap:6px;overflow-x:auto;padding:0 10px 6px}
 .snav button{flex:none;border:1px solid #2d313b;background:#15171c;color:#9aa1ae;border-radius:999px;padding:0 12px;min-height:36px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .snav button.on{border-color:#ff4a3d;color:#fff}.snav button.done{color:#41d38a}
-.stagewrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.stage{position:relative;aspect-ratio:3/4;height:100%;max-width:100%;overflow:hidden;background:#111}
+.stagewrap{flex:1 1 0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage{position:relative;width:300px;height:400px;overflow:hidden;background:#111;flex:none}
+.stage .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa1ae;font-size:15px;text-align:center;padding:20px}
+#tapOn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000c;z-index:2}
+#tapOn.on{display:flex}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mirror{transform:scaleX(-1)}
 #ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -236,9 +239,12 @@ ol.steps{padding-left:1.2em}ol.steps li{margin:.5em 0;max-width:72ch}
 <div id="cam" role="dialog" aria-label="Câmara guiada">
   <div class="cbar"><button class="pill" id="cBack">Sair</button><div class="t"><span id="cTitle"></span><small id="cHint"></small></div><button class="pill" id="cWho"></button></div>
   <div class="snav" id="cNav"></div>
-  <div class="stagewrap"><div class="stage">
-    <video id="v" playsinline muted autoplay></video>
+  <div class="stagewrap" id="stageWrap"><div class="stage" id="stage">
+    <div class="wait" id="camWait">A ligar a câmara…</div>
+    <video id="v" playsinline webkit-playsinline muted autoplay></video>
+    <div id="tapOn"><button class="pill" id="tapOnBtn" style="min-height:56px;padding:0 22px;font-size:16px;background:#ff4a3d">Toquem para ligar a câmara</button></div>
     <svg id="ov" viewBox="0 0 300 400" preserveAspectRatio="none"></svg>
+    <button class="pill" id="cLevel" style="position:absolute;left:8px;top:8px;min-height:36px;background:#000a;z-index:1">Nível</button>
     <div id="level"></div><div id="count"></div><div id="flash"></div><div id="upq"></div>
   </div></div>
   <div class="controls">
@@ -529,11 +535,27 @@ function overlay(kind){
 }
 async function camStart(){
   camStop();
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}}});const v=$('#v');v.srcObject=stream;await v.play().catch(()=>{});v.classList.toggle('mirror',facing==='user');return true}
-  catch(e){toast(e.name==='NotAllowedError'?'Câmara bloqueada — autorizem a câmara para madeinmaia.pt nas definições do browser.':'Não consegui abrir a câmara ('+e.name+').');return false}
+  if(!navigator.mediaDevices?.getUserMedia){toast('Este browser não dá acesso à câmara. No iPhone usem o Safari.');return false}
+  $('#camWait').textContent='A ligar a câmara…';$('#tapOn').classList.remove('on');
+  try{try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}}})}
+      catch(e){if(e.name==='NotAllowedError'||e.name==='SecurityError')throw e;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing}})}
+    const v=$('#v');v.muted=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.srcObject=stream;v.classList.toggle('mirror',facing==='user');
+    fitStage();await tryPlay();return true}
+  catch(e){toast(e.name==='NotAllowedError'?'Câmara bloqueada. No iPhone: Definições › Safari › Câmara › Permitir, e recarreguem.':'Não consegui abrir a câmara ('+e.name+').');return false}
+}
+async function tryPlay(){
+  const v=$('#v');try{await v.play()}catch{}
+  await new Promise(r=>setTimeout(r,900));
+  if(v.paused||!v.videoWidth){$('#tapOn').classList.add('on');$('#camWait').textContent='A câmara está ligada mas o vídeo não arrancou.'}else{$('#tapOn').classList.remove('on');$('#camWait').textContent=''}
+}
+function fitStage(){
+  const w=$('#stageWrap'),W=w.clientWidth,H=w.clientHeight||(innerHeight-220);if(!W)return;
+  const sw=Math.floor(Math.min(W,H*.75)),sh=Math.floor(sw/.75),st=$('#stage');st.style.width=sw+'px';st.style.height=sh+'px';
 }
 function camStop(){stream?.getTracks().forEach(t=>t.stop());stream=null}
-async function camOpen(i){ci=i;cwho=cur;$('#cam').classList.add('open');startLevel();if(!await camStart()){$('#cam').classList.remove('open');return}camRender()}
+async function camOpen(i){ci=i;cwho=cur;$('#cam').classList.add('open');fitStage();if(!(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission))startLevel();if(!await camStart()){$('#cam').classList.remove('open');return}camRender()}
+window.addEventListener('resize',()=>{if($('#cam').classList.contains('open'))fitStage()});
+window.addEventListener('orientationchange',()=>setTimeout(()=>{if($('#cam').classList.contains('open'))fitStage()},300));
 function camClose(){camStop();$('#cam').classList.remove('open');renderAll()}
 const nOf=(c,k)=>photos().filter(p=>p.char===c&&p.slot===k).length+queue.filter(j=>j.rec.char===c&&j.rec.slot===k).length;
 function camRender(){
@@ -565,7 +587,9 @@ async function shoot(){
 function onOri(e){if(e.beta==null)return;levelOn=true;const L=$('#level');if(!$('#cam').classList.contains('open')||SLOTS[ci].kind==='free'){L.style.display='none';return}L.style.display='block';
   const tilt=Math.abs(Math.abs(e.beta)-90),roll=Math.abs(e.gamma||0),ok=tilt<5&&roll<4;L.classList.toggle('ok',ok);L.textContent=ok?'Nivelado':tilt>=5?'Endireitem o telemóvel ('+Math.round(tilt)+'°)':'Rodem para nivelar ('+Math.round(roll)+'°)'}
 let levelAsked=false;async function startLevel(){if(levelAsked)return;levelAsked=true;try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()!=='granted')return}window.addEventListener('deviceorientation',onOri)}catch{}}
-$('#cBack').onclick=camClose;$('#cShoot').onclick=shoot;
+$('#cBack').onclick=camClose;
+$('#tapOnBtn').onclick=async()=>{const v=$('#v');try{await v.play()}catch{}setTimeout(()=>{if(!v.paused&&v.videoWidth){$('#tapOn').classList.remove('on');$('#camWait').textContent=''}else toast('O vídeo continua parado. Fechem e voltem a abrir a câmara.')},500)};
+$('#cLevel').onclick=async()=>{levelAsked=false;await startLevel();toast(levelOn?'Nível ligado.':'Inclinem o telemóvel para o nível aparecer.')};$('#cShoot').onclick=shoot;
 $('#cWho').onclick=()=>{cwho=cwho==='paulo'?'luna':'paulo';camRender()};
 $('#cNav').onclick=e=>{const b=e.target.closest('[data-ci]');if(b&&!busy){ci=+b.dataset.ci;camRender()}};
 $('#cNext').onclick=()=>{if(!busy){ci=(ci+1)%SLOTS.length;camRender()}};
