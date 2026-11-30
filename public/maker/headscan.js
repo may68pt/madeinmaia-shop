@@ -368,6 +368,16 @@
       for (let r = c + 1; r < n; r++) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; } }
     const x = new Array(n); for (let r = n - 1; r >= 0; r--) { let s = M[r][n]; for (let k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / M[r][r]; } return x; }
 
+  /* points that stay rigid between photos: the skin of the face (landmark region), away from the eyes and the mouth */
+  function rigidZone(res) {
+    const F = res.face, L = i => [F[i * 3], F[i * 3 + 1], F[i * 3 + 2]], avg = ids => { const s = [0, 0, 0]; for (const i of ids) { const p = L(i); s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; } return s.map(x => x / ids.length); };
+    const holes = [[avg([33, 133, 159, 145]), 1.5], [avg([362, 263, 386, 374]), 1.5], [avg([13, 14, 61, 291]), 1.9]];
+    const oval = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109].map(L);
+    let cx = 0, cy = 0, cz = 0; for (const p of oval) { cx += p[0]; cy += p[1]; cz += p[2]; } cx /= oval.length; cy /= oval.length; cz /= oval.length;
+    const ang = p => Math.atan2(p[1] - cy, p[0] - cx), ovalR = oval.map(p => [ang(p), Math.hypot(p[0] - cx, p[1] - cy)]).sort((a, b) => a[0] - b[0]);
+    const rAtA = a => { for (let i = 0; i < ovalR.length; i++) { const A = ovalR[i], B = ovalR[(i + 1) % ovalR.length], a0 = A[0], a1 = i + 1 < ovalR.length ? B[0] : B[0] + 2 * Math.PI; let aa = a; if (aa < a0) aa += 2 * Math.PI; if (aa >= a0 && aa <= a1) return A[1] + (B[1] - A[1]) * (aa - a0) / (a1 - a0 || 1); } return ovalR[0][1]; };
+    return p => { if (p[2] < cz - 3) return false; const d = Math.hypot(p[0] - cx, p[1] - cy); if (d > rAtA(ang(p)) * .92) return false; for (const [c, r] of holes) if (Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) < r) return false; return true; };
+  }
   /* ---------- 2c. pontos seguidos entre fotos + bundle adjustment ----------
      Sub-pixel tracking (KLT with an affine pre-warp from the current surface, gain/bias invariant) of textured
      surface points between neighbouring photos, then alternate: triangulate the points, re-fit each photo's pose
@@ -380,7 +390,7 @@
     const projC = (c, f, W, H, p) => { const X = c.A[0] * p[0] + c.A[1] * p[1] + c.A[2] * p[2] + c.b[0], Y = c.A[3] * p[0] + c.A[4] * p[1] + c.A[5] * p[2] + c.b[1], Z = -(c.A[6] * p[0] + c.A[7] * p[1] + c.A[8] * p[2] + c.b[2]); return Z < 1 ? null : [W / 2 + f * X / Z, H / 2 - f * Y / Z]; };
     const samp = (g, W, H, x, y) => { if (x < 1 || y < 1 || x >= W - 2 || y >= H - 2) return NaN; const x0 = x | 0, y0 = y | 0, tx = x - x0, ty = y - y0, q = y0 * W + x0; return (g[q] * (1 - tx) + g[q + 1] * tx) * (1 - ty) + (g[q + W] * (1 - tx) + g[q + W + 1] * tx) * ty; };
     const dirs = new Map(V.map(v => [v.k, mv(res.toHead[v.k].R, 0, 0, 1)]));
-    const { pts, nrm } = surfSamples(Fd, opt.step || 2);
+    const all = surfSamples(Fd, opt.step || 1), rz = rigidZone(res), keep = all.pts.map(p => opt.everywhere || rz(p)), pts = all.pts.filter((p, i) => keep[i]), nrm = all.nrm.filter((n, i) => keep[i]);
     /* 1) tracks */
     const HP = opt.half || 4, PN = (2 * HP + 1) ** 2, obs = []; // obs: {pt, list:[[k,x,y]]}
     const klt = (gi, gj, vi, vj, ci, Aff, cj0) => {
@@ -499,9 +509,10 @@
     const out = { ...Fd, R, NU, NV, isFace: face }, C = Fd.C;
     const V = views.filter(v => v.img).map(v => ({ v, g: grayOf(v), cam: camOf(res, v), d: mv(res.toHead[v.k].R, 0, 0, 1), q: v.q || 1 }));
     if (!res.f || V.length < 2) return out;
-    opt = { smooth: .15, pull: .002, minNcc: .35, minTex: .004, ...opt };
-    const PS = opt.patch || 2, NP = (2 * PS + 1) ** 2, h = opt.spacing || .14; // 5×5 patch, 1.4 mm apart
-    const passes = opt.passes || [{ D: .9, s: .15 }, { D: .4, s: .07 }];
+    opt = { smooth: .45, pull: .01, minNcc: .6, minTex: .006, spacing: .18, passes: [{ D: .6, s: .1 }, { D: .25, s: .05 }], ...opt };
+    const zone = opt.everywhere ? null : rigidZone(res);
+    const PS = opt.patch || 3, NP = (2 * PS + 1) ** 2, h = opt.spacing || .14; // 5×5 patch, 1.4 mm apart
+    const passes = opt.passes;
     const buf = V.map(() => new Float32Array(NP));
     const sampleInto = (o, w, cx, cy, cz, t1, t2) => { // fills buf[w] with the patch seen by view o; false if outside
       const { A, b, f, cx: px, cy: py } = o.cam, g = o.g, W = o.v.W, H = o.v.H, B = buf[w]; let k = 0;
@@ -534,11 +545,11 @@
       for (let v = 1; v < NV - 1; v++) {
         for (let u = 0; u < NU; u++) {
           const i = v * NU + u, n = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]], p = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
-          if (p[1] < Fd.yCut + 1) continue;
+          if (p[1] < Fd.yCut + 1 || (zone && !zone(p))) continue;
           // photos that see this point well (facing it, and the point inside their silhouette)
           const sel = [];
           for (const o of V) { const c = (n[0] * o.d[0] + n[1] * o.d[1] + n[2] * o.d[2]); if (c < .35) continue; sel.push([c * o.q, o]); }
-          if (sel.length < 2) continue;
+          if (sel.length < (opt.minViews || 3)) continue;
           sel.sort((a, b) => b[0] - a[0]); const use = sel.slice(0, opt.k || 4).map(x => x[1]);
           const t1 = Math.abs(n[1]) < .9 ? norm3(cross3([0, 1, 0], n)) : norm3(cross3([1, 0, 0], n)), t2 = cross3(n, t1);
           let best = -2, bi = -1; tested++;
@@ -646,7 +657,7 @@
           const c = n[0] * vw.d[0] + n[1] * vw.d[1] + n[2] * vw.d[2]; if (c < .12) continue;
           const [x, y] = toPix(res, vw.k, h, vw.W, vw.H); if (x < 1 || y < 1 || x >= vw.W - 2 || y >= vw.H - 2) continue;
           if (vw.mask) { const mx = Math.round(x * vw.ms), my = Math.round(y * vw.ms); if (mx >= 0 && my >= 0 && mx < vw.mw && my < vw.mh && !vw.mask[my * vw.mw + mx]) continue; }
-          const w = c * c * c * c * (vw.q || 1), s = px(vw, x, y);
+          const w = Math.pow(c, opt.power || 10) * (vw.q || 1), s = px(vw, x, y);
           r += s[0] * vw.g[0] * w; g += s[1] * vw.g[1] * w; bl += s[2] * vw.g[2] * w; W += w;
         }
         const fill = h[1] > hf.eyeY - 1 || h[2] < Fd.C[2] - hf.faceW * .25 ? hair : skin, k = Math.min(1, W / .05), oi = (v * Tw + u) * 4;

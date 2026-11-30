@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="/maker/faceprior.js?v=1"></script>
-<script src="/maker/headscan.js?v=2"></script>
+<script src="/maker/headscan.js?v=3"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{--bg:#111318;--paper:#1b1e25;--ink:#eceef2;--mute:#9aa1ae;--blue:#7aa5ff;--ok:#4fd08a;--hot:#ff8a3d;--red:#ff6b5e;--line:#2d313b}
@@ -68,7 +68,7 @@ ol{padding-left:20px;margin:6px 0}
           <div class="seg" id="facing"><button type="button" data-f="user" class="on">Selfie</button><button type="button" data-f="environment">Alguém filma</button></div>
         </div>
         <ol class="muted">
-          <li>Luz de frente e suave (janela ou candeeiro à frente), sem sombras fortes. Cabelo arrumado, sem óculos.</li>
+          <li>Luz de frente e suave (janela ou candeeiro à frente), sem sombras fortes. Cabelo arrumado, sem óculos. Cara neutra o tempo todo: olhos abertos a olhar para o telemóvel, boca fechada (a cara não pode mudar entre fotos).</li>
           <li>Braço esticado: a cabeça inteira dentro do oval, com o cabelo e o queixo à vista (a app avisa se estiverem perto demais). O telemóvel fica parado; quem mexe é a cabeça.</li>
           <li>Rodem a cabeça devagar até o ponto branco passar por todos os círculos e parem um instante em cada um: o círculo fica verde. Não é preciso rodar até ficar de perfil completo. Os de lado são os mais importantes; os de cima e de baixo mostram o topo da cabeça e o queixo.</li>
         </ol>
@@ -252,7 +252,7 @@ $('#build').onclick=async()=>{
       prog(.22,'A seguir pontos da pele entre fotos e a acertar a lente…');
       const save={toHead:R.toHead.map(t=>({...t})),f:R.f};
       const b1=await HS.bundle(R,Fd,views,{tick:sub(.22,.38)});
-      const good=b=>b&&b.ok&&b.tracks>=150&&b.after<Math.min(1.6,b.before*.8);
+      const good=b=>b&&b.ok&&b.tracks>=150&&b.after<Math.min(1.2,b.before*.8);
       if(good(b1)&&R.f/save.f>.72&&R.f/save.f<1.4){
         const R2=HS.fuseAuto(frames,MP_FACE,{fk:R.f/M});R2.stats={};Object.assign(R,R2);
         Fd=await HS.field(R,{prior:MP_FACE,views,nu:256,nv:160,tick:sub(.38,.44)});
