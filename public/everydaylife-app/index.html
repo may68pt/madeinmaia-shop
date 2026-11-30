@@ -298,6 +298,8 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .nic{font-family:system-ui,sans-serif;font-size:20px;flex:0 0 auto;display:flex;align-items:center}
 .ntx{flex:1;min-width:0;overflow-wrap:anywhere}.ntx small{display:block;font-size:14px;margin-top:2px}
 .nar{font-size:22px}
+.vrow>span:first-child{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;font-size:18px}
+.vrow{grid-template-columns:118px 1fr 22px 30px 20px 30px!important}
 </style>
 </head>
 <body>
@@ -314,7 +316,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.7.0-alpha';
+const VERSION='0.7.1-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -582,7 +584,7 @@ function stage(){const mk=(u,dur,x)=>{const ch=cheer&&cheer.u===u&&cheer.until>n
 /* ---------- celebrations ---------- */
 const CEL_IMG={kiss:'img/kiss.png',jump:'img/jump.png',book:'img/book.png',water:'img/water.png',bed:'img/bed.png',calendar:'img/calendar.png',craft:'img/craft.png',sponge:'img/sponge.png',date:'img/date.png',scroll:'img/scroll.png',laundry:'img/laundry.png',billpower:'img/billpower.png',billwater:'img/billwater.png',travel:'img/travel.png',wallet:'img/wallet.png'};
 const ICONS={bed:'fazer-a-cama',jump:'exercicio-30-min',water:'beber-2l-agua',book:'ler-10-paginas',kiss:'beijo-bom-dia',scroll:'nova-missao',calendar:'planear-semana-juntos',sponge:'limpeza-cozinha',craft:'fazer-com-as-maos',laundry:'lavar-roupa',date:'saida-a-dois',wallet:'contas-poupancas',billpower:'pagar-luz',billwater:'pagar-agua',travel:'viajar-pais-novo',walk:'passeio-dia',rent:'pagar-renda',
-  cad_daily:'diario',cad_weekly:'semanal',cad_monthly:'mensal',cad_yearly:'anual',cad_life:'vida',cat_health:'saude',cat_love:'amor',cat_home:'casa',cat_money:'dinheiro',cat_adventure:'aventura',cat_create:'fazer-com-as-maos',cat_learn:'ler-10-paginas'};
+  cad_daily:'diario',cad_weekly:'semanal',cad_monthly:'mensal',cad_yearly:'anual',cad_life:'vida',cat_health:'saude',cat_love:'amor',cat_home:'casa',cat_money:'dinheiro',cat_adventure:'aventura',cat_create:'fazer-com-as-maos',cat_learn:'ler-10-paginas',cat_mind:'mente',cat_family:'familia'};
 const icoSrc=k=>ICONS[k]?'icons/'+ICONS[k]+'.png':CEL_IMG[k];
 const ico=(k,w=20,fb='')=>icoSrc(k)?`<img class="ico" src="${icoSrc(k)}" alt="" style="width:${w}px;height:${w}px">`:fb;
 const cadIc=(c,w=18)=>ico('cad_'+c,w,CADS[c]?CADS[c].i:'');
@@ -972,6 +974,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.7.1',d:'30 nov 2026',t:['Ícones 16-bit novos para Mente (flor de lótus) e Família — agora todas as categorias têm ícone']},
   {v:'0.7.0',d:'29 nov 2026',t:['Reações com emojis em cada missão (toca para reagir)','Comentários em cada missão: deixem recados um ao outro','🔔 Centro de notificações: tudo o que o outro faz, mais o que está à tua espera','Notificações push também para reações e comentários']},
   {v:'0.6.1',d:'29 nov 2026',t:['Ícones 16-bit também nas conquistas, verificações e gestor de missões']},
   {v:'0.6.0',d:'29 nov 2026',t:['Categoria Família','Eventos que se repetem (todas as semanas, semana sim/semana não, todos os meses) com duração de vários dias','⤫ para retirar só um dia de uma série','Kids night às quartas e Kids weekend alternado já marcados']},
