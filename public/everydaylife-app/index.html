@@ -280,6 +280,9 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .anim .catw.walk{animation:stroll var(--dur) linear infinite;animation-delay:var(--dl)}
 .anim .catw.walk>.av{animation:flipx var(--dur) steps(1) infinite;animation-delay:var(--dl)}
 @keyframes flipx{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+/* diário do dia */
+.logrow time{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--honey);flex:0 0 42px;text-align:left}
+.logrow{align-items:center}
 /* sprites animados (anim/as.js) */
 .as{display:inline-block;vertical-align:bottom;background-repeat:no-repeat;image-rendering:pixelated;flex:0 0 auto}
 .anim .as{animation:var(--an) var(--ad) step-end infinite;animation-delay:var(--dl)}
@@ -379,7 +382,7 @@ a.btnl{display:block;text-align:center;text-decoration:none;margin-top:6px;backg
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.9.0-alpha';
+const VERSION='0.9.1-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -783,7 +786,7 @@ function render(){
   const keep={};document.querySelectorAll('[data-keep]').forEach(el=>keep[el.id]=el.value);
   const ae=document.activeElement,aid=ae&&ae.id&&!$('#modal').contains(ae)?ae.id:null;let sel=null;try{if(aid&&ae.selectionStart!=null)sel=[ae.selectionStart,ae.selectionEnd];}catch(e){}
   const box=document.getElementById('msgs');const atBottom=!box||box.scrollHeight-box.scrollTop-box.clientHeight<60;
-  applyCfg();avDefs();document.body.classList.toggle('anim',animOn());
+  applyCfg();avDefs();document.body.classList.toggle('anim',animOn());if(me)shownDay=ymd();
   if(!me){$('#app').innerHTML=vLogin();return;}
   if(tab==='notif'&&lastTab!=='notif')nSeen=readTs();
   $('#app').innerHTML=hud()+(localStorage.getItem('everyday.stage')!=='0'?stage():'')+`<main class="${tab!==lastTab?'enter':''}">${(VIEWS[tab]||vQuests)()}</main>`+nav();lastTab=tab;
@@ -852,11 +855,38 @@ function eventsOn(k){return live('events').filter(e=>occursOn(e,k)).sort((a,b)=>
 function upcoming(n=8,span=60){const out=[];const d=new Date();for(let i=0;i<span&&out.length<n*3;i++){const k=ymd(d);for(const e of live('events')){if(!occursOn(e,k))continue;const prev=new Date(d);prev.setDate(prev.getDate()-1);if(i>0&&occursOn(e,ymd(prev)))continue;out.push({e,k});}d.setDate(d.getDate()+1);}
   return out.sort((a,b)=>(a.k+(a.e.time||'')).localeCompare(b.k+(b.e.time||''))).slice(0,n);}
 const evColor=e=>e.cat==='family'?CATS.family.c:whoColor(e.who);
+/* ---- diário do dia: tudo o que aconteceu num dia, com link para a ação ---- */
+function dayLog(k){const L=[],qm=new Map(S.quests.map(q=>[q.id,q])),qt=id=>{const q=qm.get(id);return q?q.title:'missão';},day=ts=>ts&&ymd(new Date(ts))===k;
+  const nm=u=>USERS[u]?USERS[u].name:'A colmeia',add=o=>L.push(o);
+  for(const c of live('completions'))if(c.day===k||(!c.day&&day(c.ts))){const q=qm.get(c.questId);const l=live('ledger').find(x=>x.id==='c_'+c.id);
+    add({ts:c.ts,who:c.user,ic:'✔️',art:q?questArt(q):null,txt:`${nm(c.user)} completou "${qt(c.questId)}"${l&&l.honey?` · +${l.honey}🍯`:''}`,go:'q:'+c.questId});}
+  for(const r of live('reacts'))if(day(r.ts))add({ts:r.ts,who:r.user,ic:r.e,txt:`${nm(r.user)} reagiu ${r.e} a "${qt(r.quest)}"`,go:'q:'+r.quest});
+  for(const c of live('comments'))if(day(c.ts))add({ts:c.ts,who:c.user,ic:'🗨️',txt:`${nm(c.user)} comentou "${qt(c.quest)}": ${c.text}`,go:'q:'+c.quest});
+  for(const m of live('messages'))if(day(m.ts))add({ts:m.ts,who:m.from,ic:'💬',txt:`${nm(m.from)}: ${m.text}`,go:'chat'});
+  for(const e of live('events'))if(day(e.ts)&&USERS[e.by])add({ts:e.ts,who:e.by,ic:'📅',txt:`${nm(e.by)} agendou "${e.title}"`,go:'ev:'+e.id});
+  const pm=prodMap();for(const i of live('listItems'))if(day(i.ts)&&USERS[i.by])add({ts:i.ts,who:i.by,ic:'🛒',txt:`${nm(i.by)} pôs na lista: ${itemInfo(i,pm).name}`,go:'buy'});
+  for(const m of live('memories'))if(day(m.ts))add({ts:m.ts,who:m.by,ic:m.type==='video'?'🎬':'📷',txt:`${nm(m.by)} guardou no Baú${m.caption?': '+m.caption:''}`,go:'mem:'+m.id});
+  for(const c of live('claims'))if(day(c.ts))add({ts:c.ts,who:c.by,ic:'📜',txt:`${nm(c.by)} pediu verificação: ${c.title}${c.verified?' ✔':''}`,go:'wall'});
+  for(const r of live('redemptions'))if(day(r.ts))add({ts:r.ts,who:r.by,ic:r.icon||'🛍',txt:`${nm(r.by)} trocou mel por: ${r.title}`,go:'hive'});
+  for(const t of live('tree'))if(day(t.ts))add({ts:t.ts,who:t.by,ic:'🌳',txt:`${nm(t.by)} fez crescer a Árvore (${(CATS[t.cat]||{}).n||t.cat})`,go:'hive:tree'});
+  for(const l of live('ledger')){const id=String(l.id);if(!day(l.ts)||id.startsWith('c_')||id.startsWith('m_'))continue;
+    const go=id.startsWith('ab_')?'wall':id.startsWith('pet_')?'tissot':id.startsWith('cpet_')?'cp':id.startsWith('g2_')?'chat':'hive:log';
+    add({ts:l.ts,who:USERS[l.user]?l.user:'hive',ic:id.startsWith('ab_')?'🏆':id.startsWith('pet_')?'😻':id.startsWith('cpet_')?'🐾':id.startsWith('g2_')?'🎁':'🍯',txt:`${USERS[l.user]?nm(l.user)+' · ':''}${String(l.reason||'').replace(/^🏆\s*/,'')}${l.honey?` · +${l.honey}🍯`:''}`,go});}
+  return L.filter(o=>o.ts).sort((a,b)=>a.ts-b.ts);}
+function dayLogHtml(k){const L=dayLog(k);if(!L.length)return `<div class="note">${k===ymd()?'Ainda nada hoje — cada coisa que fizerem aparece aqui.':'Nada registado neste dia.'}</div>`;
+  const P=L.filter(o=>o.who==='paulo').length,Lu=L.filter(o=>o.who==='luna').length,mel=L.reduce((a,o)=>a+((/\+(\d+)🍯/.exec(o.txt)||[])[1]|0),0);
+  return `<p class="note">${L.length} momentos · Paulo ${P} · Luna ${Lu}${mel?` · ${mel}🍯`:''}</p>`+L.map(o=>`<button class="nrow px logrow" data-act="ngo" data-go="${esc(o.go)}"><time>${fmtTime(o.ts)}</time>${USERS[o.who]?av(o.who,1.1):sprite('hive',1.4)}<span class="nic">${o.art&&asKey(o.art)?artImg(o.art,24):o.ic}</span><span class="ntx">${esc(String(o.txt).slice(0,180))}</span><span class="nar">›</span></button>`).join('');}
+let shownDay=ymd();
+function dayCheck(){if(!me)return;const d=ymd();if(d===shownDay)return;const prev=shownDay;shownDay=d;if(calSel===prev)calSel=d;if($('#modal').innerHTML)closeModal();render();
+  toast('☀️ Bom dia! As diárias renovaram — o dia de ontem ficou no diário da Agenda');}
+['visibilitychange','focus','pageshow'].forEach(ev=>(ev==='visibilitychange'?document:window).addEventListener(ev,()=>{if(!document.hidden)setTimeout(dayCheck,50);}));
+setInterval(dayCheck,15000);
+
 function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const first=new Date(y,mo,1);const start=(first.getDay()+6)%7;const days=new Date(y,mo+1,0).getDate();
   const comps=live('completions'),today=ymd();let cells=['S','T','Q','Q','S','S','D'].map(d=>`<div class="dow">${d}</div>`).join('');
   for(let i=0;i<start;i++)cells+='<div class="cd empty"></div>';
-  for(let n=1;n<=days;n++){const k=`${y}-${pad(mo+1)}-${pad(n)}`;const es=eventsOn(k);const cc=comps.filter(c=>c.day===k).length;const fam=es.some(e=>e.cat==='family');
-    cells+=`<button class="cd ${k===today?'today':''} ${k===calSel?'sel':''}" data-act="cs" data-v="${k}" style="${fam&&k!==calSel?'background:#5d3a5a':''}"><span>${n}</span>${cc?`<em>${cc}🍯</em>`:''}<div class="dots">${es.slice(0,4).map(e=>`<i style="background:${evColor(e)}"></i>`).join('')}</div></button>`;}
+  for(let n=1;n<=days;n++){const k=`${y}-${pad(mo+1)}-${pad(n)}`;const es=eventsOn(k);const cc=comps.filter(c=>c.day===k).length;const lg=k<=today?dayLog(k).length:0;const fam=es.some(e=>e.cat==='family');
+    cells+=`<button class="cd ${k===today?'today':''} ${k===calSel?'sel':''}" data-act="cs" data-v="${k}" style="${fam&&k!==calSel?'background:#5d3a5a':''}"><span>${n}</span>${cc?`<em>${cc}🍯</em>`:lg?`<em>📜${lg}</em>`:''}<div class="dots">${es.slice(0,4).map(e=>`<i style="background:${evColor(e)}"></i>`).join('')}</div></button>`;}
   const dayEv=eventsOn(calSel);
   const evRow=(e,k,showDate)=>`<div class="ev px" style="--c:${evColor(e)}"><time>${showDate?fmtDate(k).replace(/ \d{4}$/,'')+'<br>':''}${e.time||'todo o dia'}</time><div style="flex:1" data-act="edit" data-k="events" data-id="${e.id}">${esc(e.title)}<br><small>${catIc(e.cat,16)} ${(CATS[e.cat]||CATS.home).n} · ${whoLabel(e.who==='both'?'team':e.who).replace('Equipa','Ambos')}${e.rep?' · 🔁 '+repLabel(e.rep):''}${(+e.days||1)>1?' · '+e.days+' dias':''}</small></div>${whoAv(e.who)}${e.rep&&!showDate?`<button class="x" data-act="eskip" data-id="${e.id}" data-d="${k}" title="Não acontece neste dia">⤫</button>`:`<button class="x" data-act="de" data-id="${e.id}">✕</button>`}</div>`;
   const up=upcoming();
@@ -864,6 +894,7 @@ function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const fi
   return `<div class="calhead"><button class="ghost" data-act="cm" data-v="-1">◀</button><b>${MONTHS[mo].toUpperCase()} ${y}</b><button class="ghost" data-act="cm" data-v="1">▶</button></div>
   <div class="grid7">${cells}</div>${famLegend}
   <h3>${fmtDate(calSel)}</h3>${dayEv.map(e=>evRow(e,calSel,false)).join('')||`<div class="note" style="display:flex;align-items:center;gap:10px">${artImg('calendar',64,'floaty')}Nada planeado. Adiciona algo divertido ↓</div>`}
+  ${calSel<=today?`<h3>📜 DIÁRIO ${calSel===today?'DE HOJE':'DO DIA'}</h3>${dayLogHtml(calSel)}`:''}
   <div class="form px"><input id="ne_t" data-keep placeholder="Evento — ex.: Jantar em casa da Avó" maxlength="80">
    <div class="row"><input id="ne_d" type="date" value="${calSel}"><input id="ne_h" data-keep type="time"></div>
    <div class="row"><select id="ne_w" data-keep><option value="both">👥 Ambos</option><option value="paulo">Paulo</option><option value="luna">Luna</option></select><select id="ne_k" data-keep>${opts(CATS,'love')}</select></div>
@@ -1122,6 +1153,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.9.1',d:'30 nov 2026',t:['☀️ As diárias renovam mesmo à meia-noite: ao voltar à app noutro dia (ou com uma janela aberta) a lista recomeça','📜 Diário do dia na Agenda: tudo o que acontece (missões, mensagens, reações, compras, Baú, Tissot, CyberPet, conquistas, mel) fica registado à hora certa, e cada linha abre a ação','No calendário, os dias passados mostram quantos momentos houve']},
   {v:'0.9.0',d:'30 nov 2026',t:['🎞️ Tudo animado com o novo pacote de sprites: ícones das missões, categorias e frequências, ilustrações das celebrações, barra de baixo, mel, sino, definições e sequência','Paulo e Luna com poses novas: acenam, sentam-se, dormem à noite, festejam, cozinham, varrem e mandam beijinhos quando completam missões desses temas','O Tissot dorme, brinca, espreguiça-se e ronrona quando lhe fazem festas; cuidados com ícones animados','O Ecrã de sonho usa as poses novas e tem cenas novas: Jantar a dois, Limpezas e Hora da papa do Tissot']},
   {v:'0.8.1',d:'30 nov 2026',t:['🌙 Ecrã de sonho: o palco em ecrã inteiro como proteção de ecrã, com relógio','O Paulo e a Luna passeiam de mão dada, dão beijinhos, brincam à apanhada, jogam à bola, fazem malabares, dançam com fitas, rodam bolas de fogo em correntes, dançam e veem estrelas; o Tissot e o CyberPet também aparecem','Botão ⛶ no palco, e opção de ligar sozinho após 1, 2, 5 ou 10 minutos sem tocar (⚙)']},
   {v:'0.8.0',d:'30 nov 2026',t:['O CyberPet chegou à colmeia 🐾: passeia no palco com o Tissot, diz quando tem fome, sono ou quer brincar','Toca nele para ver como está e usar atalhos (alimentar, limpar, mimos, brincar, dormir) que abrem o CyberPet já no sítio certo','Cartão do CyberPet no Painel e ligação por código de 6 letras nas definições','Nova aba 🕹️ APPS com todas as apps da Made in Maia, por categorias']},
@@ -1583,7 +1615,13 @@ const ACTS={
   csend:b=>{const el=document.getElementById('cm_in');const t=(el&&el.value||'').trim();if(!t)return;put('comments',{id:uid(),quest:b.dataset.q,user:me,text:t.slice(0,500),ts:now()});el.value='';sfx('blip');render();},
   cdel:b=>{if(confirm('Apagar este comentário?')){del('comments',b.dataset.id);render();}},
   nf:b=>{nFilter=b.dataset.v;render();},
-  ngo:b=>{const g=b.dataset.go||'';if(g.startsWith('q:')){const q=live('quests').find(x=>x.id===g.slice(2));tab='quests';if(q&&CADS[q.cad])questFilter=q.cad;window.scrollTo(0,0);render();if(q){socQ=q.id;socSheet();}else toast('Essa missão já não existe');}else{tab=VIEWS[g]?g:'quests';window.scrollTo(0,0);render();}},
+  ngo:b=>{const g=b.dataset.go||'';
+    if(g.startsWith('ev:')){const e=live('events').find(x=>x.id===g.slice(3));if(!e){toast('Esse evento já não existe');return;}back=null;editItem('events',e.id,null);return;}
+    if(g.startsWith('mem:')){tab='vault';render();openMem(g.slice(4));return;}
+    if(g.startsWith('hive:')){tab='hive';hiveSub=g.slice(5);window.scrollTo(0,0);render();return;}
+    if(g==='tissot'){tab='quests';questFilter='daily';window.scrollTo(0,0);render();const t=document.querySelector('.tcard');if(t)t.scrollIntoView({block:'center'});return;}
+    if(g==='cp'){cpModal();return;}
+    if(g.startsWith('q:')){const q=live('quests').find(x=>x.id===g.slice(2));tab='quests';if(q&&CADS[q.cad])questFilter=q.cad;window.scrollTo(0,0);render();if(q){socQ=q.id;socSheet();}else toast('Essa missão já não existe');}else{tab=VIEWS[g]?g:'quests';window.scrollTo(0,0);render();}},
   upd:()=>checkUpdate(false),reload:()=>location.reload(),
   pushon:()=>pushEnable(),pushoff:()=>pushDisable(),pushtest:()=>pushTest(),
   ntog:b=>{const o=np();o[b.dataset.k]=o[b.dataset.k]==='1'||(o[b.dataset.k]!=='0'&&b.dataset.k!=='quiet')?'0':'1';setNp(o);notifManager();},
