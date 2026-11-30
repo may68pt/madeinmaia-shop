@@ -74,6 +74,7 @@ ol{padding-left:20px;margin:6px 0}
         </ol>
         <div class="row"><button class="btn pri" type="button" id="start">Ligar a câmara</button><button class="btn" type="button" id="stop" disabled>Parar</button><button class="btn" type="button" id="reset">Recomeçar</button></div>
       </div>
+      <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Scans guardados</h2><button class="btn" type="button" id="scSave">Guardar este scan</button></div><p class="muted">As fotos do scan e as expressões ficam no Maker (gravam-se sozinhas depois de construir). Abram um scan para o reconstruir ou acrescentar expressões, noutro dia ou noutro telemóvel.</p><div id="scList"></div></div>
       <div id="stage"><video id="v" playsinline webkit-playsinline muted autoplay></video><canvas id="hud"></canvas><div id="count">0 / 23</div><div id="hint">Liguem a câmara para começar.</div><div id="tap">Toquem aqui para ligar a câmara</div></div>
       <div class="thumbs" id="thumbs"></div>
     </section>
@@ -134,7 +135,7 @@ let MODE='scan',prevLm=null,pose=null,sp=null,lostAt=0,lastHint='',acc={bin:-1,L
 
 /* ---------- the key ---------- */
 async function api(p,o={}){const r=await fetch(API+p,{...o,headers:{...(o.headers||{}),'x-hive-key':KEY}});if(r.status===401){$('#gate').hidden=false;throw new Error('chave')}return r}
-$('#gateF').onsubmit=async e=>{e.preventDefault();KEY=$('#gateK').value.trim();try{const r=await fetch(API+'state',{headers:{'x-hive-key':KEY}});if(!r.ok){$('#gateM').textContent='Chave errada.';return}localStorage.setItem('maker.key',KEY);$('#gate').hidden=true;toast('Entraram.')}catch{$('#gateM').textContent='Sem ligação.'}};
+$('#gateF').onsubmit=async e=>{e.preventDefault();KEY=$('#gateK').value.trim();try{const r=await fetch(API+'state',{headers:{'x-hive-key':KEY}});if(!r.ok){$('#gateM').textContent='Chave errada.';return}localStorage.setItem('maker.key',KEY);$('#gate').hidden=true;toast('Entraram.');loadScans()}catch{$('#gateM').textContent='Sem ligação.'}};
 if(!KEY)$('#gate').hidden=false;
 
 /* ---------- MediaPipe ---------- */
@@ -145,7 +146,7 @@ async function mpLoad(){
   try{lmk=await vision.FaceLandmarker.createFromOptions(fs,opts('GPU'))}catch{lmk=await vision.FaceLandmarker.createFromOptions(fs,opts('CPU'))}
   visionFs=fs;
 }
-async function segLoad(){if(seg)return seg;seg=await vision.ImageSegmenter.createFromOptions(visionFs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'},outputCategoryMask:true,outputConfidenceMasks:false,runningMode:'IMAGE'});return seg}
+async function segLoad(){if(seg)return seg;if(!vision||!visionFs)await mpLoad();seg=await vision.ImageSegmenter.createFromOptions(visionFs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'},outputCategoryMask:true,outputConfidenceMasks:false,runningMode:'IMAGE'});return seg}
 
 /* ---------- camera ---------- */
 async function camStart(){
@@ -161,8 +162,8 @@ $('#start').onclick=async()=>{const b=$('#start');b.disabled=true;$('#hint').tex
   try{await mpLoad()}catch(e){$('#hint').textContent='Não consegui carregar o MediaPipe. Verifiquem a internet e recarreguem.';b.disabled=false;return}
   if(!await camStart()){b.disabled=false;return}running=true;$('#stop').disabled=false;b.disabled=false;b.textContent='Ligar outra vez';loop()};
 $('#stop').onclick=()=>{camStop();$('#hint').textContent='Câmara parada.'};
-$('#reset').onclick=()=>{KF.fill(null);renderThumbs();updCount();toast('Fotos apagadas. Comecem de novo.')};
-$('#who').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;who=b.dataset.k;$$('#who button').forEach(x=>x.classList.toggle('on',x===b))};
+$('#reset').onclick=()=>{SCANID=null;KF.fill(null);renderThumbs();updCount();toast('Fotos apagadas. Comecem de novo.')};
+$('#who').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;who=b.dataset.k;$$('#who button').forEach(x=>x.classList.toggle('on',x===b));loadScans()};
 $('#facing').onclick=async e=>{const b=e.target.closest('[data-f]');if(!b)return;facing=b.dataset.f;$$('#facing button').forEach(x=>x.classList.toggle('on',x===b));if(running){KF.fill(null);renderThumbs();updCount();await camStart()}};
 
 /* pose from the landmarks themselves (canonical face → this frame): yaw > 0 = nose towards the image's right */
@@ -204,6 +205,7 @@ function loop(){
 }
 function setHint(h){if(h!==lastHint){$('#hint').textContent=h;lastHint=h}}
 function grab(i,lm,mv){
+  if(!KF.some(Boolean))SCANID=null; // first photo of a new scan
   const v=$('#v'),W=v.videoWidth,H=v.videoHeight,s=Math.min(1,1024/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*s);c.height=Math.round(H*s);
   const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);const img=g.getImageData(0,0,c.width,c.height);
   const t=document.createElement('canvas');t.width=96;t.height=Math.round(96*c.height/c.width);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
@@ -288,7 +290,7 @@ $('#build').onclick=async()=>{
     const hair=HS.hairColor(views);TEXV={fast:{},precise:{}};TEX=TEXV[VER];R.views=views;R.hair=hair;FAST.R.views=views;FAST.R.hair=hair;for(const k in LOOKTEX)delete LOOKTEX[k];
     await bakeTex(1024,.9);
     $('#ver').hidden=!PRECISE;$$('#ver button').forEach(b=>b.classList.toggle('on',b.dataset.v===VER));if(R.stats.note)toast(R.stats.note);
-    prog(1,`Pronto em ${((performance.now()-t0)/1000).toFixed(0)} s.`);
+    prog(1,`Pronto em ${((performance.now()-t0)/1000).toFixed(0)} s.`);saveSoon();
     await show(true);
     $('#save').disabled=$('#dl').disabled=$('#shot').disabled=false;
   }catch(e){console.error(e);prog(0,'Não consegui construir: '+(e.message||e))}
@@ -340,6 +342,35 @@ function morphs(P0,nu,nv,C){ // P0 in cm (head space) → {name: Float32Array de
   {const d=mk();for(const i of [50,280]){const c=L(i);for(let v=0;v<n;v++){const p=[P0[v*3],P0[v*3+1],P0[v*3+2]],f=fall(Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2])/4)*.55,o=[p[0]-C[0],p[1]-C[1],p[2]-C[2]],l=Math.hypot(...o)||1;for(let k=0;k<3;k++)d[v*3+k]+=o[k]/l*f}}out.cheeks=d}
   return out;
 }
+/* ---------- inside the mouth: teeth, tongue and a dark throat, moving with the jaw ---------- */
+function mouthParts(P0,D,ED,off,names){
+  const {THREE}=V3,face=R.face,L=i=>[face[i*3],face[i*3+1],face[i*3+2]],avg=ids=>{const s=[0,0,0];for(const i of ids){const p=L(i);for(let k=0;k<3;k++)s[k]+=p[k]}return s.map(x=>x/ids.length)};
+  const mc=avg([13,14]),mw=Math.hypot(L(61)[0]-L(291)[0],L(61)[1]-L(291)[1]),cm=v=>[(v[0]-off[0])/100,(v[1]-off[1])/100,(v[2]-off[2])/100];
+  const parts=[];
+  // a curved band (teeth row): arc in xz, from y0 to y1
+  const band=(y0,y1,r,A,th)=>{const P=[],I=[],S=20,cz=mc[2]-.45-r;
+    for(let s=0;s<=S;s++){const a=-A+2*A*s/S,sa=Math.sin(a),ca=Math.cos(a);for(const [y,rr] of [[y0,r],[y1,r],[y1,r-th],[y0,r-th]])P.push(mc[0]+sa*rr,y,cz+ca*rr)}
+    for(let s=0;s<S;s++)for(let q=0;q<4;q++){const a=s*4+q,b=s*4+(q+1)%4,c=a+4,d=b+4;I.push(a,b,c,b,d,c)}
+    I.push(0,2,1,0,3,2);const e=S*4;I.push(e,e+1,e+2,e,e+2,e+3);return{P,I}};
+  const ell=(c,rx,ry,rz)=>{const g=new THREE.SphereGeometry(1,18,12),p=g.attributes.position.array,P=[];for(let i=0;i<p.length;i+=3)P.push(c[0]+p[i]*rx,c[1]+p[i+1]*ry,c[2]+p[i+2]*rz);return{P,I:Array.from(g.index.array)}};
+  const r=mw*.5,A=.95,jaw=k=>{const d=EXD[k];if(!d)return[0,0,0];return[d[152*3]*.85+d[14*3]*.15,d[152*3+1]*.85+d[14*3+1]*.15,d[152*3+2]*.85+d[14*3+2]*.15]};
+  const defs=[
+    {n:'dentes de cima',g:band(mc[1]+.05,mc[1]+.95,r,A,.32),col:0xf3efe6,rough:.35,f:()=>[0,0,0]},
+    {n:'dentes de baixo',g:band(mc[1]-.85,mc[1]-.05,r*.96,A,.3),col:0xefe9de,rough:.35,f:k=>jaw(k)},
+    {n:'língua',g:ell([mc[0],mc[1]-.6,mc[2]-1.9],mw*.36,.42,1.5),col:0xc4565e,rough:.6,f:k=>jaw(k).map(x=>x*.8)},
+    {n:'boca',g:ell([mc[0],mc[1]-.15,mc[2]-2.0],mw*.42,1.25,1.3),col:0x1a0608,rough:1,f:k=>jaw(k).map(x=>x*.5),back:true}];
+  // head vertices around the mouth, to carry the style shapes (teeth stay inside a narrowed jaw etc.)
+  const near=[];for(let v=0;v<P0.length/3;v++){const dx=P0[v*3]-mc[0],dy=P0[v*3+1]-mc[1],dz=P0[v*3+2]-mc[2];if(dx*dx+dy*dy+dz*dz<36)near.push(v)}
+  for(const d of defs){
+    const P=d.g.P,n=P.length/3,g=new THREE.BufferGeometry(),pos=new Float32Array(P.length);for(let i=0;i<n;i++){const c=cm([P[i*3],P[i*3+1],P[i*3+2]]);pos.set(c,i*3)}
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(d.g.I);g.computeVertexNormals();
+    const nn=new Int32Array(n);for(let i=0;i<n;i++){let b=-1,bd=1e9;for(const v of near){const q=(P0[v*3]-P[i*3])**2+(P0[v*3+1]-P[i*3+1])**2+(P0[v*3+2]-P[i*3+2])**2;if(q<bd){bd=q;b=v}}nn[i]=b}
+    g.morphAttributes.position=names.map(k=>{const a=new Float32Array(P.length);if(D[k]){for(let i=0;i<n;i++)if(nn[i]>=0)for(let j=0;j<3;j++)a[i*3+j]=D[k][nn[i]*3+j]/100}else{const t=d.f(k);for(let i=0;i<n;i++)for(let j=0;j<3;j++)a[i*3+j]=t[j]/100}return new THREE.BufferAttribute(a,3)});
+    g.morphTargetsRelative=true;
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:d.col,roughness:d.rough,metalness:0,name:d.n}));m.name=d.n;m.morphTargetDictionary=Object.fromEntries(names.map((k,i)=>[k,i]));m.morphTargetInfluences=names.map(()=>0);parts.push(m);
+  }
+  return parts;
+}
 function buildMesh(lod){
   const {THREE}=V3,L=HS.LODS[lod],M=HS.mesh(Fd,L.nu,L.nv),g=new THREE.BufferGeometry(),P0=M.pos.slice();
   // cm → m, neck bottom on the floor, centred
@@ -354,7 +385,7 @@ function buildMesh(lod){
   for(const k in ED){const d=ED[k],pos=new Float32Array(P0.length);for(let i=0;i<pos.length;i++)pos[i]=P0[i]+d[i];const N=HS.gridNormals(pos,M.idx,M.nu,M.nv),dn=new Float32Array(N.length),dp=new Float32Array(d.length);
     for(let i=0;i<N.length;i++){dn[i]=N[i]-M.nrm[i];dp[i]=d[i]/100}mp.push(new THREE.BufferAttribute(dp,3));mn.push(new THREE.BufferAttribute(dn,3));names.push(k)}
   g.morphAttributes.position=mp;g.morphAttributes.normal=mn;g.morphTargetsRelative=true;
-  g.computeBoundingBox();return{g,tris:M.tris,verts:M.verts,names};
+  g.computeBoundingBox();return{g,tris:M.tris,verts:M.verts,names,P0,D,ED,off};
 }
 /* texture looks, computed once per size from the photo texture */
 const LOOKTEX={};
@@ -405,6 +436,7 @@ function applyStyles(now){
   if(!V3?.mesh)return;const {sh,lk}=liveWeights(now/1000),m=V3.mesh;
   const ew=exLive(now),dict=m.morphTargetDictionary||{};
   if(m.morphTargetInfluences){SHAPES.forEach(([k],i)=>m.morphTargetInfluences[i]=sh[k]);for(const k in dict)if(!(k in ST.shape))m.morphTargetInfluences[dict[k]]=Math.min(1,ew[k]||0)}
+  for(const mp of V3.mouth||[])mp.morphTargetInfluences.forEach((_,i)=>mp.morphTargetInfluences[i]=m.morphTargetInfluences[i]);
   if(V3.outline&&V3.outline.morphTargetInfluences)V3.outline.morphTargetInfluences.forEach((_,i)=>V3.outline.morphTargetInfluences[i]=m.morphTargetInfluences[i]);
   const key=LOOKS.map(([k])=>lk[k].toFixed(2)).join(',')+ST.fx;
   if(key!==lastLook&&now-lastTexT>(ST.dyn?180:0)){lastLook=key;lastTexT=now;setMaterial(lk)}
@@ -432,9 +464,9 @@ async function show(fresh){
   await v3init();const {THREE,scene}=V3;$('#vmsg').textContent='';
   const size=LODTEX[cur.lod];if(!TEX[size]){prog(.66,'A pintar a textura em alta…');await bakeTex(size);prog(1,'')}
   if(V3.obj){scene.remove(V3.obj);V3.obj.traverse(n=>{n.geometry?.dispose?.()})}V3.outline=null;V3.tex=null;
-  const {g,tris,names}=buildMesh(cur.lod);
+  const {g,tris,names,P0,D,ED,off}=buildMesh(cur.lod);V3.off=off;
   const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xcccccc}));mesh.name='Cabeça '+(who==='luna'?'Luna':'Paulo');mesh.morphTargetDictionary=Object.fromEntries(names.map((n,i)=>[n,i]));mesh.morphTargetInfluences=names.map(()=>0);
-  const grp=new THREE.Group();grp.name=mesh.name;grp.add(mesh);scene.add(grp);V3.obj=grp;V3.mesh=mesh;V3.tris=tris;lastLook='';applyStyles(performance.now());
+  const grp=new THREE.Group();grp.name=mesh.name;grp.add(mesh);V3.mouth=Object.keys(EXD).length?mouthParts(P0,D,ED,off,names):[];V3.mouth.forEach(m=>grp.add(m));scene.add(grp);V3.obj=grp;V3.mesh=mesh;V3.tris=tris;lastLook='';applyStyles(performance.now());
   const h=g.boundingBox.max.y;if(fresh){V3.ctl.target.set(0,h*.62,0);V3.cam.position.set(0,h*.68,h*3);V3.ctl.update()}
   const mm=(R.err.reduce((a,b)=>a+b,0)/R.err.length*10).toFixed(1),hf=Fd.hf;
   $('#stats').innerHTML=(R.stats?.ba?.ok?`<div><b>${R.stats.ba.tracks}</b>pontos seguidos</div><div><b>${R.stats.ba.after} px</b>erro de reprojeção</div>`:'')+`<div><b>${tris.toLocaleString('pt-PT')}</b>triângulos</div><div><b>${size}×${size/2}</b>textura</div><div><b>${R.toHead.length}</b>fotos usadas</div><div><b>${mm} mm</b>desvio médio entre fotos</div><div><b>${(hf.faceW).toFixed(1)} cm</b>largura da cara</div><div><b>${(hf.faceH).toFixed(1)} cm</b>testa ao queixo</div>`;
@@ -496,7 +528,7 @@ function exFrame(lm,W,H){
   }else if(EXA.phase==='grab'){
     EXA.acc.push(lm.map(p=>[p.x,p.y,p.z]));setHint(`${it[1]} — aguentem…`);
     if(EXA.acc.length>=6){const n=EXA.acc.length,s=Math.min(1,1024/Math.max(W,H));EXC[it[0]]={lm:lm.map((_,i)=>{let x=0,y=0,z=0;for(const L of EXA.acc){x+=L[i][0];y+=L[i][1];z+=L[i][2]}return{x:x/n,y:y/n,z:z/n}}),W:Math.round(W*s),H:Math.round(H*s)};
-      EXA.phase='done';beep(1320,.15);if(navigator.vibrate)navigator.vibrate(30);renderExpr();exNext()}
+      EXA.phase='done';beep(1320,.15);saveSoon();if(navigator.vibrate)navigator.vibrate(30);renderExpr();exNext()}
   }
 }
 /* expression capture → per-landmark displacement in head space, aligned on the parts of the face that don't move */
@@ -569,6 +601,45 @@ function exLive(now){
   return w;
 }
 
+/* ================= scans guardados no Maker ================= */
+let SCANID=null,saveT=0;
+const newId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+const packLm=lm=>lm.map(p=>[+p.x.toFixed(5),+p.y.toFixed(5),+p.z.toFixed(5)]),unpackLm=a=>a.map(([x,y,z])=>({x,y,z}));
+function jpgOf(img,q=.86){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').putImageData(img,0,0);const d=c.toDataURL('image/jpeg',q);c.width=c.height=0;return d}
+async function saveSession(quiet){
+  const keys=KF.map((k,i)=>k?{i,jpg:k.jpg||(k.jpg=jpgOf(k.img)),lm:packLm(k.lm),W:k.W,H:k.H,yaw:+k.yaw.toFixed(2),pitch:+k.pitch.toFixed(2),mv:+(k.mv||0).toFixed(2)}:null).filter(Boolean);
+  if(!keys.length)return;SCANID=SCANID||newId();
+  const expr=Object.fromEntries(Object.entries(EXC).map(([k,c])=>[k,{lm:packLm(c.lm),W:c.W,H:c.H}]));
+  const body=JSON.stringify({v:1,char:who,at:Date.now(),facing,keys,expr,f:R?.f||null});
+  try{let r=await api('scan?id='+SCANID,{method:'POST',headers:{'content-type':'application/json'},body});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);
+    const now=Date.now(),ne=Object.keys(EXC).length;
+    r=await api('state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state:{scans:[{id:SCANID,char:who,at:now,u:now,n:keys.length,ne,name:`Scan de ${who==='luna'?'Luna':'Paulo'} · ${new Date().toLocaleDateString('pt-PT')} ${new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}`}]}})});
+    if(!quiet)toast('Scan guardado no Maker.');loadScans()}
+  catch(e){if(!quiet)toast('Não guardei o scan: '+(e.message||e))}
+}
+const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(()=>saveSession(true),1500)};
+async function loadScans(){
+  if(!KEY)return;try{const r=await api('state'),j=await r.json(),list=(j.state?.scans||[]).filter(s=>!s.del&&s.char===who).sort((a,b)=>b.at-a.at);
+    $('#scList').innerHTML=list.length?list.map(s=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><div><b>${s.name}</b><div class="muted">${s.n} fotos${s.ne?` · ${s.ne} expressões`:''}${s.id===SCANID?' · aberto':''}</div></div><div class="row" style="gap:6px"><button class="btn" type="button" data-sc="${s.id}">Abrir</button><button class="btn" type="button" data-scd="${s.id}">Apagar</button></div></div>`).join(''):'<p class="muted">Ainda não há scans guardados de '+(who==='luna'?'Luna':'Paulo')+'.</p>'}
+  catch{}
+}
+async function openSession(id){
+  prog(.02,'A abrir o scan guardado…');
+  const r=await api('scan?id='+id);if(!r.ok){toast('Não encontrei esse scan.');return}const j=await r.json();
+  KF.fill(null);for(const k in EXC)delete EXC[k];EXD={};EXW={};
+  for(const k of j.keys){if(k.i>=KF.length)continue;const im=new Image();im.src=k.jpg;await im.decode();const c=document.createElement('canvas');c.width=k.W;c.height=k.H;const g=c.getContext('2d');g.drawImage(im,0,0,k.W,k.H);
+    const t=document.createElement('canvas');t.width=96;t.height=Math.round(96*k.H/k.W);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+    KF[k.i]={img:g.getImageData(0,0,k.W,k.H),jpg:k.jpg,thumb:t.toDataURL('image/jpeg',.6),lm:unpackLm(k.lm),W:k.W,H:k.H,yaw:k.yaw,pitch:k.pitch,mv:k.mv};c.width=c.height=0}
+  for(const [k,c] of Object.entries(j.expr||{}))EXC[k]={lm:unpackLm(c.lm),W:c.W,H:c.H};
+  SCANID=id;renderThumbs();updCount();renderExpr();loadScans();
+  toast('Scan aberto: a construir…');await $('#build').onclick();
+  if(EXC.neutral&&Object.keys(EXC).length>1)$('#exApply').onclick();
+}
+$('#scList').onclick=async e=>{const o=e.target.closest('[data-sc]'),d=e.target.closest('[data-scd]');
+  if(o&&!building)openSession(o.dataset.sc);
+  if(d){if(!d.dataset.arm){d.dataset.arm=1;d.textContent='Confirmar';return}const id=d.dataset.scd;await api('scan?id='+id,{method:'DELETE'}).catch(()=>{});const now=Date.now();await api('state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state:{scans:[{id,del:true,u:now,char:who}]}})}).catch(()=>{});if(id===SCANID)SCANID=null;loadScans()}};
+$('#scSave').onclick=()=>saveSession(false);
+
 async function glb(){
   const {THREE}=V3,{GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
   const {lk,sh}=liveWeights(performance.now()/1000),size=LODTEX[cur.lod],c=LOOKS.some(([k])=>lk[k]>.001)?blendLooks(size,lk):TEX[size],cc=document.createElement('canvas');cc.width=c.width;cc.height=c.height;cc.getContext('2d').drawImage(c,0,0);
@@ -577,7 +648,7 @@ async function glb(){
   // the blend shapes travel in the .glb (Blender/Unity/Unreal see them as shape keys), set to the current mix
   const eg=V3.mesh.geometry.clone();eg.morphAttributes={position:V3.mesh.geometry.morphAttributes.position};eg.morphTargetsRelative=true;me.geometry=eg; // shape keys without their normals: half the size
   me.morphTargetDictionary={...V3.mesh.morphTargetDictionary};me.morphTargetInfluences=Object.keys(me.morphTargetDictionary).map(k=>k in sh?sh[k]:(EXW[k]||0));
-  const g=new THREE.Group();g.name=me.name;g.add(me);
+  const g=new THREE.Group();g.name=me.name;g.add(me);for(const mp of V3.mouth||[]){const c=mp.clone();c.morphTargetInfluences=mp.morphTargetInfluences.slice();g.add(c)}
   return await new Promise((res,rej)=>new GLTFExporter().parse(g,res,rej,{binary:true,maxTextureSize:4096}));
 }
 $('#dl').onclick=async()=>{try{const b=await glb(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'model/gltf-binary'}));a.download=`cabeca-${who}-${cur.lod}.glb`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){toast('Não consegui: '+(e.message||e))}};
@@ -588,12 +659,12 @@ $('#save').onclick=async()=>{
     const buf=await glb(),id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
     let r=await api('model?id='+id,{method:'POST',headers:{'content-type':'model/gltf-binary'},body:buf});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);
     const ne=Object.keys(EXD).length,name=`Cabeça 3D · scan · ${HS.LODS[cur.lod].n} · ${Math.round(V3.tris/1000)} mil tri${ne?` · ${ne} expressões`:''}`,now=Date.now();
-    r=await api('state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state:{models:[{id,char:who,name,size:buf.byteLength,at:now,u:now,kind:'head',scan:{photos:R.toHead.length,f:Math.round(R.f||0),errMm:+(R.err.reduce((a,b)=>a+b,0)/R.err.length*10).toFixed(2)}}]}})});
+    r=await api('state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state:{models:[{id,char:who,name,size:buf.byteLength,at:now,u:now,kind:'head',scan:{chinY:+((Fd.hf.chinY-V3.off[1])/100).toFixed(4),photos:R.toHead.length,f:Math.round(R.f||0),errMm:+(R.err.reduce((a,b)=>a+b,0)/R.err.length*10).toFixed(2)}}]}})});
     if(!r.ok)throw new Error('estado '+r.status);
     toast('Gravada no Maker, no separador 3D.');
   }catch(e){toast('Não gravei: '+(e.message||e))}finally{b.disabled=false;b.textContent='Gravar no Maker'}
 };
-updCount();
+updCount();loadScans();
 </script>
 </body>
 </html>

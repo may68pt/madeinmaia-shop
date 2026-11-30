@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="/maker/humanoid.js?v=1"></script>
+<script src="/maker/humanoid.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 /* Maker — the animator's model sheet for Paulo & Luna: blue-pencil height grid, red-pencil guides. */
@@ -250,6 +250,7 @@ details.card>summary::-webkit-details-marker{display:none}
           <label class="ck"><input type="checkbox" id="hbWire"> Ver a malha (polígonos)</label>
           <div class="acts" style="margin-top:8px"><button class="btn pri" type="button" id="hbFit">Medir pelas fotos</button><button class="btn" type="button" id="hbUnfit">Esquecer medidas</button></div>
           <p class="muted" id="hbFitMsg"></p>
+          <label for="hbHead">Cabeça</label><select id="hbHead"></select><p class="muted" id="hbHeadMsg" style="margin:4px 0 0">Façam um scan em “Abrir o scanner” e gravem-no: a vossa cabeça (com as expressões) aparece aqui para pôr em cima do corpo.</p>
           <label for="hbPaint">Pintura</label><select id="hbPaint"><option value="flat">Cores lisas (as de baixo)</option><option value="photo">Fotos de corpo inteiro (frente, costas, perfil)</option></select>
           <label class="ck"><input type="checkbox" id="hbFlip"> Espelhar a foto de perfil na pintura</label>
           <details style="margin-top:6px" open><summary class="muted" style="cursor:pointer">Ajustar o corpo</summary><div id="hbSl"></div></details>
@@ -1008,7 +1009,7 @@ const hbDef=k=>({pre:k==='luna'?'f-med':'m-med',lod:'med',pose:30,sleeve:55,P:{.
 const hbGet=k=>{if(!HB.st[k]){let s=null;try{s=JSON.parse(localStorage.getItem('maker.hb.'+k)||'null')}catch{}HB.st[k]={...hbDef(k),...(s||{})}}return HB.st[k]};
 const hbSaveLocal=k=>{try{localStorage.setItem('maker.hb.'+k,JSON.stringify(HB.st[k]))}catch{}};
 const hbOpts=k=>{const s=hbGet(k),pr=MKH.PRESETS[s.pre]||MKH.PRESETS['m-med'],P={};for(const [key] of MKH.SLIDERS)P[key]=s.P[key]??1;
-  return{sex:pr.sex,H:heightM(k),lod:s.lod,pose:s.pose,sleeve:s.sleeve/100,P,m:s.m,lm:landmarks(k),face:props(k).face||{}}};
+  return{noHead:!!(s.head&&models().some(m=>m.id===s.head)),sex:pr.sex,H:heightM(k),lod:s.lod,pose:s.pose,sleeve:s.sleeve/100,P,m:s.m,lm:landmarks(k),face:props(k).face||{}}};
 function hbTris(){if(Object.keys(HB.tris).length)return HB.tris;for(const l in MKH.LODS)HB.tris[l]=MKH.build({sex:'m',lod:l}).tris;return HB.tris}
 const fmtN=n=>n>=1000?(n/1000).toFixed(n>=1e4?0:1).replace('.',',')+' mil':String(n);
 function renderHB(){
@@ -1022,10 +1023,12 @@ function renderHB(){
     +'<p class="muted">A altura fica sempre a real ('+Math.round(heightM(k)*100)+' cm). Os ajustes multiplicam a base ou as medidas tiradas das fotos.</p>';
   const CL={skin:'Pele',hair:'Cabelo',shirt:'Camisola',pants:'Calças',shoes:'Sapatos'};
   $('#hbCol').innerHTML=Object.entries(CL).map(([c,l])=>`<label><input type="color" data-hbc="${c}" value="${s.colors[c]||MKH.COLORS0[c]}">${l}</label>`).join('');
+  const heads=models().filter(m=>m.char===k&&m.kind==='head');if(s.head&&!heads.some(m=>m.id===s.head))s.head='';
+  $('#hbHead').innerHTML='<option value="">A cabeça da base</option>'+heads.map(m=>`<option value="${esc(m.id)}"${m.id===s.head?' selected':''}>${esc(m.name||'Cabeça do scan')}</option>`).join('');$('#hbHeadMsg').hidden=!!heads.length;
   $('#hbPaint').value=s.paint;$('#hbFlip').checked=!!s.flip;$('#hbWire').checked=!!HB.wireOn;
   $('#hbFitMsg').textContent=s.notes&&s.notes.length?'Medidas das fotos: '+s.notes.join(' · '):'Sem medidas das fotos — está a usar a base. As fotos de corpo inteiro calibradas (frente e perfil) dão as larguras e o fundo do corpo.';
 }
-function hbHide(){if(!V)return;for(const o of [HB.mesh,HB.wire])if(o){V.scene.remove(o);o.geometry.dispose()}HB.mesh=HB.wire=null;HB.on=false}
+function hbHide(){if(!V)return;for(const o of [HB.mesh,HB.wire])if(o){V.scene.remove(o);o.geometry.dispose()}if(HB.headObj)V.scene.remove(HB.headObj);HB.mesh=HB.wire=null;HB.on=false}
 async function hbPhotoViews(k){
   const key=k+'|'+[...photos()].filter(p=>p.char===k&&/^body[fsb]$/.test(p.slot)).map(p=>p.id).join(',');if(HB.views.key===key)return HB.views.v;
   const R=localReady(k)||{},out=[];
@@ -1042,6 +1045,11 @@ async function hbPreview(fitCam){
   hbHide();
   HB.mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0}));HB.mesh.name='Humanoide';V.scene.add(HB.mesh);
   if(HB.wireOn){HB.wire=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x7aa5ff,wireframe:true,transparent:true,opacity:.4,depthWrite:false}));V.scene.add(HB.wire)}
+  // the scanned head sits on the neck: its chin at the body's chin height
+  if(s.head){const m=models().find(x=>x.id===s.head);if(m)try{
+      if(HB.headId!==m.id){const buf=await glbBuf(m.id),g=await new Promise((res,rej)=>V.loader.parse(buf.slice(0),'',res,rej));HB.headObj=g.scene;HB.headObj.name='Cabeça '+ch(k).name;HB.headId=m.id}
+      if(run!==v3Run)return;const bb=new THREE.Box3().setFromObject(HB.headObj),chinY=m.scan?.chinY??(bb.max.y-bb.min.y)*.42;HB.headObj.position.set(0,B.yChin-chinY,0);V.scene.add(HB.headObj)}
+    catch(er){toast('Não abri a cabeça do scan: '+(er.message||er))}}
   HB.on=true;HB.last=B;V.scene.background=new THREE.Color(0x1d2027);
   v3msg('');if(!s.paint||s.paint==='flat'||views?.length)$('#hbMsg').textContent=`Pré-visualização: ${MKH.PRESETS[s.pre].n} · ${MKH.LODS[s.lod].n} · ${fmtN(B.tris)} triângulos · ${Math.round(B.H*100)} cm. Gravem quando estiver bom.`;
   if(fitCam){const h=B.H;V.controls.target.set(0,h*.52,0);V.camera.position.set(0,h*.62,h*2.3);V.controls.update()}
@@ -1067,9 +1075,9 @@ $('#hbCard').addEventListener('click',async e=>{
       renderHB();hbQueue();toast(r.notes.length?`Medi ${r.notes.length} medidas nas fotos.`:'Não consegui medir — fica a base.')}
     catch(er){$('#hbFitMsg').textContent='Não medi: '+(er.message||er)}finally{b.disabled=false}return}
   if(b.id==='hbSave'){b.disabled=true;b.textContent='A gravar…';
-    try{await hbPreview(false);const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');const g=new V.THREE.Group();g.name='Humanoide '+ch(k).name;const me=HB.mesh.clone();g.add(me);
+    try{await hbPreview(false);const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');const g=new V.THREE.Group();g.name=(s.head?'Personagem ':'Humanoide ')+ch(k).name;const me=HB.mesh.clone();g.add(me);if(s.head&&HB.headObj&&HB.headObj.parent){const hc=HB.headObj.clone(true);hc.position.copy(HB.headObj.position);g.add(hc)}
       const buf=await new Promise((res,rej)=>new GLTFExporter().parse(g,res,rej,{binary:true}));
-      const id=await uploadGLB(buf,k,`Humanoide · ${MKH.PRESETS[s.pre].n} · ${MKH.LODS[s.lod].n} · ${fmtN(HB.last.tris)} tri`);
+      const id=await uploadGLB(buf,k,`${s.head?'Personagem com cabeça do scan':'Humanoide'} · ${MKH.PRESETS[s.pre].n} · ${MKH.LODS[s.lod].n} · ${fmtN(HB.last.tris)} tri`);
       const m=models().find(m=>m.id===id);if(m)upsert('models',{...m,base:JSON.parse(JSON.stringify(s))});
       v3.sel[k]=id;hbHide();render3dList();v3show();toast('Humanoide gravado. Já dá para usar nos filtros, folha 3D e .glb.')}
     catch(er){toast('Não gravei: '+(er.message||er))}finally{b.disabled=false;b.textContent='Gravar modelo'}}
@@ -1077,6 +1085,7 @@ $('#hbCard').addEventListener('click',async e=>{
 $('#hbCard').addEventListener('input',e=>{const k=cur,s=hbGet(k),t=e.target;
   if(t.dataset.hbs){const id=t.dataset.hbs,v=+t.value;if(id==='pose')s.pose=v;else if(id==='sleeve')s.sleeve=v;else s.P[id]=v/100;$('#hbv-'+id).textContent=v+(id==='pose'?'°':'%');hbQueue();return}
   if(t.dataset.hbc){s.colors[t.dataset.hbc]=t.value;hbQueue();return}
+  if(t.id==='hbHead'){s.head=t.value;hbQueue();return}
   if(t.id==='hbPaint'){s.paint=t.value;hbQueue();return}
   if(t.id==='hbFlip'){s.flip=t.checked;hbQueue();return}
   if(t.id==='hbWire'){HB.wireOn=t.checked;hbQueue();return}});

@@ -129,7 +129,9 @@
       T(yChin + hh * .78, Hw * .45 * hairF, Hd * .47 * hairF, -Hd * .025, 2, headReg), T(yChin + hh * .9, Hw * .33 * hairF, Hd * .35 * hairF, -Hd * .04, 2, headReg),
       T(yChin + hh * .97, Hw * .17 * hairF, Hd * .19 * hairF, -Hd * .05, 2, headReg), T(H, Hw * .02, Hd * .02, -Hd * .05, 2, headReg)
     ];
-    const tp = me.loft(smooth(keys, sub), seg, { name: 'torso' });
+    // with a scanned head on top, the body stops halfway up the neck (the scan brings its own neck)
+    const yNeckCut = (ySh + yChin) / 2 + .012 * k, bodyKeys = o.noHead ? keys.filter(r => r.c[1] <= yNeckCut) : keys;
+    const tp = me.loft(smooth(bodyKeys, sub), seg, { name: 'torso' });
 
     /* face: nose, eye sockets, brow, lips, chin — pushed along +z on the front of the head */
     const g = (x, y, sx, sy) => Math.exp(-((x / sx) ** 2) - ((y / sy) ** 2));
@@ -147,7 +149,7 @@
       me.p[i * 3 + 2] = z + dz * front;
     }
     /* ears */
-    for (const s of [1, -1]) {
+    for (const s of (o.noHead ? [] : [1, -1])) {
       const ex = s * Hw * .49, ey = (yEyes + yNose) / 2, ez = -Hd * .05, er = .028 * k;
       const ear = [{ c: [ex - s * .004 * k, ey - er, ez], a: .006 * k, b: .008 * k, e: 2, r: R.skin }, { c: [ex + s * .004 * k, ey - er * .4, ez], a: .007 * k, b: .016 * k, e: 2, r: R.skin },
         { c: [ex + s * .005 * k, ey + er * .5, ez - .002 * k], a: .006 * k, b: .017 * k, e: 2, r: R.skin }, { c: [ex + s * .002 * k, ey + er, ez - .004 * k], a: .004 * k, b: .007 * k, e: 2, r: R.skin }];
@@ -192,7 +194,7 @@
       me.loft(smooth(thumb, Math.max(1, sub >> 1)), Math.max(6, seg >> 1), { name: 'thumb' });
     }
 
-    return { pos: new Float32Array(me.p), idx: me.i.length > 65535 * 3 ? new Uint32Array(me.i) : new Uint32Array(me.i), reg: new Uint8Array(me.r), tris: me.i.length / 3, verts: me.p.length / 3, H, parts: me.parts };
+    return { yChin, yNeckCut, pos: new Float32Array(me.p), idx: me.i.length > 65535 * 3 ? new Uint32Array(me.i) : new Uint32Array(me.i), reg: new Uint8Array(me.r), tris: me.i.length / 3, verts: me.p.length / 3, H, parts: me.parts };
   }
 
   /* ---------------- fit: read body sizes from calibrated cut-outs ----------------

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const MAX = 8_000_000;
-const COLS = ["chars", "photos", "renders", "models"] as const;
+const COLS = ["chars", "photos", "renders", "models", "scans"] as const;
 type Item = { id: string; u?: number; [k: string]: unknown };
 type State = Record<(typeof COLS)[number], Item[]>;
 
