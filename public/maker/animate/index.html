@@ -6,7 +6,7 @@
 <title>Maker Animate · Made in Maia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Maker Animate — Made in Maia
    Estúdio escuro, azul azulejo como cor de ação, vermelho só para REC. */
@@ -103,12 +103,51 @@ body.live #stageWrap canvas{max-height:100vh;max-width:100vw}
 .livehint{position:absolute;top:12px;right:12px;font-size:12px;color:#fff9;display:none}
 body.live .livehint{display:block}
 @media(max-width:600px){h1{font-size:21px}.btn{padding:0 12px}.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* ===== 16-bit moderno: cantos em degrau, relevo de cartucho, letras pixel; conteúdo limpo em Nunito ===== */
+:root{--bg:#15121d;--panel:#1d1928;--panel2:#272236;--line:#3a3350;--ink:#f6ead2;--mute:#b4a9c7;--blue:#ff5c8a;--blue2:#ffd27a;--rec:#ff4646;--ok:#5ee08a;--edge:#4a4166;--px:'Pixelify Sans','Silkscreen',ui-monospace,monospace;
+  --st4:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));
+  --st8:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+body{background:radial-gradient(900px 500px at 80% -10%,#2b1f40 0,transparent 65%),var(--bg)}
+header{background:rgba(21,18,29,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:2px solid var(--line)}
+h1,h2,h3,.btn,summary,.padBar button,.padSub button,.char{font-family:var(--px)}
+h1{font-size:26px;font-weight:700;letter-spacing:.01em;text-shadow:3px 3px 0 #000}
+h1 span{color:var(--blue2)}
+h2{font-size:22px;font-weight:700;text-shadow:2px 2px 0 #000}
+h3{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--blue2)}
+.btn{border:0;border-radius:0;background:var(--panel2);color:var(--ink);font-weight:600;letter-spacing:.02em;clip-path:var(--st4);box-shadow:inset 0 0 0 2px var(--edge),inset 0 -4px 0 rgba(0,0,0,.35);transition:transform .06s}
+.btn:hover{border:0;background:#2f2942}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--edge),inset 0 -1px 0 rgba(0,0,0,.35)}
+.btn:focus-visible{outline:0;box-shadow:inset 0 0 0 3px var(--blue2),inset 0 -4px 0 rgba(0,0,0,.35)}
+.btn.on{background:var(--blue);color:#24101a;box-shadow:inset 0 0 0 2px #ffffff55,inset 0 -4px 0 rgba(0,0,0,.25)}
+.btn.rec{background:var(--rec);color:#fff}
+nav .btn{min-height:40px}
+.side{border:0;border-radius:0;clip-path:var(--st8);box-shadow:inset 0 0 0 2px var(--line);background:linear-gradient(180deg,#211c2e,var(--panel))}
+.viewer{border-radius:0;clip-path:var(--st8)}
+.strip,.duo,.clip,.part,.chip{border-radius:0;clip-path:var(--st4)}
+.char{border-radius:0;clip-path:var(--st4);border:0;box-shadow:inset 0 0 0 2px var(--line);font-weight:600}
+.char.on{box-shadow:inset 0 0 0 2px var(--blue2);background:#3a2a3f}
+.char img,.char b{border-radius:0;image-rendering:pixelated}
+input[type=text],select,input[type=color]{border-radius:0;border:2px solid var(--line)}
+input[type=range]{accent-color:var(--blue)}
+input[type=checkbox]{accent-color:var(--blue)}
+.dot{border-radius:0}
+.meter{border-radius:0}.meter i{background:linear-gradient(90deg,var(--ok),var(--blue2),var(--blue))}
+details{border-top:2px dashed var(--line)}
+.kbd{border-radius:0;font-family:var(--px)}
+.padSub,.padBar{border-radius:0;clip-path:var(--st4);border:0;background:rgba(14,11,22,.5);box-shadow:inset 0 0 0 2px #ffffff22}
+.padSub button,.padBar button{border-radius:0;font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;clip-path:var(--st4);display:inline-flex;align-items:center;gap:6px}
+.padSub button{background:#ffffff12}
+.padSub button.on,.padBar button.on{background:var(--blue);color:#24101a;text-shadow:none}
+.pxi{height:26px;width:auto;image-rendering:pixelated;margin-left:-4px}
+.toast{border-radius:0;clip-path:var(--st4);font-family:var(--px);letter-spacing:.03em;background:#15121dee;box-shadow:inset 0 0 0 2px var(--blue2)}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Maker <span>Animate</span> <small style="font:700 12px Nunito;color:var(--mute)">v9</small></h1>
+  <h1>Maker <span>Animate</span> <small style="font:600 12px Pixelify Sans,monospace;color:var(--mute)">v10</small></h1>
   <div class="pill"><i class="dot" id="camDot"></i><span id="camTxt">Câmara desligada</span></div>
   <nav>
     <button class="btn on" data-tab="t-scan">1 · Scan</button>
@@ -190,6 +229,7 @@ body.live .livehint{display:block}
     </div>
     <label class="f">Tipo de personagem<select id="e_puppet"></select></label>
     <div class="row"><label class="btn small">Importar partes (ZIP)<input type="file" id="pupImp" accept=".zip,application/zip" hidden></label></div>
+    <label class="c" id="fs16Row" hidden><input type="checkbox" id="fs16">Cara 16-bit (olhos, sobrancelhas e bocas em pixel art)</label>
     <label class="f">Nome<input type="text" id="e_name" maxlength="20"></label>
     <h3>Cabelo</h3>
     <div class="grid2">
@@ -1257,7 +1297,7 @@ async function loadPuppet(slug){
     if(slug.startsWith('zip:')){const buf=await idbGet(slug);if(!buf)throw Error('zip em falta');await importPuppetZip(buf,slug,true);return}
     const base=`/maker/animate/puppets/${slug}/`,j=await (await fetch(base+'puppet.json')).json();
     const P=buildPuppet(j,L=>{const im=new Image();im.src=base+L.file;return im});P.cropped=true;
-    await Promise.all(P.layers.map(L=>L.img.decode().catch(()=>{})));P.slug=slug;PUP[slug]=P;packLoad(slug);padRefresh();
+    await Promise.all(P.layers.map(L=>L.img.decode().catch(()=>{})));P.slug=slug;PUP[slug]=P;packLoad(slug);loadFS(P,slug);padRefresh();
   }catch(e){console.warn('[marioneta]',slug,e)}finally{PUP_LOADING[slug]=false}
 }
 // importar um ZIP de partes (formato do Maker Animate / Bad Samaritan)
@@ -1285,6 +1325,26 @@ async function importPuppetZip(buf,slug,fromDb){
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('mim-animate',1);r.onupgradeneeded=()=>r.result.createObjectStore('puppets');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbPut(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('puppets','readwrite');t.objectStore('puppets').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){console.warn(e)}}
 async function idbGet(k){try{const d=await idb();return await new Promise((res,rej)=>{const r=d.transaction('puppets').objectStore('puppets').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return null}}
+/* cara 16-bit: olhos, sobrancelhas e bocas em pixel art, registadas no canvas do rig (×10, nearest) */
+const FS_SMOKE=[];
+async function loadFS(P,slug){
+  try{const r=await fetch(`/maker/animate/puppets/${slug}/fs/fs.json`);if(!r.ok)return;const j=await r.json(),base=`/maker/animate/puppets/${slug}/fs/`;
+    const fs={scale:j.scale||10,presets:j.presets||[],eyes:{},brows:{},mouths:{},icons:{}},all=[];
+    const ld=(kind,n)=>{const im=new Image();im.src=`${base}${kind}/${n}.png`;all.push(im.decode().catch(()=>{}));return im};
+    for(const k of['eyes','brows','mouths'])for(const n of j[k]||[])fs[k][n]=ld(k,n);
+    const pim={};for(const pr of fs.presets)pim[pr.file]=ld('presets',pr.file);
+    if(!FS_SMOKE.length)for(let i=0;i<6;i++){const im=new Image();im.src=`/maker/animate/puppets/shared/joint_smoke/0${i}.png`;all.push(im.decode().catch(()=>{}));FS_SMOKE.push(im)}
+    await Promise.all(all);
+    for(const[f,im]of Object.entries(pim)){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);const bb=bbox(c);if(!bb)continue;
+      const o=document.createElement('canvas');o.width=bb.w;o.height=bb.h;o.getContext('2d').drawImage(c,bb.x,bb.y,bb.w,bb.h,0,0,bb.w,bb.h);fs.icons[f]=o.toDataURL()}
+    P.fs=fs;padRefresh();
+  }catch(e){console.warn('[cara 16-bit]',e)}
+}
+const FS_VIS={Neutral:'neutral',Ah:'ah',D:'d',Ee:'ee',F:'f',L:'l',M:'m',Oh:'oh',R:'r',S:'s',Uh:'uh','W-Oo':'w_oo',Smile:'grin',Surprised:'shocked','Tongue Out':'tongue_out'};
+const FS_EYE_EXPR={happy:'happy',laugh:'happy',angry:'furious',surprised:'shocked',scared:'shocked',sad:'worried',cry:'worried',suspicious:'side_eye',sleepy:'stoner',wink:'wink_left',dizzy:'bloodshot',tongue:'wink_right',kiss:'squint',shy:'squint',love:'alert'};
+const FS_MOUTH_EXPR={happy:'grin',laugh:'laugh',angry:'snarl',sad:'frown',cry:'frown',surprised:'shocked',scared:'shocked',tongue:'tongue_out',suspicious:'smirk',sleepy:'joint',wink:'grin',shy:'smirk',love:'grin',kiss:'w_oo'};
+const FS_EYE_PT={alert:'Atento',blink:'Fechados',bloodshot:'Vermelhos',furious:'Furioso',glow_red:'Brilho vermelho',happy:'Feliz',red_eyes:'Olhos vermelhos',shocked:'Choque',side_eye:'De lado',squint:'Semicerrados',stoner:'Pedrado',wink_left:'Piscar esq.',wink_right:'Piscar dir.',worried:'Preocupado'};
+const FS_MOUTH_PT={neutral:'Neutra',grin:'Sorriso',laugh:'Gargalhada',smirk:'Maroto',frown:'Triste',snarl:'Rosnar',shocked:'Choque',tongue_out:'Língua',joint:'Charro',ah:'A',ee:'E',oh:'O',uh:'U',w_oo:'Uu',d:'D',f:'F',l:'L',m:'M',r:'R',s:'S'};
 function pickMouth(M){const o=M.open;if(M.tongue>.5)return'Tongue Out';
   if(o<.07)return M.press>.4?'M':M.smile>.35?'Smile':'Neutral';
   if(M.round>.55)return o>.42?'Oh':'W-Oo';if(M.width>1.18)return o>.3?'Ee':'S';
@@ -1299,7 +1359,16 @@ function drawPuppet(g,P,F,cx,cy,R,t,fx3){
   const pt=best?EXPR_PT[best]:'',talking=F.M.open>.14||F.M.tongue>.5;
   const xEyes=pt&&P.has('Olhos '+pt),xBrows=pt&&P.has('Sobrancelhas '+pt),xMouth=pt&&!talking&&P.has('Boca '+pt);
   const mouth=P.has(pickMouth(F.M))?pickMouth(F.M):'Neutral';
-  const ov=F.ov||{},PK=PACKS[P.slug];
+  const ov=F.ov||{},FS=F.fs16!==false&&P.fs?P.fs:null,PK=FS?null:PACKS[P.slug];
+  let fsEye='',fsMouth='',didFE=false,didFB=false,didFM=false;
+  if(FS){const oL=F.openL<.25,oR=F.openR<.25;
+    fsEye=oL&&oR?'blink':oL?'wink_left':oR?'wink_right':(ov.eyes&&FS.eyes[ov.eyes])?ov.eyes:(F.openL<.55&&F.openR<.55)?'squint':(FS_EYE_EXPR[best]||'alert');
+    const vis=FS_VIS[pickMouth(F.M)]||'neutral';fsMouth=talking&&F.M.open>.22?vis:(ov.mouth&&FS.mouths[ov.mouth])?ov.mouth:(FS_MOUTH_EXPR[best]&&!talking?FS_MOUTH_EXPR[best]:vis);
+    if(!FS.eyes[fsEye])fsEye='alert';if(!FS.mouths[fsMouth])fsMouth='neutral'}
+  const drawFS=(im,dx=0,dy=0)=>{if(!im)return;g.save();rotAbout(g,neck,F.roll);g.translate(fx+dx,fy+dy);g.imageSmoothingEnabled=false;g.drawImage(im,0,0,im.naturalWidth*FS.scale,im.naturalHeight*FS.scale);g.restore()};
+  const fsEyes=()=>{if(didFE)return;didFE=true;drawFS(FS.eyes[fsEye],Math.round(F.lookX*1.5)*FS.scale,Math.round(F.lookY)*FS.scale)};
+  const fsBrows=()=>{if(didFB||F.eyesOnly)return;didFB=true;drawFS(FS.brows[fsEye],0,-Math.round(((F.inL+F.inR)/2)*1.5)*FS.scale)};
+  const fsMouthD=()=>{if(didFM||F.eyesOnly)return;didFM=true;drawFS(FS.mouths[fsMouth]);if(fsMouth==='joint'&&FS_SMOKE.length)drawFS(FS_SMOKE[Math.floor(t*10)%FS_SMOKE.length])};
   const eyePk=ov.eyes&&PK&&PK.eyes[ov.eyes]&&!(F.openL<.25&&F.openR<.25&&!['a-dormir','muito-feliz','feliz'].includes(ov.eyes))?PK.eyes[ov.eyes]:null;
   const mouthPk=ov.mouth&&PK&&PK.mouths[ov.mouth]&&F.M.open<.3?PK.mouths[ov.mouth]:null,eb=EYE_BROW[ov.eyes]||{};
   let didEyes=false,didMouth=false;
@@ -1310,6 +1379,8 @@ function drawPuppet(g,P,F,cx,cy,R,t,fx3){
   const late=[];
   const drawL=(L,isLate)=>{
     let show=!L.hidden,alpha=1;const head=!['leg','body','armU','armF','hand'].includes(L.kind);
+    if(FS){if(['eyeball','pupil','eyelid','blink','xEyes'].includes(L.kind)){fsEyes();return}if(['brow','xBrows'].includes(L.kind)){fsEyes();fsBrows();return}
+      if(['mouth','xMouth'].includes(L.kind)){fsMouthD();return}if(['hairFront','glasses','cap'].includes(L.kind)){fsEyes();fsBrows();fsMouthD()}}
     if(eyePk&&['eyeball','pupil','eyelid','blink','xEyes'].includes(L.kind)){drawEyePk();return}
     if(eyePk&&!didEyes&&['brow','xBrows','hairFront','glasses','cap'].includes(L.kind))drawEyePk();
     if(mouthPk&&['mouth','xMouth'].includes(L.kind)){if(!F.eyesOnly)drawMouthPk();return}
@@ -1343,13 +1414,14 @@ function drawPuppet(g,P,F,cx,cy,R,t,fx3){
     g.restore();
   };
   for(const L of P.layers)drawL(L,false);
+  if(FS){fsEyes();fsBrows();fsMouthD()}
   if(eyePk&&!didEyes)drawEyePk();if(mouthPk&&!didMouth&&!F.eyesOnly)drawMouthPk();
   for(const L of late)drawL(L,true);
   g.restore();
   if(!F.eyesOnly){g.save();g.translate(cx,cy);g.rotate(F.roll);drawFX(g,fx3,R,fb.h/2*k,F.yaw*R*.34,F.pitch*R*.3,t);g.restore()}
 }
 function drawAny(g,ch,F,cx,cy,R,t,fx3){
-  if(ch&&ch.puppet){const P=PUP[ch.puppet];if(P){drawPuppet(g,P,F,cx,cy,R,t,fx3);return}loadPuppet(ch.puppet)}
+  if(ch&&ch.puppet){const P=PUP[ch.puppet];if(P){drawPuppet(g,P,ch.fs16===false?{...F,fs16:false}:F,cx,cy,R,t,fx3);return}loadPuppet(ch.puppet)}
   drawCharacter(g,ch,F,cx,cy,R,t,fx3);
 }
 
@@ -1603,11 +1675,11 @@ function packUI(){
   $('#packInfo').textContent=pk?`${Object.keys(pk.eyes).length} olhos e ${Object.keys(pk.mouths).length} bocas neste pack. Toca num para experimentar.`:'Ainda sem pack: importa as folhas do ChatGPT.';
 }
 let PAD={tab:'',hidden:store.get('mim-anim-padh',false)};
-const PAD_TABS=[['expr','Expressão'],['arms','Braços'],['fx','Efeitos'],['scene','Cenas'],['eyes','Olhos'],['mouth','Boca'],['voice','Voz'],['sfx','Sons']];
+const PAD_TABS=[['faces','Caras'],['expr','Expressão'],['arms','Braços'],['fx','Efeitos'],['scene','Cenas'],['eyes','Olhos'],['mouth','Boca'],['voice','Voz'],['sfx','Sons']];
 function padRefresh(){
   const bar=$('#padBar'),sub=$('#padSub');if(!bar)return;
-  const pk=CH().puppet&&PACKS[CH().puppet];
-  const tabs=PAD_TABS.filter(([k])=>(k!=='eyes'&&k!=='mouth')||(pk&&Object.keys(pk[k==='eyes'?'eyes':'mouths']).length));
+  const pk=CH().puppet&&PACKS[CH().puppet],PP=CH().puppet&&PUP[CH().puppet],fs=PP&&PP.fs&&CH().fs16!==false?PP.fs:null;
+  const tabs=PAD_TABS.filter(([k])=>k==='faces'?!!fs:(k!=='eyes'&&k!=='mouth')||fs||(pk&&Object.keys(pk[k==='eyes'?'eyes':'mouths']).length));
   if(!tabs.some(([k])=>k===PAD.tab))PAD.tab='';
   bar.innerHTML=(PAD.hidden?'':tabs.map(([k,n])=>`<button class="${PAD.tab===k?'on':''}" data-t="${k}">${n}</button>`).join(''))+`<button class="padMin" data-t="__min">${PAD.hidden?'Comandos':'×'}</button>`;
   bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.t;if(k==='__min'){PAD.hidden=!PAD.hidden;PAD.tab='';store.set('mim-anim-padh',PAD.hidden)}else PAD.tab=PAD.tab===k?'':k;padRefresh()});
@@ -1617,13 +1689,16 @@ function padRefresh(){
     case'arms':items=Object.entries(ARM_ACTIONS).map(([k,v])=>[v.n,()=>setAct(k),ACT===k]);break;
     case'fx':items=Object.entries(SCENE_FX).filter(([k,v])=>!v.duo||(DUO.room&&DUO.other)).map(([k,v])=>[v.n,()=>sceneFx(k,true),false]);break;
     case'scene':items=Object.entries(SCENES_DEF).map(([k,v])=>[v.n,()=>toggleScene(k),SCENES.has(k)]);break;
-    case'eyes':items=[['Auto',()=>{OV.eyes=''},!OV.eyes],...EYE_LIST.filter(([k])=>pk.eyes[k]).map(([k,n])=>[n,()=>{OV.eyes=OV.eyes===k?'':k},OV.eyes===k])];break;
-    case'mouth':items=[['Auto',()=>{OV.mouth=''},!OV.mouth],...MOUTH_LIST.filter(([k])=>pk.mouths[k]).map(([k,n])=>[n,()=>{OV.mouth=OV.mouth===k?'':k},OV.mouth===k])];break;
+    case'faces':items=[['Auto',()=>{OV.eyes='';OV.mouth=''},!OV.eyes&&!OV.mouth],...fs.presets.map(pr=>[pr.label,()=>{const on=OV.eyes===pr.eyes&&OV.mouth===pr.mouth;OV.eyes=on?'':pr.eyes;OV.mouth=on?'':pr.mouth},OV.eyes===pr.eyes&&OV.mouth===pr.mouth,fs.icons[pr.file]])];break;
+    case'eyes':if(fs){items=[['Auto',()=>{OV.eyes=''},!OV.eyes],...Object.keys(fs.eyes).filter(k=>k!=='blink').map(k=>[FS_EYE_PT[k]||k,()=>{OV.eyes=OV.eyes===k?'':k},OV.eyes===k])];break}
+      items=[['Auto',()=>{OV.eyes=''},!OV.eyes],...EYE_LIST.filter(([k])=>pk.eyes[k]).map(([k,n])=>[n,()=>{OV.eyes=OV.eyes===k?'':k},OV.eyes===k])];break;
+    case'mouth':if(fs){items=[['Auto',()=>{OV.mouth=''},!OV.mouth],...['grin','laugh','smirk','frown','snarl','shocked','tongue_out','joint','neutral','oh','w_oo','ee'].filter(k=>fs.mouths[k]).map(k=>[FS_MOUTH_PT[k]||k,()=>{OV.mouth=OV.mouth===k?'':k},OV.mouth===k])];break}
+      items=[['Auto',()=>{OV.mouth=''},!OV.mouth],...MOUTH_LIST.filter(([k])=>pk.mouths[k]).map(([k,n])=>[n,()=>{OV.mouth=OV.mouth===k?'':k},OV.mouth===k])];break;
     case'voice':items=Object.entries(VOICES).map(([k,v])=>[v.n,()=>applyVoice(k),opt.voice===k]);break;
     case'sfx':items=Object.entries(SFX).map(([k,v])=>[v.n,()=>playSfx(k,true),false]);break;
   }
   sub.hidden=!PAD.tab;sub.innerHTML='';
-  for(const[n,fn,on]of items){const b=document.createElement('button');b.textContent=n;if(on)b.className='on';b.onclick=()=>{ensureAudio();fn();if(PAD.tab!=='fx'&&PAD.tab!=='sfx')padRefresh()};sub.append(b)}
+  for(const[n,fn,on,icon]of items){const b=document.createElement('button');if(icon){const im=new Image();im.src=icon;im.alt='';im.className='pxi';b.append(im)}b.append(document.createTextNode(n));if(on)b.className='on';b.onclick=()=>{ensureAudio();fn();if(PAD.tab!=='fx'&&PAD.tab!=='sfx')padRefresh()};sub.append(b)}
 }
 
 /* ---------------- gravação ---------------- */
@@ -1670,7 +1745,7 @@ function renderStageChars(){const el=$('#stageChars');if(!el)return;el.innerHTML
   el.querySelectorAll('.char').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;saveChars();renderStageChars();OV={eyes:'',mouth:''};padRefresh();if(CH().puppet)loadPuppet(CH().puppet);if(DUO.room&&DUO.other)duoSendChar()})}
 function renderChars(){renderStageChars();$('#charList').innerHTML=chars.map((c,i)=>`<button class="char${i===cur?' on':''}" data-i="${i}">${c.photo?`<img src="${esc(c.photo)}" alt="">`:`<b style="background:${esc(c.skin)}"></b>`}${esc(c.name)}</button>`).join('');
   document.querySelectorAll('.char').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;saveChars();fillEditor()})}
-function fillEditor(){const c=CH();fillPuppetSel();packUI();padRefresh();for(const k of FIELDS){const el=$('#e_'+k);if(el.type==='checkbox')el.checked=!!c[k];else el.value=c[k]}renderChars();
+function fillEditor(){const c=CH();fillPuppetSel();packUI();padRefresh();$('#fs16Row').hidden=!(c.puppet&&['bad-samaritan','she-bad-samaritan'].includes(c.puppet));$('#fs16').checked=c.fs16!==false;for(const k of FIELDS){const el=$('#e_'+k);if(el.type==='checkbox')el.checked=!!c[k];else el.value=c[k]}renderChars();
   const slug=(c.name||'personagem').toLowerCase().replace(/[^a-z0-9]+/g,'-');const ex=$('#cExp');ex.href=URL.createObjectURL(new Blob([JSON.stringify(c)],{type:'application/json'}));ex.download=slug+'.maker.json'}
 for(const k of FIELDS){const el=$('#e_'+k);el.addEventListener('input',()=>{const c=CH();c[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;saveChars();if(k==='name')renderChars()})}
 $('#cNew').onclick=()=>{chars.push({...DEF});cur=chars.length-1;saveChars();fillEditor()};
@@ -1680,6 +1755,7 @@ $('#cImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o
 function fillPuppetSel(){const sel=$('#e_puppet'),cur2=CH().puppet||'';const opts=[['','Desenhada pela app (cores e formas)'],...PUPPETS_BUILTIN.map(p=>[p.slug,p.name+' (partes)']),...Object.entries(PUP).filter(([k])=>k.startsWith('zip:')).map(([k,P])=>[k,P.name+' (importada)'])];
   if(cur2&&!opts.some(o=>o[0]===cur2))opts.push([cur2,cur2.replace(/^zip:/,'')+' (importada)']);
   sel.innerHTML=opts.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('');sel.value=cur2;if(cur2)loadPuppet(cur2)}
+$('#fs16').onchange=e=>{CH().fs16=e.target.checked;saveChars();padRefresh()};
 $('#pupImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('A importar as partes…');
   try{const{slug,name}=await importPuppetZip(await f.arrayBuffer());chars.push({...DEF,name,puppet:slug});cur=chars.length-1;saveChars();fillEditor();toast(name+' pronta a animar')}
   catch(err){console.error(err);toast('Não consegui ler esse ZIP: '+err.message)}};
