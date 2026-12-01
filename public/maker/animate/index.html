@@ -89,7 +89,7 @@ body.live .livehint{display:block}
 </head>
 <body>
 <header>
-  <h1>Maker <span>Animate</span> <small style="font:700 12px Nunito;color:var(--mute)">v5</small></h1>
+  <h1>Maker <span>Animate</span> <small style="font:700 12px Nunito;color:var(--mute)">v6</small></h1>
   <div class="pill"><i class="dot" id="camDot"></i><span id="camTxt">Câmara desligada</span></div>
   <nav>
     <button class="btn on" data-tab="t-scan">1 · Scan</button>
@@ -295,7 +295,7 @@ let chars=store.get('mim-anim-chars',null)||[
   {...DEF,name:'Luna',hair:'comprido',hairC:'#2b1d17',lashes:true,lips:'#c4505a',shirt:'#e2483d',hw:.96}
 ];
 chars=chars.map(c=>({...DEF,...c}));
-{let add=false;for(const p of[{slug:'bad-samaritan',name:'Bad Samaritan'},{slug:'she-bad-samaritan',name:'She Bad Samaritan'}])if(!chars.some(c=>c.puppet===p.slug)){chars.push({...DEF,name:p.name,puppet:p.slug,shirtText:''});add=true}if(add)store.set('mim-anim-chars',chars)}
+{let add=false;for(const p of[{slug:'bad-samaritan',name:'Bad Samaritan'},{slug:'she-bad-samaritan',name:'She Bad Samaritan'},{slug:'agente-samaritano',name:'Agente Samaritano'},{slug:'agente-samaritana',name:'Agente Samaritana'}])if(!chars.some(c=>c.puppet===p.slug)){chars.push({...DEF,name:p.name,puppet:p.slug,shirtText:''});add=true}if(add)store.set('mim-anim-chars',chars)}
 let cur=clamp(store.get('mim-anim-cur',0),0,chars.length-1);
 const CH=()=>chars[cur];
 const saveChars=()=>{store.set('mim-anim-chars',chars);store.set('mim-anim-cur',cur)};
@@ -998,7 +998,7 @@ async function exportParts(){
 }
 
 /* ---------------- marionetas: personagens feitas de partes (PNG + pivôs) ---------------- */
-const PUPPETS_BUILTIN=[{slug:'bad-samaritan',name:'Bad Samaritan'},{slug:'she-bad-samaritan',name:'She Bad Samaritan'}];
+const PUPPETS_BUILTIN=[{slug:'bad-samaritan',name:'Bad Samaritan'},{slug:'she-bad-samaritan',name:'She Bad Samaritan'},{slug:'agente-samaritano',name:'Agente Samaritano'},{slug:'agente-samaritana',name:'Agente Samaritana'}];
 const PUP={},PUP_LOADING={};
 const PT_TO_EXPR=Object.fromEntries(Object.entries(EXPR_PT).map(([k,v])=>[v,k]));
 function puppetKind(L){const n=L.layer;
@@ -1065,14 +1065,17 @@ function pickMouth(M){const o=M.open;if(M.tongue>.5)return'Tongue Out';
   if(o>.55)return'Ah';if(o>.32)return'D';if(o>.18)return'Uh';return M.smile>.3?'Smile':'F'}
 const rotAbout=(g,p,a)=>{if(!a)return;g.translate(p[0],p[1]);g.rotate(a);g.translate(-p[0],-p[1])};
 function drawPuppet(g,P,F,cx,cy,R,t,fx3){
-  const fb=P.face,k=R/(fb.w/2),hc=[fb.x+fb.w/2,fb.y+fb.h/2],neck=P.piv.Head||[hc[0],fb.y+fb.h],bodyP=P.piv.Body||neck;
+  const fb=P.face,eL=P.by['Left Eyeball'],eR=P.by['Right Eyeball'];let k=R/(fb.w/2),hc=[fb.x+fb.w/2,fb.y+fb.h/2];
+  if(eL&&eR){const ex=[eL.x+eL.w/2,eL.y+eL.h/2],ey=[eR.x+eR.w/2,eR.y+eR.h/2],d=Math.hypot(ey[0]-ex[0],ey[1]-ex[1])||1;k=Math.min(R*.72/d,R*2.6/fb.w);hc=[(ex[0]+ey[0])/2,(ex[1]+ey[1])/2+R*.02/k]}
+  const neck=P.piv.Head||[hc[0],fb.y+fb.h],bodyP=P.piv.Body||neck;
   const fx=F.yaw*R*.34/k,fy=F.pitch*R*.3/k,AR=F.arms||ARM_REST,tilt=(AR.tilt||0)*.5,ew=F.ew||{};
   let best='',bw=.5;for(const e in ew)if(ew[e]>bw){bw=ew[e];best=e}
   const pt=best?EXPR_PT[best]:'',talking=F.M.open>.14||F.M.tongue>.5;
   const xEyes=pt&&P.has('Olhos '+pt),xBrows=pt&&P.has('Sobrancelhas '+pt),xMouth=pt&&!talking&&P.has('Boca '+pt);
   const mouth=P.has(pickMouth(F.M))?pickMouth(F.M):'Neutral';
   g.save();g.translate(cx,cy);g.scale(k,k);g.translate(-hc[0],-hc[1]);
-  for(const L of P.layers){
+  const late=[];
+  const drawL=(L,isLate)=>{
     let show=!L.hidden,alpha=1;const head=!['leg','body','armU','armF','hand'].includes(L.kind);
     switch(L.kind){
       case'mouth':show=!xMouth&&L.layer===mouth;break;
@@ -1085,7 +1088,8 @@ function drawPuppet(g,P,F,cx,cy,R,t,fx3){
       case'blush':show=F.blush>.03;alpha=clamp(F.blush);break;
       case'hand':{const A=AR[L.side];const want=A&&P.has((L.side==='L'?'Left':'Right')+' Hand '+({open:'Open',fist:'Fist',point:'Point',peace:'Peace',thumbs:'Thumbs Up'})[A.g])?A.g:'open';show=L.gest===want;break}
     }
-    if(!show)continue;
+    if(!show)return;
+    if(!isLate&&(L.kind==='armF'||L.kind==='hand')&&AR[L.side]&&Math.sin(AR[L.side].fa)<-.35){late.push(L);return}
     g.save();if(alpha<1)g.globalAlpha=alpha;
     if(head){rotAbout(g,neck,F.roll);g.translate(fx*L.par,fy*L.par);
       const cxL=L.x+L.w/2,cyL=L.y+L.h/2;
@@ -1100,7 +1104,9 @@ function drawPuppet(g,P,F,cx,cy,R,t,fx3){
         if(L.kind!=='armU'){rotAbout(g,J.el,A.fa-J.rf-dU);if(L.kind==='hand')rotAbout(g,J.wr,A.ha-A.fa)}}}
     if(P.cropped)g.drawImage(L.img,L.x,L.y);else g.drawImage(L.img,L.x,L.y,L.w,L.h,L.x,L.y,L.w,L.h);
     g.restore();
-  }
+  };
+  for(const L of P.layers)drawL(L,false);
+  for(const L of late)drawL(L,true);
   g.restore();
   g.save();g.translate(cx,cy);g.rotate(F.roll);drawFX(g,fx3,R,fb.h/2*k,F.yaw*R*.34,F.pitch*R*.3,t);g.restore();
 }
