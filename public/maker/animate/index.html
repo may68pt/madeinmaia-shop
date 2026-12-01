@@ -66,6 +66,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 .clip a{color:var(--blue2);font-weight:800}
 .strip{background:var(--panel2);border-radius:12px;padding:8px 10px;margin:6px 0}.strip .sh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .eq3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.selbox{position:absolute;pointer-events:none;z-index:2;border:2px dashed var(--blue2);box-shadow:0 0 0 2px #0006;background:linear-gradient(var(--blue2),var(--blue2)) top left/8px 8px no-repeat,linear-gradient(var(--blue2),var(--blue2)) top right/8px 8px no-repeat,linear-gradient(var(--blue2),var(--blue2)) bottom left/8px 8px no-repeat,linear-gradient(var(--blue2),var(--blue2)) bottom right/8px 8px no-repeat}
+#stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pad{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:3}
 .padSub,.padBar{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;max-width:100%;background:rgba(12,12,18,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #ffffff1c;border-radius:999px;padding:4px}
 .padSub{border-radius:14px}
@@ -147,7 +149,7 @@ details{border-top:2px dashed var(--line)}
 </head>
 <body>
 <header>
-  <h1>Maker <span>Animate</span> <small style="font:600 12px Pixelify Sans,monospace;color:var(--mute)">v10</small></h1>
+  <h1>Maker <span>Animate</span> <small style="font:600 12px Pixelify Sans,monospace;color:var(--mute)">v11</small></h1>
   <div class="pill"><i class="dot" id="camDot"></i><span id="camTxt">Câmara desligada</span></div>
   <nav>
     <button class="btn on" data-tab="t-scan">1 · Scan</button>
@@ -273,6 +275,7 @@ details{border-top:2px dashed var(--line)}
     <div class="viewer" id="stageWrap">
       <canvas id="stage" width="720" height="1280"></canvas>
       <video id="pip" class="pip" playsinline muted></video>
+      <div class="selbox" id="selBox" hidden></div>
       <div class="pad" id="pad">
         <div class="padSub" id="padSub" hidden></div>
         <div class="padBar" id="padBar"></div>
@@ -284,7 +287,7 @@ details{border-top:2px dashed var(--line)}
     <h2>Palco</h2>
     <h3 style="margin-top:4px">Personagem em cena</h3>
     <div class="chars" id="stageChars"></div>
-    <p class="mute">A personagem imita a tua cara, a cabeça e a boca em tempo real, com a tua voz transformada. Grava vídeos ou abre o modo Live para streaming.</p>
+    <p class="mute">A personagem imita a tua cara, a cabeça e a boca em tempo real, com a tua voz transformada. No palco, arrasta a personagem para a mudar de sítio, usa dois dedos para a aumentar ou diminuir e toca duas vezes para a repor.</p>
     <div class="row"><button class="btn on" id="camBtn2">Ligar câmara + micro</button><button class="btn" id="calBtn">Calibrar neutro <span class="kbd">C</span></button></div>
     <div class="meter" title="Nível do micro"><i id="micLvl"></i></div>
 
@@ -994,9 +997,9 @@ let activeTab='t-scan',demoExpr='neutral',demoVis='auto',demoT=0;
 function setAspect(a){opt.asp=a;store.set('mim-anim-opt',opt);const[w,h]=a==='16:9'?[1280,720]:a==='1:1'?[1080,1080]:[720,1280];stage.width=w;stage.height=h}
 function renderStage(t){
   const W=stage.width,H=stage.height,R0=Math.min(W*.3,H*.21),[sx,sy]=sceneShake(t,R0);sg.save();sg.translate(sx,sy);drawBG(sg,W,H,opt.bg);
-  const z=RS.zoom,R=R0*z;const F=features(RS,EW,opt.exag);F.arms=ARMS;F.ov=OV;
+  const pl=PL.solo,z=RS.zoom,R=R0*z*pl.s;const F=features(RS,EW,opt.exag);F.arms=ARMS;F.ov=OV;
   const bounce=(EW.laugh||0)*Math.abs(Math.sin(t*9))*R*.05;
-  const cx=W/2+clamp(RS.x,-1,1)*R0*.7,cy=H-R0*3-(z-1)*R0*.8+clamp(RS.y,-1,1)*R0*.25+Math.sin(t*1.7)*R*.015-bounce;
+  const cx=W/2+pl.x*W+clamp(RS.x,-1,1)*R0*.7,cy=H-R0*3-(z-1)*R0*.8+pl.y*H+clamp(RS.y,-1,1)*R0*.25+Math.sin(t*1.7)*R*.015-bounce;HIT=[{k:'solo',x:cx,y:cy,R}];
   if(SCENES.has('vento'))F.roll+=Math.sin(t*2.6)*.07;
   drawAny(sg,CH(),F,cx,cy,R,t,FX);
   drawSceneFX(sg,W,H,[{x:cx,y:cy,R}],t,R0);
@@ -1068,6 +1071,7 @@ function frame(now){
   if(activeTab==='t-stage')(DUO.room?renderDuo(t):renderStage(t));else if(activeTab==='t-char')renderPrev(t);else renderScan(t);
   if(scanState.anim>0)scanState.anim=Math.max(0,scanState.anim-dt/1.4);
   if(recording)$('#recTime').textContent=fmt((now-recStart)/1000);
+  updateSel();
 }
 function fmt(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 
@@ -1461,7 +1465,7 @@ function duoLeave(quiet){
 function duoPeers(list){
   const i=list.findIndex(p=>p.id===DUO.me);DUO.slot=i<=0?0:1;
   const other=list.find(p=>p.id!==DUO.me)||null;
-  if(other&&(!DUO.other||DUO.other.id!==other.id)){DUO.other=other;duoRTC(DUO.slot===0);duoSendChar(true);if(DUO.slot===0){if(SCENES.size)duoSend({t:'scene',on:[...SCENES]});duoSend({t:'bg',v:bgAbs(opt.bg)})}}
+  if(other&&(!DUO.other||DUO.other.id!==other.id)){DUO.other=other;duoRTC(DUO.slot===0);duoSendChar(true);if(DUO.slot===0){if(SCENES.size)duoSend({t:'scene',on:[...SCENES]});duoSend({t:'bg',v:bgAbs(opt.bg)});for(const k of['0','1'])duoSend({t:'place',k,p:PL[k]})}}
   if(!other&&DUO.other){DUO.other=null;duoCloseRTC();DUO.remoteCh=null;toast('A outra pessoa saiu da cena')}
   duoStatus();
 }
@@ -1522,6 +1526,7 @@ function duoMsg(m){
   else if(m.t==='fx'&&typeof m.k==='string'&&DUO_FX[m.k])duoFx(m.k,false);
   else if(m.t==='sfx'&&typeof m.k==='string'&&SFX[m.k])playSfx(m.k,false);
   else if(m.t==='scene'&&Array.isArray(m.on))setScenes(m.on.map(String).slice(0,12));
+  else if(m.t==='place'&&(m.k==='0'||m.k==='1')&&m.p&&typeof m.p==='object'){PL[m.k]={x:clamp(+m.p.x||0,-.7,.7),y:clamp(+m.p.y||0,-.7,.6),s:clamp(+m.p.s||1,.3,3)};store.set('mim-anim-place',PL)}
   else if(m.t==='bg'&&typeof m.v==='string'){const v=/^cam[01]$/.test(m.v)?(+m.v[3]===DUO.slot?'cam':'camp'):m.v;setBg(v,false)}
 }
 function duoUpdate(dt,now){
@@ -1578,9 +1583,9 @@ function renderDuo(t){
   const hf=DFX.find(f=>f.k==='highfive');
   const mine={ch:CH(),rs:RS,ew:EW,arms:ARMS,fx:FX,ov:OV},theirs={ch:DUO.remoteCh,rs:RS2,ew:EW2,arms:ARMS2,fx:FX2,ov:R2T.ov};
   const order=DUO.slot===0?[mine,theirs]:[theirs,mine],heads=[],eyesQ=[];
-  order.forEach((P,i)=>{const side=i?1:-1,z=P.rs.zoom,R=R0*z;
-    const cx=W/2+side*W*.24+clamp(P.rs.x,-1,1)*R0*.5,cy=H-R0*3-(z-1)*R0*.8+clamp(P.rs.y,-1,1)*R0*.25+Math.sin(t*1.7+i*2)*R*.015;
-    heads.push({x:cx,y:cy,R});
+  HIT=[];order.forEach((P,i)=>{const side=i?1:-1,pl=PL[i],z=P.rs.zoom,R=R0*z*pl.s;
+    const cx=W/2+side*W*.24+pl.x*W+clamp(P.rs.x,-1,1)*R0*.5,cy=H-R0*3-(z-1)*R0*.8+pl.y*H+clamp(P.rs.y,-1,1)*R0*.25+Math.sin(t*1.7+i*2)*R*.015;
+    heads.push({x:cx,y:cy,R});if(P.ch)HIT.push({k:String(i),x:cx,y:cy,R});
     if(!P.ch){sg.fillStyle='rgba(255,255,255,.75)';sg.font=`700 ${Math.round(R0*.16)}px Nunito,sans-serif`;sg.textAlign='center';
       sg.fillText(DUO.other?'A ligar…':'À espera…',cx,cy-R0*.2);sg.font=`800 ${Math.round(R0*.3)}px 'Baloo 2',sans-serif`;sg.fillText(DUO.room,cx,cy+R0*.25);return}
     const F=features(P.rs,P.ew,opt.exag);F.yaw=clamp(F.yaw-side*.14,-.9,.9);F.arms=P.arms;F.ov=P.ov;
@@ -1688,7 +1693,7 @@ function padRefresh(){
     case'expr':items=['auto',...EXPR].map(e=>[e==='auto'?'Auto':EXPR_PT[e],()=>setExpr(e),manualExpr===e]);break;
     case'arms':items=Object.entries(ARM_ACTIONS).map(([k,v])=>[v.n,()=>setAct(k),ACT===k]);break;
     case'fx':items=Object.entries(SCENE_FX).filter(([k,v])=>!v.duo||(DUO.room&&DUO.other)).map(([k,v])=>[v.n,()=>sceneFx(k,true),false]);break;
-    case'scene':items=Object.entries(SCENES_DEF).map(([k,v])=>[v.n,()=>toggleScene(k),SCENES.has(k)]);break;
+    case'scene':items=[...Object.entries(SCENES_DEF).map(([k,v])=>[v.n,()=>toggleScene(k),SCENES.has(k)]),['Repor posições',resetPlaces,false]];break;
     case'faces':items=[['Auto',()=>{OV.eyes='';OV.mouth=''},!OV.eyes&&!OV.mouth],...fs.presets.map(pr=>[pr.label,()=>{const on=OV.eyes===pr.eyes&&OV.mouth===pr.mouth;OV.eyes=on?'':pr.eyes;OV.mouth=on?'':pr.mouth},OV.eyes===pr.eyes&&OV.mouth===pr.mouth,fs.icons[pr.file]])];break;
     case'eyes':if(fs){items=[['Auto',()=>{OV.eyes=''},!OV.eyes],...Object.keys(fs.eyes).filter(k=>k!=='blink').map(k=>[FS_EYE_PT[k]||k,()=>{OV.eyes=OV.eyes===k?'':k},OV.eyes===k])];break}
       items=[['Auto',()=>{OV.eyes=''},!OV.eyes],...EYE_LIST.filter(([k])=>pk.eyes[k]).map(([k,n])=>[n,()=>{OV.eyes=OV.eyes===k?'':k},OV.eyes===k])];break;
@@ -1700,6 +1705,40 @@ function padRefresh(){
   sub.hidden=!PAD.tab;sub.innerHTML='';
   for(const[n,fn,on,icon]of items){const b=document.createElement('button');if(icon){const im=new Image();im.src=icon;im.alt='';im.className='pxi';b.append(im)}b.append(document.createTextNode(n));if(on)b.className='on';b.onclick=()=>{ensureAudio();fn();if(PAD.tab!=='fx'&&PAD.tab!=='sfx')padRefresh()};sub.append(b)}
 }
+
+/* ---------------- edição ao vivo: arrastar e pinça nas personagens ---------------- */
+const PLD=()=>({x:0,y:0,s:1});
+const PL=Object.assign({solo:PLD(),0:PLD(),1:PLD()},store.get('mim-anim-place',{}));
+let HIT=[];
+const GS={k:null,mode:'',sx:0,sy:0,ox:0,oy:0,d0:1,s0:1,lastTap:0,lastSend:0,selK:null,selUntil:0};
+function cvPt(x,y){const r=stage.getBoundingClientRect();return[(x-r.left)/r.width*stage.width,(y-r.top)/r.height*stage.height]}
+function hitAt(x,y){for(let i=HIT.length-1;i>=0;i--){const h=HIT[i];if(Math.abs(x-h.x)<h.R*1.4&&y>h.y-h.R*1.5&&y<h.y+h.R*3.2)return h.k}return null}
+function plSend(k,force){const now=performance.now();if(!force&&now-GS.lastSend<60)return;GS.lastSend=now;store.set('mim-anim-place',PL);if(DUO.room&&DUO.other&&k!=='solo')duoSend({t:'place',k,p:PL[k]})}
+function gStart(pts){
+  if(pts.length===1){const k=hitAt(pts[0][0],pts[0][1]);if(!k)return false;const now=performance.now();
+    if(GS.selK===k&&now-GS.lastTap<320){PL[k]=PLD();plSend(k,true);GS.mode='';GS.k=null;GS.selUntil=now+600;toast('Posição reposta');return true}
+    GS.lastTap=now;GS.k=GS.selK=k;GS.mode='drag';[GS.sx,GS.sy]=pts[0];GS.ox=PL[k].x;GS.oy=PL[k].y;GS.selUntil=now+1e9;return true}
+  const mx=(pts[0][0]+pts[1][0])/2,my=(pts[0][1]+pts[1][1])/2,k=GS.k||hitAt(mx,my)||(HIT.length===1?HIT[0].k:null);if(!k)return false;
+  GS.k=GS.selK=k;GS.mode='pinch';GS.d0=Math.max(10,Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]));GS.s0=PL[k].s;GS.sx=mx;GS.sy=my;GS.ox=PL[k].x;GS.oy=PL[k].y;GS.selUntil=performance.now()+1e9;return true}
+function gMove(pts){const k=GS.k;if(!k||!PL[k])return;const W=stage.width,H=stage.height,p=PL[k];
+  if(pts.length>=2){if(GS.mode!=='pinch')gStart(pts);const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]),mx=(pts[0][0]+pts[1][0])/2,my=(pts[0][1]+pts[1][1])/2;
+    p.s=clamp(GS.s0*d/GS.d0,.3,3);p.x=clamp(GS.ox+(mx-GS.sx)/W,-.7,.7);p.y=clamp(GS.oy+(my-GS.sy)/H,-.7,.6)}
+  else if(GS.mode==='drag'){p.x=clamp(GS.ox+(pts[0][0]-GS.sx)/W,-.7,.7);p.y=clamp(GS.oy+(pts[0][1]-GS.sy)/H,-.7,.6)}
+  plSend(k)}
+function gEnd(){if(GS.k)plSend(GS.k,true);GS.mode='';GS.k=null;GS.selUntil=performance.now()+900}
+function updateSel(){const box=$('#selBox');if(!box)return;const h=performance.now()<GS.selUntil&&HIT.find(x=>x.k===GS.selK);
+  if(!h||activeTab!=='t-stage'){box.hidden=true;return}const r=stage.getBoundingClientRect(),wr=$('#stageWrap').getBoundingClientRect(),sx=r.width/stage.width,sy=r.height/stage.height;
+  box.hidden=false;box.style.left=(r.left-wr.left+(h.x-h.R*1.4)*sx)+'px';box.style.top=(r.top-wr.top+(h.y-h.R*1.5)*sy)+'px';box.style.width=(h.R*2.8*sx)+'px';box.style.height=(Math.min(h.R*4.7,stage.height-(h.y-h.R*1.5))*sy)+'px'}
+{const tp=e=>[...e.touches].slice(0,2).map(t=>cvPt(t.clientX,t.clientY));
+  stage.addEventListener('touchstart',e=>{if(GS.mode&&e.touches.length>=2){gStart(tp(e));e.preventDefault();return}if(!GS.mode&&gStart(tp(e)))e.preventDefault()},{passive:false});
+  stage.addEventListener('touchmove',e=>{if(GS.mode){e.preventDefault();gMove(tp(e))}},{passive:false});
+  stage.addEventListener('touchend',e=>{if(!e.touches.length)gEnd();else if(GS.mode==='pinch'){const k=GS.k;gStart(tp(e));GS.k=k}});
+  stage.addEventListener('touchcancel',()=>gEnd());
+  stage.addEventListener('mousedown',e=>{if(gStart([cvPt(e.clientX,e.clientY)]))e.preventDefault()});
+  window.addEventListener('mousemove',e=>{if(GS.mode==='drag')gMove([cvPt(e.clientX,e.clientY)]);else if(e.target===stage)stage.style.cursor=hitAt(...cvPt(e.clientX,e.clientY))?'grab':''});
+  window.addEventListener('mouseup',()=>{if(GS.mode)gEnd()});
+  stage.addEventListener('wheel',e=>{const k=hitAt(...cvPt(e.clientX,e.clientY));if(!k)return;e.preventDefault();PL[k].s=clamp(PL[k].s*(e.deltaY<0?1.08:1/1.08),.3,3);GS.selK=k;GS.selUntil=performance.now()+900;plSend(k,true)},{passive:false});}
+function resetPlaces(){for(const k of['solo','0','1'])PL[k]=PLD();store.set('mim-anim-place',PL);if(DUO.room&&DUO.other)for(const k of['0','1'])duoSend({t:'place',k,p:PL[k]});toast('Posições repostas')}
 
 /* ---------------- gravação ---------------- */
 let rec=null,chunks=[],recording=false,recStart=0;
