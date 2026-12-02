@@ -407,6 +407,13 @@ button.big{font-size:10px;padding:12px}
 .dcres{text-align:center;min-height:34px}.dcres b{font-size:12px;color:var(--honey);text-shadow:2px 2px 0 #000;display:block}.dcres small{display:block}
 .dline{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:5px 0}.dline .pf{font-size:12px;color:var(--honey)}.dline small{font-size:14px}
 @media (max-width:420px){.pots{grid-template-columns:1fr}.coinwrap{height:150px}.coin3d{width:112px;height:112px}}
+/* agenda: next events + day sheet */
+.uphead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.uphead h3{margin:14px 2px 8px}.uphead button{font-size:8px;padding:7px 9px}
+.daybox{max-height:86vh;overflow:auto}
+.dayhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.dayhead b{font-size:14px;color:var(--honey);text-shadow:2px 2px 0 #000;display:block;margin-bottom:4px}.dayhead small{font-size:17px}.dayhead button{padding:6px 9px}
+.dtags{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.dtags span{font-size:15px;background:#12131f;border:2px solid #000;padding:2px 6px}
+.dstats{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;align-items:center;gap:4px;background:#12131f;border:2px solid #000;padding:6px 8px;margin:6px 0;font-size:16px}.dstats span{display:flex;align-items:center;gap:4px}.dstats b{color:var(--honey)}
+.dlog .logrow{font-size:16px}
 /* ⓘ buttons → manual */
 .info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:2px solid #000;background:#12131f;color:var(--cyan);text-decoration:none;font-family:system-ui,sans-serif;font-size:14px;line-height:1;text-shadow:none;flex:0 0 auto;vertical-align:middle}
 .period .pr{display:flex;align-items:center;gap:6px}
@@ -456,7 +463,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.10.2-alpha';
+const VERSION='0.10.3-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -968,20 +975,33 @@ function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const fi
   for(let i=0;i<start;i++)cells+='<div class="cd empty"></div>';
   for(let n=1;n<=days;n++){const k=`${y}-${pad(mo+1)}-${pad(n)}`;const es=eventsOn(k);const cc=comps.filter(c=>c.day===k).length;const lg=k<=today?dayLog(k).length:0;const fam=es.some(e=>e.cat==='family');
     cells+=`<button class="cd ${k===today?'today':''} ${k===calSel?'sel':''}" data-act="cs" data-v="${k}" style="${fam&&k!==calSel?'background:#5d3a5a':''}"><span>${n}</span>${cc?`<em>${cc}🍯</em>`:lg?`<em>📜${lg}</em>`:''}<div class="dots">${es.slice(0,4).map(e=>`<i style="background:${evColor(e)}"></i>`).join('')}</div></button>`;}
-  const dayEv=eventsOn(calSel);
-  const evRow=(e,k,showDate)=>`<div class="ev px" style="--c:${evColor(e)}"><time>${showDate?fmtDate(k).replace(/ \d{4}$/,'')+'<br>':''}${e.time||'todo o dia'}</time><div style="flex:1" data-act="edit" data-k="events" data-id="${e.id}">${esc(e.title)}<br><small>${catIc(e.cat,16)} ${(CATS[e.cat]||CATS.home).n} · ${whoLabel(e.who==='both'?'team':e.who).replace('Equipa','Ambos')}${e.rep?' · 🔁 '+repLabel(e.rep):''}${(+e.days||1)>1?' · '+e.days+' dias':''}</small></div>${whoAv(e.who)}${e.rep&&!showDate?`<button class="x" data-act="eskip" data-id="${e.id}" data-d="${k}" title="Não acontece neste dia">⤫</button>`:`<button class="x" data-act="de" data-id="${e.id}">✕</button>`}</div>`;
-  const up=upcoming();
-  const famLegend=live('events').some(e=>e.cat==='family')?`<p class="note"><i style="display:inline-block;width:10px;height:10px;background:#5d3a5a;border:2px solid #000"></i> dias com família · toca num evento para editar · ⤫ = este dia não</p>`:'';
+  const up=upcoming(5);
+  const famLegend=live('events').some(e=>e.cat==='family')?`<p class="note"><i style="display:inline-block;width:10px;height:10px;background:#5d3a5a;border:2px solid #000"></i> dias com família · toca num dia para ver tudo</p>`:'<p class="note">Toca num dia para ver a agenda e o diário.</p>';
   return `<div class="calhead"><button class="ghost" data-act="cm" data-v="-1">◀</button><b>${MONTHS[mo].toUpperCase()} ${y}</b><button class="ghost" data-act="cm" data-v="1">▶</button></div>
   <div class="grid7">${cells}</div>${famLegend}
-  <h3>${fmtDate(calSel)}</h3>${dayEv.map(e=>evRow(e,calSel,false)).join('')||`<div class="note" style="display:flex;align-items:center;gap:10px">${artImg('calendar',64,'floaty')}Nada planeado. Adiciona algo divertido ↓</div>`}
-  ${calSel<=today?`<h3>📜 DIÁRIO ${calSel===today?'DE HOJE':'DO DIA'}</h3>${dayLogHtml(calSel)}`:''}
-  <div class="form px"><input id="ne_t" data-keep placeholder="Evento — ex.: Jantar em casa da Avó" maxlength="80">
-   <div class="row"><input id="ne_d" type="date" value="${calSel}"><input id="ne_h" data-keep type="time"></div>
-   <div class="row"><select id="ne_w" data-keep><option value="both">👥 Ambos</option><option value="paulo">Paulo</option><option value="luna">Luna</option></select><select id="ne_k" data-keep>${opts(CATS,'love')}</select></div>
-   <div class="row"><select id="ne_r" data-keep>${REPS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><select id="ne_len" data-keep><option value="1">1 dia</option><option value="2">2 dias (fim de semana)</option><option value="3">3 dias</option><option value="7">1 semana</option></select></div>
-   <button class="gold" data-act="ae">ADICIONAR À AGENDA</button></div>
-  <h3>PRÓXIMOS</h3>${up.map(o=>evRow(o.e,o.k,true)).join('')||'<div class="note">Sem eventos próximos.</div>'}`;}
+  <div class="uphead"><h3>PRÓXIMOS EVENTOS</h3><button class="gold" data-act="newev" data-v="${calSel>=today?calSel:today}">+ EVENTO</button></div>
+  ${up.map(o=>evRow(o.e,o.k,true)).join('')||`<div class="note" style="display:flex;align-items:center;gap:10px">${artImg('calendar',56,'floaty')}Sem eventos nos próximos 2 meses. Adiciona algo divertido!</div>`}`;}
+/* one event line (agenda and day sheet) */
+function evRow(e,k,showDate){return `<div class="ev px" style="--c:${evColor(e)}"><time>${showDate?fmtDate(k).replace(/ \d{4}$/,'')+'<br>':''}${e.time||'todo o dia'}</time><div style="flex:1;min-width:0" data-act="edit" data-k="events" data-id="${e.id}">${esc(e.title)}<br><small>${catIc(e.cat,16)} ${(CATS[e.cat]||CATS.home).n} · ${whoLabel(e.who==='both'?'team':e.who).replace('Equipa','Ambos')}${e.rep?' · '+(e.rep==='y1'?'🎂 ':'🔁 ')+repLabel(e.rep):''}${(+e.days||1)>1?' · '+e.days+' dias':''}${e.rep==='y1'&&k?(()=>{const n=+k.slice(0,4)-+e.date.slice(0,4);return n>0?` · ${n}.º ano`:''})():''}</small></div>${whoAv(e.who)}${e.rep&&!showDate?`<button class="x" data-act="eskip" data-id="${e.id}" data-d="${k}" title="Não acontece neste dia">⤫</button>`:`<button class="x" data-act="de" data-id="${e.id}">✕</button>`}</div>`;}
+/* the day sheet: everything about one date */
+const WD=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+function dayPop(k){calSel=k;const today=ymd(),d=new Date(k+'T12:00'),es=eventsOn(k),qm=new Map(S.quests.map(q=>[q.id,q]));
+  const cs=live('completions').filter(c=>c.day===k),mel=live('ledger').filter(l=>l.ts&&ymd(new Date(l.ts))===k&&(l.honey||0)>0&&l.user!=='hive').reduce((a,l)=>a+l.honey,0);
+  const by=u=>cs.filter(c=>c.user===u).length,diff=dDiff(today,k);
+  const when=diff===0?'Hoje':diff===1?'Amanhã':diff===-1?'Ontem':diff>0?`daqui a ${diff} dias`:`há ${-diff} dias`;
+  const tags=[];if(es.some(e=>e.cat==='family'))tags.push('👨‍👩‍👧‍👦 dia de família');if(es.some(e=>e.rep==='y1'))tags.push('🎂 data especial');if(d.getDay()===0||d.getDay()===6)tags.push('🛋️ fim de semana');
+  const stats=k<=today?`<div class="dstats"><span>✔ <b>${cs.length}</b> missões</span><span>${av('paulo',.8)} <b>${by('paulo')}</b></span><span>${av('luna',.8)} <b>${by('luna')}</b></span><span><b>${mel}</b>🍯</span></div>`:'';
+  modal(`<div class="dayhead"><div><b class="pf">${d.getDate()} ${MONTHS[d.getMonth()].toUpperCase()}</b><small>${WD[d.getDay()]} · ${when}</small></div><button class="ghost" data-act="close" aria-label="fechar">✕</button></div>
+   ${tags.length?`<div class="dtags">${tags.map(t=>`<span>${t}</span>`).join('')}</div>`:''}${stats}
+   <h3>📅 AGENDA</h3>${es.map(e=>evRow(e,k,false)).join('')||'<div class="note">Nada planeado neste dia.</div>'}
+   <button class="gold" data-act="newev" data-v="${k}" style="width:100%;margin-top:6px">+ EVENTO NESTE DIA</button>
+   ${k<=today?`<h3>📜 DIÁRIO ${k===today?'DE HOJE':'DO DIA'}</h3><div class="dlog">${dayLogHtml(k)}</div>`:''}`);
+  document.querySelector('#modal .box')?.classList.add('daybox');}
+function newEvent(k){modal(`<h2>+ NOVO EVENTO</h2><div class="form" style="padding:0;margin:8px 0"><input id="ne_t" placeholder="Evento — ex.: Jantar em casa da Avó" maxlength="80">
+   <div class="row"><input id="ne_d" type="date" value="${k}"><input id="ne_h" type="time"></div>
+   <div class="row"><select id="ne_w"><option value="both">👥 Ambos</option><option value="paulo">Paulo</option><option value="luna">Luna</option></select><select id="ne_k">${opts(CATS,'love')}</select></div>
+   <div class="row"><select id="ne_r">${REPS.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select><select id="ne_len"><option value="1">1 dia</option><option value="2">2 dias (fim de semana)</option><option value="3">3 dias</option><option value="7">1 semana</option></select></div></div>
+   <div class="row"><button class="ghost" data-act="close">CANCELAR</button><button class="gold" data-act="ae">ADICIONAR À AGENDA</button></div>`);}
 
 /* ---- chat ---- */
 const readKey=()=>'everyday.read.'+me;
@@ -1237,6 +1257,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.10.3',d:'2 dez 2026',t:['📅 Agenda mais limpa: só os próximos 5 eventos; tocar num dia abre a folha desse dia (agenda, missões, mel, diário e + evento)','🎂 Eventos anuais mostram o n.º do ano (aniversários)']},
   {v:'0.10.2',d:'2 dez 2026',t:['📖 Manual ilustrado da app com glossário (⚙ › 📖 MANUAL, ou os botões ⓘ)','🎂 Eventos anuais na Agenda: "Todos os anos" para aniversários e datas especiais','🪙 Moeda Paulo/Luna no "Quem" das missões','📱 Menu e missões arrumados para ecrãs pequenos (Galaxy S23) e Central de Decisões com pote e super pote']},
   {v:'0.9.1',d:'30 nov 2026',t:['☀️ As diárias renovam mesmo à meia-noite: ao voltar à app noutro dia (ou com uma janela aberta) a lista recomeça','📜 Diário do dia na Agenda: tudo o que acontece (missões, mensagens, reações, compras, Baú, Tissot, CyberPet, conquistas, mel) fica registado à hora certa, e cada linha abre a ação','No calendário, os dias passados mostram quantos momentos houve']},
   {v:'0.9.0',d:'30 nov 2026',t:['🎞️ Tudo animado com o novo pacote de sprites: ícones das missões, categorias e frequências, ilustrações das celebrações, barra de baixo, mel, sino, definições e sequência','Paulo e Luna com poses novas: acenam, sentam-se, dormem à noite, festejam, cozinham, varrem e mandam beijinhos quando completam missões desses temas','O Tissot dorme, brinca, espreguiça-se e ronrona quando lhe fazem festas; cuidados com ícones animados','O Ecrã de sonho usa as poses novas e tem cenas novas: Jantar a dois, Limpezas e Hora da papa do Tissot']},
@@ -1754,11 +1775,12 @@ const ACTS={
   aq:()=>{const t=val('nq_t');if(!t){toast('Dá um nome à missão');return;}const cad=val('nq_c')||questFilter;const h=parseInt(val('nq_h'))||CADS[cad].h;
     put('quests',{id:uid(),title:t,cad,who:val('nq_w')||'team',cat:val('nq_k')||'home',honey:Math.min(1000,Math.max(1,h)),by:me,ts:now()});clear('nq_t','nq_h');questFilter=cad;sfx('blip');celebrate(questArt({title:t,cat:val('nq_k')})||'scroll','⚔️ Nova missão: '+t);render();},
   cm:b=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+(+b.dataset.v),1);render();},
-  cs:b=>{calSel=b.dataset.v;render();},
+  cs:b=>{calSel=b.dataset.v;render();dayPop(b.dataset.v);},
+  newev:b=>newEvent(b.dataset.v||calSel),
   ae:()=>{const t=val('ne_t'),d=val('ne_d')||calSel;if(!t){toast('Dá um nome ao evento');return;}put('events',{id:uid(),title:t,date:d,time:val('ne_h'),who:val('ne_w')||'both',cat:val('ne_k')||'love',rep:val('ne_r'),days:+val('ne_len')||1,by:me,ts:now()});
-    clear('ne_t','ne_h');const _r=document.getElementById('ne_r');if(_r)_r.value='';const _l=document.getElementById('ne_len');if(_l)_l.value='1';calSel=d;sfx('blip');celebrate(questArt({title:t,cat:''})==='date'||val('ne_k')==='love'?'date':questArt({title:t,cat:''})==='travel'?'travel':'calendar','📅 Agendado: '+t);checkAch();render();},
-  de:b=>{const e=live('events').find(x=>x.id===b.dataset.id);if(confirm(e&&e.rep?'Apagar a série toda deste evento?':'Apagar este evento?')){del('events',b.dataset.id);render();}},
-  eskip:b=>{const e=live('events').find(x=>x.id===b.dataset.id);if(!e||!confirm(`"${e.title}" não acontece a ${fmtDate(b.dataset.d)}?`))return;put('events',{id:e.id,skip:[...(e.skip||[]),b.dataset.d]});toast('Só este dia foi retirado');render();},
+    clear('ne_t','ne_h');const _r=document.getElementById('ne_r');if(_r)_r.value='';const _l=document.getElementById('ne_len');if(_l)_l.value='1';calSel=d;closeModal();sfx('blip');celebrate(questArt({title:t,cat:''})==='date'||val('ne_k')==='love'?'date':questArt({title:t,cat:''})==='travel'?'travel':'calendar','📅 Agendado: '+t);checkAch();render();},
+  de:b=>{const e=live('events').find(x=>x.id===b.dataset.id);if(confirm(e&&e.rep?'Apagar a série toda deste evento?':'Apagar este evento?')){del('events',b.dataset.id);render();if(document.querySelector('.daybox'))dayPop(calSel);}},
+  eskip:b=>{const e=live('events').find(x=>x.id===b.dataset.id);if(!e||!confirm(`"${e.title}" não acontece a ${fmtDate(b.dataset.d)}?`))return;put('events',{id:e.id,skip:[...(e.skip||[]),b.dataset.d]});toast('Só este dia foi retirado');render();if(document.querySelector('.daybox'))dayPop(calSel);},
   send:()=>{const el=document.getElementById('msg_in');const t=el?el.value:'';if(el)el.value='';sendMsg(t);},
   qe:b=>sendMsg(b.dataset.v),
   gift:()=>{if(honeyOf(me)<GIFT){toast(`Precisas de ${GIFT}🍯 para oferecer`);return;}const id=uid(),p=partner();
