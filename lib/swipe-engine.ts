@@ -177,6 +177,6 @@ export function styleProfile(state: SessionState, isTasteTrait: (trait: string) 
   const rated = state.history.length;
   const loved = state.history.filter((memory) => memory.action !== "skip").map((memory) => memory.slug);
   const loveRate = rated ? loved.length / rated : 0;
-  const persona = loveRate >= 0.7 ? "easy" : loveRate <= 0.25 ? "picky" : "balanced";
+  const persona: "easy" | "picky" | "balanced" = loveRate >= 0.7 ? "easy" : loveRate <= 0.25 ? "picky" : "balanced";
   return { top, loved, rated, loveRate, persona };
 }
