@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1c2c">
+<title>Manual · Every Day</title>
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:'Press Start 2P';src:url(fonts/PressStart2P-Regular.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'VT323';src:url(fonts/VT323-Regular.ttf) format('truetype');font-display:swap}
+:root{--bg:#1a1c2c;--panel:#333c57;--panel2:#566c86;--ink:#f4f4f4;--mute:#94b0c2;--honey:#ffcd75;--gold:#ffcd75;--org:#ef7d57;--red:#b13e53;--green:#38b764;--lime:#a7f070;--cyan:#73eff7;--sky:#41a6f6;--blue:#3b5dc9;--plum:#5d275d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);background-image:radial-gradient(#29366f 1px,transparent 1px);background-size:8px 8px;color:var(--ink);font-family:'VT323',monospace;font-size:21px;line-height:1.2}
+a{color:var(--cyan)}
+.pf,h1,h2,h3,.btn,.toc b{font-family:'Press Start 2P',monospace;font-weight:normal}
+header.top{position:sticky;top:0;z-index:5;background:#000d;backdrop-filter:blur(4px);border-bottom:3px solid #000;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}
+header.top a.back{font-family:'Press Start 2P';font-size:9px;text-decoration:none;color:#1a1c2c;background:var(--gold);border:3px solid #000;padding:7px 9px;white-space:nowrap}
+header.top b{font-family:'Press Start 2P';font-size:10px;color:var(--honey);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top input{font-family:'VT323';font-size:19px;background:#12131f;color:var(--ink);border:3px solid #000;padding:5px 8px;width:42%;min-width:110px}
+main{max-width:860px;margin:0 auto;padding:10px 12px 80px}
+.px{background:var(--panel);border:3px solid #000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.14),4px 4px 0 #000}
+.hero{padding:18px;margin:12px 0 18px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.hero img{width:84px;image-rendering:pixelated}
+h1{font-size:15px;color:var(--honey);text-shadow:3px 3px 0 #000;margin:0 0 10px;line-height:1.5}
+h2{font-size:13px;color:var(--honey);text-shadow:2px 2px 0 #000;margin:34px 0 12px;line-height:1.5;display:flex;align-items:center;gap:10px}
+h2 .n{background:var(--gold);color:#1a1c2c;text-shadow:none;padding:5px 7px;border:3px solid #000;font-size:10px}
+h3{font-size:10px;color:var(--cyan);text-shadow:2px 2px 0 #000;margin:20px 0 8px;line-height:1.5}
+p{margin:8px 0}
+.toc{padding:12px 14px;columns:2;column-gap:20px}
+.toc a{display:block;text-decoration:none;color:var(--ink);padding:4px 0;break-inside:avoid}.toc a:hover{color:var(--honey)}
+.toc b{font-size:8px;color:var(--honey);display:block;margin-bottom:6px;column-span:all}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start}
+.sec.noshot{grid-template-columns:1fr}
+.shot{margin:0;position:sticky;top:70px}
+.shot img{width:100%;display:block;border:3px solid #000;box-shadow:4px 4px 0 #000;border-radius:14px;background:#000}
+.shot figcaption{font-size:16px;color:var(--mute);text-align:center;margin-top:6px}
+.wide{margin:12px 0}.wide img{max-width:100%;display:block;border:3px solid #000;box-shadow:4px 4px 0 #000;margin:0 auto}
+.evo{padding:10px 12px;margin:12px 0;border-left:8px solid var(--lime)}
+.evo b.pf{font-size:8px;color:var(--lime);display:block;margin-bottom:6px}
+.tip{padding:10px 12px;margin:12px 0;border-left:8px solid var(--sky)}
+.tip b.pf{font-size:8px;color:var(--sky);display:block;margin-bottom:6px}
+ul{margin:6px 0 6px 0;padding-left:22px}li{margin:3px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:19px}
+th,td{border:2px solid #000;padding:4px 7px;text-align:left;vertical-align:top}th{background:#12131f;font-family:'Press Start 2P';font-size:8px;color:var(--honey);font-weight:normal}
+td{background:#262b44}
+.k{color:var(--honey)}
+.chip{display:inline-block;font-family:'Press Start 2P';font-size:8px;background:#12131f;border:2px solid #000;padding:3px 6px;margin:1px 0;color:var(--ink)}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.gl dl{margin:0;padding:10px 12px}
+.gl dt{font-family:'Press Start 2P';font-size:9px;color:var(--honey);margin-bottom:6px;line-height:1.4}
+.gl dd{margin:0;font-size:19px}
+.gl dd a{font-size:16px}
+.hide{display:none!important}
+.target{animation:hl 1.6s}
+@keyframes hl{0%,40%{outline:4px solid var(--gold)}100%{outline:4px solid transparent}}
+footer{text-align:center;color:var(--mute);font-size:17px;margin:40px 0}
+@media (max-width:640px){
+  body{font-size:19px}
+  .sec{grid-template-columns:1fr}.shot{position:static;max-width:260px;margin:4px auto 0}
+  .toc{columns:1}.hero{grid-template-columns:1fr;text-align:center}.hero img{margin:0 auto}
+  h1{font-size:12px}h2{font-size:11px}
+  header.top input{width:38%}
+}
+</style>
+</head>
+<body>
+<header class="top"><a class="back" href="./">← APP</a><b>📖 MANUAL</b><input id="q" type="search" placeholder="Procurar…" autocomplete="off"></header>
+<main>
+
+<section class="hero px">
+  <img src="icon-192.png" alt="">
+  <div><h1>EVERY DAY · O JOGO DA VIDA DO PAULO &amp; DA LUNA</h1>
+  <p>A Every Day organiza o dia a dia a dois como um jogo de 16 bits: missões, agenda, compras, chat, memórias e conquistas. Tudo o que fazem traz <b class="k">mel 🍯</b> para a colmeia. O Tissot 🐈‍⬛ e o CyberPet 🐾 vivem cá dentro.</p>
+  <p>Este manual explica cada separador, para que serve, como se usa e <b>como evolui</b> com o tempo. No fim há um <a href="#glossario">glossário</a>.</p></div>
+</section>
+
+<nav class="toc px" id="toc"><b>ÍNDICE</b>
+  <a href="#comecar">1 · Começar e ligar à colmeia</a>
+  <a href="#ecra">2 · O ecrã: topo, palco e menu</a>
+  <a href="#missoes">3 · Missões</a>
+  <a href="#moeda-quem">3.1 · Moeda no "Quem"</a>
+  <a href="#tissot">3.2 · Cuidados do Tissot</a>
+  <a href="#mel">4 · Mel, XP, níveis e sequência</a>
+  <a href="#agenda">5 · Agenda e diário do dia</a>
+  <a href="#compras">6 · Compras</a>
+  <a href="#chat">7 · Chat e ofertas</a>
+  <a href="#painel">8 · Painel</a>
+  <a href="#mural">9 · Mural de conquistas</a>
+  <a href="#bau">10 · Baú de memórias</a>
+  <a href="#colmeia">11 · Colmeia</a>
+  <a href="#decidir">11.1 · Central de Decisões</a>
+  <a href="#loja">11.2 · Loja do mel</a>
+  <a href="#arvore">11.3 · Temporada e Árvore da Vida</a>
+  <a href="#registo">11.4 · Registo</a>
+  <a href="#apps">12 · Apps da Made in Maia</a>
+  <a href="#notificacoes">13 · Notificações</a>
+  <a href="#definicoes">14 · Definições e gestores</a>
+  <a href="#sonho">15 · Ecrã de sonho, CyberPet e animações</a>
+  <a href="#glossario">16 · Glossário</a>
+</nav>
+
+<section id="comecar" data-s>
+<h2><span class="n">1</span> COMEÇAR E LIGAR À COLMEIA</h2>
+<div class="sec noshot"><div>
+<p>Abram <a href="https://madeinmaia.pt/everydaylife-app/">madeinmaia.pt/everydaylife-app</a> no telemóvel e escolham quem são: <b>Paulo</b> ou <b>Luna</b>. Cada aparelho fica com a sua pessoa.</p>
+<h3>INSTALAR COMO APP</h3>
+<ul><li><b>iPhone (Safari):</b> Partilhar › Adicionar ao ecrã principal.</li><li><b>Android (Chrome/Samsung):</b> menu ⋮ › Instalar app (ou Adicionar ao ecrã inicial).</li><li><b>Mac:</b> há também a "Every Day.app", que abre numa janela própria.</li></ul>
+<h3>A CHAVE DA COLMEIA (SINCRONIZAÇÃO)</h3>
+<p>Para os dois verem a mesma colmeia, cada aparelho tem de ter a <b>chave da colmeia</b>. Quando falta, aparece no topo uma faixa vermelha "⚠ NÃO SINCRONIZADO": toquem nela e colem a chave. No canto da barra da colmeia, <span class="chip">• REMOTO</span> quer dizer ligado e <span class="chip">• LOCAL</span> quer dizer que só está neste aparelho.</p>
+<div class="tip px"><b class="pf">DICA</b>No iPhone, a app instalada tem memória própria, separada do Safari: depois de instalar, ponham a chave outra vez.</div>
+</div></div>
+</section>
+
+<section id="ecra" data-s>
+<h2><span class="n">2</span> O ECRÃ: TOPO, PALCO E MENU</h2>
+<div class="wide"><img src="manual/hud.jpg" alt="Topo da app" loading="lazy"></div>
+<ul>
+<li><b>Topo (HUD):</b> o vosso avatar, o <b>nível</b> e o título, a barra de XP até ao próximo nível, o <b>mel</b> 🍯 que têm, o 🔔 das notificações, a ⚙ das definições e a <b>sequência</b> 🔥 de dias seguidos.</li>
+<li><b>Barra da colmeia:</b> o mel dos dois juntos, o mel do par e o <b>foco</b> da temporada (por exemplo "Foco 💞 x2").</li>
+</ul>
+<div class="wide"><img src="manual/palco.jpg" alt="Palco" loading="lazy"></div>
+<ul>
+<li><b>Palco:</b> a faixa onde o Paulo, a Luna, o Tissot e o CyberPet passeiam. Reagem ao que fazem: festejam quando cumprem missões, cozinham quando a missão é o jantar, dormem à noite… Tocar no Tissot faz-lhe festas. O botão ⛶ abre o <a href="#sonho">ecrã de sonho</a>.</li>
+</ul>
+<div class="wide"><img src="manual/menu.jpg" alt="Menu de baixo" loading="lazy"></div>
+<ul><li><b>Menu de baixo:</b> os 9 separadores: Missões, Agenda, Compras, Chat, Painel, Mural, Baú, Colmeia e Apps. A bolinha vermelha no Chat conta as mensagens por ler.</li></ul>
+</section>
+
+<section id="missoes" data-s>
+<h2><span class="n">3</span> MISSÕES</h2>
+<div class="sec"><div>
+<p>As missões são as tarefas e hábitos do casal. Cumpri-las dá <b class="k">mel</b>, <b>XP</b> e <b>fichas</b> da categoria para a <a href="#arvore">Árvore da Vida</a>.</p>
+<h3>FREQUÊNCIAS</h3>
+<table><tr><th>Frequência</th><th>Renova</th><th>Mel base</th><th>Fichas</th></tr>
+<tr><td>☀️ Diárias</td><td>todos os dias à meia-noite</td><td>5</td><td>1</td></tr>
+<tr><td>📅 Semanais</td><td>todas as semanas</td><td>15</td><td>1</td></tr>
+<tr><td>🌙 Mensais</td><td>todos os meses</td><td>40</td><td>2</td></tr>
+<tr><td>⭐ Anuais</td><td>todos os anos</td><td>100</td><td>5</td></tr>
+<tr><td>👑 Vida</td><td>uma vez na vida (vira marco no Mural)</td><td>250</td><td>10</td></tr></table>
+<p>Os separadores no topo (Diárias, Semanais…) mostram quantas missões faltam em cada um.</p>
+<h3>QUEM FAZ</h3>
+<ul><li><b>👥 Equipa:</b> qualquer um a faz, e basta uma vez para os dois.</li><li><b>👫 Cada um:</b> os dois têm de a fazer; os avatares mostram quem já fez.</li><li><b>Paulo</b> ou <b>Luna:</b> é só dessa pessoa. A do par aparece mais apagada.</li></ul>
+<h3>CATEGORIAS</h3>
+<p>💪 Saúde · 💞 Amor · 💰 Dinheiro · 🏠 Casa · 🎨 Criar · 🗺️ Aventura · 📚 Aprender · 🧘 Mente · 👨‍👩‍👧‍👦 Família. Cada categoria tem cor, ícone e ramo próprio na Árvore.</p>
+<h3>UMA MISSÃO NA LISTA</h3>
+<div class="wide"><img src="manual/missao.jpg" alt="Uma missão" loading="lazy"></div>
+<ul><li><b>Quadrado à esquerda:</b> toca para cumprir (✔). Tocar outra vez desfaz e o mel volta para trás.</li>
+<li><b>Título:</b> toca para <b>editar</b> (nome, frequência, quem, categoria, mel). É aí que está o <b>APAGAR</b>.</li>
+<li><b>+N 🍯:</b> o mel que a missão dá agora, já com os bónus da Árvore e do foco.</li>
+<li><b>☺ e 💬:</b> reagir com um emoji ou comentar. Quando há reações ou comentários, ganham uma linha própria com o último comentário.</li></ul>
+<h3>NOVA MISSÃO</h3>
+<p>No fim da lista: escrevam o nome, escolham a frequência, quem, a categoria e (opcional) o mel. Sem mel, fica o mel base da frequência.</p>
+<div class="evo px"><b class="pf">COMO EVOLUI</b>As diárias renovam à meia-noite; se a app estiver aberta, atualiza-se sozinha. Cada missão cumprida conta para as <a href="#mural">conquistas</a>, a <a href="#mel">sequência</a> e o desafio da <a href="#arvore">temporada</a>. Ramos da Árvore e o foco do mês aumentam o mel de cada missão.</div>
+</div><figure class="shot"><img src="manual/missoes.jpg" alt="Missões" loading="lazy"><figcaption>Missões diárias</figcaption></figure></div>
+
+<h3 id="moeda-quem">3.1 · MOEDA NO "QUEM"</h3>
+<div class="sec"><div>
+<p>Ao editar ou criar uma missão, ao lado de <b>Quem</b> há o botão <span class="chip">🪙 MOEDA</span>. A moeda tem o Paulo de um lado e a Luna do outro. Gira com som e vibração e o campo Quem fica com quem saiu.</p>
+<ul><li>Custa <b>1🍯</b>, que vai para o <a href="#decidir">pote das decisões</a>.</li><li>Ao <b>GUARDAR</b>, a missão fica marcada como decidida pela moeda. Quem a cumprir leva o pote inteiro.</li><li>Vai uma mensagem para o chat a contar o resultado. <b>OUTRA VEZ</b> atira de novo (e paga outra vez).</li></ul>
+</div><figure class="shot"><img src="manual/moeda.jpg" alt="Moeda Paulo ou Luna" loading="lazy"><figcaption>Paulo ou Luna?</figcaption></figure></div>
+
+<h3 id="tissot">3.2 · CUIDADOS DO TISSOT</h3>
+<div class="wide"><img src="manual/tissot.jpg" alt="Tissot" loading="lazy"></div>
+<p>Nas diárias aparece a faixa do Tissot, com o humor dele e os 4 cuidados do dia (🍽️ comida, 💧 água, 🧹 areia, 🧶 brincar). Cada cuidado é uma missão de família: quando está feita, o ícone fica verde ✔. Tocar no gato faz-lhe festas, que dão +2🍯 uma vez por dia.</p>
+</section>
+
+<section id="mel" data-s>
+<h2><span class="n">4</span> MEL, XP, NÍVEIS E SEQUÊNCIA</h2>
+<div class="sec noshot"><div>
+<p><b class="k">Mel 🍯</b> é a moeda da colmeia: ganha-se a cumprir missões, conquistas, compras e memórias, e gasta-se na <a href="#loja">Loja</a>, em <a href="#chat">ofertas</a> e na <a href="#decidir">moeda</a>. <b>XP</b> nunca se gasta e só sobe: é o que dá o nível.</p>
+<h3>QUANTO MEL DÁ UMA MISSÃO</h3>
+<p><span class="chip">mel = (mel base + bónus da Árvore) × foco</span></p>
+<ul><li><b>Bónus da Árvore:</b> +2, +5 ou +10 por missão, consoante o ramo da categoria esteja no nível I, II ou III.</li><li><b>Foco:</b> se a categoria é a do foco da temporada, o mel é ×2.</li></ul>
+<h3>NÍVEIS E TÍTULOS</h3>
+<p>O nível <i>n</i> chega aos <b>25 × (n−1)²</b> XP: nível 2 aos 25 XP, nível 3 aos 100, nível 4 aos 225, nível 5 aos 400… Os títulos vão de <b>Larva</b> → Abelha Obreira → Forrageira → Mestre do Mel → Construtor de Favos → Guarda da Colmeia → Geleia Real → Lenda das Abelhas → <b>Monarca da Colmeia</b>.</p>
+<h3>SEQUÊNCIA 🔥</h3>
+<p>Dias seguidos com pelo menos uma missão cumprida. Se hoje ainda não fizeram nenhuma, conta até ontem; um dia sem missões volta a zero. Há conquistas para 3, 7 e 30 dias.</p>
+<h3>OUTRAS FONTES DE MEL</h3>
+<table><tr><th>O quê</th><th>Mel</th></tr>
+<tr><td>Conquista desbloqueada</td><td>o valor da conquista (10 a 500)</td></tr>
+<tr><td>Conquista de vida verificada</td><td>o mel pedido (5 a 500)</td></tr>
+<tr><td>Compras feitas (limpar o carrinho)</td><td>+1 por produto, até 10</td></tr>
+<tr><td>Memória no Baú</td><td>+3</td></tr>
+<tr><td>Festas ao Tissot / ao CyberPet</td><td>+2 por dia</td></tr>
+<tr><td>Desafio da temporada cumprido</td><td>+50 a cada um</td></tr>
+<tr><td>Pote das decisões / super pote</td><td>ver <a href="#decidir">Decidir</a></td></tr></table>
+<div class="evo px"><b class="pf">COMO EVOLUI</b>Todos estes números se mudam em ⚙ › Gestores › 🎮 Gamificação (mel por frequência, fichas, foco, votos, custos da Árvore, XP por nível, ofertas, memórias…). Os valores deste manual são os de origem.</div>
+</div></div>
+</section>
+
+<section id="agenda" data-s>
+<h2><span class="n">5</span> AGENDA E DIÁRIO DO DIA</h2>
+<div class="sec"><div>
+<p>Calendário partilhado. Os dias com eventos de família ficam marcados, e os dias passados mostram 📜 com o número de momentos.</p>
+<ul><li><b>Novo evento:</b> nome, data, hora, quem (ambos, Paulo, Luna), categoria, repetição (todas as semanas, de 15 em 15 dias, todos os meses, todos os anos) e duração em dias.</li><li>Tocar num evento edita-o. Num evento que se repete, ✕ tira só aquele dia.</li><li>Já vem com a Kids night às quartas e o Kids weekend de 15 em 15 dias.</li></ul>
+<h3>📜 DIÁRIO DO DIA</h3>
+<p>Debaixo do calendário fica tudo o que aconteceu nesse dia, por hora: missões, reações, comentários, mensagens, eventos, compras, memórias, verificações, conquistas, Tissot, CyberPet e moeda. Cada linha leva diretamente ao sítio onde aconteceu.</p>
+<div class="evo px"><b class="pf">COMO EVOLUI</b>O diário vai ficando escrito dia após dia: a agenda torna-se o livro da vossa vida a dois.</div>
+</div><figure class="shot"><img src="manual/agenda.jpg" alt="Agenda" loading="lazy"><figcaption>Agenda e diário de hoje</figcaption></figure></div>
+</section>
+
+<section id="compras" data-s>
+<h2><span class="n">6</span> COMPRAS</h2>
+<div class="sec"><div>
+<p>A lista do supermercado, arrumada por corredores (Frutas e Legumes, Padaria, Laticínios…), e outras listas para projetos.</p>
+<ul><li><b>+ ADICIONAR:</b> escolham a categoria e o produto. Cada produto tem nome, ícone e, se quiserem, preço de referência.</li><li><b>Tocar num produto</b> põe-no no carrinho 🧺. O ✎ muda a quantidade, a nota ou a lista.</li><li><b>✔ COMPRAS FEITAS · LIMPAR</b> tira o que está no carrinho e dá +1🍯 por produto (até 10).</li><li><span class="chip">+ LISTA</span> cria listas novas (obras, viagem, presentes…).</li></ul>
+<div class="evo px"><b class="pf">COMO EVOLUI</b>Os produtos e corredores editam-se em ⚙ › Gestores › Supermercado. Com preços nos produtos, a lista mostra quanto vai custar.</div>
+</div><figure class="shot"><img src="manual/compras.jpg" alt="Compras" loading="lazy"><figcaption>Lista do supermercado</figcaption></figure></div>
+</section>
+
+<section id="chat" data-s>
+<h2><span class="n">7</span> CHAT E OFERTAS</h2>
+<div class="sec"><div>
+<p>Mensagens entre os dois, com emojis rápidos (❤️ 😘 🐝 🍯 💪 🎉 ☕ 🛒). A app também escreve aqui sozinha: trocas na Loja, decisões da moeda, super pote…</p>
+<h3>🎁 OFERECER MEL</h3>
+<p>O botão de oferta passa <b>10🍯</b> vossos para o par, como mimo. Fica registado e conta para uma conquista.</p>
+</div><figure class="shot"><img src="manual/chat.jpg" alt="Chat" loading="lazy"><figcaption>Chat</figcaption></figure></div>
+</section>
+
+<section id="painel" data-s>
+<h2><span class="n">8</span> PAINEL</h2>
+<div class="sec"><div>
+<p>A comparação amigável entre o Paulo e a Luna: nível, sequência e recorde, e barras de mel ganho, missões feitas, dias seguidos, conquistas, produtos comprados, mensagens, eventos criados e memórias.</p>
+<ul><li>Períodos: <span class="chip">HOJE</span> <span class="chip">7 DIAS</span> <span class="chip">30 DIAS</span> <span class="chip">SEMPRE</span>.</li><li>Inclui o cartão do Tissot (com FAZER FESTAS) e o do CyberPet.</li></ul>
+<div class="evo px"><b class="pf">COMO EVOLUI</b>Com o tempo, o "SEMPRE" mostra a história inteira da colmeia, e o 7 dias mostra quem está a puxar mais esta semana.</div>
+</div><figure class="shot"><img src="manual/painel.jpg" alt="Painel" loading="lazy"><figcaption>Painel do Paulo &amp; da Luna</figcaption></figure></div>
+</section>
+
+<section id="mural" data-s>
+<h2><span class="n">9</span> MURAL DE CONQUISTAS</h2>
+<div class="sec"><div>
+<ul><li><b>Biblioteca de conquistas:</b> 33 conquistas que desbloqueiam sozinhas (primeira missão, 10, 50, 100, 500 missões, sequências, compras, memórias, ofertas, Tissot…). Cada uma dá mel. Filtrem por TODAS, DESBLOQUEADAS ou BLOQUEADAS.</li>
+<li><b>Marcos de vida 🌠:</b> missões de vida cumpridas, campeões da temporada e conquistas de vida verificadas.</li>
+<li><b>Reclamar uma conquista de vida:</b> fizeram algo incrível fora das missões? Escrevam o quê, a categoria e o mel. O par vê em ⚖️ "Precisa da tua verificação" e carrega em VERIFICAR; só então o mel entra.</li></ul>
+<div class="evo px"><b class="pf">COMO EVOLUI</b>O Mural é a montra das vitórias do casal: quanto mais vivem, mais marcos ficam lá guardados para sempre.</div>
+</div><figure class="shot"><img src="manual/mural.jpg" alt="Mural" loading="lazy"><figcaption>Mural de conquistas</figcaption></figure></div>
+</section>
+
+<section id="bau" data-s>
+<h2><span class="n">10</span> BAÚ DE MEMÓRIAS</h2>
+<div class="sec"><div>
+<p>Fotos e vídeos dos momentos a dois. <span class="chip">+ FOTOS</span> escolhe várias fotos de uma vez (ficam reduzidas para caberem na colmeia), e <span class="chip">+ LINK DE VÍDEO</span> guarda links do YouTube, Drive ou iCloud.</p>
+<ul><li>Cada memória dá <b>+3🍯</b>.</li><li>Tocar numa memória abre-a em grande, com legenda e data, e permite apagá-la.</li><li>Filtros: TUDO, FOTOS, VÍDEOS.</li></ul>
+</div><figure class="shot"><img src="manual/bau.jpg" alt="Baú" loading="lazy"><figcaption>Baú de memórias</figcaption></figure></div>
+</section>
+
+<section id="colmeia" data-s>
+<h2><span class="n">11</span> COLMEIA</h2>
+<p>O centro da economia do mel, com quatro sub-separadores: <span class="chip">🪙 DECIDIR</span> <span class="chip">🛍 LOJA</span> <span class="chip">🌳 ÁRVORE</span> <span class="chip">📜 REGISTO</span>.</p>
+
+<h3 id="decidir">11.1 · CENTRAL DE DECISÕES 🪙</h3>
+<div class="sec"><div>
+<p>Na dúvida, a moeda decide. Abre em Colmeia › DECIDIR ou no botão <span class="chip">🪙 DECIDIR</span> das missões.</p>
+<ul><li><b>Modos:</b> CARA/COROA, ESCREVER (as vossas duas opções, por exemplo "Pizza" e "Sushi") e PAULO/LUNA.</li><li>Escrevam o que estão a decidir (opcional) e carreguem em <b>ATIRAR A MOEDA</b>. Gira com suspense, som e vibração.</li><li><b>Quem faz esta missão?</b> Escolham uma missão de equipa e carreguem em SORTEAR: a moeda dá-a ao Paulo ou à Luna.</li><li>As últimas decisões ficam em lista.</li></ul>
+<h3>OS POTES</h3>
+<table><tr><th>Pote</th><th>Como enche</th><th>Para quem vai</th></tr>
+<tr><td><b>Pote das decisões</b></td><td>90% de cada lançamento (1🍯)</td><td>inteiro para quem cumprir a próxima missão decidida pela moeda</td></tr>
+<tr><td><b>Super pote</b></td><td>10% de todo o mel gasto na app (Loja, moeda…)</td><td>aos 100🍯 aparece "PARTIR O SUPER POTE", que divide o valor pelos dois</td></tr></table>
+<div class="evo px"><b class="pf">COMO EVOLUI</b>Quanto mais decidem pela moeda, mais vale a próxima missão decidida. O super pote cresce devagar com tudo o que gastam e um dia rebenta numa festa.</div>
+</div><figure class="shot"><img src="manual/decidir.jpg" alt="Central de Decisões" loading="lazy"><figcaption>Central de Decisões</figcaption></figure></div>
+
+<h3 id="loja">11.2 · LOJA DO MEL 🛍</h3>
+<div class="sec"><div>
+<p>Recompensas da vida real que se compram com mel: massagem, jantar fora, pequeno-almoço na cama, saltar uma tarefa…</p>
+<ul><li><b>COMPRAR</b> gasta o mel e avisa o par no chat. O par tem de a <b>entregar</b> e carregar em ENTREGUE ✓ em "📦 Por entregar".</li><li><b>+ NOVA RECOMPENSA:</b> ícone, nome e preço. Tocar numa recompensa edita-a.</li></ul>
+</div><figure class="shot"><img src="manual/loja.jpg" alt="Loja do mel" loading="lazy"><figcaption>Loja do mel</figcaption></figure></div>
+
+<h3 id="arvore">11.3 · TEMPORADA E ÁRVORE DA VIDA 🌳</h3>
+<div class="sec"><div>
+<p><b>Temporada = um mês.</b> Cada um tem <b>5 votos</b> por mês para distribuir pelas categorias. A categoria mais votada é o <b class="k">FOCO</b>: as missões dela dão <b>mel ×2</b>.</p>
+<p><b>Desafio da temporada:</b> façam <b>10 missões</b> do foco no mês e ganham <b>+50🍯 cada</b> e o marco "Campeões da Temporada" no Mural.</p>
+<h3>ÁRVORE DA VIDA</h3>
+<p>Cada missão cumprida dá <b>fichas</b> da sua categoria à colmeia (1 por diária ou semanal, 2 por mensal, 5 por anual, 10 por missão de vida). Com as fichas faz-se crescer o ramo da categoria:</p>
+<table><tr><th>Nível do ramo</th><th>Custa</th><th>Bónus</th></tr><tr><td>I</td><td>3 fichas</td><td>+2🍯 por missão</td></tr><tr><td>II</td><td>10 fichas</td><td>+5🍯 por missão</td></tr><tr><td>III</td><td>25 fichas</td><td>+10🍯 por missão</td></tr></table>
+<p>Cada ramo tem nomes próprios: por exemplo, Amor vai de Faísca a Chama e a Almas Gémeas, e Saúde vai de Rebento a Atleta e a Titãs.</p>
+<div class="evo px"><b class="pf">COMO EVOLUI</b>É aqui que a colmeia fica mais forte: escolham onde investir as fichas e as missões dessa área passam a valer mais para sempre.</div>
+</div><figure class="shot"><img src="manual/arvore.jpg" alt="Árvore da vida" loading="lazy"><figcaption>Votação e Árvore</figcaption></figure></div>
+
+<h3 id="registo">11.4 · REGISTO 📜</h3>
+<div class="sec"><div><p>O extrato da colmeia: cada entrada e saída de mel e de fichas, com o motivo, quem e quando. Serve para tirar dúvidas.</p></div><figure class="shot"><img src="manual/registo.jpg" alt="Registo" loading="lazy"><figcaption>Registo da colmeia</figcaption></figure></div>
+</section>
+
+<section id="apps" data-s>
+<h2><span class="n">12</span> APPS DA MADE IN MAIA</h2>
+<div class="sec"><div><p>Cartões com todas as apps da Made in Maia (CyberPet, Maker, Out Running Portugal, Magic 8 Ball, Flip It…), com filtro por categoria. ABRIR leva diretamente à app.</p></div><figure class="shot"><img src="manual/apps.jpg" alt="Apps" loading="lazy"><figcaption>Apps</figcaption></figure></div>
+</section>
+
+<section id="notificacoes" data-s>
+<h2><span class="n">13</span> NOTIFICAÇÕES</h2>
+<div class="sec"><div>
+<p>O 🔔 no topo abre o centro de notificações: o que o par fez (missões, reações, compras, eventos, verificações…), com filtros. Cada linha leva ao sítio certo, e o número no sino conta as novidades.</p>
+<p><b>Notificações push</b> (no telemóvel, mesmo com a app fechada): ativem em ⚙ › 🔔 Notificações push. No iPhone só funcionam com a app instalada no ecrã principal.</p>
+</div><figure class="shot"><img src="manual/notificacoes.jpg" alt="Notificações" loading="lazy"><figcaption>Centro de notificações</figcaption></figure></div>
+</section>
+
+<section id="definicoes" data-s>
+<h2><span class="n">14</span> DEFINIÇÕES E GESTORES</h2>
+<div class="sec"><div>
+<ul><li><b>Versão</b> e 🔄 Procurar atualização. 📜 Novidades mostra o que mudou em cada versão.</li>
+<li><b>Gestores</b> (editam, criam e apagam tudo): Missões, Notificações, 🎮 Gamificação (todas as regras do jogo), Aparelhos, Eventos, Recompensas, Listas, Supermercado, Memórias.</li>
+<li><b>Avatar e animações:</b> ✎ editar o vosso avatar, animações ON/OFF, palco ON/OFF, Tissot ON/OFF.</li>
+<li><b>Ecrã de sonho</b> e <b>CyberPet</b>, ver a <a href="#sonho">secção 15</a>.</li>
+<li><b>Chave da colmeia</b> e diagnóstico da sincronização.</li></ul>
+</div><figure class="shot"><img src="manual/definicoes.jpg" alt="Definições" loading="lazy"><figcaption>Definições</figcaption></figure></div>
+</section>
+
+<section id="sonho" data-s>
+<h2><span class="n">15</span> ECRÃ DE SONHO, CYBERPET E ANIMAÇÕES</h2>
+<div class="sec noshot"><div>
+<ul><li><b>🌙 Ecrã de sonho:</b> o palco em ecrã inteiro, como proteção de ecrã, com relógio e cenas aleatórias (beijinhos, dança, malabares, fitas e bolas de fogo, jantar a dois, limpezas, hora da papa do Tissot…). Abre no ⛶ do palco ou em ⚙. Pode arrancar sozinho após 1, 2, 5 ou 10 minutos sem tocar.</li>
+<li><b>🐾 CyberPet:</b> ligam-no em ⚙ › CyberPet com o código de 6 letras. Passa a passear no palco, e tocar nele dá atalhos (dar comida, banho, brincar, descansar) que abrem o CyberPet já nesse ecrã.</li>
+<li><b>Animações:</b> todos os ícones, avatares e celebrações são sprites animados de 16 bits. Em telemóveis mais lentos podem desligar-se em ⚙.</li></ul>
+</div></div>
+</section>
+
+<section id="glossario" data-s>
+<h2><span class="n">16</span> GLOSSÁRIO</h2>
+<div class="gl">
+<dl class="px" id="g-mel"><dt>🍯 MEL</dt><dd>A moeda da colmeia. Ganha-se com missões, conquistas e mimos; gasta-se na Loja, em ofertas e na moeda. <a href="#mel">ver</a></dd></dl>
+<dl class="px" id="g-xp"><dt>XP</dt><dd>Experiência. Sobe com o mel ganho mas nunca se gasta, e define o nível. <a href="#mel">ver</a></dd></dl>
+<dl class="px" id="g-nivel"><dt>NÍVEL E TÍTULO</dt><dd>O nível vem do XP (25 × (n−1)²). Cada nível tem um título, de Larva a Monarca da Colmeia. <a href="#mel">ver</a></dd></dl>
+<dl class="px" id="g-sequencia"><dt>🔥 SEQUÊNCIA</dt><dd>Dias seguidos com pelo menos uma missão cumprida. <a href="#mel">ver</a></dd></dl>
+<dl class="px" id="g-missao"><dt>⚔️ MISSÃO</dt><dd>Tarefa ou hábito com frequência, quem, categoria e mel. <a href="#missoes">ver</a></dd></dl>
+<dl class="px" id="g-frequencia"><dt>FREQUÊNCIA</dt><dd>De quanto em quanto tempo a missão renova: diária, semanal, mensal, anual ou vida. <a href="#missoes">ver</a></dd></dl>
+<dl class="px" id="g-equipa"><dt>👥 EQUIPA</dt><dd>Missão que qualquer um pode fazer, uma vez para os dois.</dd></dl>
+<dl class="px" id="g-cadaum"><dt>👫 CADA UM</dt><dd>Missão que os dois têm de fazer, cada um por si.</dd></dl>
+<dl class="px" id="g-categoria"><dt>CATEGORIA</dt><dd>Área da vida: Saúde, Amor, Dinheiro, Casa, Criar, Aventura, Aprender, Mente, Família.</dd></dl>
+<dl class="px" id="g-fichas"><dt>FICHAS</dt><dd>Pontos de categoria que a colmeia ganha a cada missão e que se gastam na Árvore. <a href="#arvore">ver</a></dd></dl>
+<dl class="px" id="g-arvore"><dt>🌳 ÁRVORE DA VIDA</dt><dd>Ramos por categoria, com 3 níveis, que dão mel extra para sempre às missões dessa área. <a href="#arvore">ver</a></dd></dl>
+<dl class="px" id="g-temporada"><dt>TEMPORADA</dt><dd>Um mês. Tem votos, foco e desafio. <a href="#arvore">ver</a></dd></dl>
+<dl class="px" id="g-foco"><dt>FOCO</dt><dd>A categoria mais votada da temporada. As suas missões dão mel ×2.</dd></dl>
+<dl class="px" id="g-desafio"><dt>DESAFIO DA TEMPORADA</dt><dd>10 missões do foco no mês: +50🍯 cada e marco no Mural.</dd></dl>
+<dl class="px" id="g-conquista"><dt>🏆 CONQUISTA</dt><dd>Medalha que desbloqueia sozinha ao atingir um objetivo, e dá mel. <a href="#mural">ver</a></dd></dl>
+<dl class="px" id="g-marco"><dt>🌠 MARCO DE VIDA</dt><dd>Missão de vida cumprida, temporada ganha ou conquista de vida verificada.</dd></dl>
+<dl class="px" id="g-verificacao"><dt>⚖️ VERIFICAÇÃO</dt><dd>O par confirma uma conquista de vida reclamada; só então o mel entra.</dd></dl>
+<dl class="px" id="g-loja"><dt>🛍 LOJA DO MEL</dt><dd>Recompensas reais compradas com mel e entregues pelo par. <a href="#loja">ver</a></dd></dl>
+<dl class="px" id="g-oferta"><dt>🎁 OFERTA</dt><dd>Passar 10🍯 vossos para o par, no Chat.</dd></dl>
+<dl class="px" id="g-moeda"><dt>🪙 MOEDA</dt><dd>Lançamento para decidir (1🍯): cara/coroa, opções escritas ou Paulo/Luna. <a href="#decidir">ver</a></dd></dl>
+<dl class="px" id="g-pote"><dt>POTE DAS DECISÕES</dt><dd>Junta 90% dos lançamentos e vai para quem cumprir a missão decidida pela moeda.</dd></dl>
+<dl class="px" id="g-superpote"><dt>SUPER POTE</dt><dd>Recebe 10% de todo o mel gasto; aos 100🍯 parte-se e divide-se pelos dois.</dd></dl>
+<dl class="px" id="g-colmeia"><dt>🏠 COLMEIA</dt><dd>O Paulo e a Luna juntos: o mel total, as fichas, a Árvore e a economia.</dd></dl>
+<dl class="px" id="g-palco"><dt>PALCO</dt><dd>A faixa animada onde os personagens vivem, no topo de cada separador.</dd></dl>
+<dl class="px" id="g-sonho"><dt>🌙 ECRÃ DE SONHO</dt><dd>O palco em ecrã inteiro como proteção de ecrã. <a href="#sonho">ver</a></dd></dl>
+<dl class="px" id="g-tissot"><dt>🐈‍⬛ TISSOT</dt><dd>O gato preto da casa, com humor, 4 cuidados diários e festas. <a href="#tissot">ver</a></dd></dl>
+<dl class="px" id="g-cyberpet"><dt>🐾 CYBERPET</dt><dd>O bicho virtual da Made in Maia, ligado por código, que passeia no palco.</dd></dl>
+<dl class="px" id="g-bau"><dt>📷 BAÚ</dt><dd>Fotos e vídeos dos vossos momentos (+3🍯 cada). <a href="#bau">ver</a></dd></dl>
+<dl class="px" id="g-diario"><dt>📜 DIÁRIO DO DIA</dt><dd>Tudo o que aconteceu num dia, com links, na Agenda. <a href="#agenda">ver</a></dd></dl>
+<dl class="px" id="g-registo"><dt>REGISTO</dt><dd>Extrato de todo o mel e fichas da colmeia. <a href="#registo">ver</a></dd></dl>
+<dl class="px" id="g-chave"><dt>🔑 CHAVE DA COLMEIA</dt><dd>O código que liga os aparelhos à mesma colmeia (sincronização). <a href="#comecar">ver</a></dd></dl>
+<dl class="px" id="g-gamificacao"><dt>🎮 GAMIFICAÇÃO</dt><dd>O gestor onde se mudam todas as regras e números do jogo. <a href="#definicoes">ver</a></dd></dl>
+</div>
+</section>
+
+<footer>Every Day · Made in Maia · manual da versão 0.10<br><a href="./">← voltar à app</a></footer>
+</main>
+<script>
+// search: hide sections and glossary entries that don't match
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{const t=q.value.trim().toLowerCase();
+  document.querySelectorAll('section[data-s]').forEach(s=>{if(s.id==='glossario'){let any=false;s.querySelectorAll('.gl dl').forEach(d=>{const m=!t||d.textContent.toLowerCase().includes(t);d.classList.toggle('hide',!m);any=any||m});s.classList.toggle('hide',!any);return}s.classList.toggle('hide',!!t&&!s.textContent.toLowerCase().includes(t))});
+  document.getElementById('toc').classList.toggle('hide',!!t);});
+// a link like manual.html#g-mel (from an ⓘ button) flashes its target
+function flash(){const id=location.hash.slice(1);const el=id&&document.getElementById(id);if(el){el.classList.remove('target');void el.offsetWidth;el.classList.add('target')}}
+addEventListener('hashchange',flash);flash();
+// lazy pictures change the layout: land on the asked section again once they have loaded
+if(location.hash)addEventListener('load',()=>{const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()});
+if(location.hash)document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager');
+</script>
+</body>
+</html>

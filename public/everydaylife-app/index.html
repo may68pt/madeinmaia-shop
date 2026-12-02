@@ -407,6 +407,10 @@ button.big{font-size:10px;padding:12px}
 .dcres{text-align:center;min-height:34px}.dcres b{font-size:12px;color:var(--honey);text-shadow:2px 2px 0 #000;display:block}.dcres small{display:block}
 .dline{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:5px 0}.dline .pf{font-size:12px;color:var(--honey)}.dline small{font-size:14px}
 @media (max-width:420px){.pots{grid-template-columns:1fr}.coinwrap{height:150px}.coin3d{width:112px;height:112px}}
+/* ⓘ buttons → manual */
+.info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:2px solid #000;background:#12131f;color:var(--cyan);text-decoration:none;font-family:system-ui,sans-serif;font-size:14px;line-height:1;text-shadow:none;flex:0 0 auto;vertical-align:middle}
+.period .pr{display:flex;align-items:center;gap:6px}
+.manbtn{display:block;margin-top:8px;padding:9px;text-align:center;text-decoration:none;font-family:'Press Start 2P';font-size:8px;color:#1a1c2c;background:var(--cyan);border:3px solid #000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
 /* Tissot strip on the missions page */
 .tstrip{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:6px 0 8px;border-top:4px solid #5d275d}
 .tstrip .tcat{cursor:pointer;flex:0 0 auto;display:flex}.tstrip .tinfo{min-width:0;flex:1;line-height:1.05}.tstrip .tinfo b{font-size:8px;display:block}.tstrip .tinfo small{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -452,7 +456,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.10.1-alpha';
+const VERSION='0.10.2-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -872,6 +876,7 @@ function hud(){const u=USERS[me],p=partner();const L=levelOf(xpOf(me));const f=f
   return `<header class="hud px"><div class="who">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
   <div class="stats"><span class="pf honey">${pIco('honey-token',22,'hud-as')||'🍯'} ${honeyOf(me)} ${(()=>{const n=tab==='notif'?0:unreadN();return `<button class="gear bell ${tab==='notif'?'gold':'ghost'}" data-act="tab" data-v="notif" aria-label="notificações">${pIco('notifications',20,'hud-as')||'🔔'}${n?`<i class="badge">${n>99?'99+':n}</i>`:''}</button>`;})()} <button class="gear ${tab==='set'?'gold':'ghost'}" data-act="tab" data-v="set" aria-label="definições">${pIco('settings',20,'hud-as')||'⚙'}</button></span><span class="streak">${pIco('streak',20,'hud-as')||'🔥'} ${streakOf(me)} <i>${streakOf(me)===1?'dia':'dias'}</i><i class="long"> seguido${streakOf(me)===1?'':'s'}</i></span></div></header>
   <div class="hivebar"><span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${av(p,.9)} ${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x${FOCUS_X}</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>${Sync.mode!=='remote'?`<button class="syncwarn" data-act="tab" data-v="set">⚠ NÃO SINCRONIZADO · ${esc(Sync.err||'A ligar ao servidor…')} Os dados ${partner()==='luna'?'da Luna':'do Paulo'} não chegam aqui. Toca para resolver.</button>`:''}`;}
+const infoB=(sec,t='')=>`<a class="info" href="manual.html#${sec}" target="_blank" rel="noopener" title="${t||'Como funciona?'}" aria-label="Como funciona?">ⓘ</a>`;
 function nav(){const un=unread();return `<nav>${[['quests','⚔️','MISSÕES'],['cal','📅','AGENDA'],['buy','🛒','COMPRAS'],['chat','💬','CHAT'],['dash','📊','PAINEL'],['wall','🏆','MURAL'],['vault','📷','BAÚ'],['hive','🍯','COLMEIA'],['apps','🕹️','APPS']]
   .map(([k,i,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}">${PANEL[k]&&asHas('p/'+PANEL[k])&&animOn()?asImg('p/'+PANEL[k],28,'animado','nav-as'):`<span>${i}</span>`}${n}${k==='chat'&&un?`<i class="badge">${un}</i>`:''}</button>`).join('')}</nav>`;}
 
@@ -890,7 +895,7 @@ function periodLabel(c){const d=new Date();return c==='daily'?'Hoje · '+fmtDate
 function vQuests(){
   const list=activeQ().filter(q=>q.cad===questFilter).sort((a,b)=>{const ad=!!doneFor(a,me),bd=!!doneFor(b,me);return ad-bd||(a.ts||0)-(b.ts||0);});
   return `<div class="chips">${Object.keys(CADS).map(c=>{const n=countOpen(c);return `<button class="chip ${c===questFilter?'on':''}" data-act="qf" data-v="${c}">${cadIc(c,22)} ${CADS[c].n}${n?`<em>${n}</em>`:''}</button>`;}).join('')}</div>
-  ${questFilter==='daily'?tissotCard(true):''}<div class="period"><span>${cadIc(questFilter,22)} ${periodLabel(questFilter)}</span><button class="ghost pdec" data-act="ngo" data-go="hive:decide">🪙 DECIDIR</button></div>
+  ${questFilter==='daily'?tissotCard(true):''}<div class="period"><span>${cadIc(questFilter,22)} ${periodLabel(questFilter)}</span><span class="pr">${infoB('missoes','Como funcionam as missões')}<button class="ghost pdec" data-act="ngo" data-go="hive:decide">🪙 DECIDIR</button></span></div>
   <ul class="quests">${list.map(questRow).join('')||`<div class="empty">${whoAv('team',2.4)}${catSvg('sleep',2)}<br>Ainda não há missões ${CADS[questFilter].n.toLowerCase()}.</div>`}</ul>
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA MISSÃO</b>
    <input id="nq_t" data-keep placeholder="ex.: Fazer o jantar juntos" maxlength="80">
@@ -920,11 +925,12 @@ function toggleQuest(id){const q=live('quests').find(x=>x.id===id);if(!q)return;
 
 /* ---- calendar ---- */
 const dDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
-const REPS=[['','Não repete'],['w1','🔁 Todas as semanas'],['w2','🔁 Semana sim, semana não'],['m1','🔁 Todos os meses']];
+const REPS=[['','Não repete'],['w1','🔁 Todas as semanas'],['w2','🔁 Semana sim, semana não'],['m1','🔁 Todos os meses'],['y1','🎂 Todos os anos']];
 const repLabel=r=>(REPS.find(x=>x[0]===r)||['',''])[1].replace('🔁 ','');
 function occursOn(e,k){if(!e.date||(e.skip&&e.skip.includes(k))||(e.until&&k>e.until))return false;const d=dDiff(e.date,k);if(d<0)return false;const len=Math.max(1,+e.days||1);
   if(e.rep==='w1'||e.rep==='w2')return d%(e.rep==='w2'?14:7)<len;
   if(e.rep==='m1'){const a=new Date(e.date+'T12:00'),b=new Date(k+'T12:00');const md=b.getDate()-a.getDate();return md>=0&&md<len;}
+  if(e.rep==='y1'){const [,mo,da]=e.date.split('-').map(Number),ky=+k.slice(0,4);for(const y of [ky,ky-1]){if(y<+e.date.slice(0,4))continue;const dd=Math.min(da,new Date(y,mo,0).getDate()),st=`${y}-${pad(mo)}-${pad(dd)}`,x=dDiff(st,k);if(x>=0&&x<len)return true;}return false;}
   return d<len;}
 function eventsOn(k){return live('events').filter(e=>occursOn(e,k)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));}
 function upcoming(n=8,span=60){const out=[];const d=new Date();for(let i=0;i<span&&out.length<n*3;i++){const k=ymd(d);for(const e of live('events')){if(!occursOn(e,k))continue;const prev=new Date(d);prev.setDate(prev.getDate()-1);if(i>0&&occursOn(e,ymd(prev)))continue;out.push({e,k});}d.setDate(d.getDate()+1);}
@@ -995,7 +1001,7 @@ function vWall(){
   const seasons=live('achs').filter(a=>a.ach==='season');
   const claims=live('claims').sort((a,b)=>b.ts-a.ts);const pendingForMe=claims.filter(c=>!c.verified&&c.by!==me),myPending=claims.filter(c=>!c.verified&&c.by===me),verified=claims.filter(c=>c.verified);
   let lib=ACH.filter(a=>wallFilter==='all'||(wallFilter==='got'?un[a.id]:!un[a.id]));
-  return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/scroll.png" alt="" style="width:48px"> MURAL DE CONQUISTAS</h2>
+  return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/scroll.png" alt="" style="width:48px"> MURAL DE CONQUISTAS ${infoB('mural')}</h2>
   <div class="card px"><div class="row"><span>Biblioteca desbloqueada</span><b class="pf fit" style="font-size:10px;color:var(--honey)">${got}/${ACH.length}</b></div><div class="progress"><i style="width:${got/ACH.length*100}%"></i></div></div>
   ${pendingForMe.length?`<h3>⚖️ PRECISA DA TUA VERIFICAÇÃO</h3>${pendingForMe.map(c=>`<div class="trophy px">${av(c.by,1.6)}<div style="flex:1"><b>${catIc(c.cat,18)} ${esc(c.title)}</b><br><small>${USERS[c.by].name} reclama isto · +${c.honey}🍯</small></div><button class="green fit" data-act="verify" data-id="${c.id}">VERIFICAR</button></div>`).join('')}`:''}
   ${lifeDone.length||verified.length||seasons.length?`<h3>🌠 MARCOS DE VIDA</h3>`:''}
@@ -1014,7 +1020,7 @@ function vWall(){
 /* ---- tree & voting ---- */
 function vTree(){const se=season();const mine=live('votes').find(v=>v.id==='v_'+se+'_'+me);const alloc=(mine&&mine.alloc)||{};
   const used=Object.values(alloc).reduce((a,b)=>a+b,0);const tot=voteTotals();const mx=Math.max(1,...Object.values(tot));const f=focusCat();const tok=hiveTokens();const prog=seasonProgress();
-  return `<h2>🗳️ VOTAÇÃO DA TEMPORADA · ${MONTHS[new Date().getMonth()].toUpperCase()}</h2>
+  return `<h2>🗳️ VOTAÇÃO DA TEMPORADA · ${MONTHS[new Date().getMonth()].toUpperCase()} ${infoB('arvore')}</h2>
   <div class="card px"><small>Cada um tem ${VOTES_PER_SEASON} votos por mês. A categoria vencedora torna-se o <b style="color:var(--honey)">FOCO</b>: as suas missões dão <b style="color:var(--honey)">mel x${FOCUS_X}</b>. Façam ${SEASON_GOAL} missões do foco juntos para serem Campeões da Temporada.</small>
   ${Object.entries(CATS).map(([k,c])=>`<div class="vrow"><span>${catIc(k,20)} ${c.n}</span><div class="vbar"><i style="width:${(tot[k]||0)/mx*100}%;background:${c.c}"></i></div><b>${tot[k]||0}</b><button class="ghost" data-act="vote" data-c="${k}" data-d="-1">−</button><em>${alloc[k]||0}</em><button class="ghost" data-act="vote" data-c="${k}" data-d="1">+</button></div>`).join('')}
   <div class="row" style="margin-top:8px"><small>Votos que te restam: <b style="color:var(--honey)">${VOTES_PER_SEASON-used}</b></small><small class="fit">${f?`Foco: ${CATS[f].i} ${CATS[f].n}`:'Ainda sem foco'}</small></div>
@@ -1231,6 +1237,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.10.2',d:'2 dez 2026',t:['📖 Manual ilustrado da app com glossário (⚙ › 📖 MANUAL, ou os botões ⓘ)','🎂 Eventos anuais na Agenda: "Todos os anos" para aniversários e datas especiais','🪙 Moeda Paulo/Luna no "Quem" das missões','📱 Menu e missões arrumados para ecrãs pequenos (Galaxy S23) e Central de Decisões com pote e super pote']},
   {v:'0.9.1',d:'30 nov 2026',t:['☀️ As diárias renovam mesmo à meia-noite: ao voltar à app noutro dia (ou com uma janela aberta) a lista recomeça','📜 Diário do dia na Agenda: tudo o que acontece (missões, mensagens, reações, compras, Baú, Tissot, CyberPet, conquistas, mel) fica registado à hora certa, e cada linha abre a ação','No calendário, os dias passados mostram quantos momentos houve']},
   {v:'0.9.0',d:'30 nov 2026',t:['🎞️ Tudo animado com o novo pacote de sprites: ícones das missões, categorias e frequências, ilustrações das celebrações, barra de baixo, mel, sino, definições e sequência','Paulo e Luna com poses novas: acenam, sentam-se, dormem à noite, festejam, cozinham, varrem e mandam beijinhos quando completam missões desses temas','O Tissot dorme, brinca, espreguiça-se e ronrona quando lhe fazem festas; cuidados com ícones animados','O Ecrã de sonho usa as poses novas e tem cenas novas: Jantar a dois, Limpezas e Hora da papa do Tissot']},
   {v:'0.8.1',d:'30 nov 2026',t:['🌙 Ecrã de sonho: o palco em ecrã inteiro como proteção de ecrã, com relógio','O Paulo e a Luna passeiam de mão dada, dão beijinhos, brincam à apanhada, jogam à bola, fazem malabares, dançam com fitas, rodam bolas de fogo em correntes, dançam e veem estrelas; o Tissot e o CyberPet também aparecem','Botão ⛶ no palco, e opção de ligar sozinho após 1, 2, 5 ou 10 minutos sem tocar (⚙)']},
@@ -1332,7 +1339,7 @@ function questIdeas(){const have=new Set(live('quests').map(q=>q.title.toLowerCa
 /* ---- hive ---- */
 function vHive(){return `<div class="subtabs">${[['decide','🪙 DECIDIR'],['shop','🛍 LOJA'],['tree','🌳 ÁRVORE'],['log','📜 REGISTO']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+(({decide:vDecide,shop:vShop,tree:vTree,log:vLog})[hiveSub]||vShop)();}
 function vShop(){const rs=live('rewards').sort((a,b)=>a.cost-b.cost);const red=live('redemptions').filter(r=>!r.delivered).sort((a,b)=>b.ts-a.ts);const bal=honeyOf(me);
-  return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/wallet.png" alt="" style="width:48px"> LOJA DO MEL</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small>
+  return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/wallet.png" alt="" style="width:48px"> LOJA DO MEL ${infoB('loja')}</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small>
   ${red.length?`<h3>📦 POR ENTREGAR</h3>${red.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${USERS[r.by].name} trocou · ${fmtWhen(r.ts)}</small></div>${r.by!==me?`<button class="green fit" data-act="deliver" data-id="${r.id}">ENTREGUE ✓</button>`:`<small class="fit">à espera…</small>`}</div>`).join('')}`:''}
   <h3>RECOMPENSAS · tens ${bal}🍯</h3>
   ${rs.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1" data-act="edit" data-k="rewards" data-id="${r.id}"><b>${esc(r.title)}</b><br><small>${r.cost}🍯 · ✎</small></div><button class="${bal>=r.cost?'gold':'ghost'} fit" data-act="redeem" data-id="${r.id}" ${bal>=r.cost?'':'disabled'}>COMPRAR</button><button class="x" data-act="dr" data-id="${r.id}">✕</button></div>`).join('')}
@@ -1350,7 +1357,7 @@ function vSet(){const prof=live('profiles').find(p=>p.id==='p_'+me);const ps=pus
   const hub=[['quests','⚔️','MISSÕES',live('quests').length],['notif','🔔','NOTIFICAÇÕES',({on:'ativas',off:'desligadas',blocked:'bloqueadas',unsupported:'não suportadas'})[ps]],['gami','🎮','GAMIFICAÇÃO','regras do jogo'],['devices','📱','APARELHOS',live('devices').length],['events','📅','EVENTOS',live('events').length],['rewards','🛍','RECOMPENSAS',live('rewards').length],['lists','🛒','LISTAS',live('lists').length],['catalog','🥬','SUPERMERCADO',live('shopProds').length+' produtos'],['memories','📷','MEMÓRIAS',live('memories').length]];
   return `<h2>⚙ DEFINIÇÕES & GESTÃO</h2>${Sync.mode!=='remote'?`<div class="card px" style="border-color:var(--red)"><b class="pf" style="font-size:9px;color:var(--org)">⚠ LIGAR À COLMEIA</b><p style="margin:6px 0">${esc(Sync.err||'A ligar…')}</p><div class="row"><input id="key_top" type="password" placeholder="chave da colmeia" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="gold fit" data-act="savekey2">LIGAR</button></div></div>`:''}
   <div class="card px"><div class="row"><div><b class="pf" style="font-size:9px">📦 VERSÃO</b><div class="pf" style="color:var(--lime);font-size:13px;margin:8px 0 4px">v${VERSION}</div><small>${CHANGELOG[0].d} · ${esc(CHANGELOG[0].t[0])}…</small></div></div>
-   <div class="row" style="margin-top:8px"><button class="gold" data-act="upd">🔄 PROCURAR ATUALIZAÇÃO</button><button class="ghost" data-act="manage" data-k="version">📜 NOVIDADES</button></div></div>
+   <div class="row" style="margin-top:8px"><button class="gold" data-act="upd">🔄 PROCURAR ATUALIZAÇÃO</button><button class="ghost" data-act="manage" data-k="version">📜 NOVIDADES</button></div><a class="manbtn" href="manual.html" target="_blank" rel="noopener">📖 MANUAL DA APP · como funciona tudo + glossário</a></div>
   <div class="card px"><b class="pf" style="font-size:9px">GESTORES</b><small style="display:block;margin-top:6px">Edita, cria e apaga tudo o que está na app.</small>
    <div class="hub">${hub.map(([k,i,n,c])=>`<button data-act="manage" data-k="${k}"><span>${i}</span>${n}<small>${c}</small></button>`).join('')}</div></div>
   <div class="card px"><b class="pf" style="font-size:9px">AVATAR & ANIMAÇÕES</b><div class="row" style="margin-top:8px;align-items:flex-end"><span class="fit">${av(me,3,'happy')}</span><button class="gold" data-act="aved">✎ EDITAR O MEU AVATAR</button></div>
@@ -1798,7 +1805,7 @@ function coinHtml(a,b,big){return `<div class="coinwrap ${big?'big':''}"><div cl
 function vDecide(){const bal=honeyOf(me),pot=decidePot(),sp=superPot(),ds=live('decisions').sort((a,b)=>b.ts-a.ts).slice(0,12);
   const teamQ=activeQ().filter(q=>q.who==='team'&&!doneFor(q,me));
   const A=decMode==='write'?(val('dc_a')||'Opção A'):decMode==='duo'?'Paulo':'CARA',B=decMode==='write'?(val('dc_b')||'Opção B'):decMode==='duo'?'Luna':'COROA';
-  return `<h2>🪙 CENTRAL DE DECISÕES</h2><small class="note">Na dúvida, a moeda decide. Cada lançamento custa ${FLIP_COST}🍯: ${Math.round((1-SUPER_PCT)*100)}% vai para o pote das decisões e ${Math.round(SUPER_PCT*100)}% para o super pote.</small>
+  return `<h2>🪙 CENTRAL DE DECISÕES ${infoB('decidir')}</h2><small class="note">Na dúvida, a moeda decide. Cada lançamento custa ${FLIP_COST}🍯: ${Math.round((1-SUPER_PCT)*100)}% vai para o pote das decisões e ${Math.round(SUPER_PCT*100)}% para o super pote.</small>
   <div class="pots"><div class="pot px"><b class="pf">POTE DAS DECISÕES</b><span class="pv">${f1(pot)}🍯</span><small>Vai inteiro para quem cumprir a próxima missão decidida pela moeda.</small></div>
    <div class="pot px super"><b class="pf">SUPER POTE</b><span class="pv">${f1(sp)} / ${SUPER_GOAL}🍯</span><div class="bar"><i style="width:${Math.min(100,sp/SUPER_GOAL*100)}%"></i></div><small>Recebe ${Math.round(SUPER_PCT*100)}% de todo o mel gasto na app. Quando chegar a ${SUPER_GOAL}, partem-no os dois.</small>${sp>=SUPER_GOAL?'<button class="gold" data-act="dcsuper">🔨 PARTIR O SUPER POTE</button>':''}</div></div>
   <div class="card px decide">
