@@ -396,6 +396,7 @@ a.btnl{display:block;text-align:center;text-decoration:none;margin-top:6px;backg
 .decide{display:grid;gap:8px;justify-items:stretch}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.seg3 button{font-size:6.5px;padding:8px 2px}
 button.big{font-size:10px;padding:12px}
+.edcoinb{font-size:7px;padding:8px 6px}#edcoin .coinwrap{height:140px}#edcoin .coin3d{width:100px;height:100px}#edcoin .cface span{font-size:9px}
 .coinwrap{position:relative;height:170px;display:flex;align-items:center;justify-content:center;perspective:700px}
 .coin3d{width:128px;height:128px;position:relative;transform-style:preserve-3d}
 .cface{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:6px solid #8a5a12;box-shadow:inset 0 0 0 4px #ffe58a,inset -8px -10px 0 rgba(0,0,0,.18),0 0 0 3px #000;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffcd2e 45%,#e09a12 80%)}
@@ -451,7 +452,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.10.0-alpha';
+const VERSION='0.10.1-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1104,7 +1105,7 @@ const pairs=o=>Object.entries(o).map(([k,v])=>[k,v.i+' '+v.n]);
 const WHO_Q=[['team','👥 Equipa (qualquer um)'],['each','👫 Cada um de nós'],['paulo','Paulo'],['luna','Luna']];
 const WHO_E=[['both','👥 Ambos'],['paulo','Paulo'],['luna','Luna']];
 const ED={
-  quests:{t:'missão',col:'quests',fields:()=>[{k:'title',l:'Nome',req:1},{k:'cad',l:'Frequência',sel:()=>pairs(CADS)},{k:'who',l:'Quem',sel:()=>WHO_Q},{k:'cat',l:'Categoria',sel:()=>pairs(CATS)},{k:'honey',l:'Mel base 🍯',num:1,min:1,max:1000,dflt:5}],
+  quests:{t:'missão',col:'quests',fields:()=>[{k:'title',l:'Nome',req:1},{k:'cad',l:'Frequência',sel:()=>pairs(CADS)},{k:'who',l:'Quem',sel:()=>WHO_Q,coin:1},{k:'cat',l:'Categoria',sel:()=>pairs(CATS)},{k:'honey',l:'Mel base 🍯',num:1,min:1,max:1000,dflt:5}],
     def:()=>({cad:questFilter,who:'team',cat:'home',honey:CADS[questFilter].h}),label:x=>[x.paused?'⏸':CADS[x.cad]?CADS[x.cad].i:'⚔️',x.title,(CADS[x.cad]?CADS[x.cad].n:'')+' · '+whoLabel(x.who)+' · '+x.honey+'🍯'],
     sort:(a,b)=>Object.keys(CADS).indexOf(a.cad)-Object.keys(CADS).indexOf(b.cad)||a.title.localeCompare(b.title)},
   events:{t:'evento',col:'events',fields:()=>[{k:'title',l:'Nome',req:1},{k:'date',l:'Data',type:'date',req:1},{k:'time',l:'Hora (vazio = todo o dia)',type:'time'},{k:'who',l:'Quem',sel:()=>WHO_E},{k:'cat',l:'Categoria',sel:()=>pairs(CATS)},{k:'rep',l:'Repetir',sel:()=>REPS},{k:'days',l:'Duração (dias)',num:1,min:1,max:31,dflt:1},{k:'until',l:'Até (vazio = sempre)',type:'date'}],
@@ -1136,7 +1137,9 @@ const ED={
   memories:{t:'memória',col:'memories',fields:()=>[{k:'caption',l:'Legenda'},{k:'date',l:'Data',type:'date'}],label:x=>[x.type==='video'?'🎬':'📷',x.caption||'(sem legenda)',x.date?fmtDate(x.date):''],sort:(a,b)=>(b.date||'').localeCompare(a.date||''),noNew:1}
 };
 let edState=null;
-function edField(f,v){if(f.hdr)return `<div class="shead">${f.hdr}</div>${f.note?`<small class="note">${f.note}</small>`:''}`;const id='ed_'+f.k;v=v==null?'':String(v);
+function edField(f,v){const h=edField0(f,v);if(!f.coin)return h;
+  return h.replace(/(<select id="ed_who"[\s\S]*?<\/select>)/,`<div class="row">$1<button class="org fit edcoinb" type="button" data-act="edcoin" title="A moeda decide: Paulo ou Luna (1🍯)">🪙 MOEDA</button></div><div id="edcoin"></div>`);}
+function edField0(f,v){if(f.hdr)return `<div class="shead">${f.hdr}</div>${f.note?`<small class="note">${f.note}</small>`:''}`;const id='ed_'+f.k;v=v==null?'':String(v);
   let inp;if(f.sel)inp=`<select id="${id}">${f.sel().map(([k,n])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
   else if(f.num)inp=`<input id="${id}" type="text" inputmode="${f.step?'decimal':'numeric'}" value="${esc(f.step&&v!==''?String(v).replace('.',','):v)}" placeholder="${f.opt?'—':''}">`;
   else if(f.emoji)inp=`<input id="${id}" maxlength="4" value="${esc(v)}" style="width:80px;text-align:center;font-size:26px;font-family:system-ui">`;
@@ -1154,6 +1157,7 @@ function edSave(){if(!edState)return;const {kind,id,base}=edState;const E=ED[kin
     if(f.req&&!v){toast(f.l+' em falta');return;}
     if(f.num){if(v===''){v=f.opt?'':f.dflt;}else{v=parseFloat(String(v).replace(',','.'));if(isNaN(v))v=f.opt?'':f.dflt;else v=Math.min(f.max,Math.max(f.min,f.step?Math.round(v*100)/100:Math.round(v)));}}
     vals[f.k]=v;}
+  if(kind==='quests'&&edState.decided&&vals.who===edState.decidedWho)vals.decided=edState.decided;
   const obj=id?Object.assign({id},vals):Object.assign({by:me,ts:now()},base,vals,{id:uid()});
   put(E.col,obj);if(E.after)E.after(obj);sfx('blip');edState=null;goBack();}
 function edDel(){if(!edState)return;const {kind,id,base}=edState;const E=ED[kind];
@@ -1808,6 +1812,11 @@ function vDecide(){const bal=honeyOf(me),pot=decidePot(),sp=superPot(),ds=live('
   <h3>QUEM FAZ ESTA MISSÃO?</h3>
   ${teamQ.length?`<div class="card px"><div class="row"><select id="dc_mq">${teamQ.map(q=>`<option value="${q.id}">${esc(q.title)} · +${questHoney(q)}🍯</option>`).join('')}</select><button class="org fit" data-act="dcquest" ${bal<FLIP_COST||decBusy?'disabled':''}>🪙 SORTEAR</button></div><small class="note">A moeda escolhe entre o Paulo e a Luna. Quem sair fica com a missão e, ao cumpri-la, leva o pote das decisões.</small></div>`:`<div class="empty">Não há missões de equipa por fazer.</div>`}
   ${ds.length?`<h3>ÚLTIMAS DECISÕES</h3>${ds.map(d=>`<div class="dline px"><span class="pf">${d.res==='a'?'①':'②'}</span><div style="flex:1;min-width:0"><b>${esc(d.res==='a'?d.a:d.b)}</b> <small>${esc(d.label||'')} · ${USERS[d.by]?USERS[d.by].name:''} · ${fmtWhen(d.ts)}</small></div>${d.questId?(()=>{const q=live('quests').find(x=>x.id===d.questId);return q?`<small class="fit">${esc(q.title)}</small>`:''})():''}</div>`).join('')}`:''}`;}
+async function spinCoin(c,res,seed){if(!c)return;const turns=9+(seed>>>8)%4,end=turns*180+(res==='b'?180:0);
+  try{sfx('blip');let t=0;const ti=setInterval(()=>{t++;tone(700+t*35,.03);if(t>20)clearInterval(ti)},110);
+    const an=c.animate([{transform:'translateY(0) rotateX(0deg) scale(1)'},{transform:`translateY(-90px) rotateX(${end*.55}deg) scale(1.2)`,offset:.45},{transform:`translateY(-24px) rotateX(${end*.93}deg) scale(1.06)`,offset:.8},{transform:`translateY(0) rotateX(${end-14}deg) scale(1)`,offset:.92},{transform:`translateY(0) rotateX(${end}deg) scale(1)`}],{duration:2600,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+    await an.finished;clearInterval(ti)}catch(e){}
+  sfx('coin');if(navigator.vibrate)navigator.vibrate([30,40,60]);}
 async function flipCoin(a,b,label,questId){
   if(decBusy||honeyOf(me)<FLIP_COST)return null;decBusy=true;
   const r=new Uint32Array(1);crypto.getRandomValues(r);const res=r[0]%2?'b':'a';
@@ -1833,6 +1842,16 @@ function payDecidePot(q,cid,user){if(!q.decided||q.who!==user)return;const p=Mat
   put('ledger',{id:'dp_'+cid,user,honey:p,xp:0,pot:'decide',reason:'🪙 Pote das decisões: '+q.title,ts:now()});floatText('+'+p+' 🍯 pote!');}
 Object.assign(ACTS,{
   dcmode:b=>{decMode=b.dataset.v;decLast=null;render();},
+  edcoin:async b=>{if(decBusy)return;if(honeyOf(me)<FLIP_COST){toast('Precisas de 1🍯 para atirar a moeda');return;}decBusy=true;b.disabled=true;
+    const box=$('#edcoin');box.innerHTML=coinHtml('Paulo','Luna')+'<div class="dcres" id="edcres"><small>Paulo ou Luna…</small></div>';
+    const r=new Uint32Array(1);crypto.getRandomValues(r);const res=r[0]%2?'b':'a',winner=res==='a'?'paulo':'luna',id=uid(),title=val('ed_title')||'missão';
+    put('ledger',{id:'dc_'+id,user:me,honey:-FLIP_COST,xp:0,flip:true,reason:'🪙 Quem faz: '+title,ts:now()});
+    put('decisions',{id,by:me,ts:now(),a:'Paulo',b:'Luna',res,label:'Quem faz: '+title,questId:edState&&edState.id||null,winner});
+    await spinCoin(box.querySelector('.coin3d'),res,r[0]);
+    const sel=$('#ed_who');if(sel)sel.value=winner;if(edState){edState.decided=id;edState.decidedWho=winner;}
+    $('#edcres').innerHTML=`<b class="pf">${USERS[winner].name}!</b><small>Fica com a missão. Ao cumpri-la leva o pote das decisões (${f1(decidePot())}🍯). Carrega em GUARDAR.</small>`;
+    put('messages',{id:uid(),from:me,text:`🪙 A moeda decidiu: "${title}" fica para ${USERS[winner].name}!`,ts:now()});
+    decBusy=false;b.disabled=false;b.textContent='🪙 OUTRA VEZ';},
   dcflip:()=>{const m=decMode,a=m==='write'?(val('dc_a').trim()||'Opção A'):m==='duo'?'Paulo':'CARA',b=m==='write'?(val('dc_b').trim()||'Opção B'):m==='duo'?'Luna':'COROA';flipCoin(a,b,val('dc_q').trim());},
   dcquest:()=>{const id=val('dc_mq'),q=live('quests').find(x=>x.id===id);if(!q)return;decMode='duo';render();setTimeout(()=>flipCoin('Paulo','Luna','Quem faz: '+q.title,id),60);},
   dcsuper:()=>{const sp=Math.floor(superPot());if(sp<SUPER_GOAL)return;if(!confirm(`Partir o super pote e dividir ${sp}🍯 pelos dois?`))return;const h=Math.floor(sp/2),id=uid();
