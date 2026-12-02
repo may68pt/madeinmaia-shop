@@ -229,6 +229,64 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 @keyframes say{0%{opacity:0}8%{opacity:1}42%{opacity:0}}
 .walker.cheer .say{opacity:1!important;animation:none}
 .walker .nm2{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-family:'Press Start 2P';font-size:5px;color:#000;white-space:nowrap}
+
+/* penalizações */
+.penbar{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 8px;padding:8px 10px;font-size:20px}
+.penbar span{flex:1;min-width:0}.penbar b{display:block;font-family:'Press Start 2P';font-size:8px;line-height:1.5}.penbar small{display:block;font-family:'VT323';text-transform:none;font-size:16px;color:var(--mute);line-height:1.15}.penbar i{font-style:normal}
+.penbar.judge{background:linear-gradient(90deg,#5d275d,var(--panel));border-left:8px solid var(--red)}.penbar.mine{background:var(--deep);border-left:8px solid var(--org)}
+.penhead{display:flex;gap:10px;align-items:center;margin:6px 0 10px}.penhead b{color:var(--honey)}.penhead small{display:block;color:var(--mute);font-size:15px}
+.penopt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:6px 0;padding:8px;background:var(--deep)}.penopt.col{flex-direction:column;align-items:stretch;border:3px solid #000}
+.penopt .pt{display:flex;gap:10px;align-items:center}.penopt .pi{font-size:24px}.penopt b,.penopt small{font-family:'VT323';text-transform:none;letter-spacing:0}.penopt b{display:block;font-size:20px;color:var(--honey)}.penopt small{display:block;color:var(--mute);font-size:15px;line-height:1.1}
+.pchip{text-align:left;font-size:16px;padding:6px 8px;margin-top:4px;font-family:'VT323';text-transform:none}.pchip i{float:right;font-style:normal;color:var(--honey)}
+/* tempo */
+.wxchip{padding:1px 7px;font-size:16px;line-height:1.2;display:inline-flex;align-items:center;gap:4px;background:var(--deep);color:var(--ink);border:2px solid #000;box-shadow:2px 2px 0 #000}
+.wxchip b{color:var(--cyan);font-family:'VT323';font-size:18px}
+.cd .cwx{position:absolute;right:1px;bottom:0;font-size:11px;line-height:1;font-weight:400}
+.evwx{display:block;margin-top:2px;font-size:13px;color:var(--cyan);white-space:nowrap}
+.dwx{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:6px 8px;background:var(--deep)}
+.dwx .big{font-size:28px}.dwx .t{flex:1;min-width:0}.dwx b{display:block;font-family:'VT323';font-size:18px;color:var(--ink);font-weight:400}.dwx small{color:var(--mute);font-size:15px}.dwx i{font-style:normal;font-size:20px;color:var(--mute)}
+.wxnow{display:flex;align-items:center;gap:14px;margin:8px 0 6px}.wxbig{font-size:52px;line-height:1;filter:drop-shadow(3px 3px 0 #000)}
+.wxnow b{font-size:26px;color:var(--honey);display:block}.wxnow small{font-size:17px;color:var(--mute)}
+.wxtip{background:var(--deep);border-left:6px solid var(--cyan);padding:5px 8px;font-size:17px;margin:4px 0 8px}
+.wxchart{width:100%;height:120px;display:block;background:#141625;border:2px solid #000;margin-top:4px}
+.wxchart text{font-family:'VT323';font-size:13px;fill:#94b0c2}.wxchart .tv{fill:#ffcd75;font-size:15px}.wxchart .tv.lo{fill:#73eff7}
+.wxleg{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:3px 0 6px}.wxleg i{display:inline-block;width:9px;height:9px;border:1px solid #000;margin-right:3px}
+.wxstrip{display:flex;gap:4px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x proximity}
+.wh{flex:0 0 46px;text-align:center;background:var(--deep);border:2px solid #000;padding:3px 0;scroll-snap-align:start}.wh.now{outline:2px solid var(--cyan)}
+.wh small,.wh i{display:block;font-size:13px;color:var(--mute);font-style:normal}.wh span{display:block;font-size:18px}.wh b{font-family:'VT323';font-size:17px;font-weight:400}
+.wxgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}
+.wxgrid div{background:var(--deep);border:2px solid #000;padding:4px 6px;display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center}
+.wxgrid span{grid-row:span 2;font-size:18px}.wxgrid small{font-size:13px;color:var(--mute)}.wxgrid b{font-family:'VT323';font-size:17px;font-weight:400;line-height:1}
+.wxdays{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.wd{padding:3px 0;display:flex;flex-direction:column;align-items:center;background:var(--deep);box-shadow:none;border-width:2px}.wd.on{outline:2px solid var(--honey)}
+.wd small{font-family:'VT323';font-size:15px;color:var(--mute)}.wd span{font-size:18px}.wd b{font-family:'VT323';font-size:16px;font-weight:400;color:var(--honey)}.wd i{font-style:normal;font-size:13px;color:var(--cyan)}
+.wxsrc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+/* palco: céu */
+.stage.sky-day{background:linear-gradient(#41a6f6,#a6e3ff)}
+.stage.sky-dawn{background:linear-gradient(#3b2a5c,#b55088 55%,#ffcd75)}
+.stage.sky-dusk{background:radial-gradient(#ffffff 1px,transparent 1.5px) 0 0/41px 19px,linear-gradient(#29366f,#5d275d 50%,#ef7d57)}
+.stage.sky-day.wx-cloud,.stage.sky-day.wx-fog{background:linear-gradient(#94b0c2,#c9d6de)}
+.stage.sky-day.wx-wet,.stage.sky-day.wx-storm,.stage.sky-day.wx-snow{background:linear-gradient(#566c86,#94b0c2)}
+.stage.sky-day.wx-storm{background:linear-gradient(#333c57,#566c86)}
+.stage.sky-night.wx-cloud,.stage.sky-night.wx-wet,.stage.sky-night.wx-storm,.stage.sky-night.wx-fog{background:linear-gradient(#141625,#29366f)}
+.stage .sun{position:absolute;width:16px;height:16px;background:#ffcd75;border:2px solid #000;box-shadow:0 0 0 3px #f4b41b66,0 0 0 6px #ffcd7533;transform:translateX(-50%);z-index:0}
+.sky-dawn .sun,.sky-dusk .sun{background:#ef7d57;box-shadow:0 0 0 3px #ef7d5766}
+.stage .cl{position:absolute;width:30px;height:8px;background:#f4f4f4;box-shadow:6px -5px 0 #f4f4f4,14px -3px 0 #f4f4f4,0 0 0 2px #0002;z-index:1;opacity:.92}
+.anim .stage .cl{animation:cloud var(--cd) linear infinite;animation-delay:var(--cdl)}
+.stage .cl.c1{width:22px}.stage .cl.c2{width:38px}.stage .cl.c3{width:26px}
+.wx-wet .cl,.wx-storm .cl,.wx-snow .cl{background:#94b0c2;box-shadow:6px -5px 0 #94b0c2,14px -3px 0 #94b0c2}
+.sky-night .cl{background:#333c57;box-shadow:6px -5px 0 #333c57,14px -3px 0 #333c57}
+@keyframes cloud{from{left:-20%}to{left:110%}}
+.rainfx,.snowfx,.fogfx,.flash{position:absolute;inset:0;pointer-events:none;z-index:3}
+.rainfx{opacity:.7;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cg fill='%23a6e3ff'%3E%3Crect x='2' y='1' width='1' height='4'/%3E%3Crect x='14' y='9' width='1' height='4'/%3E%3Crect x='8' y='16' width='1' height='4'/%3E%3Crect x='20' y='19' width='1' height='3'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cg fill='%2373eff7'%3E%3Crect x='5' y='3' width='1' height='5'/%3E%3Crect x='22' y='12' width='1' height='5'/%3E%3Crect x='13' y='24' width='1' height='4'/%3E%3C/g%3E%3C/svg%3E");background-size:24px 24px,32px 32px;background-position:0 0,7px 5px;transform:skewX(-14deg);transform-origin:bottom;left:-10%;right:-10%}
+.anim .rainfx{animation:rain .4s linear infinite}.rainfx.lite{opacity:.4}
+@keyframes rain{to{background-position:0 24px,7px 37px}}
+.snowfx{background-image:radial-gradient(#fff 1.2px,transparent 1.6px),radial-gradient(#fff 1px,transparent 1.4px);background-size:19px 19px,27px 23px;background-position:0 0,9px 5px}
+.anim .snowfx{animation:snow 4s linear infinite}@keyframes snow{to{background-position:6px 19px,3px 23px}}
+.fogfx{background:linear-gradient(transparent 30%,#f4f4f455 55%,#f4f4f488 80%,#f4f4f466)}
+.flash{background:#fff;opacity:0}.anim .flash{animation:flash 7s steps(1) infinite}@keyframes flash{0%,91%,95%{opacity:0}92%,96%{opacity:.75}}
+.walker .umb{position:absolute;left:50%;bottom:calc(100% - 9px);transform:translateX(-46%);z-index:1}
+.walker.umbw .say{bottom:auto;top:2px;left:100%;transform:none;margin:0 0 0 2px}
 /* dashboard */
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
 .vs .card{text-align:center;margin:0;padding:10px 6px}
@@ -396,17 +454,15 @@ a.btnl{display:block;text-align:center;text-decoration:none;margin-top:6px;backg
 .decide{display:grid;gap:8px;justify-items:stretch}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.seg3 button{font-size:6.5px;padding:8px 2px}
 button.big{font-size:10px;padding:12px}
-.edcoinb{font-size:7px;padding:8px 6px}#edcoin .coinwrap{height:140px}#edcoin .coin3d{width:100px;height:100px}#edcoin .cface span{font-size:9px}
-.coinwrap{position:relative;height:170px;display:flex;align-items:center;justify-content:center;perspective:700px}
-.coin3d{width:128px;height:128px;position:relative;transform-style:preserve-3d}
-.cface{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:6px solid #8a5a12;box-shadow:inset 0 0 0 4px #ffe58a,inset -8px -10px 0 rgba(0,0,0,.18),0 0 0 3px #000;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffcd2e 45%,#e09a12 80%)}
-.cface span{font-family:'Press Start 2P';font-size:11px;color:#6b3d00;text-align:center;padding:10px;word-break:break-word;line-height:1.3;text-shadow:1px 1px 0 #fff6}
-.cb{transform:rotateX(180deg);background:radial-gradient(circle at 35% 30%,#fff6c8,#f2c94c 45%,#c98a10 80%)}
-.cedge{position:absolute;inset:0;border-radius:50%;transform:translateZ(-3px);background:#8a5a12}
-.cshadow{position:absolute;bottom:4px;width:90px;height:12px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(2px)}
+.edcoinb{font-size:7px;padding:8px 6px}
+.pcslot{display:flex;justify-content:center;min-height:232px;touch-action:none}.pcslot:not(.big){min-height:116px}
+.pcoin{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:grab;user-select:none;-webkit-user-select:none}
+.pcoin canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;border:3px solid #000;box-shadow:4px 4px 0 #000;background:radial-gradient(#ffffff22 1px,transparent 1.5px) 0 0/12px 12px,linear-gradient(#29366f,#141625)}
+.pclab{display:flex;gap:10px;font-size:15px;color:var(--mute)}.pclab span:first-child::before{content:'① '}.pclab span:last-child::before{content:'② '}
+.dcres b{animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}@keyframes pop{0%{transform:scale(2.4);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
 .dcres{text-align:center;min-height:34px}.dcres b{font-size:12px;color:var(--honey);text-shadow:2px 2px 0 #000;display:block}.dcres small{display:block}
 .dline{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:5px 0}.dline .pf{font-size:12px;color:var(--honey)}.dline small{font-size:14px}
-@media (max-width:420px){.pots{grid-template-columns:1fr}.coinwrap{height:150px}.coin3d{width:112px;height:112px}}
+@media (max-width:420px){.pots{grid-template-columns:1fr}}
 /* agenda: next events + day sheet */
 .uphead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.uphead h3{margin:14px 2px 8px}.uphead button{font-size:8px;padding:7px 9px}
 .daybox{max-height:86vh;overflow:auto}
@@ -463,7 +519,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.10.3-alpha';
+const VERSION='0.11.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -487,11 +543,11 @@ const CATS={
   mind:{n:'Mente',i:'🧘',c:'#73eff7',t:['Calma','Foco','Zen']},
   family:{n:'Família',i:'👨‍👩‍👧‍👦',c:'#ef7da8',t:['Laços','Clã','Dinastia']}
 };
-const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config','reacts','comments','reads','decisions'];
+const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config','reacts','comments','reads','decisions','penalties'];
 let TREE_COST=[3,10,25], TREE_BONUS=[0,2,5,10], VOTES_PER_SEASON=5, SEASON_GOAL=10, FOCUS_X=2, SEASON_BONUS=50, LVL=25, ACH_X=1, GIFT=10, MEM_H=3, SHOP_CAP=10, TOK_CAD={daily:1,weekly:1,monthly:2,yearly:5,life:10}, CF={};
 const CFG_DEF={h_daily:5,h_weekly:15,h_monthly:40,h_yearly:100,h_life:250,k_daily:1,k_weekly:1,k_monthly:2,k_yearly:5,k_life:10,
   seasonOn:'1',focusX:2,votes:5,seasonGoal:10,seasonBonus:50,treeOn:'1',t1:3,t2:10,t3:25,b1:2,b2:5,b3:10,
-  lvl:25,achOn:'1',achX:1,achPop:'1',gift:10,memH:3,shopOn:'1',shopCap:10,floatOn:'1'};
+  lvl:25,achOn:'1',achX:1,achPop:'1',gift:10,memH:3,shopOn:'1',shopCap:10,floatOn:'1',penOn:'1',penX:2,penH:24};
 function cfg(){const c=typeof S!=='undefined'&&S.config?S.config.find(x=>x.id==='cfg'&&!x.del):null;return Object.assign({},CFG_DEF,c||{});}
 function applyCfg(){const c=cfg();CF=c;const n=(k,d)=>{const v=+c[k];return isFinite(v)?v:d;};
   for(const k in CADS)CADS[k].h=n('h_'+k,CFG_DEF['h_'+k]);for(const k in TOK_CAD)TOK_CAD[k]=n('k_'+k,CFG_DEF['k_'+k]);
@@ -723,11 +779,11 @@ function avPixels(a,fr){const W=18,H=22,g=Array.from({length:H},()=>Array(W).fil
   return o;}
 function avRects(grid){let r='';grid.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(!c){x++;continue;}let n=1;while(row[x+n]===c)n++;r+=`<rect x="${x}" y="${y}" width="${n}" height="1" fill="${c}"/>`;x+=n;}});return r;}
 let avKey='';
-function avDefs(){const k=JSON.stringify([avOf('paulo'),avOf('luna')]);if(k===avKey)return;avKey=k;
-  let h='';for(const u of ['paulo','luna']){const a=avOf(u);for(const fr of ['i0','i1','w0','w1','h0','h1'])h+=`<symbol id="av-${u}-${fr}" viewBox="0 0 18 22">${avRects(avPixels(a,fr))}</symbol>`;}
+function avDefs(){const k=JSON.stringify([avOf('paulo'),avOf('luna'),wxOutfit()]);if(k===avKey)return;avKey=k;
+  let h='';for(const u of ['paulo','luna']){const a=avOf(u);for(const fr of ['i0','i1','w0','w1','h0','h1'])h+=`<symbol id="av-${u}-${fr}" viewBox="0 0 18 22">${avRects(wearGrid(avPixels(a,fr),a,wxOutfit(),u))}</symbol>`;}
   document.getElementById('avdefs').innerHTML=h+catDefs();}
 function av(u,sc=2,mode='idle',cls=''){if(!USERS[u])return sprite('hive',sc*.8);
-  const pose=POSE[mode]||mode;if(AV_POSES.includes(pose)&&avIsDef(u)&&asHas('c/'+u,pose))return `<span class="av ${mode==='happy'||pose==='festejar'?'happy':''} ${cls}" aria-label="${USERS[u].name}">${asImg('c/'+u,Math.round(18*sc),pose)}</span>`;
+  const pose=POSE[mode]||mode;if(AV_POSES.includes(pose)&&avIsDef(u)&&asHas('c/'+u,pose)){const o=wxOutfit(),key=o!=='normal'&&pose!=='dormir'?(wearSheet(u,o)||'c/'+u):'c/'+u;return `<span class="av ${mode==='happy'||pose==='festejar'?'happy':''} ${cls}" aria-label="${USERS[u].name}">${asImg(key,Math.round(18*sc),pose)}</span>`;}
   if(!POSE[mode])mode='happy';const m=mode[0];
   return `<svg class="av ${mode==='happy'?'happy':''} ${cls}" width="${Math.round(18*sc)}" height="${Math.round(22*sc)}" viewBox="0 0 18 22" shape-rendering="crispEdges" style="--ad:-${(Math.random()*3.6).toFixed(2)}s" aria-label="${USERS[u].name}"><use class="f1 ${m}" href="#av-${u}-${m}0"/><use class="f2 ${m}" href="#av-${u}-${m}1"/></svg>`;}
 const whoAv=(w,sc=1.1,mode='idle')=>w==='team'||w==='each'||w==='both'?`<span class="duo">${av('paulo',sc,mode)}${av('luna',sc,mode)}</span>`:av(w,sc,mode);
@@ -738,8 +794,139 @@ function lastSay(u){const f=feedItems().find(x=>x.who===u);return f?f.txt:(u===m
 function stageMoment(){const h=new Date().getHours();if(h>=23||h<7)return 'dormir';return ([null,null,'acenar',null,null,'sentar',null,null,'acenar',null])[Math.floor(Date.now()/40000)%10];}
 function stage(){const mom=stageMoment();const mk=(u,dur,x)=>{const ch=cheer&&cheer.u===u&&cheer.until>now();const dl=-(((Date.now()/1000)+(u==='luna'?dur*.5:0))%dur).toFixed(2);
     const pose=ch?(cheer.pose||'festejar'):mom;const still=!!pose&&avIsDef(u);const say=ch?(pose==='cozinhar'?'🍳 Já está!':pose==='varrer'?'🧹 Tudo limpo!':pose==='beijo'?'😘 Muah!':'🎉 Boa!'):pose==='dormir'?'💤':lastSay(u).slice(0,26);
-    return `<div class="walker ${ch?'cheer':''} ${still?'pose':''}" style="--dur:${dur}s;--dl:${dl}s;--x:${still?(u==='paulo'?'30%':'52%'):x};--sd:${u==='paulo'?-1:-7}s"><span class="say">${esc(say)}</span>${av(u,2.4,still?pose:ch?'happy':'walk')}</div>`;};
-  return `<div class="stage"><button class="ssbtn" data-act="ss" title="Ecrã de sonho" aria-label="Ecrã de sonho">⛶</button><span class="moon"></span><span class="hv">${sprite('hive',2)}</span>${mk('paulo',19,'18%')}${mk('luna',23,'62%')}${tissotStage()}${cpStage()}<span class="ground"></span></div>`;}
+    const umb=wxOutfit()==='chuva'&&pose!=='dormir';
+    return `<div class="walker ${ch?'cheer':''} ${still?'pose':''} ${umb?'umbw':''}" style="--dur:${dur}s;--dl:${dl}s;--x:${still?(u==='paulo'?'30%':'52%'):x};--sd:${u==='paulo'?-1:-7}s"><span class="say">${esc(say)}</span>${umb?umbrella(u,2.4):''}${av(u,2.4,still?pose:ch?'happy':'walk')}</div>`;};
+  const sky=wxOn()?stageSky():{cls:'',html:'<span class="moon"></span>'};
+  return `<div class="stage ${sky.cls}"><button class="ssbtn" data-act="ss" title="Ecrã de sonho" aria-label="Ecrã de sonho">⛶</button>${sky.html}<span class="hv">${sprite('hive',2)}</span>${mk('paulo',19,'18%')}${mk('luna',23,'62%')}${tissotStage()}${cpStage()}<span class="ground"></span></div>`;}
+
+/* ---------- tempo: IPMA + Open-Meteo (o servidor vai buscar uma vez por dia) ----------
+   WX = {place, day, updated, src, days:[{d,tMin,tMax,k,pp,rain,wind,wdir,uv,sunrise,sunset}], hours:[{t,temp,feels,hum,pp,rain,k,cloud,pres,wind,wdir,uv,day}]} */
+const WXI={sun:['☀️','Céu limpo'],partly:['⛅','Pouco nublado'],cloud:['☁️','Nublado'],fog:['🌫️','Nevoeiro'],drizzle:['🌦️','Chuvisco'],showers:['🌦️','Aguaceiros'],rain:['🌧️','Chuva'],storm:['⛈️','Trovoada'],snow:['🌨️','Neve'],hail:['🧊','Granizo'],frost:['❄️','Geada']};
+const WET=['drizzle','showers','rain','storm','hail'];
+let WX=null;try{WX=JSON.parse(localStorage.getItem('everyday.wx')||'null');}catch(e){}
+const wxOn=()=>localStorage.getItem('everyday.wxon')!=='0';
+const wearOn=()=>localStorage.getItem('everyday.wxwear')!=='0';
+let wxBusy=false;
+async function wxLoad(force){if(!wxOn()||wxBusy)return;if(!force&&WX&&WX.day===ymd()&&Date.now()-(WX.got||0)<3*3600e3)return;wxBusy=true;
+  try{const r=await fetch(BASE+'api/weather'+(force?'?refresh=1':''),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j.ok||!Array.isArray(j.days))throw new Error('vazio');
+    j.got=Date.now();WX=j;try{localStorage.setItem('everyday.wx',JSON.stringify(j));}catch(e){}wxO=null;avKey='';if(!$('#modal').innerHTML||force)render();if(force&&$('#modal .wxbox'))wxPop($('#modal .wxbox').dataset.k);}
+  catch(e){if(force)toast('Sem previsão de momento — tenta mais tarde');}finally{wxBusy=false;}}
+const wxDay=k=>wxOn()&&WX&&WX.days?WX.days.find(d=>d.d===k):null;
+const wxHours=k=>wxOn()&&WX&&WX.hours?WX.hours.filter(h=>h.t.startsWith(k)):[];
+const hKey=(d=new Date())=>`${ymd(d)}T${pad(d.getHours())}`;
+function wxNow(){if(!wxOn()||!WX)return null;const h=(WX.hours||[]).find(x=>x.t.startsWith(hKey()));if(h)return h;const d=wxDay(ymd());if(!d)return null;
+  const t=(d.tMin+d.tMax)/2;return {temp:t,feels:t,k:d.k,pp:d.pp,rain:d.rain||0,day:wxTod()!=='night',daily:1};}
+const hm=s=>{if(!s)return null;const [a,b]=s.split(':');return +a*60+ +b;};
+/* altura do dia pelo nascer/pôr do sol de hoje (ou pelas horas, sem previsão) */
+function wxTod(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),w=wxDay(ymd()),sr=hm(w&&w.sunrise)??7*60+30,ss=hm(w&&w.sunset)??18*60;
+  if(m<sr-45||m>ss+40)return 'night';if(m<sr+45)return 'dawn';if(m>ss-60)return 'dusk';return 'day';}
+function sunP(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),w=wxDay(ymd()),sr=hm(w&&w.sunrise)??450,ss=hm(w&&w.sunset)??1080;return Math.max(0,Math.min(1,(m-sr)/(ss-sr)));}
+const wxIco=(k,day=true)=>!day&&(k==='sun'||k==='partly')?(k==='sun'?'🌙':'☁️'):(WXI[k]||WXI.cloud)[0];
+const wxLbl=k=>(WXI[k]||WXI.cloud)[1];
+const deg=n=>Math.round(n)+'°';
+/* roupa: noite → pijama · chuva → impermeável + guarda-chuva · frio → casaco, gorro e cachecol · fresco → cachecol · calor → calções e óculos */
+let wxO=null;
+function wearFor(feels,k,day){if(WET.includes(k))return 'chuva';if(k==='snow'||k==='frost'||feels<=10)return 'frio';if(feels<=15)return 'fresco';if(feels>=24&&(k==='sun'||k==='partly')&&day!==false)return 'calor';return 'normal';}
+function wxOutfit(){if(wxO&&Date.now()-wxO.t<30000)return wxO.o;let o='normal';
+  if(wxOn()&&wearOn()){const h=new Date().getHours();if(h>=23||h<7)o='pijama';else{const n=wxNow();if(n)o=wearFor(n.feels??n.temp,n.pp>=70&&n.rain>.2?'rain':n.k,n.day);}}
+  wxO={o,t:Date.now()};return o;}
+const WEAR_TIP={normal:'👕 Roupa normal — está um dia agradável',fresco:'🧣 Fresquinho — leva um casaco leve e cachecol',frio:'🧥 Frio — casaco, gorro e cachecol',chuva:'☂️ Chuva — impermeável e guarda-chuva',calor:'🕶️ Calor — roupa leve, óculos de sol e água',pijama:'🌙 Hora de pijama'};
+const WEAR={paulo:{coat:'#a05b3b',scarf:'#b13e53',hat:'#b13e53',hat2:'#f4f4f4',rain:'#ffcd75',rain2:'#f4b41b',pj:'#3b5dc9',pj2:'#73eff7',umb:'#b13e53',umb2:'#ef7d8a'},
+            luna:{coat:'#5d275d',scarf:'#ffcd75',hat:'#41a6f6',hat2:'#f4f4f4',rain:'#ffcd75',rain2:'#f4b41b',pj:'#ef7da8',pj2:'#fff2be',umb:'#41a6f6',umb2:'#a6e3ff'}};
+/* veste uma grelha 18×22 (desenho por código ou frame do pacote): tira o contorno, troca a roupa, volta a pôr o contorno */
+function wearGrid(g,b,o,u){if(!o||o==='normal')return g;const H=g.length,W=g[0].length,D='#1a1c2c',w=WEAR[u]||WEAR.paulo;
+  const eq=(c,x)=>!!c&&!!x&&c.toLowerCase()===x.toLowerCase(),isT=(y,x)=>y<0||y>=H||x<0||x>=W||!g[y][x];
+  const s=g.map(r=>r.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(eq(g[y][x],D)&&(isT(y-1,x)||isT(y+1,x)||isT(y,x-1)||isT(y,x+1)))s[y][x]=null;
+  let sT=H,sB=-1,sR=H;for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(eq(s[y][x],b.shirt)){n++;if(y<sR)sR=y;if(y>sB)sB=y;}if(n>=5&&y<sT)sT=y;}
+  if(sB<0||sT===H)return g;
+  let hT=-1;for(let y=0;y<sT&&hT<0;y++)if(s[y].some(c=>eq(c,b.hair)))hT=y;
+  const set=(y,x,c)=>{if(y>=0&&y<H&&x>=0&&x<W)s[y][x]=c;};
+  const shirt=(c,alt)=>{for(let y=sR;y<=sB;y++)for(let x=0;x<W;x++)if(eq(s[y][x],b.shirt))s[y][x]=alt&&(y-sT)%2?alt:c;};
+  const pants=(fn)=>{let p0=-1;for(let y=sB+1;y<H;y++)for(let x=0;x<W;x++)if(eq(s[y][x],b.pants)){if(p0<0)p0=y;fn(y,x,y-p0);}};
+  const scarf=()=>{let L=-1;for(let x=0;x<W;x++){if(s[sT][x]&&!eq(s[sT][x],b.skin)){s[sT][x]=w.scarf;if(L<0)L=x;}}if(L>=0){set(sT+1,L+3,w.scarf);set(sT+2,L+3,w.scarf);}};
+  const hat=(c1,c2,pom)=>{if(hT<0)return;let L=-1,R=-1;(s[hT+2]||[]).forEach((c,x)=>{if(c){if(L<0)L=x;R=x;}});if(L<0)return;
+    for(let y=0;y<hT+2;y++)for(let x=L-1;x<=R+1;x++)set(y,x,null);
+    for(let x=L+2;x<=R-2;x++)set(hT,x,c1);for(let x=L+1;x<=R-1;x++)set(hT+1,x,c1);for(let x=L;x<=R;x++)set(hT+2,x,c2);
+    if(pom){const m=(L+R)>>1;set(hT-1,m,pom);set(hT-1,m+1,pom);}};
+  const shades=()=>{const ey=[];for(let y=Math.max(0,hT+3);y<sT-1;y++)for(let x=0;x<W;x++)if(eq(s[y][x],D))ey.push([y,x]);if(!ey.length)return;
+    const y1=Math.max(...ey.map(e=>e[0])),xs=ey.filter(e=>e[0]===y1).map(e=>e[1]),x0=Math.min(...xs),x1=Math.max(...xs);
+    const sk=(y,x)=>y>=0&&y<H&&(eq(s[y][x],b.skin)||eq(s[y][x],D));for(let x=x0-1;x<=x1+1;x++)if(sk(y1-1,x))set(y1-1,x,'#333c57');for(const x of xs)for(const dx of [-1,0,1])if(sk(y1,x+dx))set(y1,x+dx,D);};
+  if(o==='frio'){shirt(w.coat);scarf();hat(w.hat,w.hat2,w.hat2);}
+  else if(o==='fresco'){scarf();}
+  else if(o==='chuva'){shirt(w.rain);hat(w.rain,w.rain2);}
+  else if(o==='calor'){pants((y,x,i)=>{if(i>0)s[y][x]=b.skin;});shades();}
+  else if(o==='pijama'){shirt(w.pj,w.pj2);pants((y,x,i)=>{s[y][x]=i%2?w.pj2:w.pj;});hat(w.pj,w.pj2,'#f4f4f4');}
+  const out=s.map(r=>r.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!s[y][x]&&((s[y-1]&&s[y-1][x])||(s[y+1]&&s[y+1][x])||s[y][x-1]||s[y][x+1]))out[y][x]=D;
+  return out;}
+/* folhas do pacote vestidas no browser (uma vez por roupa) */
+const WEARC={};
+function wearSheet(u,o){const key='c/'+u,vk=key+'~'+o;if(window.AS&&AS[vk])return vk;if(WEARC[vk]||!window.AS||!AS[key])return null;WEARC[vk]=1;
+  const S_=AS[key],img=new Image();img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const x=cv.getContext('2d');x.drawImage(img,0,0);
+    const id=x.getImageData(0,0,cv.width,cv.height),d=id.data,b=AVDEF[u],skip=S_.a.dormir?S_.a.dormir[0]:-1,hx=v=>v.toString(16).padStart(2,'0');
+    for(let r=0;r<S_.r;r++){if(r===skip)continue;for(let c=0;c<S_.c;c++){const at=(y,xx)=>((r*S_.h+y)*cv.width+c*S_.w+xx)*4;const g=[];let any=false;
+      for(let y=0;y<S_.h;y++){const row=[];for(let xx=0;xx<S_.w;xx++){const i=at(y,xx);if(d[i+3]>128){any=true;row.push('#'+hx(d[i])+hx(d[i+1])+hx(d[i+2]));}else row.push(null);}g.push(row);}
+      if(!any)continue;const o2=wearGrid(g,b,o,u);
+      for(let y=0;y<S_.h;y++)for(let xx=0;xx<S_.w;xx++){const i=at(y,xx),v=o2[y][xx];if(!v)d[i+3]=0;else{d[i]=parseInt(v.slice(1,3),16);d[i+1]=parseInt(v.slice(3,5),16);d[i+2]=parseInt(v.slice(5,7),16);d[i+3]=255;}}}}
+    x.putImageData(id,0,0);AS[vk]=Object.assign({},S_,{s:cv.toDataURL()});if(!$('#modal').innerHTML)render();}catch(e){console.warn('wear',e);}};img.src=S_.s;return null;}
+const UMB=['......XXXX......','....XXccccXX....','..XXcchcccccXX..','.Xcch'+'c'.repeat(9)+'X.','XcchcccccccccccX','XXXXXXXXXXXXXXXX','.......XX.......','.......XX.......','.......XX.......'];
+function umbrella(u,sc){const w=WEAR[u]||WEAR.paulo,P={X:'#1a1c2c',c:w.umb,h:w.umb2};let r='';UMB.forEach((row,y)=>[...row].forEach((ch,x)=>{if(P[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[ch]}"/>`;}));
+  return `<svg class="umb" width="${Math.round(16*sc)}" height="${Math.round(9*sc)}" viewBox="0 0 16 9" shape-rendering="crispEdges">${r}</svg>`;}
+/* chip no header */
+function wxChip(){const n=wxNow();if(!n)return wxOn()?`<button class="wxchip ghost" data-act="wx" data-v="${ymd()}" aria-label="tempo">🌡️ <b>--°</b></button>`:'';
+  return `<button class="wxchip" data-act="wx" data-v="${ymd()}" aria-label="tempo: ${wxLbl(n.k)}, ${deg(n.temp)}">${wxIco(n.k,n.day)} <b>${deg(n.temp)}</b></button>`;}
+const wxTag=k=>{const d=wxDay(k);return d?`<span class="evwx">${wxIco(d.k)} ${deg(d.tMax)}</span>`:'';};
+/* painel do tempo de um dia */
+function wxChart(hs,k){if(hs.length<6)return '';const W=288,X=i=>i*12,ts=hs.map(h=>h.temp),lo=Math.floor(Math.min(...ts)),hi=Math.ceil(Math.max(...ts)),sp=Math.max(1,hi-lo),Y=t=>Math.round(62-(t-lo)/sp*46);
+  let path='';hs.forEach((h,i)=>{const y=Y(h.temp);path+=(i?`H${X(i)}V${y}`:`M0 ${y}`);});path+=`H${X(hs.length)}`;
+  const bars=hs.map((h,i)=>h.pp?`<rect x="${X(i)+2}" y="${100-Math.round(h.pp*.26)}" width="8" height="${Math.round(h.pp*.26)}" fill="#41a6f6" opacity="${.35+h.pp/160}"/>`:'').join('');
+  const lab=hs.map((h,i)=>i%3===0?`<text x="${X(i)+6}" y="111" text-anchor="middle">${+h.t.slice(11,13)}h</text>`:'').join('');
+  const iH=ts.indexOf(Math.max(...ts)),iL=ts.indexOf(Math.min(...ts));
+  const nowI=k===ymd()?new Date().getHours()+new Date().getMinutes()/60:-1;
+  return `<svg class="wxchart" viewBox="0 -4 ${W} 118" preserveAspectRatio="none" shape-rendering="crispEdges">
+   <line x1="0" y1="74" x2="${W}" y2="74" stroke="#333c57" stroke-width="1"/>${bars}
+   <path d="${path}" fill="none" stroke="#000" stroke-width="6"/><path d="${path}" fill="none" stroke="#ffcd75" stroke-width="3"/>
+   <text class="tv" x="${X(iH)+6}" y="${Y(ts[iH])-6}" text-anchor="middle">${deg(ts[iH])}</text><text class="tv lo" x="${X(iL)+6}" y="${Y(ts[iL])+16}" text-anchor="middle">${deg(ts[iL])}</text>
+   ${nowI>=0&&nowI<hs.length?`<rect x="${Math.round(nowI*12)}" y="0" width="2" height="100" fill="#73eff7"/>`:''}${lab}</svg>
+   <div class="wxleg"><span><i style="background:#ffcd75"></i>temperatura</span><span><i style="background:#41a6f6"></i>prob. de chuva</span>${nowI>=0?'<span><i style="background:#73eff7"></i>agora</span>':''}</div>`;}
+function wxPop(k){k=k||ymd();if(!wxOn()){toast('O tempo está desligado nas definições');return;}
+  if(!WX){modal(`<h2>🌤 TEMPO</h2><p class="note">A carregar a previsão…</p>`);document.querySelector('#modal .box')?.classList.add('wxbox');wxLoad(true);return;}
+  const today=ymd(),d=wxDay(k),hs=wxHours(k),isT=k===today,n=isT?wxNow():null,dt=new Date(k+'T12:00'),diff=dDiff(today,k);
+  const when=diff===0?'Hoje':diff===1?'Amanhã':`${WD[dt.getDay()]}`;
+  if(!d&&!hs.length){modal(`<div class="dayhead"><div><b class="pf">🌤 TEMPO</b><small>${dt.getDate()} ${MONTHS[dt.getMonth()]}</small></div><button class="ghost" data-act="close">✕</button></div><p class="note">Ainda não há previsão para este dia — a previsão chega até ${WX.days.length} dias.</p>`);return;}
+  const k0=n?n.k:d.k,big=n?n.temp:d.tMax,day0=n?n.day:true;
+  const avg=f=>hs.length?Math.round(hs.reduce((a,h)=>a+h[f],0)/hs.length):null,mx=f=>hs.length?Math.max(...hs.map(h=>h[f])):null;
+  const cur=n&&!n.daily?n:null,fut=cur?(WX.hours||[]).find(h=>h.t.startsWith(hKey(new Date(Date.now()+3*3600e3)))):null;
+  const pr=cur?cur.pres:avg('pres'),tr=cur&&fut?fut.pres-cur.pres:null;
+  const rainT=hs.length?Math.round(hs.reduce((a,h)=>a+h.rain,0)*10)/10:(d&&d.rain);
+  const dirs=['N','NE','E','SE','S','SW','W','NW'],dn=v=>dirs[Math.round(((v%360)+360)%360/45)%8],arrow=v=>['⬇️','↙️','⬅️','↖️','⬆️','↗️','➡️','↘️'][Math.round(((v%360)+360)%360/45)%8];
+  const M=[];
+  if(cur)M.push(['🌡️','Sensação',deg(cur.feels)]);
+  if(cur||hs.length)M.push(['💧','Humidade',(cur?cur.hum:avg('hum'))+'%']);
+  if(pr)M.push(['🧭','Pressão',`${pr} hPa${tr==null?'':tr>1?' ↗ a subir':tr<-1?' ↘ a descer':' → estável'}`]);
+  if(cur)M.push(['💨','Vento',`${cur.wind} km/h ${arrow(cur.wdir)} ${dn(cur.wdir)}`]);else if(d&&d.wind!=null)M.push(['💨','Vento máx.',`${d.wind} km/h ${d.wdir||''}`]);
+  M.push(['☂️','Chuva',`${rainT!=null?rainT+' mm · ':''}${d?d.pp:mx('pp')}%`]);
+  if(cur||hs.length)M.push(['☁️','Nuvens',(cur?cur.cloud:avg('cloud'))+'%']);
+  if(d&&d.uv!=null||hs.length)M.push(['🔆','UV máx.',String(d&&d.uv!=null?d.uv:mx('uv'))]);
+  if(d&&d.sunrise)M.push(['🌅','Nascer / pôr',`${d.sunrise} · ${d.sunset}`]);
+  const strip=(isT?(WX.hours||[]).filter(h=>h.t>=hKey()).slice(0,24):hs).map(h=>`<div class="wh${h.t.startsWith(hKey())?' now':''}"><small>${h.t.startsWith(hKey())?'agora':+h.t.slice(11,13)+'h'}</small><span>${wxIco(h.k,h.day)}</span><b>${deg(h.temp)}</b><i>${h.pp?'💧'+h.pp+'%':'&nbsp;'}</i></div>`).join('');
+  const days=WX.days.filter(x=>x.d>=today).slice(0,6).map(x=>{const xd=new Date(x.d+'T12:00');return `<button class="wd${x.d===k?' on':''}" data-act="wx" data-v="${x.d}"><small>${x.d===today?'hoje':WD[xd.getDay()].slice(0,3)}</small><span>${wxIco(x.k)}</span><b>${deg(x.tMax)}</b><i>${deg(x.tMin)}</i></button>`;}).join('');
+  const tip=WEAR_TIP[isT?wxOutfit():wearFor(d?(d.tMin+d.tMax)/2:avg('feels'),d?d.k:k0,true)];
+  const upd=WX.updated?new Date(WX.updated):null;
+  modal(`<div class="dayhead"><div><b class="pf">🌤 ${when.toUpperCase()}</b><small>${esc(WX.place||'Maia')} · ${dt.getDate()} ${MONTHS[dt.getMonth()]}</small></div><button class="ghost" data-act="close" aria-label="fechar">✕</button></div>
+   <div class="wxnow"><span class="wxbig">${wxIco(k0,day0)}</span><div><b class="pf">${deg(big)}</b><small>${wxLbl(k0)}${d?` · ↓${deg(d.tMin)} ↑${deg(d.tMax)}`:''}</small></div></div>
+   <div class="wxtip">${tip}</div>
+   ${wxChart(hs,k)}${strip?`<div class="wxstrip">${strip}</div>`:''}
+   <div class="wxgrid">${M.map(m=>`<div><span>${m[0]}</span><small>${m[1]}</small><b>${m[2]}</b></div>`).join('')}</div>
+   <h3>PRÓXIMOS DIAS</h3><div class="wxdays">${days}</div>
+   <p class="note wxsrc">Fonte: ${(WX.src||['IPMA','Open-Meteo']).join(' + ')}${d&&d.src==='ipma'?' · máx/mín e chuva oficiais do IPMA':''} · atualizado ${upd?upd.toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'} <button class="ghost" data-act="wxr" style="padding:2px 8px">↻</button></p>`);
+  const bx=document.querySelector('#modal .box');if(bx){bx.classList.add('wxbox','daybox');bx.dataset.k=k;}
+  const st=document.querySelector('#modal .wxstrip .now');if(st)st.scrollIntoView({inline:'start',block:'nearest'});}
+/* palco: céu pela hora e pelo tempo */
+function stageSky(){const tod=wxTod(),n=wxNow(),k=n?n.k:'sun',wet=WET.includes(k),cl=k==='cloud'||k==='fog'||wet||k==='snow'?4:k==='partly'?2:0;
+  const p=sunP(),sun=tod==='night'?'':`<span class="sun" style="left:${(4+p*82).toFixed(1)}%;top:${Math.round(6+(1-Math.sin(Math.PI*p))*26)}px;${cl>=4?'opacity:.35':''}"></span>`;
+  let fx='';for(let i=0;i<cl;i++)fx+=`<span class="cl c${i}" style="top:${[6,20,12,28][i]}px;left:${[12,48,72,30][i]}%;--cd:${[70,95,80,110][i]}s;--cdl:-${[10,40,60,25][i]}s"></span>`;
+  if(wet)fx+=`<span class="rainfx ${k==='drizzle'?'lite':''}"></span>`;if(k==='storm')fx+='<span class="flash"></span>';if(k==='fog')fx+='<span class="fogfx"></span>';if(k==='snow')fx+='<span class="snowfx"></span>';
+  return {cls:`sky-${tod} wx-${wet?'wet':k}`,html:(tod==='night'?'<span class="moon"></span>':sun)+fx};}
 
 
 /* ---------- sprites animados (pacote Every Day Animated Sprites) ----------
@@ -878,11 +1065,12 @@ function render(){
   if(tab==='chat')markRead();
   if(socQ&&document.getElementById('soc'))socSheet(true);
   if(tab==='notif'&&unreadN())put('reads',{id:'nr_'+me,user:me,ts:now()});
+  mountCoins();
 }
 function hud(){const u=USERS[me],p=partner();const L=levelOf(xpOf(me));const f=focusCat();
   return `<header class="hud px"><div class="who">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
   <div class="stats"><span class="pf honey">${pIco('honey-token',22,'hud-as')||'🍯'} ${honeyOf(me)} ${(()=>{const n=tab==='notif'?0:unreadN();return `<button class="gear bell ${tab==='notif'?'gold':'ghost'}" data-act="tab" data-v="notif" aria-label="notificações">${pIco('notifications',20,'hud-as')||'🔔'}${n?`<i class="badge">${n>99?'99+':n}</i>`:''}</button>`;})()} <button class="gear ${tab==='set'?'gold':'ghost'}" data-act="tab" data-v="set" aria-label="definições">${pIco('settings',20,'hud-as')||'⚙'}</button></span><span class="streak">${pIco('streak',20,'hud-as')||'🔥'} ${streakOf(me)} <i>${streakOf(me)===1?'dia':'dias'}</i><i class="long"> seguido${streakOf(me)===1?'':'s'}</i></span></div></header>
-  <div class="hivebar"><span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${av(p,.9)} ${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x${FOCUS_X}</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>${Sync.mode!=='remote'?`<button class="syncwarn" data-act="tab" data-v="set">⚠ NÃO SINCRONIZADO · ${esc(Sync.err||'A ligar ao servidor…')} Os dados ${partner()==='luna'?'da Luna':'do Paulo'} não chegam aqui. Toca para resolver.</button>`:''}`;}
+  <div class="hivebar">${wxChip()}<span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${av(p,.9)} ${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x${FOCUS_X}</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>${Sync.mode!=='remote'?`<button class="syncwarn" data-act="tab" data-v="set">⚠ NÃO SINCRONIZADO · ${esc(Sync.err||'A ligar ao servidor…')} Os dados ${partner()==='luna'?'da Luna':'do Paulo'} não chegam aqui. Toca para resolver.</button>`:''}`;}
 const infoB=(sec,t='')=>`<a class="info" href="manual.html#${sec}" target="_blank" rel="noopener" title="${t||'Como funciona?'}" aria-label="Como funciona?">ⓘ</a>`;
 function nav(){const un=unread();return `<nav>${[['quests','⚔️','MISSÕES'],['cal','📅','AGENDA'],['buy','🛒','COMPRAS'],['chat','💬','CHAT'],['dash','📊','PAINEL'],['wall','🏆','MURAL'],['vault','📷','BAÚ'],['hive','🍯','COLMEIA'],['apps','🕹️','APPS']]
   .map(([k,i,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}">${PANEL[k]&&asHas('p/'+PANEL[k])&&animOn()?asImg('p/'+PANEL[k],28,'animado','nav-as'):`<span>${i}</span>`}${n}${k==='chat'&&un?`<i class="badge">${un}</i>`:''}</button>`).join('')}</nav>`;}
@@ -902,7 +1090,7 @@ function periodLabel(c){const d=new Date();return c==='daily'?'Hoje · '+fmtDate
 function vQuests(){
   const list=activeQ().filter(q=>q.cad===questFilter).sort((a,b)=>{const ad=!!doneFor(a,me),bd=!!doneFor(b,me);return ad-bd||(a.ts||0)-(b.ts||0);});
   return `<div class="chips">${Object.keys(CADS).map(c=>{const n=countOpen(c);return `<button class="chip ${c===questFilter?'on':''}" data-act="qf" data-v="${c}">${cadIc(c,22)} ${CADS[c].n}${n?`<em>${n}</em>`:''}</button>`;}).join('')}</div>
-  ${questFilter==='daily'?tissotCard(true):''}<div class="period"><span>${cadIc(questFilter,22)} ${periodLabel(questFilter)}</span><span class="pr">${infoB('missoes','Como funcionam as missões')}<button class="ghost pdec" data-act="ngo" data-go="hive:decide">🪙 DECIDIR</button></span></div>
+  ${penBanner()}${questFilter==='daily'?tissotCard(true):''}<div class="period"><span>${cadIc(questFilter,22)} ${periodLabel(questFilter)}</span><span class="pr">${infoB('missoes','Como funcionam as missões')}<button class="ghost pdec" data-act="ngo" data-go="hive:decide">🪙 DECIDIR</button></span></div>
   <ul class="quests">${list.map(questRow).join('')||`<div class="empty">${whoAv('team',2.4)}${catSvg('sleep',2)}<br>Ainda não há missões ${CADS[questFilter].n.toLowerCase()}.</div>`}</ul>
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA MISSÃO</b>
    <input id="nq_t" data-keep placeholder="ex.: Fazer o jantar juntos" maxlength="80">
@@ -974,7 +1162,7 @@ function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const fi
   const comps=live('completions'),today=ymd();let cells=['S','T','Q','Q','S','S','D'].map(d=>`<div class="dow">${d}</div>`).join('');
   for(let i=0;i<start;i++)cells+='<div class="cd empty"></div>';
   for(let n=1;n<=days;n++){const k=`${y}-${pad(mo+1)}-${pad(n)}`;const es=eventsOn(k);const cc=comps.filter(c=>c.day===k).length;const lg=k<=today?dayLog(k).length:0;const fam=es.some(e=>e.cat==='family');
-    cells+=`<button class="cd ${k===today?'today':''} ${k===calSel?'sel':''}" data-act="cs" data-v="${k}" style="${fam&&k!==calSel?'background:#5d3a5a':''}"><span>${n}</span>${cc?`<em>${cc}🍯</em>`:lg?`<em>📜${lg}</em>`:''}<div class="dots">${es.slice(0,4).map(e=>`<i style="background:${evColor(e)}"></i>`).join('')}</div></button>`;}
+    cells+=`<button class="cd ${k===today?'today':''} ${k===calSel?'sel':''}" data-act="cs" data-v="${k}" style="${fam&&k!==calSel?'background:#5d3a5a':''}"><span>${n}</span>${cc?`<em>${cc}🍯</em>`:lg?`<em>📜${lg}</em>`:''}<div class="dots">${es.slice(0,4).map(e=>`<i style="background:${evColor(e)}"></i>`).join('')}</div>${k>=today&&wxDay(k)?`<b class="cwx">${wxIco(wxDay(k).k)}</b>`:''}</button>`;}
   const up=upcoming(5);
   const famLegend=live('events').some(e=>e.cat==='family')?`<p class="note"><i style="display:inline-block;width:10px;height:10px;background:#5d3a5a;border:2px solid #000"></i> dias com família · toca num dia para ver tudo</p>`:'<p class="note">Toca num dia para ver a agenda e o diário.</p>';
   return `<div class="calhead"><button class="ghost" data-act="cm" data-v="-1">◀</button><b>${MONTHS[mo].toUpperCase()} ${y}</b><button class="ghost" data-act="cm" data-v="1">▶</button></div>
@@ -982,7 +1170,7 @@ function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const fi
   <div class="uphead"><h3>PRÓXIMOS EVENTOS</h3><button class="gold" data-act="newev" data-v="${calSel>=today?calSel:today}">+ EVENTO</button></div>
   ${up.map(o=>evRow(o.e,o.k,true)).join('')||`<div class="note" style="display:flex;align-items:center;gap:10px">${artImg('calendar',56,'floaty')}Sem eventos nos próximos 2 meses. Adiciona algo divertido!</div>`}`;}
 /* one event line (agenda and day sheet) */
-function evRow(e,k,showDate){return `<div class="ev px" style="--c:${evColor(e)}"><time>${showDate?fmtDate(k).replace(/ \d{4}$/,'')+'<br>':''}${e.time||'todo o dia'}</time><div style="flex:1;min-width:0" data-act="edit" data-k="events" data-id="${e.id}">${esc(e.title)}<br><small>${catIc(e.cat,16)} ${(CATS[e.cat]||CATS.home).n} · ${whoLabel(e.who==='both'?'team':e.who).replace('Equipa','Ambos')}${e.rep?' · '+(e.rep==='y1'?'🎂 ':'🔁 ')+repLabel(e.rep):''}${(+e.days||1)>1?' · '+e.days+' dias':''}${e.rep==='y1'&&k?(()=>{const n=+k.slice(0,4)-+e.date.slice(0,4);return n>0?` · ${n}.º ano`:''})():''}</small></div>${whoAv(e.who)}${e.rep&&!showDate?`<button class="x" data-act="eskip" data-id="${e.id}" data-d="${k}" title="Não acontece neste dia">⤫</button>`:`<button class="x" data-act="de" data-id="${e.id}">✕</button>`}</div>`;}
+function evRow(e,k,showDate){return `<div class="ev px" style="--c:${evColor(e)}"><time>${showDate?fmtDate(k).replace(/ \d{4}$/,'')+'<br>':''}${e.time||'todo o dia'}${showDate?wxTag(k):''}</time><div style="flex:1;min-width:0" data-act="edit" data-k="events" data-id="${e.id}">${esc(e.title)}<br><small>${catIc(e.cat,16)} ${(CATS[e.cat]||CATS.home).n} · ${whoLabel(e.who==='both'?'team':e.who).replace('Equipa','Ambos')}${e.rep?' · '+(e.rep==='y1'?'🎂 ':'🔁 ')+repLabel(e.rep):''}${(+e.days||1)>1?' · '+e.days+' dias':''}${e.rep==='y1'&&k?(()=>{const n=+k.slice(0,4)-+e.date.slice(0,4);return n>0?` · ${n}.º ano`:''})():''}</small></div>${whoAv(e.who)}${e.rep&&!showDate?`<button class="x" data-act="eskip" data-id="${e.id}" data-d="${k}" title="Não acontece neste dia">⤫</button>`:`<button class="x" data-act="de" data-id="${e.id}">✕</button>`}</div>`;}
 /* the day sheet: everything about one date */
 const WD=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 function dayPop(k){calSel=k;const today=ymd(),d=new Date(k+'T12:00'),es=eventsOn(k),qm=new Map(S.quests.map(q=>[q.id,q]));
@@ -992,7 +1180,7 @@ function dayPop(k){calSel=k;const today=ymd(),d=new Date(k+'T12:00'),es=eventsOn
   const tags=[];if(es.some(e=>e.cat==='family'))tags.push('👨‍👩‍👧‍👦 dia de família');if(es.some(e=>e.rep==='y1'))tags.push('🎂 data especial');if(d.getDay()===0||d.getDay()===6)tags.push('🛋️ fim de semana');
   const stats=k<=today?`<div class="dstats"><span>✔ <b>${cs.length}</b> missões</span><span>${av('paulo',.8)} <b>${by('paulo')}</b></span><span>${av('luna',.8)} <b>${by('luna')}</b></span><span><b>${mel}</b>🍯</span></div>`:'';
   modal(`<div class="dayhead"><div><b class="pf">${d.getDate()} ${MONTHS[d.getMonth()].toUpperCase()}</b><small>${WD[d.getDay()]} · ${when}</small></div><button class="ghost" data-act="close" aria-label="fechar">✕</button></div>
-   ${tags.length?`<div class="dtags">${tags.map(t=>`<span>${t}</span>`).join('')}</div>`:''}${stats}
+   ${tags.length?`<div class="dtags">${tags.map(t=>`<span>${t}</span>`).join('')}</div>`:''}${(()=>{const w=wxDay(k);return w?`<button class="dwx" data-act="wx" data-v="${k}"><span class="big">${wxIco(w.k)}</span><span class="t"><b>${wxLbl(w.k)} · ↓${deg(w.tMin)} ↑${deg(w.tMax)}</b><small>💧 ${w.pp}%${w.wind!=null?` · 💨 ${w.wind} km/h`:''}${w.sunrise?` · 🌅 ${w.sunrise} · 🌇 ${w.sunset}`:''}</small></span><i>›</i></button>`:'';})()}${stats}
    <h3>📅 AGENDA</h3>${es.map(e=>evRow(e,k,false)).join('')||'<div class="note">Nada planeado neste dia.</div>'}
    <button class="gold" data-act="newev" data-v="${k}" style="width:100%;margin-top:6px">+ EVENTO NESTE DIA</button>
    ${k<=today?`<h3>📜 DIÁRIO ${k===today?'DE HOJE':'DO DIA'}</h3><div class="dlog">${dayLogHtml(k)}</div>`:''}`);
@@ -1159,7 +1347,8 @@ const ED={
       {hdr:'🗳 TEMPORADA & FOCO'},{k:'seasonOn',l:'Votação e foco ativos',sel:YN},N('focusX','Multiplicador do foco (x)',1,5,'0.1'),N('votes','Votos por pessoa por mês',1,20),N('seasonGoal','Missões do foco para serem campeões',1,100),N('seasonBonus','Bónus de campeões 🍯',0,1000),
       {hdr:'🌳 ÁRVORE DA VIDA'},{k:'treeOn',l:'Bónus da árvore ativo',sel:YN},N('t1','Custo nível I (fichas)',1,500),N('t2','Custo nível II (fichas)',1,500),N('t3','Custo nível III (fichas)',1,1000),N('b1','Bónus nível I 🍯/missão',0,100),N('b2','Bónus nível II 🍯/missão',0,100),N('b3','Bónus nível III 🍯/missão',0,200),
       {hdr:'⬆️ NÍVEIS & CONQUISTAS'},N('lvl','Dificuldade dos níveis (XP base)',5,200),{k:'achOn',l:'Conquistas ativas',sel:YN},N('achX','Multiplicador do mel das conquistas',0,5,'0.1'),{k:'achPop',l:'Mostrar pop-up de conquista',sel:YN},
-      {hdr:'🎁 OUTROS'},N('gift','Oferta no chat 🍯',1,500),N('memH','Mel por memória',0,50),{k:'shopOn',l:'Mel por fazer as compras',sel:YN},N('shopCap','Máximo de mel por compras',0,100),{k:'floatOn',l:'Números a flutuar (+5🍯)',sel:YN}];}},
+      {hdr:'🎁 OUTROS'},N('gift','Oferta no chat 🍯',1,500),N('memH','Mel por memória',0,50),{k:'shopOn',l:'Mel por fazer as compras',sel:YN},N('shopCap','Máximo de mel por compras',0,100),{k:'floatOn',l:'Números a flutuar (+5🍯)',sel:YN},
+      {hdr:'⚖️ PENALIZAÇÕES',note:'Diárias e semanais que ficam por fazer: o par escolhe entre perder mel, perder uma perk ou ficar a dever uma recompensa.'},{k:'penOn',l:'Penalizações ativas',sel:YN},N('penX','Mel perdido (x a recompensa)',1,5,'0.5'),N('penH','Horas para o par decidir',1,72)];}},
   memories:{t:'memória',col:'memories',fields:()=>[{k:'caption',l:'Legenda'},{k:'date',l:'Data',type:'date'}],label:x=>[x.type==='video'?'🎬':'📷',x.caption||'(sem legenda)',x.date?fmtDate(x.date):''],sort:(a,b)=>(b.date||'').localeCompare(a.date||''),noNew:1}
 };
 let edState=null;
@@ -1257,6 +1446,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.11.0',d:'2 dez 2026',t:['🌦 Tempo da Maia (IPMA + Open-Meteo, uma vez por dia): temperatura no topo, painel com o dia hora a hora (temperatura, chuva, humidade, pressão, vento, UV, nascer/pôr do sol) e previsão nos dias do calendário','🌅 O palco muda com a hora e o tempo: sol a atravessar o céu, nuvens, chuva, nevoeiro, trovoada, noite estrelada','🧥 Roupa conforme o tempo: casaco, gorro e cachecol no frio, impermeável e guarda-chuva na chuva, calções e óculos no calor, pijama à noite','🪙 Moeda nova em 16-bit ao estilo Flip It: carrega e solta para dar força (ou sacode a moeda para cima), voo com rotação, ressaltos, suspense e faíscas','⚖️ Penalizações: diárias e semanais falhadas — o par escolhe entre perder o dobro do mel, perder uma perk ou ficar a dever uma recompensa (sem resposta em 24h aplica-se o mel)']},
   {v:'0.10.3',d:'2 dez 2026',t:['📅 Agenda mais limpa: só os próximos 5 eventos; tocar num dia abre a folha desse dia (agenda, missões, mel, diário e + evento)','🎂 Eventos anuais mostram o n.º do ano (aniversários)']},
   {v:'0.10.2',d:'2 dez 2026',t:['📖 Manual ilustrado da app com glossário (⚙ › 📖 MANUAL, ou os botões ⓘ)','🎂 Eventos anuais na Agenda: "Todos os anos" para aniversários e datas especiais','🪙 Moeda Paulo/Luna no "Quem" das missões','📱 Menu e missões arrumados para ecrãs pequenos (Galaxy S23) e Central de Decisões com pote e super pote']},
   {v:'0.9.1',d:'30 nov 2026',t:['☀️ As diárias renovam mesmo à meia-noite: ao voltar à app noutro dia (ou com uma janela aberta) a lista recomeça','📜 Diário do dia na Agenda: tudo o que acontece (missões, mensagens, reações, compras, Baú, Tissot, CyberPet, conquistas, mel) fica registado à hora certa, e cada linha abre a ação','No calendário, os dias passados mostram quantos momentos houve']},
@@ -1382,7 +1572,7 @@ function vSet(){const prof=live('profiles').find(p=>p.id==='p_'+me);const ps=pus
   <div class="card px"><b class="pf" style="font-size:9px">GESTORES</b><small style="display:block;margin-top:6px">Edita, cria e apaga tudo o que está na app.</small>
    <div class="hub">${hub.map(([k,i,n,c])=>`<button data-act="manage" data-k="${k}"><span>${i}</span>${n}<small>${c}</small></button>`).join('')}</div></div>
   <div class="card px"><b class="pf" style="font-size:9px">AVATAR & ANIMAÇÕES</b><div class="row" style="margin-top:8px;align-items:flex-end"><span class="fit">${av(me,3,'happy')}</span><button class="gold" data-act="aved">✎ EDITAR O MEU AVATAR</button></div>
-   <div class="row" style="margin-top:8px"><button class="${animOn()?'gold':'ghost'}" data-act="animt">${animOn()?'✨ ANIMAÇÕES ON':'ANIMAÇÕES OFF'}</button><button class="${localStorage.getItem('everyday.stage')!=='0'?'gold':'ghost'}" data-act="staget">${localStorage.getItem('everyday.stage')!=='0'?'🌙 PALCO ON':'PALCO OFF'}</button><button class="${tissotOn()?'gold':'ghost'}" data-act="tist">${tissotOn()?'🐈‍⬛ TISSOT ON':'TISSOT OFF'}</button></div>
+   <div class="row" style="margin-top:8px"><button class="${animOn()?'gold':'ghost'}" data-act="animt">${animOn()?'✨ ANIMAÇÕES ON':'ANIMAÇÕES OFF'}</button><button class="${localStorage.getItem('everyday.stage')!=='0'?'gold':'ghost'}" data-act="staget">${localStorage.getItem('everyday.stage')!=='0'?'🌙 PALCO ON':'PALCO OFF'}</button><button class="${tissotOn()?'gold':'ghost'}" data-act="tist">${tissotOn()?'🐈‍⬛ TISSOT ON':'TISSOT OFF'}</button><button class="${wxOn()?'gold':'ghost'}" data-act="wxt">${wxOn()?'🌦 TEMPO ON':'TEMPO OFF'}</button><button class="${wearOn()?'gold':'ghost'}" data-act="wxw">${wearOn()?'🧥 ROUPA DO TEMPO ON':'ROUPA DO TEMPO OFF'}</button></div>
    <small>O palco é a faixa onde o Paulo e a Luna passeiam no topo de cada separador.</small></div>
   ${ssSettings()}${cpSettings()}
   <div class="card px"><b class="pf" style="font-size:9px">🔔 NOTIFICAÇÕES PUSH</b><p style="margin:8px 0">${({on:'🔔 Ativas neste aparelho',off:'🔕 Desligadas neste aparelho',blocked:'🚫 Bloqueadas no browser',unsupported:'📵 Não suportadas aqui'+(/iPhone|iPad/.test(navigator.userAgent)&&!isApp()?' — instala a app no ecrã principal':'')})[ps]}</p>
@@ -1552,7 +1742,7 @@ function ssNext(){if(!SS.order.length)SS.order=SC.map((_,i)=>i).sort(()=>Math.ra
   SS.si=SS.order.shift();SS.sc=Object.create(SC[SS.si]);SS.sc.init();SS.scT=0;const cap=document.querySelector('#ss .cap');if(cap){cap.textContent=SS.sc.l;cap.style.opacity=1;clearTimeout(SS.capT);SS.capT=setTimeout(()=>{cap.style.opacity=.35;},3500);}}
 function ssResize(){const w=innerWidth,h=innerHeight,sc=Math.max(2,Math.floor(Math.min(w/96,h/70)));SS.W=Math.ceil(w/sc);SS.H=Math.ceil(h/sc);SS.gy=Math.round(SS.H*.8);
   SS.cv.width=SS.W;SS.cv.height=SS.H;SS.x=SS.cv.getContext('2d');SS.x.imageSmoothingEnabled=false;SS.stars=Array.from({length:Math.round(SS.W*SS.H/90)},()=>({x:Math.random()*SS.W,y:Math.random()*SS.gy*.75,p:Math.random()*6,s:Math.random()<.15?2:1}));}
-function ssSky(t,dark){const c=SS.x,h=new Date().getHours(),night=dark||h>=20||h<7,dusk=!night&&(h>=18||h<9);
+function ssSky(t,dark){const c=SS.x,tod=wxTod(),night=dark||tod==='night',dusk=!night&&(tod==='dusk'||tod==='dawn'),wn=wxNow(),wk=wn?wn.k:'sun',wet=WET.includes(wk),grey=wet||wk==='cloud'||wk==='fog'||wk==='storm';
   const g=c.createLinearGradient(0,0,0,SS.gy);if(night){g.addColorStop(0,'#0b0d1a');g.addColorStop(1,'#29366f');}else if(dusk){g.addColorStop(0,'#3b2a5c');g.addColorStop(1,'#ef7d57');}else{g.addColorStop(0,'#41a6f6');g.addColorStop(1,'#a6e3ff');}
   c.fillStyle=g;c.fillRect(0,0,SS.W,SS.gy);
   if(night||dusk)SS.stars.forEach(s=>{const a=.4+.6*Math.abs(Math.sin(t*1.3+s.p));c.globalAlpha=night?a:a*.4;c.fillStyle='#f4f4f4';c.fillRect(Math.round(s.x),Math.round(s.y),s.s,s.s);});c.globalAlpha=1;
@@ -1563,6 +1753,9 @@ function ssSky(t,dark){const c=SS.x,h=new Date().getHours(),night=dark||h>=20||h
   c.fillStyle=night?'#2d5b44':'#a7f070';c.fillRect(0,SS.gy,SS.W,1);
   // hive
   const hx=SS.W-22,hy=SS.gy-12;c.fillStyle='#000';c.fillRect(hx-1,hy-1,16,13);const hc=['#f4b41b','#ffcd75'];for(let i=0;i<4;i++){c.fillStyle=hc[i%2];c.fillRect(hx+1+i,hy+i*3,12-2*i>0?14-2*i:2,3);}c.fillStyle='#1a1c2c';c.fillRect(hx+6,hy+8,3,3);
+  if(grey&&!night){c.fillStyle='rgba(86,108,134,.45)';c.fillRect(0,0,SS.W,SS.gy);}
+  if(wet){c.fillStyle='rgba(166,227,255,.7)';const n=Math.round(SS.W*(wk==='drizzle'?.25:.6));for(let i=0;i<n;i++){const x=(i*37.7+t*40)%(SS.W+20)-10,y=((i*53.3)+t*(110+i%5*12))%SS.gy;c.fillRect(Math.round(x-y*.2),Math.round(y),1,3);}}
+  if(wk==='storm'&&(t%7)>6.6){c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,0,SS.W,SS.H);}
   if(dark&&!night){c.fillStyle='rgba(11,13,26,.55)';c.fillRect(0,0,SS.W,SS.H);}}
 function ssParts(dt){const c=SS.x;SS.parts=SS.parts.filter(p=>(p.life+=dt)<p.max);for(const p of SS.parts){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=1-p.life/p.max,X=Math.round(p.x),Y=Math.round(p.y);c.globalAlpha=Math.max(0,Math.min(1,a*1.4));
   if(p.k==='heart'){c.fillStyle='#000';HEART.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='X'){c.fillRect(X+x-3,Y+y-3,1,1);}}));c.fillStyle=p.col;HEART.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='X'&&y>0&&y<5&&x>0&&x<6)c.fillRect(X+x-3,Y+y-3,1,1);}));}
@@ -1745,6 +1938,10 @@ const ACTS={
   avreset:()=>{avDraft=Object.assign({},AVDEF[me]);avEditor();},
   avsave:()=>{put('profiles',{id:'p_'+me,user:me,av:avDraft});closeModal();sfx('lvl');doCheer(me);render();},
   animt:()=>{localStorage.setItem('everyday.anim',animOn()?'0':'1');render();},
+  wx:el=>wxPop(el.dataset.v),
+  wxr:()=>{toast('A atualizar a previsão…');wxLoad(true);},
+  wxt:()=>{localStorage.setItem('everyday.wxon',wxOn()?'0':'1');wxO=null;avKey='';if(wxOn())wxLoad();render();},
+  wxw:()=>{localStorage.setItem('everyday.wxwear',wearOn()?'0':'1');wxO=null;avKey='';render();},
   staget:()=>{localStorage.setItem('everyday.stage',localStorage.getItem('everyday.stage')==='0'?'1':'0');render();},
   edit:b=>{const k=b.dataset.k,id=b.dataset.id||null;if(!$('#modal').innerHTML)back=null;editItem(k,id,k==='listItems'?{list:shopList}:null);},
   esave:()=>edSave(),edel:()=>edDel(),eback:()=>{edState=null;goBack();},
@@ -1815,6 +2012,157 @@ const ACTS={
   reset:()=>{if(confirm('Apagar todos os dados do Every Day NESTE aparelho? (A cópia no servidor, se existir, fica.)')){localStorage.removeItem(LS);location.reload();}}
 };
 
+
+/* ================= moeda 16-bit (inspirada na Flip It) =================
+   Canvas pequeno (120×104) ampliado com pixels inteiros. Faces desenhadas pixel a pixel em dourado:
+   retratos do Paulo e da Luna, cara/coroa, ou letras A/B. Carregar e soltar para dar força, sacudir para cima na moeda,
+   voo com rotação (a face achata linha a linha), sombra, ressaltos com poeira e tremor, oscilação de suspense, flash e faíscas. */
+const PCW=120,PCH=116,PCR=24,PCG=100; // tamanho, raio da moeda, linha do chão
+const GOLD={o:'#3d2408',d:'#8a5a12',m:'#c98a10',b:'#f4b41b',l:'#ffcd75',w:'#fff2be'};
+const PCI={crown:['................','..X....X....X...','.XLX..XLX..XLX..','.XLLX.XLLX.XLLX.','.XLLLXLLLLXLLLX.','.XLLLLLLLLLLLLX.','.XLLDLLLDLLLDLX.','.XLLLLLLLLLLLLX.','.XDDDDDDDDDDDDX.','.XLLLLLLLLLLLLX.','.XXXXXXXXXXXXXX.'],
+  sun:['......X.X.......','..X...XLX...X...','...X.XLLLX.X....','....XLLLLLX.....','.XXXLLDLDLLXXX..','....XLLLLLLX....','...XLLDLLDLLX...','....XLLDDLLX.....'.slice(0,16),'.XXXLLLLLLLXXX..','....XLLLLLX.....','...X.XLLLX.X....','..X...XLX...X...','......X.X.......']};
+function pcFace(kind,val){const S_=PCR*2+2,c=document.createElement('canvas');c.width=c.height=S_;const x=c.getContext('2d'),C=PCR+.5;
+  const px=(X,Y,col)=>{x.fillStyle=col;x.fillRect(X,Y,1,1);};
+  for(let Y=0;Y<S_;Y++)for(let X=0;X<S_;X++){const dx=X-C+.5,dy=Y-C+.5,r=Math.hypot(dx,dy);if(r>PCR+.5)continue;
+    let col;if(r>PCR-.6)col=GOLD.o;else if(r>PCR-2.4)col=(dx+dy<-4?GOLD.w:dx+dy>6?GOLD.d:GOLD.l);else if(r>PCR-3.6)col=GOLD.d;
+    else if(Math.abs(r-(PCR-5.5))<.5&&((X+Y)%2===0))col=GOLD.m;else col=(dx+dy<-14?GOLD.l:GOLD.b);px(X,Y,col);}
+  const emb=(grid,ox,oy,map)=>grid.forEach((row,yy)=>row.forEach((v,xx)=>{const col=map(v);if(col)px(ox+xx,oy+yy,col);}));
+  if(kind==='face'){let g=null;try{const a=avOf(val);g=wearGrid(avPixels(a,'i0'),a,'normal',val);}catch(e){}
+    if(g){const lum=c2=>{if(!c2)return null;const n=parseInt(c2.slice(1),16),r=n>>16,gg=n>>8&255,b=n&255,L=.3*r+.59*gg+.11*b;return L<50?GOLD.o:L<110?GOLD.d:L<170?GOLD.m:GOLD.w;};
+      emb(g,Math.round(C-9),Math.round(C-12),lum);}}
+  else if(kind==='crown'||kind==='sun'){const g=PCI[kind].map(r=>[...r]);emb(g,Math.round(C-8),Math.round(C-g.length/2),v=>v==='X'?GOLD.o:v==='L'?GOLD.w:v==='D'?GOLD.d:null);}
+  else{x.font='16px "Press Start 2P"';x.textAlign='center';x.textBaseline='middle';const t=String(val||'?').slice(0,1).toUpperCase();
+    x.fillStyle=GOLD.d;x.fillText(t,C+1.5,C+2.5);x.fillStyle=GOLD.w;x.fillText(t,C+.5,C+1.5);}
+  return c;}
+function pcKind(a,b){if(a==='Paulo'&&b==='Luna')return [['face','paulo'],['face','luna']];if(a==='CARA'&&b==='COROA')return [['sun'],['crown']];return [['txt','A'],['txt','B']];}
+const PC={el:null,cv:null,x:null,faces:null,fk:'',th:0,y:0,sq:1,shake:0,parts:[],flash:0,busy:false,charge:0,charging:false,chT0:0,clip:null,t0:0,raf:0,go:null,
+  ensure(){if(this.el)return;const w=document.createElement('div');w.className='pcoin';w.innerHTML='<canvas width="'+PCW+'" height="'+PCH+'"></canvas><div class="pclab"><span class="la"></span><span class="lb"></span></div>';
+    this.el=w;this.cv=w.querySelector('canvas');this.x=this.cv.getContext('2d');this.x.imageSmoothingEnabled=false;
+    let p0=null;w.addEventListener('pointerdown',e=>{p0={x:e.clientX,y:e.clientY,t:performance.now()};this.startCharge();try{w.setPointerCapture(e.pointerId);}catch(_){}});
+    const up=e=>{if(!p0)return;const dy=p0.y-e.clientY,dt=performance.now()-p0.t,pw=this.endCharge();p0=null;if(this.busy||!this.go)return;
+      if(dy>40&&dt<600)this.power=Math.min(1.4,.7+dy/220);else this.power=pw;const b=document.querySelector(`[data-act="${this.go}"]`);if(b&&!b.disabled)b.click();};
+    w.addEventListener('pointerup',up);w.addEventListener('pointercancel',()=>{p0=null;this.endCharge();});
+    const loop=t=>{this.raf=requestAnimationFrame(loop);if(!this.el.isConnected)return;this.tick(t/1000);};this.raf=requestAnimationFrame(loop);},
+  setFaces(a,b){const k=pcKind(a,b),key=JSON.stringify(k);this.el.querySelector('.la').textContent=a;this.el.querySelector('.lb').textContent=b;if(key===this.fk&&this.faces)return;this.fk=key;this.faces=k.map(f=>pcFace(f[0],f[1]));},
+  startCharge(){if(this.busy)return;this.charging=true;this.chT0=performance.now();this.power=.9;},
+  endCharge(){if(!this.charging)return this.power||.9;this.charging=false;const c=Math.min(1,(performance.now()-this.chT0)/1100);this.charge=0;this.power=c<.12?.9:.65+.75*c;return this.power;},
+  /* linha do tempo do lançamento, já com o resultado */
+  flip(res,power){power=Math.max(.6,Math.min(1.4,power||this.power||.9));this.power=null;this.busy=true;
+    const r=new Uint32Array(2);crypto.getRandomValues(r);const halfs=2*(5+Math.round(3*power)+(r[0]%3)),th0=Math.round(this.th/Math.PI)*Math.PI;
+    const end=th0+halfs*Math.PI+((Math.round(th0/Math.PI)%2===0)===(res==='a')?0:Math.PI),dl=(.3+.25*(r[1]%100)/100)*(r[1]&1?1:-1);
+    const T=.95+.45*power,H=Math.max(PCR+3,PCG-PCR-8-(26+22*power));this.clip={end,dl,T,H,res,th0:this.th,last:Math.floor((this.th+Math.PI/2)/Math.PI)};this.t0=performance.now()/1000+.04;
+    tone(220,.12,0,.04);tone(330,.1,.05,.04);if(navigator.vibrate)navigator.vibrate(15);
+    return new Promise(ok=>this.clip.ok=ok);},
+  boom(n,col,y,up){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=up?40+Math.random()*60:12+Math.random()*30;this.parts.push({x:PCW/2+(Math.random()-.5)*(up?10:PCR*2),y,vx:Math.cos(a)*s,vy:up?Math.sin(a)*s-20:-Math.abs(Math.sin(a))*s*.6,g:up?60:90,life:0,max:up?.9+Math.random()*.5:.45,col:col[i%col.length],sz:Math.random()<.3?2:1});}},
+  thud(v){this.shake=Math.max(this.shake,v*3);this.boom(Math.round(6+10*v),['#94b0c2','#566c86','#f4f4f4'],PCG,false);tone(110,.12,0,.06*v+.02);tone(70,.18,.01,.05*v);if(navigator.vibrate)navigator.vibrate(Math.round(10+25*v));},
+  tick(t){const C=this.clip;let base=PCG-PCR-4;
+    if(C){const s=t-this.t0,ez=u=>1-Math.pow(1-u,2.2);
+      if(s<0){this.sq=.85;this.y=base+2;}
+      else if(s<C.T){const u=s/C.T;this.y=base-4*(base-C.H)*u*(1-u);this.th=this.lerp(C.th0,C.end-C.dl,ez(u));this.sq=1+.08*Math.exp(-s*8);}
+      else if(s<C.T+.32){const u=(s-C.T)/.32;if(!C.b1){C.b1=1;this.thud(1);}this.y=base-14*Math.sin(Math.PI*u);this.th=this.lerp(C.end-C.dl,C.end+C.dl*.5,u);this.sq=1-.12*Math.exp(-(s-C.T)*25);}
+      else if(s<C.T+.5){const u=(s-C.T-.32)/.18;if(!C.b2){C.b2=1;this.thud(.5);}this.y=base-4*Math.sin(Math.PI*u);this.th=this.lerp(C.end+C.dl*.5,C.end-C.dl*.25,u);}
+      else if(s<C.T+1.35){const u=(s-C.T-.5)/.85;if(!C.b3){C.b3=1;this.thud(.25);}this.y=base;this.th=C.end-C.dl*.25*Math.cos(u*Math.PI*5)*Math.pow(1-u,1.6);}
+      else{this.th=C.end;this.y=base;if(!C.done){C.done=1;this.flash=1;this.boom(26,[GOLD.w,GOLD.l,'#73eff7','#f4f4f4'],this.y,true);
+        [784,988,1175,1568].forEach((f,i)=>tone(f,.12,i*.07,.05));if(navigator.vibrate)navigator.vibrate([30,40,70]);this.busy=false;this.clip=null;C.ok(C.res);}}
+      const k=Math.floor((this.th+Math.PI/2)/Math.PI);if(C&&k!==C.last){C.last=k;if(s<C.T)tone(500+400*Math.min(1,s/C.T),.025,0,.025);else tone(900,.02,0,.02);}}
+    else if(this.charging){const c=Math.min(1,(performance.now()-this.chT0)/1100);this.charge=c;this.y=base+1+c*2+(Math.random()-.5)*c*2;this.sq=1-c*.1;}
+    else{this.y=base+Math.round(Math.sin(t*2.2)*1);this.sq=1;}
+    this.draw(t);},
+  lerp(a,b,u){return a+(b-a)*u;},
+  draw(t){const x=this.x;if(!this.faces)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,PCW,PCH);
+    const sh=this.shake>0?Math.round((Math.random()-.5)*this.shake*2):0;this.shake=Math.max(0,this.shake-.25);x.translate(sh,0);
+    // chão e sombra
+    x.fillStyle='#1a1c2c';x.fillRect(0,PCG,PCW,PCH-PCG);x.fillStyle='#29366f';for(let i=0;i<PCW;i+=6)x.fillRect(i,PCG,3,1);
+    const hgt=Math.max(0,PCG-PCR-4-this.y),sw=Math.round(PCR*1.6*(1-hgt/120)),sa=Math.max(.15,.55-hgt/140);
+    x.fillStyle=`rgba(0,0,0,${sa})`;x.fillRect(PCW/2-sw,PCG+2,sw*2,3);x.fillRect(PCW/2-sw+3,PCG+1,sw*2-6,5);
+    // moeda
+    const c=Math.cos(this.th),s=Math.sin(this.th),ac=Math.abs(c),D=PCR*2+2,hh=Math.max(1,Math.round(D*ac*this.sq)),thick=Math.round(5*Math.abs(s)),cx=Math.round(PCW/2-D/2),cy=Math.round(this.y-hh/2);
+    const face=c>=0?this.faces[0]:this.faces[1];
+    if(thick>0){if(!this.edge){const e=document.createElement('canvas');e.width=e.height=D;const ex=e.getContext('2d');for(let Y=0;Y<D;Y++)for(let X=0;X<D;X++){const r=Math.hypot(X-PCR-.5+.5,Y-PCR-.5+.5);if(r>PCR+.5)continue;ex.fillStyle=r>PCR-.6?GOLD.o:(X%3===0?GOLD.m:GOLD.d);ex.fillRect(X,Y,1,1);}this.edge=e;}
+      const off=(s*c>=0?1:-1)*thick;for(let i=1;i<=thick;i++)x.drawImage(this.edge,0,0,D,D,cx,cy+Math.sign(off)*i,D,hh);}
+    x.drawImage(face,0,0,D,D,cx,cy,D,hh);
+    // brilho que passa
+    const g=((t*.35)%2.2)-.6;if(!this.clip&&g<1.1&&g>-.1){x.save();x.beginPath();x.rect(cx,cy,D,hh);x.clip();x.fillStyle='rgba(255,242,190,.55)';const gx=cx+Math.round(g*D);for(let i=0;i<hh;i++)x.fillRect(gx-i*.5,cy+i,3,1);x.restore();}
+    if(this.clip&&ac<.35){x.fillStyle='rgba(255,255,255,.25)';x.fillRect(cx,cy,D,hh);}
+    // carga
+    if(this.charging&&this.charge>0){x.fillStyle='#000';x.fillRect(PCW/2-21,PCH-7,42,5);x.fillStyle=this.charge>=1?'#f4f4f4':'#ffcd75';x.fillRect(PCW/2-20,PCH-6,Math.round(40*this.charge),3);}
+    // partículas
+    const dt=1/60;this.parts=this.parts.filter(p=>(p.life+=dt)<p.max);for(const p of this.parts){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;x.globalAlpha=Math.min(1,(1-p.life/p.max)*1.5);x.fillStyle=p.col;x.fillRect(Math.round(p.x),Math.round(p.y),p.sz,p.sz);}x.globalAlpha=1;
+    if(this.flash>0){x.fillStyle=`rgba(255,255,255,${this.flash*.7})`;x.fillRect(-4,0,PCW+8,PCH);this.flash=Math.max(0,this.flash-.08);}}
+};
+/* põe a moeda em cada espaço .pcslot depois de um render (a mesma moeda sobrevive aos re-renders) */
+function mountCoins(){const slot=document.querySelector('.pcslot');if(!slot)return;PC.ensure();if(PC.el.parentNode!==slot){slot.innerHTML='';slot.appendChild(PC.el);}
+  PC.go=slot.dataset.go||null;if(!PC.busy)PC.setFaces(slot.dataset.a,slot.dataset.b);
+  const k=Math.max(1,Math.min(3,Math.floor((slot.clientWidth||240)/PCW)));PC.cv.style.width=PCW*k+'px';PC.cv.style.height=PCH*k+'px';
+  if(!PC.busy&&slot.dataset.res)PC.th=slot.dataset.res==='b'?Math.PI:0;}
+function coinHtml(a,b,big,go,res){return `<div class="pcslot ${big?'big':''}" data-a="${esc(a)}" data-b="${esc(b)}" data-go="${go||''}" data-res="${res||''}"></div>`;}
+async function spinCoin(_c,res,_seed){PC.ensure();await PC.flip(res);}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-act=dcflip],[data-act=dcquest],[data-act=edcoin]');if(b&&!b.disabled&&PC.el)PC.startCharge();},true);
+document.addEventListener('pointerup',e=>{if(PC.charging&&!(PC.el&&PC.el.contains(e.target)))PC.endCharge();},true);
+
+
+/* ================= penalizações: missões diárias e semanais falhadas =================
+   Quando passa o dia (ou a semana) sem a missão feita, nasce uma penalização para quem a devia ter feito.
+   Quem decide é o par: perder o dobro do mel da missão, perder uma perk já conquistada (um vale comprado ainda por usar),
+   ou ficar a dever-lhe uma recompensa da loja. Se o par não decidir a tempo, aplica-se o mel. */
+const penOn=()=>CF.penOn!=='0';
+const penX=()=>Math.max(1,+CF.penX||2),penH=()=>Math.max(1,+CF.penH||24);
+const PEN_D=86400000;
+function doneIn(q,user,key){return live('completions').some(c=>c.questId===q.id&&c.period===key&&(q.who==='team'||c.user===(q.who==='each'?user:q.who)));}
+function penStart(){const c=S.config.find(x=>x.id==='cfg'&&!x.del);return c&&c.penStart||null;}
+/* procura períodos acabados (até 3 dias / 1 semana para trás, nunca antes de as penalizações serem ligadas) */
+function penScan(){if(!me||!penOn())return;
+  // só com o estado fresco do servidor (ou sem servidor nenhum), para não penalizar o que o par fez noutro telemóvel
+  if(Sync.mode==='remote'?!(Sync.last&&now()-Sync.last<120000):!!Sync.key)return;
+  for(const p of live('penalties'))if(p.status==='pending'){const q=live('quests').find(x=>x.id===p.questId);if(!q||q.del||doneIn(q,p.user,p.period))put('penalties',{id:p.id,status:'void',txt:'afinal estava feita'});}const st=penStart();if(!st){put('config',{id:'cfg',penStart:ymd()});return;}
+  const today=new Date(),made=[];
+  const per=[];for(let i=1;i<=3;i++){const d=new Date(today);d.setDate(d.getDate()-i);per.push(['daily',ymd(d),ymd(d),d]);}
+  {const d=new Date(today);d.setDate(d.getDate()-7);const k=isoWeek(d);if(k!==isoWeek(today)){const end=new Date(d);end.setDate(end.getDate()+(7-((end.getDay()+6)%7))-1);per.push(['weekly',k,ymd(end),end]);}}
+  for(const q of activeQ()){if(q.cad!=='daily'&&q.cad!=='weekly'||q.noPen)continue;
+    for(const [cad,key,endDay,endD] of per){if(cad!==q.cad||endDay<st)continue;
+      const born=q.ts?ymd(new Date(q.ts)):'0000';if(cad==='daily'&&born>=endDay)continue;if(cad==='weekly'&&born>endDay)continue;
+      const who=q.who==='each'||q.who==='team'?['paulo','luna']:[q.who];
+      if(q.who==='team'&&doneIn(q,'paulo',key))continue;
+      for(const u of who){if(!USERS[u]||q.who!=='team'&&doneIn(q,u,key))continue;const id=`pen_${q.id}_${key}_${u}`;if(S.penalties.some(p=>p.id===id))continue;
+        const h=Math.round(questHoney(q)*penX());const p={id,questId:q.id,title:q.title,cad,period:key,user:u,judge:otherOf(u),honey:h,status:'pending',ts:now(),due:now()+penH()*3600000};
+        put('penalties',p);made.push(p);}}}
+  return made;}
+const otherOf=u=>u==='paulo'?'luna':'paulo';
+/* vales que a pessoa comprou e ainda não usou */
+const perksOf=u=>live('redemptions').filter(r=>r.by===u&&!r.delivered&&!r.revoked);
+function penApply(p,kind,ref){if(!p||p.status!=='pending')return;const P=USERS[p.user].name,J=USERS[p.judge].name;let txt='';
+  if(kind==='honey'){put('ledger',{id:'pl_'+p.id,user:p.user,honey:-p.honey,xp:0,pen:true,reason:'⚖️ Penalização: '+p.title,ts:now()});txt=`perde ${p.honey}🍯`;}
+  else if(kind==='perk'){const r=live('redemptions').find(x=>x.id===ref);if(!r)return;put('redemptions',{id:r.id,revoked:p.id,delivered:true,deliveredBy:p.judge});txt=`perde a perk "${r.title}"`;}
+  else if(kind==='reward'){const r=live('rewards').find(x=>x.id===ref);if(!r)return;put('redemptions',{id:'pr_'+p.id,rewardId:r.id,title:r.title,icon:r.icon,cost:0,by:p.judge,owedBy:p.user,penalty:p.id,ts:now(),delivered:false});txt=`fica a dever "${r.title}" ${p.judge==='luna'?'à':'ao'} ${J}`;}
+  else if(kind==='pardon'){txt='foi perdoad'+(p.user==='luna'?'a':'o')+' 🕊';}
+  put('penalties',{id:p.id,status:kind,ref:ref||null,txt,decidedAt:now(),decidedBy:kind==='auto'?'auto':me});
+  put('messages',{id:uid(),from:kind==='auto'?p.user:p.judge,text:`⚖️ ${CADS[p.cad].n.replace(/s$/,'')} falhada: "${p.title}" → ${P} ${txt}.`,ts:now()});}
+/* o par não decidiu a tempo → aplica o mel */
+function penAuto(){for(const p of live('penalties'))if(p.status==='pending'&&now()>p.due){penApply(p,'honey');put('penalties',{id:p.id,decidedBy:'auto'});}}
+const penToJudge=()=>live('penalties').filter(p=>p.status==='pending'&&p.judge===me).sort((a,b)=>a.ts-b.ts);
+const penMine=()=>live('penalties').filter(p=>p.status==='pending'&&p.user===me);
+function penBanner(){if(!penOn())return '';const j=penToJudge(),m=penMine();let h='';
+  if(j.length)h+=`<button class="penbar px judge" data-act="pens">⚖️ <span><b>${j.length} penalizaç${j.length>1?'ões':'ão'} para decidires</b><small>${esc(USERS[j[0].user].name)} não fez "${esc(j[0].title)}"${j.length>1?` e mais ${j.length-1}`:''} · toca para escolher</small></span><i>›</i></button>`;
+  if(m.length)h+=`<div class="penbar px mine">😬 <span><b>${m.length>1?m.length+' missões falhadas':'1 missão falhada'}</b><small>${esc(USERS[otherOf(me)].name)} está a escolher a penalização de "${esc(m[0].title)}" · sem resposta em ${Math.max(1,Math.round((m[0].due-now())/3600000))}h perdes ${m[0].honey}🍯</small></span></div>`;
+  return h;}
+function penSheet(){const j=penToJudge();if(!j.length){closeModal();render();return;}const p=j[0],u=p.user,U=USERS[u].name,perks=perksOf(u),rw=live('rewards').sort((a,b)=>a.cost-b.cost);
+  const left=Math.max(0,p.due-now()),hh=Math.floor(left/3600000),mm=Math.floor(left%3600000/60000);
+  modal(`<h2>⚖️ PENALIZAÇÃO</h2><div class="penhead">${av(u,2.2,'idle')}<div><b>${esc(U)}</b> não fez <b>"${esc(p.title)}"</b><small>${p.cad==='daily'?'Diária de '+fmtDate(p.period):'Semanal ('+p.period+')'} · escolhe em ${hh}h${pad(mm)} ou aplica-se o mel${j.length>1?` · ${j.length-1} na fila`:''}</small></div></div>
+   <button class="penopt" data-act="penh" data-id="${p.id}"><span class="pi">🍯</span><span><b>Perder ${p.honey}🍯</b><small>O dobro da recompensa da missão (${U} tem ${honeyOf(u)}🍯)</small></span></button>
+   <div class="penopt col"><div class="pt"><span class="pi">🎟</span><span><b>Perder uma perk conquistada</b><small>Um vale que ${U} comprou e ainda não usou</small></span></div>
+    ${perks.length?perks.map(r=>`<button class="ghost pchip" data-act="penp" data-id="${p.id}" data-r="${r.id}">${esc(r.icon||'🎁')} ${esc(r.title)}</button>`).join(''):`<small class="note">${U} não tem perks por usar.</small>`}</div>
+   <div class="penopt col"><div class="pt"><span class="pi">🎁</span><span><b>Fica a dever-te uma recompensa</b><small>Escolhe da lista — ${U} tem de ta dar</small></span></div>
+    ${rw.length?rw.map(r=>`<button class="ghost pchip" data-act="penr" data-id="${p.id}" data-r="${r.id}">${esc(r.icon||'🎁')} ${esc(r.title)} <i>${r.cost}🍯</i></button>`).join(''):'<small class="note">A loja ainda não tem recompensas.</small>'}</div>
+   <button class="ghost" data-act="penf" data-id="${p.id}" style="width:100%;margin-top:6px">🕊 PERDOAR DESTA VEZ</button>`);}
+const penById=id=>live('penalties').find(p=>p.id===id);
+Object.assign(ACTS,{
+  pens:()=>penSheet(),
+  penh:b=>{penApply(penById(b.dataset.id),'honey');sfx('undo');penSheet();},
+  penp:b=>{const r=live('redemptions').find(x=>x.id===b.dataset.r);if(!confirm(`Tirar "${r?r.title:''}" a ${USERS[penById(b.dataset.id).user].name}?`))return;penApply(penById(b.dataset.id),'perk',b.dataset.r);sfx('undo');penSheet();},
+  penr:b=>{penApply(penById(b.dataset.id),'reward',b.dataset.r);sfx('buy');penSheet();},
+  penf:b=>{penApply(penById(b.dataset.id),'pardon');sfx('coin');penSheet();},
+});
+
 /* ================= Central de Decisões · moeda (Flip It) ================= */
 const SUPER_PCT=.1,SUPER_GOAL=100,FLIP_COST=1;
 let decMode='coin',decLast=null,decBusy=false;
@@ -1823,7 +2171,6 @@ const potOut=k=>live('ledger').filter(l=>l.pot===k&&(l.honey||0)>0).reduce((a,l)
 const decidePot=()=>Math.max(0,live('ledger').filter(l=>l.flip).reduce((a,l)=>a-l.honey,0)*(1-SUPER_PCT)-potOut('decide'));
 const superPot=()=>Math.max(0,spentAll()*SUPER_PCT-potOut('super'));
 const f1=x=>(Math.round(x*10)/10).toLocaleString('pt-PT');
-function coinHtml(a,b,big){return `<div class="coinwrap ${big?'big':''}"><div class="coin3d" id="coin3d"><div class="cface ca"><span>${esc(a)}</span></div><div class="cface cb"><span>${esc(b)}</span></div><div class="cedge"></div></div><div class="cshadow"></div></div>`;}
 function vDecide(){const bal=honeyOf(me),pot=decidePot(),sp=superPot(),ds=live('decisions').sort((a,b)=>b.ts-a.ts).slice(0,12);
   const teamQ=activeQ().filter(q=>q.who==='team'&&!doneFor(q,me));
   const A=decMode==='write'?(val('dc_a')||'Opção A'):decMode==='duo'?'Paulo':'CARA',B=decMode==='write'?(val('dc_b')||'Opção B'):decMode==='duo'?'Luna':'COROA';
@@ -1834,18 +2181,13 @@ function vDecide(){const bal=honeyOf(me),pot=decidePot(),sp=superPot(),ds=live('
    <div class="seg3">${[['coin','CARA / COROA'],['write','ESCREVER'],['duo','PAULO / LUNA']].map(([k,n])=>`<button class="${decMode===k?'gold':'ghost'}" data-act="dcmode" data-v="${k}">${n}</button>`).join('')}</div>
    <input id="dc_q" data-keep placeholder="O que vamos decidir? (opcional)" maxlength="80">
    ${decMode==='write'?`<div class="row"><input id="dc_a" data-keep placeholder="Opção A" maxlength="24"><input id="dc_b" data-keep placeholder="Opção B" maxlength="24"></div>`:''}
-   ${coinHtml(decLast?decLast.a:A,decLast?decLast.b:B,true)}
+   ${coinHtml(decLast?decLast.a:A,decLast?decLast.b:B,true,'dcflip',decLast&&decLast.res)}
    <div class="dcres" id="dcres">${decLast?`<b class="pf">${esc(decLast.res==='a'?decLast.a:decLast.b)}</b>${decLast.label?`<small>${esc(decLast.label)}</small>`:''}`:'<small>Toca para lançar.</small>'}</div>
    <button class="gold big" data-act="dcflip" ${bal<FLIP_COST||decBusy?'disabled':''}>🪙 ATIRAR A MOEDA · ${FLIP_COST}🍯</button>${bal<FLIP_COST?'<small class="note">Precisas de mel para lançar — cumpre uma missão.</small>':''}
   </div>
   <h3>QUEM FAZ ESTA MISSÃO?</h3>
   ${teamQ.length?`<div class="card px"><div class="row"><select id="dc_mq">${teamQ.map(q=>`<option value="${q.id}">${esc(q.title)} · +${questHoney(q)}🍯</option>`).join('')}</select><button class="org fit" data-act="dcquest" ${bal<FLIP_COST||decBusy?'disabled':''}>🪙 SORTEAR</button></div><small class="note">A moeda escolhe entre o Paulo e a Luna. Quem sair fica com a missão e, ao cumpri-la, leva o pote das decisões.</small></div>`:`<div class="empty">Não há missões de equipa por fazer.</div>`}
   ${ds.length?`<h3>ÚLTIMAS DECISÕES</h3>${ds.map(d=>`<div class="dline px"><span class="pf">${d.res==='a'?'①':'②'}</span><div style="flex:1;min-width:0"><b>${esc(d.res==='a'?d.a:d.b)}</b> <small>${esc(d.label||'')} · ${USERS[d.by]?USERS[d.by].name:''} · ${fmtWhen(d.ts)}</small></div>${d.questId?(()=>{const q=live('quests').find(x=>x.id===d.questId);return q?`<small class="fit">${esc(q.title)}</small>`:''})():''}</div>`).join('')}`:''}`;}
-async function spinCoin(c,res,seed){if(!c)return;const turns=9+(seed>>>8)%4,end=turns*180+(res==='b'?180:0);
-  try{sfx('blip');let t=0;const ti=setInterval(()=>{t++;tone(700+t*35,.03);if(t>20)clearInterval(ti)},110);
-    const an=c.animate([{transform:'translateY(0) rotateX(0deg) scale(1)'},{transform:`translateY(-90px) rotateX(${end*.55}deg) scale(1.2)`,offset:.45},{transform:`translateY(-24px) rotateX(${end*.93}deg) scale(1.06)`,offset:.8},{transform:`translateY(0) rotateX(${end-14}deg) scale(1)`,offset:.92},{transform:`translateY(0) rotateX(${end}deg) scale(1)`}],{duration:2600,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
-    await an.finished;clearInterval(ti)}catch(e){}
-  sfx('coin');if(navigator.vibrate)navigator.vibrate([30,40,60]);}
 async function flipCoin(a,b,label,questId){
   if(decBusy||honeyOf(me)<FLIP_COST)return null;decBusy=true;
   const r=new Uint32Array(1);crypto.getRandomValues(r);const res=r[0]%2?'b':'a';
@@ -1853,14 +2195,9 @@ async function flipCoin(a,b,label,questId){
   // spend first (no free re-rolls by closing the app mid-flip)
   put('ledger',{id:'dc_'+id,user:me,honey:-FLIP_COST,xp:0,flip:true,reason:'🪙 '+(label||`${a} ou ${b}`),ts:now()});
   put('decisions',{id,by:me,ts:now(),a,b,res,label,questId:questId||null,winner});
-  decLast=null;const c=document.getElementById('coin3d');
-  if(c){c.querySelector('.ca span').textContent=a;c.querySelector('.cb span').textContent=b;$('#dcres').innerHTML='<small>…</small>';
-    const turns=9+(r[0]>>>8)%4,end=turns*180+(res==='b'?180:0);
-    try{sfx('blip');let t=0;const ti=setInterval(()=>{t++;tone(700+t*35,.03);if(t>20)clearInterval(ti)},110);
-      const an=c.animate([{transform:'translateY(0) rotateX(0deg) scale(1)'},{transform:`translateY(-120px) rotateX(${end*.55}deg) scale(1.25)`,offset:.45},{transform:`translateY(-30px) rotateX(${end*.93}deg) scale(1.08)`,offset:.8},{transform:`translateY(0) rotateX(${end-14}deg) scale(1)`,offset:.92},{transform:`translateY(0) rotateX(${end}deg) scale(1)`}],{duration:2800,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
-      await an.finished;clearInterval(ti)}catch(e){}
-  }
-  sfx('coin');if(navigator.vibrate)navigator.vibrate([30,40,60]);
+  decLast=null;mountCoins();PC.ensure();PC.setFaces(a,b);const rb=$('#dcres');if(rb)rb.innerHTML='<small>…</small>';
+  await PC.flip(res);
+  sfx('coin');
   decLast={a,b,res,label};decBusy=false;
   const out=res==='a'?a:b;floatText('🪙 '+out);
   if(questId){const q=live('quests').find(x=>x.id===questId);if(q){put('quests',{id:q.id,who:winner,decided:id});put('messages',{id:uid(),from:me,text:`🪙 A moeda decidiu: "${q.title}" fica para ${USERS[winner].name}! O pote das decisões (${f1(decidePot())}🍯) é de quem a cumprir.`,ts:now()});}}
@@ -1872,11 +2209,11 @@ function payDecidePot(q,cid,user){if(!q.decided||q.who!==user)return;const p=Mat
 Object.assign(ACTS,{
   dcmode:b=>{decMode=b.dataset.v;decLast=null;render();},
   edcoin:async b=>{if(decBusy)return;if(honeyOf(me)<FLIP_COST){toast('Precisas de 1🍯 para atirar a moeda');return;}decBusy=true;b.disabled=true;
-    const box=$('#edcoin');box.innerHTML=coinHtml('Paulo','Luna')+'<div class="dcres" id="edcres"><small>Paulo ou Luna…</small></div>';
+    const box=$('#edcoin');box.innerHTML=coinHtml('Paulo','Luna',false,'edcoin')+'<div class="dcres" id="edcres"><small>Paulo ou Luna…</small></div>';mountCoins();
     const r=new Uint32Array(1);crypto.getRandomValues(r);const res=r[0]%2?'b':'a',winner=res==='a'?'paulo':'luna',id=uid(),title=val('ed_title')||'missão';
     put('ledger',{id:'dc_'+id,user:me,honey:-FLIP_COST,xp:0,flip:true,reason:'🪙 Quem faz: '+title,ts:now()});
     put('decisions',{id,by:me,ts:now(),a:'Paulo',b:'Luna',res,label:'Quem faz: '+title,questId:edState&&edState.id||null,winner});
-    await spinCoin(box.querySelector('.coin3d'),res,r[0]);
+    await PC.flip(res);
     const sel=$('#ed_who');if(sel)sel.value=winner;if(edState){edState.decided=id;edState.decidedWho=winner;}
     $('#edcres').innerHTML=`<b class="pf">${USERS[winner].name}!</b><small>Fica com a missão. Ao cumpri-la leva o pote das decisões (${f1(decidePot())}🍯). Carrega em GUARDAR.</small>`;
     put('messages',{id:uid(),from:me,text:`🪙 A moeda decidiu: "${title}" fica para ${USERS[winner].name}!`,ts:now()});
@@ -1925,7 +2262,7 @@ const Sync={mode:'local',key:localStorage.getItem('everyday.key')||'',t:null,bus
   async push(){this.busy=true;try{const r=await fetch(API,{method:'PUT',headers:this.hdr(),body:JSON.stringify({state:S})});
       if(r.ok){const j=await r.json();this.mode='remote';this.last=now();this.busy=false;this.apply(j.state);}else if(r.status===401){this.mode='locked';}}catch(e){this.mode='offline';}this.busy=false;}
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Sync.mode==='remote')Sync.pull();else Sync.init();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;wxLoad();if(Sync.mode==='remote')Sync.pull();else Sync.init();});
 setInterval(()=>{if(Sync.mode!=='remote'&&!document.hidden)Sync.init();},20000);
 window.addEventListener('online',()=>Sync.init());
 
@@ -1944,7 +2281,9 @@ setTimeout(()=>checkUpdate(true),8000);
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tab&&VIEWS[e.data.tab]){tab=e.data.tab;render();}});
 if(me)checkAch();
 Sync.init();
-setInterval(()=>{if(me){touchDevice();if(!$('#modal').innerHTML)render();}},60000); // rolls quests over at midnight
+wxLoad();
+setTimeout(()=>{if(me&&Sync.mode!=='init'){penScan();penAuto();}},6000);
+setInterval(()=>{wxLoad();if(me){touchDevice();try{penScan();penAuto();}catch(e){console.warn(e)}if(!$('#modal').innerHTML&&!PC.busy)render();}},60000); // rolls quests over at midnight
 </script>
 </body>
 </html>
