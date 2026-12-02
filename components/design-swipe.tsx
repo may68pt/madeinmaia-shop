@@ -109,6 +109,7 @@ export function DesignSwipe({ deck, mode }: { deck: DeckCard[]; mode: Mode }) {
   const profileSent = useRef(false);
   const flushTimer = useRef<number | undefined>(undefined);
   const lastTouch = useRef(0);
+  const flushRef = useRef<() => void>(() => {});
 
   /* ---------- identity: online = one visitor; stall = every customer is a fresh round ---------- */
   const newRound = useCallback(() => {
@@ -140,8 +141,9 @@ export function DesignSwipe({ deck, mode }: { deck: DeckCard[]; mode: Mode }) {
     void fetch("/api/swipe", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body }).catch(() => {
       if (pending.current.length < 100) pending.current.unshift(...swipes);
     });
-    if (pending.current.length) flushTimer.current = window.setTimeout(() => flush(), 1500);
+    if (pending.current.length) flushTimer.current = window.setTimeout(() => flushRef.current(), 1500);
   }, [mode]);
+  useEffect(() => { flushRef.current = flush; }, [flush]);
 
   useEffect(() => {
     const onHide = () => { if (document.visibilityState === "hidden") flush(); };
