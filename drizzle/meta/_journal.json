@@ -239,6 +239,13 @@
       "when": 1795000000000,
       "tag": "0033_prices_and_badges",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795100000000,
+      "tag": "0034_swipe_intelligence",
+      "breakpoints": true
     }
   ]
 }
