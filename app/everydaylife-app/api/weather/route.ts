@@ -60,7 +60,8 @@ const r1 = (n: unknown) => Math.round(Number(n) * 10) / 10;
 const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 const dirOf = (deg: number) => DIRS[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
 
-async function getJson(url: string) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function getJson(url: string): Promise<any> {
   const r = await fetch(url, { signal: AbortSignal.timeout(9000), cache: "no-store", headers: { "User-Agent": "madeinmaia-everyday/1.0" } });
   if (!r.ok) throw new Error(url + " → " + r.status);
   return r.json();
@@ -81,7 +82,7 @@ async function fetchOpenMeteo() {
     d, tMin: r1(D.temperature_2m_min[i]), tMax: r1(D.temperature_2m_max[i]), k: fromWmo(D.weather_code[i]),
     pp: Math.round(D.precipitation_probability_max[i] ?? 0), rain: r1(D.precipitation_sum[i] ?? 0), wind: Math.round(D.wind_speed_10m_max[i]),
     wdir: dirOf(D.wind_direction_10m_dominant[i] ?? 0), uv: r1(D.uv_index_max[i] ?? 0),
-    sunrise: String(D.sunrise[i]).slice(11, 16), sunset: String(D.sunset[i]).slice(11, 16), src: "om",
+    sunrise: String(D.sunrise[i]).slice(11, 16), sunset: String(D.sunset[i]).slice(11, 16), src: "om" as const,
   }));
   return { hours, days };
 }
