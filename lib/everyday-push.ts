@@ -192,6 +192,7 @@ export async function notifyDiff(prevIn: unknown, nextIn: unknown): Promise<void
     for (const c of fresh("claims")) add(c.by, "verify", `⚖️ ${nm(c.by)} pede verificação`, str(c.title), "wall");
     for (const r of fresh("redemptions")) add(r.by, "verify", `🛍 ${nm(r.by)} trocou uma recompensa`, `${str(r.title)} — agora é contigo!`, "hive");
     for (const p of fresh("penalties")) add(p.user, "verify", `⚖️ ${nm(p.user)} falhou uma missão`, `"${str(p.title)}" — escolhe a penalização: -${str(p.honey)}🍯, uma perk ou uma recompensa`, "quests");
+    for (const x of fresh("unlocks")) add(x.user, "verify", `🔑 ${nm(x.user)} pede para editar`, x.cad === "daily" ? `A diária de ${str(x.period)} — autorizas?` : `${str(x.label)} — autorizas?`, "quests");
     for (const e of fresh("events")) add(e.by, "cal", `📅 ${nm(e.by)} agendou`, `${str(e.title)} · ${str(e.date)}${e.time ? " " + str(e.time) : ""}`, "cal");
     for (const l of fresh("ledger")) {
       const id = str(l.id);

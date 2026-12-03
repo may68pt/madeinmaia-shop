@@ -473,6 +473,12 @@ button.big{font-size:10px;padding:12px}
 /* ⓘ buttons → manual */
 .info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:2px solid #000;background:#12131f;color:var(--cyan);text-decoration:none;font-family:system-ui,sans-serif;font-size:14px;line-height:1;text-shadow:none;flex:0 0 auto;vertical-align:middle}
 .period .pr{display:flex;align-items:center;gap:6px}
+.period>.pnavw{display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 auto;flex-wrap:nowrap}.pnavw .plab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+@media(max-width:420px){.pnavw .pci{display:none}.period .pr .info{display:none}}
+.pnav{font-size:9px;padding:6px 8px;line-height:1;flex:0 0 auto}.pnav[disabled]{opacity:.35}.pnow{font-size:7px;padding:5px 6px;flex:0 0 auto}
+.pastbar{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;font-size:15px;border-left:4px solid var(--honey)}.pastbar>span{flex:1;min-width:0;display:flex;flex-direction:column}.pastbar b{font-size:16px}.pastbar small{color:var(--mute);font-size:14px;line-height:1.1}
+.pastbar button{font-size:7px;padding:6px 8px;flex:0 0 auto}.pastbar.ok{border-color:#38b764}.pastbar.lock{border-color:#ef7d57}.pastbar.wait{border-color:#ffcd75}.pastbar.fut{border-color:#41a6f6}.pastbar.judge{border-color:#b13e53}.pastbar .ulb{display:flex;gap:4px;flex:0 0 auto;flex-direction:row}
+.quests.ro .chk{opacity:.4}
 .manbtn{display:block;margin-top:8px;padding:9px;text-align:center;text-decoration:none;font-family:'Press Start 2P';font-size:8px;color:#1a1c2c;background:var(--cyan);border:3px solid #000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
 /* Tissot strip on the missions page */
 .tstrip{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:6px 0 8px;border-top:4px solid #5d275d}
@@ -519,7 +525,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.11.0-alpha';
+const VERSION='0.12.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -543,7 +549,7 @@ const CATS={
   mind:{n:'Mente',i:'🧘',c:'#73eff7',t:['Calma','Foco','Zen']},
   family:{n:'Família',i:'👨‍👩‍👧‍👦',c:'#ef7da8',t:['Laços','Clã','Dinastia']}
 };
-const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config','reacts','comments','reads','decisions','penalties'];
+const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config','reacts','comments','reads','decisions','penalties','unlocks'];
 let TREE_COST=[3,10,25], TREE_BONUS=[0,2,5,10], VOTES_PER_SEASON=5, SEASON_GOAL=10, FOCUS_X=2, SEASON_BONUS=50, LVL=25, ACH_X=1, GIFT=10, MEM_H=3, SHOP_CAP=10, TOK_CAD={daily:1,weekly:1,monthly:2,yearly:5,life:10}, CF={};
 const CFG_DEF={h_daily:5,h_weekly:15,h_monthly:40,h_yearly:100,h_life:250,k_daily:1,k_weekly:1,k_monthly:2,k_yearly:5,k_life:10,
   seasonOn:'1',focusX:2,votes:5,seasonGoal:10,seasonBonus:50,treeOn:'1',t1:3,t2:10,t3:25,b1:2,b2:5,b3:10,
@@ -635,7 +641,7 @@ function hiveTokens(){const t={};for(const c in CATS)t[c]=0;for(const l of live(
 function earnedTokens(u){const t={};for(const c in CATS)t[c]=0;for(const l of live('ledger'))if(l.user===u&&l.tokens)for(const c in l.tokens)if(l.tokens[c]>0)t[c]+=l.tokens[c];return t;}
 function levelOf(xp){const lv=Math.floor(Math.sqrt(Math.max(0,xp)/LVL))+1;const cur=LVL*(lv-1)**2,nxt=LVL*lv**2;return{lv,pct:(xp-cur)/(nxt-cur),cur,nxt};}
 const titleOf=lv=>TITLES[Math.min(lv-1,TITLES.length-1)];
-function doneFor(q,user){const key=periodKey(q.cad);return live('completions').find(c=>c.questId===q.id&&c.period===key&&(q.who==='team'||c.user===(q.who==='each'?user:q.who)));}
+function doneFor(q,user,key=periodKey(q.cad)){return live('completions').find(c=>c.questId===q.id&&c.period===key&&(q.who==='team'||c.user===(q.who==='each'?user:q.who)));}
 function daysSet(u){return new Set(live('completions').filter(c=>c.user===u).map(c=>c.day));}
 function streakOf(u){const s=daysSet(u);const d=new Date();if(!s.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(ymd(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function treeLevel(cat){let n=0;for(let i=0;i<3;i++)if(live('tree').some(t=>t.id===cat+'_'+i))n=i+1;else break;return n;}
@@ -1086,22 +1092,62 @@ function vLogin(){const h=new Date().getHours();const g=h<12?'Bom dia':h<19?'Boa
 /* ---- quests ---- */
 const activeQ=()=>live('quests').filter(q=>!q.paused);
 function countOpen(cad){return activeQ().filter(q=>q.cad===cad&&(q.who==='team'||q.who==='each'||q.who===me)&&!doneFor(q,me)).length;}
-function periodLabel(c){const d=new Date();return c==='daily'?'Hoje · '+fmtDate(ymd()):c==='weekly'?'Esta semana · '+isoWeek().replace('-W',' · Semana '):c==='monthly'?MONTHS[d.getMonth()]+' '+d.getFullYear():c==='yearly'?'O ano de '+d.getFullYear():'Uma vez na vida — fica feita para sempre';}
+/* ---- navegar nas datas das missões: ◀ dia/semana/mês ▶ ----
+   Hoje (esta semana, este mês) edita-se sempre. O período de ontem também (os dias acabam muitas vezes depois da meia-noite):
+   para semanais e mensais conta o período que inclui o dia de ontem. Mais para trás é preciso a autorização do par
+   (coleção `unlocks`, id ul_<quem>_<cad>_<período>, vale 24h depois de autorizado). O futuro só se espreita. */
+const NAV_CADS=['daily','weekly','monthly'];
+let qOff={daily:0,weekly:0,monthly:0};
+const offOf=c=>NAV_CADS.includes(c)?(qOff[c]||0):0;
+function qDate(c,off=offOf(c)){const d=new Date();d.setHours(12,0,0,0);if(c==='daily')d.setDate(d.getDate()+off);else if(c==='weekly')d.setDate(d.getDate()+7*off);else if(c==='monthly'){d.setDate(15);d.setMonth(d.getMonth()+off);}return d;}
+const viewKey=c=>periodKey(c,qDate(c));
+function periodBounds(c,d){const a=new Date(d),b=new Date(d);if(c==='weekly'){a.setDate(a.getDate()-((a.getDay()+6)%7));b.setTime(a.getTime());b.setDate(b.getDate()+6);}else if(c==='monthly'){a.setDate(1);b.setMonth(b.getMonth()+1,0);}return[ymd(a),ymd(b)];}
+const yday=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-1);return d;};
+const ulId=(u,c,k)=>`ul_${u}_${c}_${k}`;
+const ulOf=(u,c,k)=>live('unlocks').find(x=>x.id===ulId(u,c,k));
+/* 'now' | 'grace' (ontem) | 'unlocked' | 'pending' | 'locked' | 'future' */
+function editState(c,key,u=me){const cur=periodKey(c);if(key===cur)return'now';if(key>cur)return'future';if(key===periodKey(c,yday()))return'grace';
+  const l=ulOf(u,c,key);if(l&&l.status==='ok'&&(l.exp||0)>now())return'unlocked';if(l&&l.status==='pending')return'pending';return'locked';}
+function periodLabel(c,off=offOf(c)){const d=qDate(c,off);
+  if(c==='daily'){const w=off===0?'Hoje':off===-1?'Ontem':off===1?'Amanhã':WD[d.getDay()].slice(0,3).replace(/^./,x=>x.toUpperCase());return w+' · '+fmtDate(ymd(d));}
+  if(c==='weekly'){const [a,b]=periodBounds(c,d),f=k=>{const [,m,dd]=k.split('-');return `${+dd} ${MONTHS[+m-1].slice(0,3)}`;};return (off===0?'Esta semana':off===-1?'Sem. passada':off===1?'Próx. semana':'Semana '+isoWeek(d).split('-W')[1])+' · '+f(a)+'–'+f(b);}
+  if(c==='monthly')return (off===0?'':off===-1?'Mês passado · ':off===1?'Próximo mês · ':'')+MONTHS[d.getMonth()]+' '+d.getFullYear();
+  return c==='yearly'?'O ano de '+new Date().getFullYear():'Uma vez na vida — fica feita para sempre';}
+function periodNav(c){const lab=`<span class="pci">${cadIc(c,22)}</span><span class="plab">${periodLabel(c)}</span>`;if(!NAV_CADS.includes(c))return `<span>${lab}</span>`;const off=offOf(c);
+  return `<span class="pnavw"><button class="ghost pnav" data-act="qoff" data-d="-1" aria-label="anterior">◀</button>${lab}<button class="ghost pnav" data-act="qoff" data-d="1" aria-label="seguinte" ${off>=12?'disabled':''}>▶</button>${off?`<button class="ghost pnow" data-act="qoff" data-d="0">${c==='daily'?'HOJE':'AGORA'}</button>`:''}</span>`;}
+/* faixa por cima da lista quando se vê outro período */
+function pastBanner(c){if(!offOf(c))return'';const key=viewKey(c),st=editState(c,key),P=USERS[partner()].name,a=partner()==='luna'?'da':'do';
+  const what=c==='daily'?(offOf(c)===-1?'ontem':fmtDate(key)):c==='weekly'?'essa semana':'esse mês';
+  if(st==='future')return `<div class="pastbar px fut">👀 <span><b>Só para espreitar</b><small>O futuro ainda não se pode marcar.</small></span></div>`;
+  if(st==='grace')return `<div class="pastbar px ok">⏪ <span><b>Ainda vais a tempo</b><small>Marca o que ficou por fazer ${what} — o mel conta na mesma.</small></span></div>`;
+  if(st==='unlocked'){const l=ulOf(me,c,key);return `<div class="pastbar px ok">🔓 <span><b>${esc(P)} autorizou</b><small>Podes editar ${what} até ${fmtWhen(l.exp)}.</small></span></div>`;}
+  if(st==='pending')return `<div class="pastbar px wait">⏳ <span><b>Pedido enviado</b><small>À espera da autorização ${a} ${esc(P)} para editar ${what}.</small></span><button class="ghost" data-act="ulcancel" data-c="${c}" data-k="${key}">ANULAR</button></div>`;
+  const l=ulOf(me,c,key),no=l&&l.status==='no';
+  return `<div class="pastbar px lock">🔒 <span><b>${no?esc(P)+' recusou':'Precisa de autorização'}</b><small>Para mexer em ${c==='daily'?'dias antes de ontem':c==='weekly'?'semanas anteriores':'meses anteriores'} é preciso o OK ${a} ${esc(P)}.</small></span><button class="gold" data-act="ulask" data-c="${c}" data-k="${key}">PEDIR</button></div>`;}
+/* pedidos do par para eu autorizar */
+const ulToJudge=()=>live('unlocks').filter(x=>x.status==='pending'&&x.judge===me).sort((a,b)=>a.ts-b.ts);
+const ulWhat=x=>x.cad==='daily'?'a diária de '+fmtDate(x.period):x.cad==='weekly'?'as semanais de '+x.label:'as mensais de '+x.label;
+function ulBanner(){return ulToJudge().map(x=>`<div class="pastbar px judge">🔑 <span><b>${esc(USERS[x.user].name)} pede para editar</b><small>${esc(ulWhat(x))} · fica aberto 24h</small></span><span class="ulb"><button class="gold" data-act="ulok" data-id="${x.id}">SIM</button><button class="ghost" data-act="ulno" data-id="${x.id}">NÃO</button></span></div>`).join('');}
+function ulAsk(c,key){const id=ulId(me,c,key),d=qDate(c);put('unlocks',{id,user:me,judge:partner(),cad:c,period:key,label:periodLabel(c).replace(/^[^·]*·\s*/,''),status:'pending',ts:now(),del:false});sfx('blip');toast('⏳ Pedido enviado '+(partner()==='luna'?'à':'ao')+' '+USERS[partner()].name);render();}
+function ulDecide(id,ok){const x=live('unlocks').find(y=>y.id===id);if(!x||x.status!=='pending')return;
+  put('unlocks',{id,status:ok?'ok':'no',by:me,at:now(),exp:ok?now()+86400000:0});
+  put('messages',{id:uid(),from:me,text:ok?`🔓 Autorizei-te a editar ${ulWhat(x)} (24h).`:`🔒 Não autorizei editar ${ulWhat(x)}.`,ts:now()});sfx(ok?'coin':'undo');render();}
 function vQuests(){
-  const list=activeQ().filter(q=>q.cad===questFilter).sort((a,b)=>{const ad=!!doneFor(a,me),bd=!!doneFor(b,me);return ad-bd||(a.ts||0)-(b.ts||0);});
+  const vk=viewKey(questFilter),past=offOf(questFilter)<0,pend=past?periodBounds(questFilter,qDate(questFilter))[1]:null;
+  const list=activeQ().filter(q=>q.cad===questFilter&&(!past||!q.ts||ymd(new Date(q.ts))<=pend)).sort((a,b)=>{const ad=!!doneFor(a,me,vk),bd=!!doneFor(b,me,vk);return ad-bd||(a.ts||0)-(b.ts||0);});
   return `<div class="chips">${Object.keys(CADS).map(c=>{const n=countOpen(c);return `<button class="chip ${c===questFilter?'on':''}" data-act="qf" data-v="${c}">${cadIc(c,22)} ${CADS[c].n}${n?`<em>${n}</em>`:''}</button>`;}).join('')}</div>
-  ${penBanner()}${questFilter==='daily'?tissotCard(true):''}<div class="period"><span>${cadIc(questFilter,22)} ${periodLabel(questFilter)}</span><span class="pr">${infoB('missoes','Como funcionam as missões')}<button class="ghost pdec" data-act="ngo" data-go="hive:decide">🪙 DECIDIR</button></span></div>
-  <ul class="quests">${list.map(questRow).join('')||`<div class="empty">${whoAv('team',2.4)}${catSvg('sleep',2)}<br>Ainda não há missões ${CADS[questFilter].n.toLowerCase()}.</div>`}</ul>
+  ${ulBanner()}${penBanner()}${questFilter==='daily'&&!offOf('daily')?tissotCard(true):''}<div class="period">${periodNav(questFilter)}<span class="pr">${infoB('missoes','Como funcionam as missões')}<button class="ghost pdec" data-act="ngo" data-go="hive:decide">🪙 DECIDIR</button></span></div>
+  ${pastBanner(questFilter)}<ul class="quests ${['locked','pending','future'].includes(editState(questFilter,vk))?'ro':''}">${list.map(questRow).join('')||`<div class="empty">${whoAv('team',2.4)}${catSvg('sleep',2)}<br>${past?'Não havia missões '+CADS[questFilter].n.toLowerCase()+' nessa altura.':'Ainda não há missões '+CADS[questFilter].n.toLowerCase()+'.'}</div>`}</ul>
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA MISSÃO</b>
    <input id="nq_t" data-keep placeholder="ex.: Fazer o jantar juntos" maxlength="80">
    <div class="row"><select id="nq_c" data-keep>${opts(CADS,questFilter)}</select><select id="nq_w" data-keep>${whoOpts('team')}</select></div>
    <div class="row"><select id="nq_k" data-keep>${opts(CATS,'home')}</select><input id="nq_h" data-keep type="number" min="1" max="1000" placeholder="🍯 mel (auto)" class="fit" style="width:150px"></div>
    <button class="gold" data-act="aq">ADICIONAR MISSÃO</button></div>`;}
-function questRow(q){const c=CATS[q.cat]||CATS.home;const mine=q.who==='team'||q.who==='each'||q.who===me;
-  const dm=doneFor(q,q.who==='each'?me:q.who==='team'?me:q.who);const dp=q.who==='each'?doneFor(q,partner()):null;
+function questRow(q){const c=CATS[q.cat]||CATS.home;const mine=q.who==='team'||q.who==='each'||q.who===me;const vk=viewKey(q.cad);
+  const dm=doneFor(q,q.who==='each'?me:q.who==='team'?me:q.who,vk);const dp=q.who==='each'?doneFor(q,partner(),vk):null;
   const whoTxt=q.who==='team'?'Equipa':q.who==='each'?'Cada um':(USERS[q.who]?USERS[q.who].name:q.who);
   let st='';if(q.who==='each')st=`<span class="qst ${dp?'ok':''}">${USERS[partner()].name} ${dp?'✔':'…'}</span>`;else if(dm&&q.who==='team')st=`<span class="qst ok">feita por ${USERS[dm.user].name}</span>`;
-  const soc=socRow(q);const avs=q.who==='each'?`<span class="duo">${av('paulo',.8,doneFor(q,'paulo')?'happy':'idle')}${av('luna',.8,doneFor(q,'luna')?'happy':'idle')}</span>`:dm?av(dm.user,.8,'happy'):whoAv(q.who,.8);
+  const soc=socRow(q);const avs=q.who==='each'?`<span class="duo">${av('paulo',.8,doneFor(q,'paulo',vk)?'happy':'idle')}${av('luna',.8,doneFor(q,'luna',vk)?'happy':'idle')}</span>`:dm?av(dm.user,.8,'happy'):whoAv(q.who,.8);
   return `<li class="quest px ${dm?'done':''} ${mine?'':'theirs'}" style="--cat:${c.c}"><button class="chk" data-act="tq" data-id="${q.id}" aria-label="concluir">${dm?'✔':''}</button>
   <span class="qart">${artImg(questArt(q),30)}</span>
   <div class="qt" data-act="edit" data-k="quests" data-id="${q.id}"><b>${esc(q.title)}</b><div class="qmeta">${catIc(q.cat,14)}<span>${c.n}</span><i>·</i><span class="qwho">${avs}${whoTxt}</span></div></div>
@@ -1109,13 +1155,17 @@ function questRow(q){const c=CATS[q.cat]||CATS.home;const mine=q.who==='team'||q
   ${soc.startsWith('<span class="qsoc0"')?'':soc}</li>`;}
 function toggleQuest(id){const q=live('quests').find(x=>x.id===id);if(!q)return;
   if(!(q.who==='team'||q.who==='each'||q.who===me)){toast(`Essa missão é d${q.who==='luna'?'a':'o'} ${USERS[q.who].name} — dá-lhe força no chat!`);return;}
-  const c=doneFor(q,me);
+  const key=viewKey(q.cad),es=editState(q.cad,key),late=key!==periodKey(q.cad);
+  if(es==='future'){toast('👀 O futuro ainda não se pode marcar');return;}
+  if(es==='locked'||es==='pending'){toast(es==='pending'?`⏳ À espera da autorização d${partner()==='luna'?'a':'o'} ${USERS[partner()].name}`:`🔒 Para editar este período pede autorização ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}`);return;}
+  const c=doneFor(q,me,key);
   if(c){if(c.user!==me){toast(`${c.user==='luna'?'A':'O'} ${USERS[c.user].name} já fez esta 🐝`);return;}del('completions',c.id);del('ledger','c_'+c.id);del('ledger','dp_'+c.id);sfx('undo');render();return;}
   const cid=uid(),h=questHoney(q),before=levelOf(xpOf(me)).lv,tok=TOK_CAD[q.cad]||1;
-  put('completions',{id:cid,questId:q.id,user:me,period:periodKey(q.cad),day:ymd(),ts:now()});
-  payDecidePot(q,cid,me);put('ledger',{id:'c_'+cid,user:me,honey:h,xp:h,tokens:{[q.cat]:tok},reason:'✔ '+q.title+(focusCat()===q.cat?` (foco x${FOCUS_X})`:''),ts:now()});
+  const dday=late?(q.cad==='daily'?key:[periodBounds(q.cad,qDate(q.cad))[1],ymd()].sort()[0]):ymd();
+  put('completions',Object.assign({id:cid,questId:q.id,user:me,period:key,day:dday,ts:now()},late?{late:true}:{}));
+  payDecidePot(q,cid,me);put('ledger',{id:'c_'+cid,user:me,honey:h,xp:h,tokens:{[q.cat]:tok},reason:'✔ '+q.title+(late?` (${q.cad==='daily'?(es==='grace'?'ontem':fmtDate(key)):'período anterior'})`:'')+(focusCat()===q.cat?` (foco x${FOCUS_X})`:''),ts:now()});
   sfx('coin');floatText('+'+h+' 🍯');doCheer(me,poseFor(q));if(lastTap)burst(lastTap[0],lastTap[1],q.cat==='love'?'hearts':q.cat==='learn'?'sparkle':'confetti',14);lastTap=null;checkAch();const after=levelOf(xpOf(me)).lv;if(after>before)levelUp(after);render();
-  if(q.cad==='daily'&&dailyDone(me)){if(dailyDone(partner())&&onceToday('kiss'))setTimeout(()=>celebrate('kiss','💞 Dia perfeito a dois!'),500);else if(onceToday('daily_'+me))setTimeout(()=>celebrate('jump','☀️ Diárias completas!'),500);}
+  if(late){}else if(q.cad==='daily'&&dailyDone(me)){if(dailyDone(partner())&&onceToday('kiss'))setTimeout(()=>celebrate('kiss','💞 Dia perfeito a dois!'),500);else if(onceToday('daily_'+me))setTimeout(()=>celebrate('jump','☀️ Diárias completas!'),500);}
   else{const art=questArt(q);if(art){setTimeout(()=>celebrate(art,art==='tissot'?'😺 Miau! Obrigado!':'✔ '+q.title),350);if(art==='tissot')setTimeout(meow,500);}}}
 
 /* ---- calendar ---- */
@@ -1446,6 +1496,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.12.0',d:'3 dez 2026',t:['◀ ▶ Setas à volta da data nas missões diárias, semanais e mensais: vai aos dias (semanas, meses) anteriores e espreita os próximos','⏪ O dia de ontem continua editável: os dias acabam muitas vezes depois da meia-noite — marca o que ficou por fazer e recebe o mel','🔑 Mais para trás é preciso o OK do par: botão PEDIR, o outro recebe o pedido nas missões e diz SIM ou NÃO (fica aberto 24h)','⚖️ As penalizações das diárias só nascem depois de passar o dia de ontem (e as semanais depois da segunda-feira)']},
   {v:'0.11.0',d:'2 dez 2026',t:['🌦 Tempo da Maia (IPMA + Open-Meteo, uma vez por dia): temperatura no topo, painel com o dia hora a hora (temperatura, chuva, humidade, pressão, vento, UV, nascer/pôr do sol) e previsão nos dias do calendário','🌅 O palco muda com a hora e o tempo: sol a atravessar o céu, nuvens, chuva, nevoeiro, trovoada, noite estrelada','🧥 Roupa conforme o tempo: casaco, gorro e cachecol no frio, impermeável e guarda-chuva na chuva, calções e óculos no calor, pijama à noite','🪙 Moeda nova em 16-bit ao estilo Flip It: carrega e solta para dar força (ou sacode a moeda para cima), voo com rotação, ressaltos, suspense e faíscas','⚖️ Penalizações: diárias e semanais falhadas — o par escolhe entre perder o dobro do mel, perder uma perk ou ficar a dever uma recompensa (sem resposta em 24h aplica-se o mel)']},
   {v:'0.10.3',d:'2 dez 2026',t:['📅 Agenda mais limpa: só os próximos 5 eventos; tocar num dia abre a folha desse dia (agenda, missões, mel, diário e + evento)','🎂 Eventos anuais mostram o n.º do ano (aniversários)']},
   {v:'0.10.2',d:'2 dez 2026',t:['📖 Manual ilustrado da app com glossário (⚙ › 📖 MANUAL, ou os botões ⓘ)','🎂 Eventos anuais na Agenda: "Todos os anos" para aniversários e datas especiais','🪙 Moeda Paulo/Luna no "Quem" das missões','📱 Menu e missões arrumados para ecrãs pequenos (Galaxy S23) e Central de Decisões com pote e super pote']},
@@ -1921,7 +1972,7 @@ const ACTS={
     if(g.startsWith('hive:')){tab='hive';hiveSub=g.slice(5);window.scrollTo(0,0);render();return;}
     if(g==='tissot'){tab='quests';questFilter='daily';window.scrollTo(0,0);render();const t=document.querySelector('.tcard');if(t)t.scrollIntoView({block:'center'});return;}
     if(g==='cp'){cpModal();return;}
-    if(g.startsWith('q:')){const q=live('quests').find(x=>x.id===g.slice(2));tab='quests';if(q&&CADS[q.cad])questFilter=q.cad;window.scrollTo(0,0);render();if(q){socQ=q.id;socSheet();}else toast('Essa missão já não existe');}else{tab=VIEWS[g]?g:'quests';window.scrollTo(0,0);render();}},
+    if(g.startsWith('q:')){const q=live('quests').find(x=>x.id===g.slice(2));tab='quests';if(q&&CADS[q.cad]){questFilter=q.cad;qOff[q.cad]=0;}window.scrollTo(0,0);render();if(q){socQ=q.id;socSheet();}else toast('Essa missão já não existe');}else{tab=VIEWS[g]?g:'quests';window.scrollTo(0,0);render();}},
   upd:()=>checkUpdate(false),reload:()=>location.reload(),
   pushon:()=>pushEnable(),pushoff:()=>pushDisable(),pushtest:()=>pushTest(),
   ntog:b=>{const o=np();o[b.dataset.k]=o[b.dataset.k]==='1'||(o[b.dataset.k]!=='0'&&b.dataset.k!=='quiet')?'0':'1';setNp(o);notifManager();},
@@ -1966,6 +2017,11 @@ const ACTS={
   logout:()=>{me=null;localStorage.removeItem('everyday.me');render();},
   close:()=>closeModal(),
   bgclose:(b,e)=>{if(e.target===b)closeModal();},
+  qoff:b=>{const c=questFilter,d=+b.dataset.d;qOff[c]=d===0?0:Math.min(12,offOf(c)+d);sfx('blip');render();},
+  ulask:b=>ulAsk(b.dataset.c,b.dataset.k),
+  ulcancel:b=>{put('unlocks',{id:ulId(me,b.dataset.c,b.dataset.k),status:'cancel'});render();},
+  ulok:b=>ulDecide(b.dataset.id,true),
+  ulno:b=>ulDecide(b.dataset.id,false),
   qf:b=>{questFilter=b.dataset.v;const s=document.getElementById('nq_c');if(s)s.value=questFilter;render();},
   tq:b=>{const r=b.getBoundingClientRect();lastTap=[r.left+r.width/2,r.top+r.height/2];toggleQuest(b.dataset.id);},
   dq:b=>{const q=live('quests').find(x=>x.id===b.dataset.id);if(q&&confirm(`Apagar a missão "${q.title}"?`)){del('quests',q.id);render();}},
@@ -2116,8 +2172,8 @@ function penScan(){if(!me||!penOn())return;
   if(Sync.mode==='remote'?!(Sync.last&&now()-Sync.last<120000):!!Sync.key)return;
   for(const p of live('penalties'))if(p.status==='pending'){const q=live('quests').find(x=>x.id===p.questId);if(!q||q.del||doneIn(q,p.user,p.period))put('penalties',{id:p.id,status:'void',txt:'afinal estava feita'});}const st=penStart();if(!st){put('config',{id:'cfg',penStart:ymd()});return;}
   const today=new Date(),made=[];
-  const per=[];for(let i=1;i<=3;i++){const d=new Date(today);d.setDate(d.getDate()-i);per.push(['daily',ymd(d),ymd(d),d]);}
-  {const d=new Date(today);d.setDate(d.getDate()-7);const k=isoWeek(d);if(k!==isoWeek(today)){const end=new Date(d);end.setDate(end.getDate()+(7-((end.getDay()+6)%7))-1);per.push(['weekly',k,ymd(end),end]);}}
+  const per=[];for(let i=2;i<=4;i++){const d=new Date(today);d.setDate(d.getDate()-i);per.push(['daily',ymd(d),ymd(d),d]);}
+  {const d=new Date(today);d.setDate(d.getDate()-7);const k=isoWeek(d);if(k!==isoWeek(today)&&k!==isoWeek(yday())){const end=new Date(d);end.setDate(end.getDate()+(7-((end.getDay()+6)%7))-1);per.push(['weekly',k,ymd(end),end]);}}
   for(const q of activeQ()){if(q.cad!=='daily'&&q.cad!=='weekly'||q.noPen)continue;
     for(const [cad,key,endDay,endD] of per){if(cad!==q.cad||endDay<st)continue;
       const born=q.ts?ymd(new Date(q.ts)):'0000';if(cad==='daily'&&born>=endDay)continue;if(cad==='weekly'&&born>endDay)continue;
