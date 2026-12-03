@@ -529,6 +529,134 @@ nav button span{font-size:clamp(15px,5vw,19px)}
   input,select,textarea{font-size:18px}
   button{padding:7px 8px}
 }
+
+/* ===== 0.14: oferta, carteira, super pote, loja, apps, comentários ===== */
+.giftbtn{display:inline-flex;align-items:center;gap:6px;font-family:'Press Start 2P';font-size:8px;padding:6px 10px;color:#1a1c2c;background:linear-gradient(#ffe08a,#f4b41b 55%,#c98a10);border:3px solid #000;box-shadow:3px 3px 0 #000,inset 0 2px 0 #fff6c8;position:relative;overflow:hidden}
+.giftbtn .gb{font-family:system-ui;font-size:18px;animation:gbob 1.4s steps(4) infinite}
+.giftbtn::after{content:'';position:absolute;top:0;bottom:0;width:18px;left:-30px;background:rgba(255,255,255,.55);transform:skewX(-20deg);animation:shine 3.2s infinite}
+@keyframes shine{0%,70%{left:-30px}100%{left:120%}}
+@keyframes gbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(-8deg)}}
+.gto{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:6px 0}
+.gflow{display:flex;gap:2px;font-family:system-ui;font-size:18px;margin-bottom:18px}
+.gflow i{font-style:normal;animation:gfly 1.2s infinite}.gflow i:nth-child(2){animation-delay:.2s}.gflow i:nth-child(3){animation-delay:.4s}
+@keyframes gfly{0%{opacity:0;transform:translate(-8px,4px)}40%{opacity:1}100%{opacity:0;transform:translate(10px,-8px)}}
+.gopts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.gopt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;background:var(--panel2)}
+.gopt .gi{font-family:system-ui;font-size:30px}.gopt b{font-family:'Press Start 2P';font-size:7px}.gopt em{font-style:normal;font-family:'Press Start 2P';font-size:11px;color:var(--honey)}.gopt small{font-size:14px;color:var(--mute)}
+.gopt.on{background:var(--deep);outline:3px solid var(--gold);transform:translateY(-3px)}.gopt.no{opacity:.45}
+.wchip{font-family:inherit;font-size:inherit;padding:0 6px;background:rgba(0,0,0,.25);border:2px solid #000;box-shadow:none;color:var(--mute);min-height:0;line-height:1.4}
+.wrow{display:flex;align-items:center;gap:10px;padding:8px;margin:5px 0}.wrow .wi{font-size:24px;font-family:system-ui;min-width:30px;text-align:center}
+.wrow small{display:block;color:var(--mute);font-size:14px}.wrow .wv{font-family:'Press Start 2P';font-size:10px;color:var(--honey);white-space:nowrap}.wrow[data-act]{cursor:pointer}
+.wtok{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wtok>div{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-top:5px solid var(--c)}
+.wtok b{font-family:'Press Start 2P';font-size:11px;color:var(--honey);margin:3px 0}.wtok small{font-size:13px;color:var(--mute);text-align:center;line-height:1}
+/* super pote no palco */
+.stage .spot{position:absolute;right:4px;bottom:12px;background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;align-items:center;z-index:3;min-height:0}
+.jar{position:relative;display:block;width:22px;height:26px;border:3px solid #000;border-top-width:5px;background:rgba(220,240,255,.35);overflow:hidden;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.jar::before{content:'';position:absolute;left:-3px;right:-3px;top:-8px;height:5px;background:#a05b3b;border:2px solid #000}
+.jar i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ffcd75,#f4b41b);border-top:2px solid #fff2be;transition:height .8s steps(8)}
+.jar b{position:absolute;left:3px;top:3px;width:3px;height:10px;background:rgba(255,255,255,.6)}
+.spot em{font-style:normal;font-family:'Press Start 2P';font-size:6px;color:#fff;text-shadow:1px 1px 0 #000;margin-top:2px;background:rgba(0,0,0,.45);padding:1px 2px}
+.spot.full .jar{animation:jarw .5s steps(2) infinite}@keyframes jarw{50%{transform:rotate(-6deg)}}
+.potup{position:absolute;top:-14px;font-style:normal;font-family:'Press Start 2P';font-size:6px;color:var(--lime);text-shadow:1px 1px 0 #000;animation:potup 1.6s forwards}
+@keyframes potup{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.potbig{display:flex;gap:14px;align-items:center;margin:8px 0}.jar.big{width:54px;height:66px;border-width:4px;border-top-width:8px}.jar.big b{width:6px;height:24px;left:6px;top:6px}
+.stage .hv{right:44px}
+/* loja */
+.shopkeep{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;background:linear-gradient(90deg,#3b2a5c,#29366f)}
+.say2{flex:1;background:#f4f4f4;color:#1a1c2c;border:3px solid #000;padding:6px 8px;position:relative;font-size:16px}.say2 b{color:#b13e53}.say2 small{color:#566c86;font-size:14px}
+.say2::before{content:'';position:absolute;left:-9px;top:12px;border:6px solid transparent;border-right-color:#000}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.rcard{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.rcard .rtop{position:relative;height:78px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.25),transparent 60%),repeating-linear-gradient(45deg,var(--rc) 0 8px,color-mix(in srgb,var(--rc) 80%,#000) 8px 16px);border-bottom:3px solid #000}
+.rcard .ric{font-family:system-ui;font-size:40px;filter:drop-shadow(2px 2px 0 #000)}
+.rcard.ok .ric{animation:gbob 1.6s steps(4) infinite}
+.rprice{position:absolute;left:4px;bottom:4px;font-family:'Press Start 2P';font-size:8px;background:#1a1c2c;color:var(--honey);padding:3px 5px;border:2px solid #000}
+.rx2{position:absolute;right:3px;top:3px;padding:0 5px;min-height:0;font-size:13px;background:rgba(0,0,0,.4);box-shadow:none}
+.rcard .rt{padding:8px 8px 4px;font-size:16px;line-height:1.15;flex:1}
+.rbar{height:6px;margin:0 8px;background:#000;border:1px solid #000}.rbar i{display:block;height:100%;background:var(--honey)}
+.rmiss{padding:2px 8px;color:var(--mute);font-size:13px}
+.rbtns{display:flex;gap:4px;padding:6px 8px 8px}.rbtns button:first-child{flex:1;font-size:8px}.rbtns .x{padding:0 8px}
+/* apps 2x2 */
+.apps{grid-template-columns:1fr 1fr!important;gap:10px!important}
+.app .bn{height:78px!important;font-size:38px!important}.app .th{width:38px!important;height:38px!important;bottom:-16px!important;left:6px!important;font-size:20px!important}
+.app .in{padding:22px 8px 8px!important;gap:4px!important}.app h3{font-size:8px!important}.app p{font-size:13px!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.app .btnl{padding:8px 4px;font-size:8px}
+/* comentários nas memórias */
+.mcm{margin-top:10px;border-top:3px dashed #333c57;padding-top:8px}
+#mcms{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.mc{display:flex;gap:6px;align-items:flex-start;font-size:16px}.mc>div{background:var(--panel2);border:2px solid #000;padding:4px 7px;flex:1;overflow-wrap:anywhere}
+.mc b{color:var(--honey);font-weight:normal}.mc small{display:block;font-size:13px;color:var(--mute)}.mc a{color:var(--org);cursor:pointer}
+.mc.mine>div{background:#2b4f8f}
+.vault .cmb{position:absolute;right:3px;bottom:3px;font-style:normal;font-size:12px;background:rgba(0,0,0,.7);padding:1px 4px;border:1px solid #000}
+
+/* ===== 0.14: painel arena ===== */
+.arena{position:relative;display:grid;grid-template-columns:1fr 64px 1fr;align-items:end;gap:4px;padding:10px 6px 18px;margin:8px 0;overflow:hidden;background:linear-gradient(#29366f,#3b5dc9 60%,#41a6f6)}
+.arena.sky-day{background:linear-gradient(#41a6f6,#a6e3ff)}.arena.sky-night{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/37px 23px,linear-gradient(#1a1c2c,#29366f)}
+.arena.sky-dawn{background:linear-gradient(#3b2a5c,#b55088 55%,#ffcd75)}.arena.sky-dusk{background:linear-gradient(#29366f,#5d275d 50%,#ef7d57)}
+.aground{position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#38b764 0 8px,#2f9e56 8px 16px);border-top:3px solid #a7f070;z-index:0}
+.fighter{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 6px;background:rgba(26,28,44,.72);border:3px solid #000;box-shadow:3px 3px 0 #000;border-top:5px solid var(--uc);color:var(--ink);min-width:0}
+.fighter.lead{background:rgba(60,44,10,.8);outline:2px solid var(--gold)}
+.fighter .crown{position:absolute;top:-4px;font-size:22px;font-family:system-ui;animation:gbob 1.2s steps(4) infinite;z-index:2}
+.fighter .fav{display:block;margin-top:8px;animation:fbob 2.4s steps(4) infinite}.fighter.luna .fav{animation-delay:-1.2s}
+@keyframes fbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.fighter .plat{width:70%;height:6px;background:rgba(0,0,0,.45);margin-top:-4px}
+.fname{font-size:9px}.fname i{font-style:normal;font-size:6px;background:var(--gold);color:#1a1c2c;padding:1px 3px;margin-left:4px;vertical-align:middle}
+.fighter .lvl{font-size:13px;color:var(--mute);text-align:center;line-height:1}
+.hpb{position:relative;display:block;width:100%;height:12px;background:#000;border:2px solid #000}
+.hpb i{display:block;height:100%;background:repeating-linear-gradient(90deg,#a7f070 0 4px,#38b764 4px 6px)}.hpb.day i{background:repeating-linear-gradient(90deg,#ffcd75 0 4px,#f4b41b 4px 6px)}
+.hpb em{position:absolute;inset:0;font-style:normal;font-family:'Press Start 2P';font-size:6px;line-height:8px;text-align:center;color:#fff;text-shadow:1px 1px 0 #000}
+.fstats{display:flex;gap:8px;justify-content:center;align-items:center}.fstats span{display:flex;align-items:center;gap:2px}.fstats b{font-family:'Press Start 2P';font-size:9px;color:var(--honey)}
+.ftap{font-size:12px;color:var(--cyan)}
+.vsmid{z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;align-self:center}
+.vsb{font-size:16px;color:var(--gold);text-shadow:2px 2px 0 #b13e53,4px 4px 0 #000;animation:vsp 1.6s steps(2) infinite}@keyframes vsp{50%{transform:scale(1.15)}}
+.vsmid small{font-size:12px;text-align:center;color:#fff;text-shadow:1px 1px 0 #000;line-height:1}
+/* ===== perfil ===== */
+.pstage{position:relative;display:flex;align-items:flex-end;gap:12px;padding:10px 10px 18px;margin:6px 0;border:3px solid #000;border-top:5px solid var(--uc);background:linear-gradient(#29366f,#3b5dc9);overflow:hidden}
+.pstage.sky-day{background:linear-gradient(#41a6f6,#a6e3ff)}.pstage.sky-dawn{background:linear-gradient(#3b2a5c,#b55088 55%,#ffcd75)}.pstage.sky-dusk{background:linear-gradient(#29366f,#5d275d 50%,#ef7d57)}
+.pstage .pav,.pstage .pinfo{position:relative;z-index:1}.pstage .pav{animation:fbob 2.4s steps(4) infinite}
+.pinfo{flex:1;display:flex;flex-direction:column;gap:4px;background:rgba(26,28,44,.75);border:2px solid #000;padding:6px}.pinfo b{font-size:10px}.pinfo small{color:var(--mute);font-size:14px}
+.poses{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:6px 0}.poses button{font-family:system-ui;font-size:18px;padding:3px 7px;background:var(--panel)}.poses button.on{background:var(--deep);outline:3px solid var(--gold)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.pgrid>div{display:flex;flex-direction:column;align-items:center;padding:6px 2px}
+.pgrid span{font-family:system-ui;font-size:18px}.pgrid b{font-family:'Press Start 2P';font-size:10px;color:var(--honey);margin:3px 0}.pgrid small{font-size:13px;color:var(--mute)}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.wcard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:78px;justify-content:flex-end;background:var(--panel2)}
+.wcard small{font-size:12px}.wcard.on{background:var(--deep);outline:3px solid var(--gold)}.wauto{font-size:30px;font-family:system-ui}
+.wcol{display:flex;align-items:center;gap:6px;margin:5px 0}.wcol>span{min-width:110px;font-size:15px}.wcol>div{display:flex;flex-wrap:wrap;gap:3px}.wcol .swatch{width:20px;height:20px}
+.inv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.islot{display:flex;flex-direction:column;align-items:center;padding:6px 3px;text-align:center;gap:2px;cursor:pointer}
+.islot span{font-family:system-ui;font-size:26px;line-height:1.2}.islot small{font-size:13px;line-height:1.05}.islot em{font-style:normal;font-size:11px;color:var(--lime)}.islot.pend em{color:var(--org)}
+/* ===== mural de pedra ===== */
+.stone{background-color:#6d7183;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.5px),radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.5px),linear-gradient(135deg,#7a7e90,#5c6072);background-size:7px 7px,11px 11px,100% 100%;background-position:0 0,3px 5px,0 0;border:3px solid #000;box-shadow:4px 4px 0 #000,inset 0 3px 0 rgba(255,255,255,.18),inset 0 -4px 0 rgba(0,0,0,.25)}
+.engr{color:#3a3e4d;text-shadow:0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.55);font-family:'Press Start 2P';letter-spacing:.5px}
+.engr.g{color:#d9a32a;text-shadow:0 1px 0 rgba(255,255,255,.45),0 -1px 0 #5a3b00}
+.engr2{color:#2d303c;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.wallhdr{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;margin:10px 0}.wallhdr h2{margin:0;font-size:11px;text-align:center;line-height:1.5}
+.wallhdr .chis{font-size:22px;font-family:system-ui;animation:chis 1.6s steps(3) infinite;transform-origin:80% 80%}@keyframes chis{0%,60%{transform:rotate(0)}75%{transform:rotate(-30deg)}90%{transform:rotate(8deg)}}
+.frieze{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;padding:10px 6px;align-items:center;text-align:center}.frieze>div{display:flex;flex-direction:column;align-items:center;gap:3px}.frieze b{font-size:12px}.frieze small{font-size:14px}.frieze .progress{width:100%}
+.dchal{display:flex;align-items:center;gap:10px;padding:8px;margin:8px 0;cursor:pointer;border-left:6px solid var(--gold);background:linear-gradient(90deg,#3b2a5c,var(--panel))}
+.dchal .tic,.near .tic{font-size:26px;font-family:system-ui;min-width:34px;text-align:center}
+.near{display:flex;align-items:center;gap:10px;padding:8px;margin:6px 0;cursor:pointer}.near small{color:var(--mute);font-size:14px}
+.monus{display:grid;grid-template-columns:1fr 1fr;gap:8px}.monu{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 6px 10px;border-radius:40px 40px 0 0}
+.monu .tic{font-size:30px;font-family:system-ui;filter:drop-shadow(0 1px 0 rgba(255,255,255,.4)) drop-shadow(0 -1px 0 rgba(0,0,0,.5))}.monu b{font-size:8px;line-height:1.5}.monu small{font-size:13px}
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;margin:8px 0}
+.tablet{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 6px;text-align:center;position:relative;color:inherit;min-height:120px;background:linear-gradient(145deg,#8a8e9f,#6a6e80);border:3px solid #000;box-shadow:inset 0 0 0 3px var(--tc,#9a9eaf),inset 0 0 0 5px rgba(0,0,0,.35),2px 3px 0 #000}
+.tablet.bronze{--tc:#d08a5a}.tablet.prata{--tc:#c0cbdc}.tablet.ouro{--tc:#ffcd75}
+.tablet .tic{font-size:30px;font-family:system-ui;line-height:1.1;filter:sepia(.5) drop-shadow(0 1px 0 rgba(255,255,255,.5)) drop-shadow(0 -1px 0 rgba(0,0,0,.6))}
+.tablet.ouro .tic{filter:drop-shadow(0 1px 0 rgba(255,255,255,.5)) drop-shadow(0 -1px 0 rgba(0,0,0,.6))}
+.tablet b{font-size:6px;line-height:1.5}.tablet small.engr2{font-size:12px;line-height:1.05}
+.tablet .tby{display:flex;gap:2px}.ini{font-style:normal;font-family:'Press Start 2P';font-size:6px;padding:2px 3px;border:1px solid #000;color:#fff}.ini.paulo{background:#2b4f8f}.ini.luna{background:#7a3b4a}
+.tablet .tdate{font-size:11px;color:#2d303c}
+.tablet.raw{background:repeating-linear-gradient(-35deg,#5a5d6c 0 3px,#535665 3px 7px);box-shadow:2px 3px 0 #000;opacity:.85}
+.tablet.raw .tic{font-family:'Press Start 2P';font-size:20px;color:#3a3e4d;filter:none;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+.tablet.raw b,.tablet.raw small{opacity:.55}
+.tablet.fresh::after{content:'✦';position:absolute;top:2px;right:4px;color:#fff;animation:spark .9s steps(2) infinite}@keyframes spark{50%{opacity:0;transform:scale(1.6)}}
+.tablet.fresh{animation:carve .6s steps(3) 2}@keyframes carve{50%{transform:translateX(1px) rotate(.5deg)}}
+.tablet.big{max-width:220px;margin:10px auto;min-height:150px}.tablet.big b{font-size:9px}.tablet.big small.engr2{font-size:15px}
+@media (min-width:640px){.wall{grid-template-columns:repeat(4,1fr)}}
+
+.tablet,.fighter,.gopt,.wcard,.islot,.pgrid>div,.giftbtn small{font-family:'VT323',monospace}
+.fighter{font-size:16px}.fighter .lvl{font-size:14px}.gopt small{font-size:14px}
+.wgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.wcard{min-width:0;padding:4px 0}.wcard small{font-size:13px;white-space:nowrap}
+.wtok{grid-template-columns:repeat(3,1fr)}
+.tablet b.engr{font-size:6px}.tablet.big b.engr{font-size:9px}
 </style>
 </head>
 <body>
@@ -546,7 +674,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.13.0-alpha';
+const VERSION='0.14.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -656,7 +784,12 @@ function seedShop(){let ch=false;
   if(ch)save();}
 
 /* ---------- economy ---------- */
-function honeyOf(u){let s=0;for(const l of live('ledger'))if(l.user===u)s+=l.honey||0;return s;}
+/* 1% de tudo vai para o super pote (a partir de TAX_T): quem recebe mel fica com 99%; nos gastos o 1% sai do valor gasto */
+const TAX=.01,TAX_T=Date.UTC(2026,11,3,21,0);
+const taxed=l=>(l.ts||0)>=TAX_T&&l.pot!=='super';
+function honeyOf(u){let s=0;for(const l of live('ledger'))if(l.user===u){const h=l.honey||0;s+=h;if(h>0&&taxed(l))s-=h*TAX;}return Math.round(s*100)/100;}
+const hf=x=>{x=Math.round((+x||0)*100)/100;return x.toLocaleString('pt-PT',{maximumFractionDigits:2});};
+function taxPot(){let t=0;for(const l of live('ledger')){if(!taxed(l))continue;const h=l.honey||0;if(h>0)t+=h*TAX;else if(h<0&&!l.gift)t-=h*TAX;}return t;}
 function xpOf(u){let s=0;for(const l of live('ledger'))if(l.user===u)s+=l.xp||0;return s;}
 function hiveTokens(){const t={};for(const c in CATS)t[c]=0;for(const l of live('ledger'))if(l.tokens)for(const c in l.tokens)t[c]=(t[c]||0)+l.tokens[c];return t;}
 function earnedTokens(u){const t={};for(const c in CATS)t[c]=0;for(const l of live('ledger'))if(l.user===u&&l.tokens)for(const c in l.tokens)if(l.tokens[c]>0)t[c]+=l.tokens[c];return t;}
@@ -806,11 +939,11 @@ function avPixels(a,fr){const W=18,H=22,g=Array.from({length:H},()=>Array(W).fil
   return o;}
 function avRects(grid){let r='';grid.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(!c){x++;continue;}let n=1;while(row[x+n]===c)n++;r+=`<rect x="${x}" y="${y}" width="${n}" height="1" fill="${c}"/>`;x+=n;}});return r;}
 let avKey='';
-function avDefs(){const k=JSON.stringify([avOf('paulo'),avOf('luna'),wxOutfit()]);if(k===avKey)return;avKey=k;
-  let h='';for(const u of ['paulo','luna']){const a=avOf(u);for(const fr of ['i0','i1','w0','w1','h0','h1'])h+=`<symbol id="av-${u}-${fr}" viewBox="0 0 18 22">${avRects(wearGrid(avPixels(a,fr),a,wxOutfit(),u))}</symbol>`;}
+function avDefs(){const k=JSON.stringify([avOf('paulo'),avOf('luna'),outfitOf('paulo'),outfitOf('luna'),wearOf('paulo'),wearOf('luna')]);if(k===avKey)return;avKey=k;
+  let h='';for(const u of ['paulo','luna']){const a=avOf(u);for(const fr of ['i0','i1','w0','w1','h0','h1'])h+=`<symbol id="av-${u}-${fr}" viewBox="0 0 18 22">${avRects(wearGrid(avPixels(a,fr),a,outfitOf(u),u))}</symbol>`;}
   document.getElementById('avdefs').innerHTML=h+catDefs();}
 function av(u,sc=2,mode='idle',cls=''){if(!USERS[u])return sprite('hive',sc*.8);
-  const pose=POSE[mode]||mode;if(AV_POSES.includes(pose)&&avIsDef(u)&&asHas('c/'+u,pose)){const o=wxOutfit(),key=o!=='normal'&&pose!=='dormir'?(wearSheet(u,o)||'c/'+u):'c/'+u;return `<span class="av ${mode==='happy'||pose==='festejar'?'happy':''} ${cls}" aria-label="${USERS[u].name}">${asImg(key,Math.round(18*sc),pose)}</span>`;}
+  const pose=POSE[mode]||mode;if(AV_POSES.includes(pose)&&avIsDef(u)&&asHas('c/'+u,pose)){const o=AVO||outfitOf(u),key=o!=='normal'&&pose!=='dormir'?(wearSheet(u,o)||'c/'+u):'c/'+u;return `<span class="av ${mode==='happy'||pose==='festejar'?'happy':''} ${cls}" aria-label="${USERS[u].name}">${asImg(key,Math.round(18*sc),pose)}</span>`;}
   if(!POSE[mode])mode='happy';const m=mode[0];
   return `<svg class="av ${mode==='happy'?'happy':''} ${cls}" width="${Math.round(18*sc)}" height="${Math.round(22*sc)}" viewBox="0 0 18 22" shape-rendering="crispEdges" style="--ad:-${(Math.random()*3.6).toFixed(2)}s" aria-label="${USERS[u].name}"><use class="f1 ${m}" href="#av-${u}-${m}0"/><use class="f2 ${m}" href="#av-${u}-${m}1"/></svg>`;}
 const whoAv=(w,sc=1.1,mode='idle')=>w==='team'||w==='each'||w==='both'?`<span class="duo">${av('paulo',sc,mode)}${av('luna',sc,mode)}</span>`:av(w,sc,mode);
@@ -821,10 +954,22 @@ function lastSay(u){const f=feedItems().find(x=>x.who===u);return f?f.txt:(u===m
 function stageMoment(){const h=new Date().getHours();if(h>=23||h<7)return 'dormir';return ([null,null,'acenar',null,null,'sentar',null,null,'acenar',null])[Math.floor(Date.now()/40000)%10];}
 function stage(){const mom=stageMoment();const mk=(u,dur,x)=>{const ch=cheer&&cheer.u===u&&cheer.until>now();const dl=-(((Date.now()/1000)+(u==='luna'?dur*.5:0))%dur).toFixed(2);
     const pose=ch?(cheer.pose||'festejar'):mom;const still=!!pose&&avIsDef(u);const say=ch?(pose==='cozinhar'?'🍳 Já está!':pose==='varrer'?'🧹 Tudo limpo!':pose==='beijo'?'😘 Muah!':'🎉 Boa!'):pose==='dormir'?'💤':lastSay(u).slice(0,26);
-    const umb=wxOutfit()==='chuva'&&pose!=='dormir';
+    const umb=outfitOf(u)==='chuva'&&pose!=='dormir';
     return `<div class="walker ${ch?'cheer':''} ${still?'pose':''} ${umb?'umbw':''}" style="--dur:${dur}s;--dl:${dl}s;--x:${still?(u==='paulo'?'30%':'52%'):x};--sd:${u==='paulo'?-1:-7}s"><span class="say">${esc(say)}</span>${umb?umbrella(u,2.4):''}${av(u,2.4,still?pose:ch?'happy':'walk')}</div>`;};
   const sky=wxOn()?stageSky():{cls:'',html:'<span class="moon"></span>'};
-  return `<div class="stage ${sky.cls}"><button class="ssbtn" data-act="ss" title="Ecrã de sonho" aria-label="Ecrã de sonho">⛶</button>${sky.html}<span class="hv">${sprite('hive',2)}</span>${mk('paulo',19,'18%')}${mk('luna',23,'62%')}${tissotStage()}${cpStage()}<span class="ground"></span></div>`;}
+  return `<div class="stage ${sky.cls}"><button class="ssbtn" data-act="ss" title="Ecrã de sonho" aria-label="Ecrã de sonho">⛶</button>${sky.html}<span class="hv">${sprite('hive',2)}</span>${stagePot()}${mk('paulo',19,'18%')}${mk('luna',23,'62%')}${tissotStage()}${cpStage()}<span class="ground"></span></div>`;}
+
+let potSeen=null;
+function stagePot(){const sp=superPot(),pct=Math.min(100,sp/SUPER_GOAL*100),full=sp>=SUPER_GOAL;
+  let up='';if(potSeen!=null&&sp>potSeen+.0001)up=`<i class="potup">+${hf(sp-potSeen)}</i>`;potSeen=sp;
+  return `<button class="spot ${full?'full':''}" data-act="potinfo" aria-label="Super pote">${up}<span class="jar"><i style="height:${pct}%"></i><b></b></span><em>${hf(sp)}</em></button>`;}
+function potSheet(){const sp=superPot(),pct=Math.min(100,sp/SUPER_GOAL*100),tp=taxPot();
+  modal(`<div class="phead"><h2>🍯 SUPER POTE</h2><button class="ghost" data-act="close">✕</button></div>
+   <div class="potbig"><span class="jar big"><i style="height:${pct}%"></i><b></b></span><div><div class="pf" style="color:var(--honey);font-size:16px">${hf(sp)}🍯</div><small>de ${SUPER_GOAL}🍯 para partir</small><div class="progress"><i style="width:${pct}%"></i></div></div></div>
+   <p>Cada vez que alguém ganha, gasta ou oferece mel, <b style="color:var(--honey)">1%</b> cai aqui, gota a gota — com casas decimais. Quem recebe mel fica com 99%; quando se gasta, o 1% sai do próprio valor gasto.</p>
+   <small class="note">Desde o imposto de 1%: ${hf(tp)}🍯 · antes vinha 10% das moedas e compras.</small>
+   ${sp>=SUPER_GOAL?'<button class="gold bigadd" data-act="dcsuper">🔨 PARTIR O SUPER POTE</button>':''}
+   <button class="ghost" data-act="close">FECHAR</button>`);}
 
 /* ---------- tempo: IPMA + Open-Meteo (o servidor vai buscar uma vez por dia) ----------
    WX = {place, day, updated, src, days:[{d,tMin,tMax,k,pp,rain,wind,wdir,uv,sunrise,sunset}], hours:[{t,temp,feels,hum,pp,rain,k,cloud,pres,wind,wdir,uv,day}]} */
@@ -852,7 +997,10 @@ const wxIco=(k,day=true)=>!day&&(k==='sun'||k==='partly')?(k==='sun'?'🌙':'☁
 const wxLbl=k=>(WXI[k]||WXI.cloud)[1];
 const deg=n=>Math.round(n)+'°';
 /* roupa: noite → pijama · chuva → impermeável + guarda-chuva · frio → casaco, gorro e cachecol · fresco → cachecol · calor → calções e óculos */
-let wxO=null;
+let wxO=null,AVO=null;
+const profOf=u=>S.profiles.find(x=>x.id==='p_'+u&&!x.del);
+function outfitOf(u){const p=profOf(u);return p&&p.outfit&&p.outfit!=='auto'?p.outfit:wxOutfit();}
+function wearOf(u){const p=profOf(u);return Object.assign({},WEAR[u]||WEAR.paulo,p&&p.wear||{});}
 function wearFor(feels,k,day){if(WET.includes(k))return 'chuva';if(k==='snow'||k==='frost'||feels<=10)return 'frio';if(feels<=15)return 'fresco';if(feels>=24&&(k==='sun'||k==='partly')&&day!==false)return 'calor';return 'normal';}
 function wxOutfit(){if(wxO&&Date.now()-wxO.t<30000)return wxO.o;let o='normal';
   if(wxOn()&&wearOn()){const h=new Date().getHours();if(h>=23||h<7)o='pijama';else{const n=wxNow();if(n)o=wearFor(n.feels??n.temp,n.pp>=70&&n.rain>.2?'rain':n.k,n.day);}}
@@ -861,7 +1009,7 @@ const WEAR_TIP={normal:'👕 Roupa normal — está um dia agradável',fresco:'�
 const WEAR={paulo:{coat:'#a05b3b',scarf:'#b13e53',hat:'#b13e53',hat2:'#f4f4f4',rain:'#ffcd75',rain2:'#f4b41b',pj:'#3b5dc9',pj2:'#73eff7',umb:'#b13e53',umb2:'#ef7d8a'},
             luna:{coat:'#5d275d',scarf:'#ffcd75',hat:'#41a6f6',hat2:'#f4f4f4',rain:'#ffcd75',rain2:'#f4b41b',pj:'#ef7da8',pj2:'#fff2be',umb:'#41a6f6',umb2:'#a6e3ff'}};
 /* veste uma grelha 18×22 (desenho por código ou frame do pacote): tira o contorno, troca a roupa, volta a pôr o contorno */
-function wearGrid(g,b,o,u){if(!o||o==='normal')return g;const H=g.length,W=g[0].length,D='#1a1c2c',w=WEAR[u]||WEAR.paulo;
+function wearGrid(g,b,o,u){if(!o||o==='normal')return g;const H=g.length,W=g[0].length,D='#1a1c2c',w=wearOf(u);
   const eq=(c,x)=>!!c&&!!x&&c.toLowerCase()===x.toLowerCase(),isT=(y,x)=>y<0||y>=H||x<0||x>=W||!g[y][x];
   const s=g.map(r=>r.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(eq(g[y][x],D)&&(isT(y-1,x)||isT(y+1,x)||isT(y,x-1)||isT(y,x+1)))s[y][x]=null;
   let sT=H,sB=-1,sR=H;for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(eq(s[y][x],b.shirt)){n++;if(y<sR)sR=y;if(y>sB)sB=y;}if(n>=5&&y<sT)sT=y;}
@@ -887,16 +1035,16 @@ function wearGrid(g,b,o,u){if(!o||o==='normal')return g;const H=g.length,W=g[0].
   return out;}
 /* folhas do pacote vestidas no browser (uma vez por roupa) */
 const WEARC={};
-function wearSheet(u,o){const key='c/'+u,vk=key+'~'+o;if(window.AS&&AS[vk])return vk;if(WEARC[vk]||!window.AS||!AS[key])return null;WEARC[vk]=1;
+function wearSheet(u,o){const key='c/'+u,vk=key+'~'+o+'~'+Object.values(wearOf(u)).join('');if(window.AS&&AS[vk])return vk;if(WEARC[vk]||!window.AS||!AS[key])return null;WEARC[vk]=1;
   const S_=AS[key],img=new Image();img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const x=cv.getContext('2d');x.drawImage(img,0,0);
     const id=x.getImageData(0,0,cv.width,cv.height),d=id.data,b=AVDEF[u],skip=S_.a.dormir?S_.a.dormir[0]:-1,hx=v=>v.toString(16).padStart(2,'0');
     for(let r=0;r<S_.r;r++){if(r===skip)continue;for(let c=0;c<S_.c;c++){const at=(y,xx)=>((r*S_.h+y)*cv.width+c*S_.w+xx)*4;const g=[];let any=false;
       for(let y=0;y<S_.h;y++){const row=[];for(let xx=0;xx<S_.w;xx++){const i=at(y,xx);if(d[i+3]>128){any=true;row.push('#'+hx(d[i])+hx(d[i+1])+hx(d[i+2]));}else row.push(null);}g.push(row);}
       if(!any)continue;const o2=wearGrid(g,b,o,u);
       for(let y=0;y<S_.h;y++)for(let xx=0;xx<S_.w;xx++){const i=at(y,xx),v=o2[y][xx];if(!v)d[i+3]=0;else{d[i]=parseInt(v.slice(1,3),16);d[i+1]=parseInt(v.slice(3,5),16);d[i+2]=parseInt(v.slice(5,7),16);d[i+3]=255;}}}}
-    x.putImageData(id,0,0);AS[vk]=Object.assign({},S_,{s:cv.toDataURL()});if(!$('#modal').innerHTML)render();}catch(e){console.warn('wear',e);}};img.src=S_.s;return null;}
+    x.putImageData(id,0,0);AS[vk]=Object.assign({},S_,{s:cv.toDataURL()});if(!$('#modal').innerHTML)render();else if(profU&&$('#modal .psheet'))profSheet(profU);}catch(e){console.warn('wear',e);}};img.src=S_.s;return null;}
 const UMB=['......XXXX......','....XXccccXX....','..XXcchcccccXX..','.Xcch'+'c'.repeat(9)+'X.','XcchcccccccccccX','XXXXXXXXXXXXXXXX','.......XX.......','.......XX.......','.......XX.......'];
-function umbrella(u,sc){const w=WEAR[u]||WEAR.paulo,P={X:'#1a1c2c',c:w.umb,h:w.umb2};let r='';UMB.forEach((row,y)=>[...row].forEach((ch,x)=>{if(P[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[ch]}"/>`;}));
+function umbrella(u,sc){const w=wearOf(u),P={X:'#1a1c2c',c:w.umb,h:w.umb2};let r='';UMB.forEach((row,y)=>[...row].forEach((ch,x)=>{if(P[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[ch]}"/>`;}));
   return `<svg class="umb" width="${Math.round(16*sc)}" height="${Math.round(9*sc)}" viewBox="0 0 16 9" shape-rendering="crispEdges">${r}</svg>`;}
 /* chip no header */
 function wxChip(){const n=wxNow();if(!n)return wxOn()?`<button class="wxchip ghost" data-act="wx" data-v="${ymd()}" aria-label="tempo">🌡️ <b>--°</b></button>`:'';
@@ -1090,14 +1238,24 @@ function render(){
   if(aid){const el=document.getElementById(aid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
   const m=document.getElementById('msgs');if(m&&atBottom)m.scrollTop=m.scrollHeight;
   if(tab==='chat')markRead();
+  if(tab==='dash'&&document.querySelector('main.enter'))countUp();
   if(socQ&&document.getElementById('soc'))socSheet(true);
   if(tab==='notif'&&unreadN())put('reads',{id:'nr_'+me,user:me,ts:now()});
   mountCoins();
 }
 function hud(){const u=USERS[me],p=partner();const L=levelOf(xpOf(me));const f=focusCat();
-  return `<header class="hud px"><div class="who">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
-  <div class="stats"><span class="pf honey">${pIco('honey-token',22,'hud-as')||'🍯'} ${honeyOf(me)} ${(()=>{const n=tab==='notif'?0:unreadN();return `<button class="gear bell ${tab==='notif'?'gold':'ghost'}" data-act="tab" data-v="notif" aria-label="notificações">${pIco('notifications',20,'hud-as')||'🔔'}${n?`<i class="badge">${n>99?'99+':n}</i>`:''}</button>`;})()} <button class="gear ${tab==='set'?'gold':'ghost'}" data-act="tab" data-v="set" aria-label="definições">${pIco('settings',20,'hud-as')||'⚙'}</button></span><span class="streak">${pIco('streak',20,'hud-as')||'🔥'} ${streakOf(me)} <i>${streakOf(me)===1?'dia':'dias'}</i><i class="long"> seguido${streakOf(me)===1?'':'s'}</i></span></div></header>
-  <div class="hivebar">${wxChip()}<span>🏠 Colmeia <b>${honeyOf('paulo')+honeyOf('luna')}</b>🍯</span><span>${av(p,.9)} ${USERS[p].name} <b>${honeyOf(p)}</b>🍯</span>${f?`<span>Foco ${CATS[f].i} <b>x${FOCUS_X}</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>${Sync.mode!=='remote'?`<button class="syncwarn" data-act="tab" data-v="set">⚠ NÃO SINCRONIZADO · ${esc(Sync.err||'A ligar ao servidor…')} Os dados ${partner()==='luna'?'da Luna':'do Paulo'} não chegam aqui. Toca para resolver.</button>`:''}`;}
+  return `<header class="hud px"><div class="who" data-act="prof" data-v="${me}" style="cursor:pointer">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
+  <div class="stats"><span class="pf honey">${pIco('honey-token',22,'hud-as')||'🍯'} ${hf(honeyOf(me))} ${(()=>{const n=tab==='notif'?0:unreadN();return `<button class="gear bell ${tab==='notif'?'gold':'ghost'}" data-act="tab" data-v="notif" aria-label="notificações">${pIco('notifications',20,'hud-as')||'🔔'}${n?`<i class="badge">${n>99?'99+':n}</i>`:''}</button>`;})()} <button class="gear ${tab==='set'?'gold':'ghost'}" data-act="tab" data-v="set" aria-label="definições">${pIco('settings',20,'hud-as')||'⚙'}</button></span><span class="streak">${pIco('streak',20,'hud-as')||'🔥'} ${streakOf(me)} <i>${streakOf(me)===1?'dia':'dias'}</i><i class="long"> seguido${streakOf(me)===1?'':'s'}</i></span></div></header>
+  <div class="hivebar">${wxChip()}<span>🏠 Colmeia <b>${hf(honeyOf('paulo')+honeyOf('luna'))}</b>🍯</span><span>${av(p,.9)} ${USERS[p].name} <b>${hf(honeyOf(p))}</b>🍯</span><button class="wchip" data-act="wallet" aria-label="carteira">🎟 <b>${Object.values(hiveTokens()).reduce((a,b)=>a+b,0)}</b> fichas</button><button class="wchip" data-act="potinfo" aria-label="super pote">🫙 <b>${hf(superPot())}</b></button>${f?`<span>Foco ${CATS[f].i} <b>x${FOCUS_X}</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>${Sync.mode!=='remote'?`<button class="syncwarn" data-act="tab" data-v="set">⚠ NÃO SINCRONIZADO · ${esc(Sync.err||'A ligar ao servidor…')} Os dados ${partner()==='luna'?'da Luna':'do Paulo'} não chegam aqui. Toca para resolver.</button>`:''}`;}
+function walletSheet(){const t=hiveTokens(),p=partner();
+  const row=(ic,n,v,sub,act)=>`<div class="wrow px" ${act?`data-act="${act}"`:''}><span class="wi">${ic}</span><div style="flex:1"><b>${n}</b>${sub?`<small>${sub}</small>`:''}</div><span class="wv">${v}</span></div>`;
+  modal(`<div class="phead"><h2>👛 CARTEIRA DA COLMEIA</h2><button class="ghost" data-act="close">✕</button></div>
+   <h3>🍯 MEL</h3>${row(av(me,1.1),'O teu mel',hf(honeyOf(me))+'🍯','Gasta na loja, em ofertas e na moeda')}${row(av(p,1.1),'Mel d'+(p==='luna'?'a ':'o ')+USERS[p].name,hf(honeyOf(p))+'🍯')}${row('🏠','Colmeia (os dois)',hf(honeyOf('paulo')+honeyOf('luna'))+'🍯')}
+   <h3>🫙 POTES</h3>${row('🍯','Super pote',hf(superPot())+' / '+SUPER_GOAL+'🍯','1% de tudo o que mexe na app','potinfo')}${row('🪙','Pote das decisões',hf(decidePot())+'🍯','Para quem cumprir a missão decidida pela moeda')}
+   <h3>🎟 FICHAS · ${Object.values(t).reduce((a,b)=>a+b,0)}</h3><small class="note">Ganham-se ao cumprir missões, uma por área da vida. Gastam-se na 🌳 Árvore.</small>
+   <div class="wtok">${Object.entries(CATS).map(([k,c])=>`<div class="px" style="--c:${c.c||'#566c86'}">${catIc(k,26)}<b>${t[k]||0}</b><small>${c.n}</small></div>`).join('')}</div>
+   <h3>⭐ EXPERIÊNCIA</h3>${row('⭐','XP '+USERS[me].name,xpOf(me)+' XP','Nível '+levelOf(xpOf(me)).lv)}${row('⭐','XP '+USERS[p].name,xpOf(p)+' XP','Nível '+levelOf(xpOf(p)).lv)}
+   <button class="ghost" data-act="close">FECHAR</button>`);}
 const infoB=(sec,t='')=>`<a class="info" href="manual.html#${sec}" target="_blank" rel="noopener" title="${t||'Como funciona?'}" aria-label="Como funciona?">ⓘ</a>`;
 function nav(){const un=unread();return `<nav>${[['quests','⚔️','MISSÕES'],['cal','📅','AGENDA'],['buy','🛒','COMPRAS'],['chat','💬','CHAT'],['dash','📊','PAINEL'],['wall','🏆','MURAL'],['vault','📷','BAÚ'],['hive','🍯','COLMEIA'],['apps','🕹️','APPS']]
   .map(([k,i,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}">${PANEL[k]&&asHas('p/'+PANEL[k])&&animOn()?asImg('p/'+PANEL[k],28,'animado','nav-as'):`<span>${i}</span>`}${n}${k==='chat'&&un?`<i class="badge">${un}</i>`:''}</button>`).join('')}</nav>`;}
@@ -1208,7 +1366,7 @@ function dayLog(k){const L=[],qm=new Map(S.quests.map(q=>[q.id,q])),qt=id=>{cons
   for(const c of live('completions'))if(c.day===k||(!c.day&&day(c.ts))){const q=qm.get(c.questId);const l=live('ledger').find(x=>x.id==='c_'+c.id);
     add({ts:c.ts,who:c.user,ic:'✔️',art:q?questArt(q):null,txt:`${nm(c.user)} completou "${qt(c.questId)}"${l&&l.honey?` · +${l.honey}🍯`:''}`,go:'q:'+c.questId});}
   for(const r of live('reacts'))if(day(r.ts)){if(r.msg){const m=S.messages.find(x=>x.id===r.msg);add({ts:r.ts,who:r.user,ic:r.e,txt:`${nm(r.user)} reagiu ${r.e} a "${m?snip(m.text,40):'mensagem'}"`,go:'chat'});}else add({ts:r.ts,who:r.user,ic:r.e,txt:`${nm(r.user)} reagiu ${r.e} a "${qt(r.quest)}"`,go:'q:'+r.quest});}
-  for(const c of live('comments'))if(day(c.ts))add({ts:c.ts,who:c.user,ic:'🗨️',txt:`${nm(c.user)} comentou "${qt(c.quest)}": ${c.text}`,go:'q:'+c.quest});
+  for(const c of live('comments'))if(day(c.ts))add(c.mem?{ts:c.ts,who:c.user,ic:'🗨️',txt:`${nm(c.user)} comentou uma memória: ${c.text}`,go:'vault'}:{ts:c.ts,who:c.user,ic:'🗨️',txt:`${nm(c.user)} comentou "${qt(c.quest)}": ${c.text}`,go:'q:'+c.quest});
   for(const m of live('messages'))if(day(m.ts))add({ts:m.ts,who:m.from,ic:'💬',txt:`${nm(m.from)}: ${m.text}`,go:'chat'});
   for(const e of live('events'))if(day(e.ts)&&USERS[e.by])add({ts:e.ts,who:e.by,ic:'📅',txt:`${nm(e.by)} agendou "${e.title}"`,go:'ev:'+e.id});
   const pm=prodMap();for(const i of live('listItems'))if(day(i.ts)&&USERS[i.by])add({ts:i.ts,who:i.by,ic:'🛒',txt:`${nm(i.by)} pôs na lista: ${itemInfo(i,pm).name}`,go:'buy'});
@@ -1267,7 +1425,16 @@ const readKey=()=>'everyday.read.'+me;
 function unread(){if(!me)return 0;const t=+localStorage.getItem(readKey())||0;return live('messages').filter(m=>m.from!==me&&m.ts>t).length;}
 function markRead(){const ms=live('messages');const mx=ms.reduce((a,m)=>Math.max(a,m.ts),0);if(mx)localStorage.setItem(readKey(),mx);}
 const MRX=['❤️','😂','😮','😢','👍','🔥','🐝','🍯'];
-let chatRe=null,chatEd=null;
+let chatRe=null,chatEd=null,giftAmt=null;
+const giftAmts=()=>[['🍯','UM POUCO',Math.max(1,Math.round(GIFT/2)),'um mimo'],['⚖️','JUSTO',GIFT,'o normal'],['💛','MUITO',GIFT*3,'à grande']];
+function giftSheet(){const p=partner(),bal=honeyOf(me),A=giftAmts();if(giftAmt==null||!A.some(a=>a[2]===giftAmt))giftAmt=GIFT;
+  modal(`<div class="gsheet"><div class="phead"><h2>🎁 OFERECER MEL</h2><button class="ghost" data-act="close">✕</button></div>
+   <div class="gto">${av(me,2.4,'happy')}<span class="gflow"><i>🍯</i><i>🍯</i><i>🍯</i></span>${av(p,2.4,'idle')}</div>
+   <p class="note" style="text-align:center">Tens <b style="color:var(--honey)">${hf(bal)}🍯</b> · ${USERS[p].name} recebe 99% (1% cai no super pote)</p>
+   <div class="gopts">${A.map(([i,n,v,d])=>`<button class="gopt px ${giftAmt===v?'on':''} ${bal<v?'no':''}" data-act="gamt" data-v="${v}"><span class="gi">${i}</span><b>${n}</b><em>${v}🍯</em><small>${d}</small></button>`).join('')}</div>
+   <div class="row"><input id="g_amt" type="number" inputmode="numeric" min="1" max="10000" placeholder="✎ Outro valor" class="fit" style="width:130px"><input id="g_note" maxlength="80" placeholder="Mensagem (opcional) 💌"></div>
+   <button class="gold bigadd" data-act="gsend">🎁 OFERECER <span id="g_lbl">${giftAmt}</span>🍯</button></div>`);
+  setTimeout(()=>{const a=document.activeElement;if(a&&a.blur)a.blur();},80);}
 const msgById=id=>live('messages').find(m=>m.id===id);
 const msgRx=id=>live('reacts').filter(r=>r.msg===id);
 const autoMsg=t=>/^(🎁 enviei|🛍 Acabei|🪙|🔨|⚖️|🔓|🔒)/.test(t||'');
@@ -1284,7 +1451,7 @@ function vChat(){const ms=live('messages').sort((a,b)=>a.ts-b.ts).slice(-200);
     const ed=m.edits&&m.edits.length?` · <span class="edt" data-act="mvers" data-id="${m.id}">editada${m.edits.length>1?' ×'+m.edits.length:''}</span>`:'';
     return `<div class="msg ${m.from} ${m.from===me?'mine':''}" id="m_${m.id}">${sprite(m.from,2)}<div class="mcol"><div class="bub" data-act="mmenu" data-id="${m.id}">${q}${esc(m.text)}<small>${nmU(m.from)} · ${fmtWhen(m.ts)}${ed}</small></div>${rx}</div></div>`;}).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
   ${bar}
-  <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="gold" style="font-family:'Press Start 2P';font-size:8px" data-act="gift">🎁 OFERECER ${GIFT}🍯</button></div>
+  <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="giftbtn" data-act="gift"><span class="gb">🎁</span><span>OFERECER MEL</span></button></div>
   <div class="row"><input id="msg_in" data-keep placeholder="${chatEd?'Corrige a mensagem…':`Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…`}" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">${chatEd?'GUARDAR':'ENVIAR'}</button></div>`;}
 function sendMsg(text){text=(text||'').trim();if(!text)return;
   if(chatEd){saveEdit(chatEd,text);return;}
@@ -1321,22 +1488,44 @@ function vWall(){
   const lifeDone=live('completions').filter(c=>qm.get(c.questId)&&qm.get(c.questId).cad==='life');
   const seasons=live('achs').filter(a=>a.ach==='season');
   const claims=live('claims').sort((a,b)=>b.ts-a.ts);const pendingForMe=claims.filter(c=>!c.verified&&c.by!==me),myPending=claims.filter(c=>!c.verified&&c.by===me),verified=claims.filter(c=>c.verified);
+  const s=stats(me),gb={};live('achs').forEach(x=>{(gb[x.ach]=gb[x.ach]||[]).push(x);});
+  const meGot=a=>(gb[a.id]||[]).some(x=>x.user===me);
+  const near=ACH.filter(a=>!meGot(a)).map(a=>({a,p:achProg(a,s)})).sort((x,y)=>y.p[0]/y.p[1]-x.p[0]/x.p[1]||x.p[1]-y.p[1]).slice(0,3);
+  const locked=ACH.filter(a=>!un[a.id]);const dk=+ymd().replace(/-/g,'');const today=locked.length?locked[dk%locked.length]:null;
+  const cnt=u=>live('achs').filter(x=>x.user===u&&ACH.some(z=>z.id===x.ach)).length;
   let lib=ACH.filter(a=>wallFilter==='all'||(wallFilter==='got'?un[a.id]:!un[a.id]));
-  return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/scroll.png" alt="" style="width:48px"> MURAL DE CONQUISTAS ${infoB('mural')}</h2>
-  <div class="card px"><div class="row"><span>Biblioteca desbloqueada</span><b class="pf fit" style="font-size:10px;color:var(--honey)">${got}/${ACH.length}</b></div><div class="progress"><i style="width:${got/ACH.length*100}%"></i></div></div>
+  const tab_=a=>{const by=gb[a.id]||[],t=achTier(a),fresh=by.some(x=>now()-x.ts<864e5),first=by.slice().sort((x,y)=>x.ts-y.ts)[0];
+    return by.length?`<button class="tablet ${t[0]} ${fresh?'fresh':''}" data-act="achd" data-id="${a.id}"><span class="tic">${a.art&&icoSrc(a.art)?artImg(a.art,34):a.i}</span><b class="engr">${esc(a.n)}</b><small class="engr2">${esc(a.d)}</small><span class="tby">${['paulo','luna'].map(u=>by.some(x=>x.user===u)?`<i class="ini ${u}">${USERS[u].name[0]}</i>`:'').join('')}</span><small class="tdate">${fmtDate(ymd(new Date(first.ts)))}</small></button>`
+      :`<button class="tablet raw" data-act="achd" data-id="${a.id}"><span class="tic">?</span><b class="engr">${esc(a.n)}</b><small class="engr2">${esc(a.d)}</small><small class="tdate">+${Math.round(a.h*ACH_X)}🍯</small></button>`;};
+  return `<div class="wallhdr stone"><span class="chis">⚒</span><h2 class="engr">MURAL DE CONQUISTAS</h2>${infoB('mural')}</div>
+  <div class="frieze stone">${['paulo','luna'].map(u=>`<div>${av(u,1.6,'feliz')}<b class="engr g">${cnt(u)}</b><small class="engr2">${USERS[u].name}</small></div>`).join('')}<div class="fz"><b class="engr g">${got}/${ACH.length}</b><small class="engr2">placas gravadas</small><div class="progress"><i style="width:${got/ACH.length*100}%"></i></div></div></div>
+  ${today?`<div class="dchal px" data-act="achd" data-id="${today.id}"><span class="tic">${today.art&&icoSrc(today.art)?artImg(today.art,30):today.i}</span><div style="flex:1"><b class="pf" style="font-size:8px;color:var(--honey)">⚒ PLACA DO DIA</b><br>${esc(today.n)}<small> — ${esc(today.d)}</small></div><span class="pf" style="font-size:9px;color:var(--lime)">+${Math.round(today.h*ACH_X)}🍯</span></div>`:''}
+  ${near.length?`<h3>🔨 QUASE GRAVADAS · ${USERS[me].name.toUpperCase()}</h3>${near.map(({a,p})=>`<div class="near px" data-act="achd" data-id="${a.id}"><span class="tic">${a.art&&icoSrc(a.art)?artImg(a.art,28):a.i}</span><div style="flex:1"><b>${esc(a.n)}</b><div class="progress"><i style="width:${p[0]/p[1]*100}%"></i></div><small>${p[1]>1?p[0]+' / '+p[1]+' · ':''}${esc(a.d)}</small></div><span class="pf" style="font-size:8px;color:var(--honey)">+${Math.round(a.h*ACH_X)}🍯</span></div>`).join('')}`:''}
   ${pendingForMe.length?`<h3>⚖️ PRECISA DA TUA VERIFICAÇÃO</h3>${pendingForMe.map(c=>`<div class="trophy px">${av(c.by,1.6)}<div style="flex:1"><b>${catIc(c.cat,18)} ${esc(c.title)}</b><br><small>${USERS[c.by].name} reclama isto · +${c.honey}🍯</small></div><button class="green fit" data-act="verify" data-id="${c.id}">VERIFICAR</button></div>`).join('')}`:''}
-  ${lifeDone.length||verified.length||seasons.length?`<h3>🌠 MARCOS DE VIDA</h3>`:''}
-  ${lifeDone.map(c=>`<div class="trophy px"><span class="ic">👑</span><div><b>${esc(qm.get(c.questId).title)}</b><br><small>${USERS[c.user].name} · ${fmtDate(c.day)}</small></div></div>`).join('')}
-  ${seasons.map(s=>`<div class="trophy px"><span class="ic">🏅</span><div><b>Campeões da Temporada — ${CATS[s.cat].n}</b><br><small>${s.season} · Paulo & Luna</small></div></div>`).join('')}
-  ${verified.map(c=>`<div class="trophy px">${artImg('scroll',34)}<div><b>${esc(c.title)}</b><br><small>${catIc(c.cat,16)} ${USERS[c.by].name} · verificado por ${USERS[c.verifiedBy]?USERS[c.verifiedBy].name:'par'} · ${fmtDate(ymd(new Date(c.ts)))}</small></div></div>`).join('')}
-  <div class="form px"><b class="pf" style="font-size:9px">+ RECLAMAR UMA CONQUISTA DE VIDA</b><small>Fizeste algo incrível? Reclama-o — ${partner()==='luna'?'a':'o'} ${USERS[partner()].name} verifica e tu ganhas o mel.</small>
+  ${lifeDone.length||verified.length||seasons.length?`<h3>🏛 MONUMENTOS DE VIDA</h3><div class="monus">`:''}
+  ${lifeDone.map(c=>`<div class="monu stone"><span class="tic">👑</span><b class="engr">${esc(qm.get(c.questId).title)}</b><small class="engr2">${USERS[c.user].name} · ${fmtDate(c.day)}</small></div>`).join('')}
+  ${seasons.map(x=>`<div class="monu stone"><span class="tic">🏅</span><b class="engr">Campeões · ${CATS[x.cat].n}</b><small class="engr2">${x.season} · Paulo & Luna</small></div>`).join('')}
+  ${verified.map(c=>`<div class="monu stone"><span class="tic">📜</span><b class="engr">${esc(c.title)}</b><small class="engr2">${USERS[c.by].name} · verificado por ${USERS[c.verifiedBy]?USERS[c.verifiedBy].name:'par'} · ${fmtDate(ymd(new Date(c.ts)))}</small></div>`).join('')}
+  ${lifeDone.length||verified.length||seasons.length?'</div>':''}
+  <div class="form px"><b class="pf" style="font-size:9px">+ RECLAMAR UMA CONQUISTA DE VIDA</b><small>Fizeste algo incrível? Reclama-o — ${partner()==='luna'?'a':'o'} ${USERS[partner()].name} verifica, fica gravado num monumento e tu ganhas o mel.</small>
    <input id="cl_t" data-keep placeholder="ex.: Tirei a carta de condução" maxlength="80">
    <div class="row"><select id="cl_k" data-keep>${opts(CATS,'mind')}</select><input id="cl_h" data-keep type="number" min="5" max="500" placeholder="🍯 50" class="fit" style="width:120px"></div>
    <button class="gold" data-act="claim">RECLAMAR</button>
    ${myPending.map(c=>`<small>⏳ À espera d${partner()==='luna'?'a':'o'} ${USERS[partner()].name}: ${esc(c.title)}</small>`).join('')}</div>
-  <h3 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/book.png" alt="" style="width:40px"> BIBLIOTECA DE CONQUISTAS</h3>
-  <div class="subtabs">${[['all','TODAS'],['got','DESBLOQUEADAS'],['lock','BLOQUEADAS']].map(([k,n])=>`<button class="${wallFilter===k?'on':''}" data-act="wf" data-v="${k}">${n}</button>`).join('')}</div>
-  <div class="badges">${lib.map(a=>`<div class="bdg px ${un[a.id]?'':'locked'}">${a.art&&icoSrc(a.art)?`<span class="ic">${artImg(a.art,40)}</span>`:`<span class="ic">${a.i}</span>`}<b>${esc(a.n)}</b><small>${esc(a.d)}</small><div class="by">${(un[a.id]||[]).map(u=>USERS[u]?av(u,1.1,'happy'):`<span class="tag hive">🏠</span>`).join('')||`<span class="tag hive">+${a.h}🍯</span>`}</div></div>`).join('')}</div>`;}
+  <h3>🧱 A PAREDE</h3>
+  <div class="subtabs">${[['all','TODAS'],['got','GRAVADAS'],['lock','POR GRAVAR']].map(([k,n])=>`<button class="${wallFilter===k?'on':''}" data-act="wf" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="wall stone">${lib.map(tab_).join('')}</div>
+  <p class="note">Placas de bronze, prata e ouro conforme o mel. Toca numa placa para ver quem a gravou e quanto falta.</p>`;}
+function achProg(a,s){const src=a.t.toString();let m=src.match(/s\.tok\[c\]>=(\d+)/);if(m){const c=a.id.slice(2);return [Math.min(+m[1],(s.tok||{})[c]||0),+m[1]];}
+  m=src.match(/s\.(\w+)>=(\d+)/);if(m)return [Math.min(+m[2],+s[m[1]]||0),+m[2]];return [a.t(s)?1:0,1];}
+const achTier=a=>a.h>=150?['ouro','#ffcd75']:a.h>=50?['prata','#c0cbdc']:['bronze','#d08a5a'];
+function achSheet(id){const a=ACH.find(x=>x.id===id);if(!a)return;const by=live('achs').filter(x=>x.ach===id),p=achProg(a,stats(me)),t=achTier(a);
+  modal(`<div class="phead"><h2>🏛 PLACA DE ${t[0].toUpperCase()}</h2><button class="ghost" data-act="close">✕</button></div>
+   <div class="tablet big ${by.length?t[0]:'raw'}"><span class="tic">${by.length?(a.art&&icoSrc(a.art)?artImg(a.art,54):a.i):'?'}</span><b class="engr">${esc(a.n)}</b><small class="engr2">${esc(a.d)}</small></div>
+   <p style="text-align:center">Recompensa: <b style="color:var(--honey)">+${Math.round(a.h*ACH_X)}🍯</b> para quem a gravar</p>
+   ${['paulo','luna'].map(u=>{const x=by.find(z=>z.user===u);return `<div class="wrow px">${av(u,1.2,x?'feliz':'parado')}<div style="flex:1"><b>${USERS[u].name}</b><small>${x?'Gravada a '+fmtWhen(x.ts):'Ainda por gravar'}</small></div><span class="wv">${x?'✔':''}</span></div>`;}).join('')}
+   ${by.some(x=>x.user===me)?'':`<h3>🔨 O TEU PROGRESSO</h3><div class="progress"><i style="width:${p[0]/p[1]*100}%"></i></div><small>${p[0]} / ${p[1]}</small>`}
+   <button class="ghost" data-act="close">FECHAR</button>`);}
 
 /* ---- tree & voting ---- */
 function vTree(){const se=season();const mine=live('votes').find(v=>v.id==='v_'+se+'_'+me);const alloc=(mine&&mine.alloc)||{};
@@ -1364,12 +1553,16 @@ function vVault(){const ms=live('memories').filter(m=>vaultFilter==='all'||m.typ
   <div class="row"><button class="gold" data-act="addphoto">+ FOTOS</button><button class="org" data-act="addvideo">+ LINK DE VÍDEO</button></div>
   <div class="subtabs">${[['all','TUDO'],['photo','FOTOS'],['video','VÍDEOS']].map(([k,n])=>`<button class="${vaultFilter===k?'on':''}" data-act="vf" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="vault">${ms.map(m=>{const yt=m.type==='video'&&ytId(m.src);const bg=m.type==='photo'?m.src:yt?`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`:'';
-    return `<button class="${m.type==='video'?'vid':''}" style="${bg?`background-image:url('${esc(bg)}')`:''}" data-act="openmem" data-id="${m.id}">${m.type==='video'?'▶':''}</button>`;}).join('')}</div>
+    return `<button class="${m.type==='video'?'vid':''}" style="${bg?`background-image:url('${esc(bg)}')`:''}" data-act="openmem" data-id="${m.id}">${m.type==='video'?'▶':''}${memCm(m.id).length?`<i class="cmb">🗨️${memCm(m.id).length}</i>`:''}</button>`;}).join('')}</div>
   ${ms.length?'':`<div class="empty">${whoAv('team',2.4,'happy')}<br>O vosso álbum partilhado começa aqui. 💛</div>`}
   <p class="note">Alfa: as fotos são reduzidas para ~900px para a colmeia ficar leve. Os vídeos são adicionados como links (YouTube, Drive, iCloud…).</p>`;}
+const memCm=id=>live('comments').filter(c=>c.mem===id).sort((a,b)=>a.ts-b.ts);
 function openMem(id){const m=live('memories').find(x=>x.id===id);if(!m)return;const yt=m.type==='video'&&ytId(m.src);
   const media=m.type==='photo'?`<img src="${esc(m.src)}" alt="">`:yt?`<iframe src="https://www.youtube-nocookie.com/embed/${yt}" allowfullscreen></iframe>`:/\.(mp4|webm|mov)(\?|$)/i.test(m.src)?`<video src="${esc(m.src)}" controls playsinline></video>`:`<p><a href="${esc(m.src)}" target="_blank" rel="noopener" style="color:var(--cyan)">Abrir vídeo ↗</a></p>`;
-  modal(`<div class="lb">${media}<p>${esc(m.caption||'')}</p><small>${USERS[m.by]?USERS[m.by].name:''} · ${m.date?fmtDate(m.date):''}</small><div class="row" style="margin-top:12px"><button class="ghost" data-act="edit" data-k="memories" data-id="${m.id}">✎ EDITAR</button>${m.by===me?`<button class="red" data-act="delmem" data-id="${m.id}">APAGAR</button>`:''}<button class="ghost" data-act="close">FECHAR</button></div></div>`);}
+  modal(`<div class="lb">${media}<p>${esc(m.caption||'')}</p><small>${USERS[m.by]?USERS[m.by].name:''} · ${m.date?fmtDate(m.date):''}</small>
+   <div class="mcm"><b class="pf" style="font-size:8px">🗨️ COMENTÁRIOS${memCm(m.id).length?' ('+memCm(m.id).length+')':''}</b><div id="mcms">${memCm(m.id).map(c=>`<div class="mc ${c.user===me?'mine':''}">${av(c.user,1)}<div><b>${esc(USERS[c.user]?USERS[c.user].name:'')}</b> ${esc(c.text)}<small>${fmtWhen(c.ts)}${c.user===me?` · <a data-act="mcdel" data-id="${c.id}" data-m="${m.id}">apagar</a>`:''}</small></div></div>`).join('')||'<small class="note">Ainda sem comentários — sê o primeiro 💛</small>'}</div>
+   <div class="row"><input id="mc_in" maxlength="300" placeholder="Comenta esta memória…" autocomplete="off"><button class="gold fit" data-act="mcsend" data-id="${m.id}">➤</button></div></div>
+   <div class="row" style="margin-top:12px"><button class="ghost" data-act="edit" data-k="memories" data-id="${m.id}">✎ EDITAR</button>${m.by===me?`<button class="red" data-act="delmem" data-id="${m.id}">APAGAR</button>`:''}<button class="ghost" data-act="close">FECHAR</button></div></div>`);}
 function compress(file,max=900,q=.72){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));};img.onerror=rej;img.src=url;});}
 function addMemory(m){const id=uid();put('memories',Object.assign({id,by:me,ts:now(),date:ymd()},m));put('ledger',{id:'m_'+id,user:me,honey:MEM_H,xp:MEM_H,tokens:{love:1},reason:'📷 Adicionou uma memória',ts:now()});}
 
@@ -1395,11 +1588,11 @@ function vBuy(){const L=curList();const pm=prodMap();const cats=shopCatsSorted()
     body+=`<div class="shead"><span>${esc(g.icon)}</span>${esc(g.name).toUpperCase()}</div>`+its.map(row).join('');}
   const doneHtml=done.map(row).join('');
   return `<div class="chips">${chips}</div>
-  <div class="row"><h2 style="flex:1">${esc(L.icon||'📋')} ${esc(L.name).toUpperCase()}</h2><button class="ghost fit" data-act="edit" data-k="lists" data-id="${L.id}">✎</button></div>
+  <div class="row"><h2 style="flex:1">${esc(L.icon||'📋')} ${esc(L.name).toUpperCase()}</h2>${open.length?`<button class="ghost fit" data-act="slistclr" title="Limpar a lista">🗑 LIMPAR</button>`:''}<button class="ghost fit" data-act="edit" data-k="lists" data-id="${L.id}">✎</button></div>
   <button class="gold bigadd" data-act="padd">+ ADICIONAR</button>
   ${body||`<div class="empty">${whoAv('team',2.4,'walk')}<br>A lista está vazia.<br>Toca em <b style="color:var(--honey)">+ ADICIONAR</b> e escolhe uma categoria. 🛒</div>`}
   ${priced?`<p class="note">💶 Estimativa (${priced} com preço): ${eur(lo)}${hi>lo?' – '+eur(hi):''}</p>`:''}
-  ${done.length?`<div class="shead"><span>🧺</span>NO CARRINHO (${done.length})</div>${doneHtml}<button class="green bigadd" data-act="sclear">✔ COMPRAS FEITAS · LIMPAR (+${Math.min(done.length,SHOP_CAP)}🍯)</button>`:''}
+  ${done.length?`<div class="shead"><span>🧺</span>NO CARRINHO (${done.length})</div>${doneHtml}<button class="green bigadd" data-act="sclear">✔ COMPRAS FEITAS · FECHAR (+${Math.min(done.length,SHOP_CAP)}🍯)</button><p class="note">O mel vai para quem pôs cada produto no carrinho${(()=>{const c={};done.forEach(i=>{const u=USERS[i.doneBy]?i.doneBy:me;c[u]=(c[u]||0)+1;});return ': '+Object.entries(c).map(([u,n])=>USERS[u].name+' '+n).join(' · ');})()}</p>`:''}
   <p class="note">Toca num produto para o pôr no carrinho. ✎ muda quantidade, nota ou lista.</p>`;}
 function addToList(prodId,text){const L=curList();
   const ex=listItems(L.id).find(i=>!i.done&&(prodId?i.prod===prodId:(!i.prod&&(i.text||'').toLowerCase()===text.toLowerCase())));
@@ -1532,8 +1725,21 @@ function todayCard(u){const qs=activeQ().filter(q=>q.cad==='daily'&&(q.who==='te
   return `<div class="card px" style="border-top:6px solid ${USERS[u].color}">${av(u,1.6,d.length&&d.length===qs.length?'happy':'idle')} <b class="pf" style="font-size:8px">${USERS[u].name}</b>
    <div class="progress"><i style="width:${qs.length?d.length/qs.length*100:0}%"></i></div><small>${d.length}/${qs.length} diárias hoje</small>
    <div style="font-size:16px;margin-top:4px">${qs.map(q=>`<div style="color:${doneFor(q,u)?'var(--lime)':'var(--mute)'}">${doneFor(q,u)?'✔':'·'} ${esc(q.title)}</div>`).join('')}</div></div>`;}
+function dashHero(){const P='paulo',L='luna',hp=honeyOf(P),hl=honeyOf(L),lead=hp===hl?null:hp>hl?P:L;
+  const f=u=>{const Lv=levelOf(xpOf(u)),st=streakOf(u),qs=activeQ().filter(q=>q.cad==='daily'&&(q.who==='team'||q.who==='each'||q.who===u)),d=qs.filter(q=>doneFor(q,u)).length,pc=qs.length?d/qs.length:0;
+    const pose=lead===u?'festejar':pc>=1&&qs.length?'feliz':u===P?'acenar':'parado';
+    return `<button class="fighter ${u} ${lead===u?'lead':''}" data-act="prof" data-v="${u}" style="--uc:${USERS[u].color}">${lead===u?'<span class="crown">👑</span>':''}
+     <span class="fav">${av(u,3.2,pose)}</span><span class="plat"></span>
+     <b class="pf fname">${USERS[u].name}${u===me?'<i>TU</i>':''}</b><span class="lvl">NV ${Lv.lv} · ${titleOf(Lv.lv)}</span>
+     <span class="hpb xp"><i style="width:${Math.round(Lv.pct*100)}%"></i><em>XP ${Math.round(Lv.pct*100)}%</em></span>
+     <span class="hpb day"><i style="width:${Math.round(pc*100)}%"></i><em>HOJE ${d}/${qs.length}</em></span>
+     <span class="fstats"><span>${pIco('honey-token',18)||'🍯'}<b class="cnt" data-n="${honeyOf(u)}">${hf(honeyOf(u))}</b></span><span>${pIco('streak',18)||'🔥'}<b class="cnt" data-n="${st}">${st}</b></span></span>
+     <small class="ftap">${u===me?'⚙ o meu perfil':'ver perfil ›'}</small></button>`;};
+  return `<div class="arena px ${wxOn()?stageSky().cls:''}">${f(P)}<div class="vsmid"><span class="vsb pf">VS</span>${asHas('i/kiss')?`<span class="beat" style="line-height:0">${asImg('i/kiss',44)}</span>`:'<span class="beat">💞</span>'}<small>${lead?`${USERS[lead].name} +${hf(Math.abs(hp-hl))}🍯`:'empate!'}</small></div>${f(L)}<span class="aground"></span></div>`;}
+function countUp(){document.querySelectorAll('.cnt[data-n]').forEach(el=>{const n=+el.dataset.n;if(!(n>0))return;const t0=performance.now(),dur=800;
+  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=hf(Number.isInteger(n)?Math.round(n*e):n*e);if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});}
 function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=metrics('luna',st);
-  const head=u=>{const L=levelOf(xpOf(u));return `<div class="card px">${av(u,3.2,'idle','bob')}<b class="pf" style="font-size:10px;display:block;margin:4px 0">${USERS[u].name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar" style="width:100%;max-width:none"><i style="width:${Math.round(L.pct*100)}%"></i></div><div class="pf" style="color:var(--honey);font-size:12px;margin-top:6px">${honeyOf(u)}🍯</div><small>🔥 ${streakOf(u)} · recorde ${bestStreak(u)}</small></div>`;};
+  const head=u=>{const L=levelOf(xpOf(u));return `<div class="card px">${av(u,3.2,'idle','bob')}<b class="pf" style="font-size:10px;display:block;margin:4px 0">${USERS[u].name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar" style="width:100%;max-width:none"><i style="width:${Math.round(L.pct*100)}%"></i></div><div class="pf" style="color:var(--honey);font-size:12px;margin-top:6px">${hf(honeyOf(u))}🍯</div><small>🔥 ${streakOf(u)} · recorde ${bestStreak(u)}</small></div>`;};
   const rl={'1':'hoje','7':'esta semana','30':'este mês','all':'desde sempre'}[dashRange];
   const diff=A.honey-B.honey;const lead=diff===0?(A.honey?`🤝 Empate ${rl}! ${A.honey}🍯 cada`:`🐝 Ainda sem mel ${rl} — bora lá!`):`🏆 ${diff>0?'O Paulo':'A Luna'} vai à frente ${rl} (+${Math.abs(diff)}🍯)`;
   const ld=diff===0?'':av(diff>0?'paulo':'luna',1.3,'happy');
@@ -1541,7 +1747,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
   const fi=feedItems().filter(f=>feedWho==='all'||f.who===feedWho).slice(0,40);
   const hiveXP=xpOf('paulo')+xpOf('luna'),hl=levelOf(hiveXP/2),cells=24,fill=Math.round(hl.pct*cells);
   return `<h2>📊 PAINEL DO PAULO & DA LUNA</h2>
-  <div class="vs">${head('paulo')}${asHas('i/kiss')?`<span class="beat" style="line-height:0">${asImg('i/kiss',64)}</span>`:'<img class="pix beat" src="img/kiss.png" alt="💞" style="width:64px">'}${head('luna')}</div>
+  ${dashHero()}
   <div class="subtabs">${[['1','HOJE'],['7','7 DIAS'],['30','30 DIAS'],['all','SEMPRE']].map(([k,n])=>`<button class="${dashRange===k?'on':''}" data-act="dr2" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="lead px">${ld} ${lead}</div>
   ${tissotCard(false)}${cpCard()}
@@ -1551,14 +1757,47 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
   <h3>📈 MISSÕES POR DIA · 14 DIAS</h3><div class="card px">${chart14()}<div class="legend"><span><i style="background:var(--sky)"></i>Paulo</span><span><i style="background:var(--org)"></i>Luna</span></div></div>
   <h3>☀️ HOJE</h3><div class="today2">${todayCard('paulo')}${todayCard('luna')}</div>
   <h3>🧭 ÁREAS DA VIDA · ${rl.toUpperCase()}</h3><div class="card px">${Object.entries(CATS).map(([k,c])=>`<div class="crow"><span class="ic">${catIc(k,24)}</span><div><div class="cb" style="width:${A.tok[k]/mxTok*100}%;background:var(--sky)"></div><div class="cb" style="width:${B.tok[k]/mxTok*100}%;background:var(--org)"></div><small>${c.n}: ${A.tok[k]} · ${B.tok[k]} fichas</small></div></div>`).join('')}</div>
-  <h3>🏠 A COLMEIA · NÍVEL ${hl.lv}</h3><div class="card px" style="text-align:center"><div class="hex">${Array.from({length:cells},(_,i)=>`<i class="${i<fill?'f':''}"></i>`).join('')}</div><small>${Math.round(hl.pct*100)}% até ao nível ${hl.lv+1} · ${honeyOf('paulo')+honeyOf('luna')}🍯 na colmeia</small></div>
+  <h3>🏠 A COLMEIA · NÍVEL ${hl.lv}</h3><div class="card px" style="text-align:center"><div class="hex">${Array.from({length:cells},(_,i)=>`<i class="${i<fill?'f':''}"></i>`).join('')}</div><small>${Math.round(hl.pct*100)}% até ao nível ${hl.lv+1} · ${hf(honeyOf('paulo')+honeyOf('luna'))}🍯 na colmeia</small></div>
   <h3>⚡ ATIVIDADE</h3>
   <div class="subtabs">${[['all','TODOS'],['paulo','PAULO'],['luna','LUNA']].map(([k,n])=>`<button class="${feedWho===k?'on':''}" data-act="fw" data-v="${k}">${n}</button>`).join('')}</div>
   <ul class="feed">${fi.map(f=>`<li>${USERS[f.who]?av(f.who,1.2):sprite('hive',1.2)}<div>${esc(f.txt)}<br><small>${USERS[f.who]?USERS[f.who].name:'Colmeia'} · ${fmtWhen(f.ts)}</small></div>${f.h?`<span class="${f.h<0?'neg':'pos'}">${f.h>0?'+':''}${f.h}🍯</span>`:''}</li>`).join('')||`<div class="empty">${whoAv('team',2.4,'walk')}<br>Ainda sem atividade.</div>`}</ul>`;}
 
 
+/* ---- perfil: ficha, guarda-roupa, itens ---- */
+let profU=null,profTab='stats',profPose=null;
+const OUTFITS=[['auto','🌦','Automático'],['normal','👕','Normal'],['fresco','🧣','Fresco'],['frio','🧥','Frio'],['chuva','☂️','Chuva'],['calor','🕶️','Calor'],['pijama','🌙','Pijama']];
+const WEARK=[['coat','🧥 Casaco'],['scarf','🧣 Cachecol'],['hat','🧢 Gorro'],['rain','🟨 Impermeável'],['pj','🌙 Pijama'],['umb','☂️ Guarda-chuva']];
+const WPAL=['#a05b3b','#b13e53','#5d275d','#3b5dc9','#41a6f6','#1fb5a6','#38b764','#ffcd75','#ef7da8','#f4f4f4','#333c57'];
+const POSES_UI=[['parado','🧍'],['feliz','😄'],['festejar','🎉'],['acenar','👋'],['beijo','😘'],['cozinhar','🍳'],['varrer','🧹'],['sentar','🪑'],['dormir','💤'],['andar','🚶']];
+function wearPrev(u,k){if(avIsDef(u)&&asHas('c/'+u,'parado')){AVO=k;const h=av(u,2,'parado');AVO=null;return h;}const a=avOf(u);return `<svg width="36" height="44" viewBox="0 0 18 22" shape-rendering="crispEdges">${avRects(wearGrid(avPixels(a,'i0'),a,k,u))}</svg>`;}
+function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),pr=profOf(u),of=(pr&&pr.outfit)||'auto';
+  const tabs=[['stats','📊 FICHA'],...(mine?[['wear','👗 ROUPA']]:[]),['items','🎒 ITENS']];if(!tabs.some(t=>t[0]===profTab))profTab='stats';
+  const pose=profPose||'parado';let body='';
+  if(profTab==='stats'){const tk=s.tok;
+    body=`<div class="pgrid">${[['⭐','Nível',Lv.lv],['✨','XP',xpOf(u)],['🍯','Mel',hf(honeyOf(u))],['🔥','Seguidos',streakOf(u)],['🏅','Recorde',bestStreak(u)],['⚔️','Missões',s.quests],['🏆','Conquistas',live('achs').filter(a=>a.user===u&&ACH.some(z=>z.id===a.ach)).length],['🛒','Comprados',s.bought],['💬','Mensagens',s.msgs],['📷','Memórias',s.mems],['🤝','Dias equipa',s.teamDays],['💰','Mel ganho',hf(s.earned)]].map(([i,n,v])=>`<div class="px"><span>${i}</span><b>${v}</b><small>${n}</small></div>`).join('')}</div>
+     <h3>🎟 FICHAS GANHAS</h3><div class="wtok">${Object.entries(CATS).map(([k,c])=>`<div class="px" style="--c:${c.c||'#566c86'}">${catIc(k,22)}<b>${tk[k]||0}</b><small>${c.n}</small></div>`).join('')}</div>
+     ${mine?`<div class="row" style="margin-top:10px"><button class="gold" data-act="aved">✎ EDITAR AVATAR</button><button class="ghost" data-act="pin">🔒 PIN</button></div>`:''}`;}
+  else if(profTab==='wear'){const w=wearOf(u);
+    body=`<p class="note">Escolhe a tua roupa. Em <b>Automático</b> vestes-te conforme o tempo da Maia (e pijama à noite).</p>
+     <div class="wgrid">${OUTFITS.map(([k,i,n])=>`<button class="wcard px ${of===k?'on':''}" data-act="outfit" data-v="${k}">${k==='auto'?`<span class="wauto">${WXI[(wxNow()||{}).k]?WXI[wxNow().k][0]:'🌦'}</span>`:wearPrev(u,k)}<small>${i} ${n}</small></button>`).join('')}</div>
+     <h3>🎨 CORES</h3>${WEARK.map(([k,n])=>`<div class="wcol"><span>${n}</span><div>${WPAL.map(c=>`<button class="swatch ${w[k]===c?'on':''}" style="background:${c}" data-act="wearc" data-k="${k}" data-v="${c}" aria-label="${c}"></button>`).join('')}</div></div>`).join('')}
+     <button class="ghost" data-act="wearreset">↺ CORES ORIGINAIS</button>`;}
+  else{const reds=live('redemptions').filter(r=>r.by===u).sort((a,b)=>b.ts-a.ts);
+    const tro=live('achs').filter(a=>a.user===u).sort((a,b)=>b.ts-a.ts).map(a=>({x:a,d:ACH.find(z=>z.id===a.ach)})).filter(o=>o.d);
+    const gifts=live('ledger').filter(l=>l.user===u&&String(l.id).startsWith('g2_'));
+    body=`<h3>🎁 RECOMPENSAS (${reds.length})</h3><div class="inv">${reds.map(r=>`<div class="islot px ${r.delivered?'':'pend'}"><span>${esc(r.icon||'🎁')}</span><small>${esc(r.title)}</small><em>${r.delivered?'✔ entregue':'⏳ por entregar'}</em></div>`).join('')||'<small class="note">Ainda nada — passa pela 🛍 Loja do Mel.</small>'}</div>
+     <h3>🏆 TROFÉUS (${tro.length})</h3><div class="inv">${tro.map(o=>`<div class="islot px" data-act="achd" data-id="${o.d.id}"><span>${o.d.art&&icoSrc(o.d.art)?artImg(o.d.art,30):o.d.i}</span><small>${esc(o.d.n)}</small></div>`).join('')||'<small class="note">Sem troféus ainda.</small>'}</div>
+     <h3>💌 PRENDAS RECEBIDAS</h3><div class="wrow px"><span class="wi">🎁</span><div style="flex:1"><b>${gifts.length} ofertas</b><small>do teu par</small></div><span class="wv">${hf(gifts.reduce((a,l)=>a+(l.honey||0),0))}🍯</span></div>`;}
+  const pp=POSES_UI.filter(([p])=>['parado','feliz','andar'].includes(p)||(avIsDef(u)&&asHas('c/'+u,p)));
+  modal(`<div class="psheet"><div class="phead"><h2>${mine?'⚙ O MEU PERFIL':'👤 '+esc(USERS[u].name.toUpperCase())}</h2><button class="ghost" data-act="close">✕</button></div>
+   <div class="pstage ${wxOn()?stageSky().cls:''}" style="--uc:${USERS[u].color}"><span class="pav">${av(u,4.4,pose)}</span><div class="pinfo"><b class="pf">${esc(USERS[u].name)}</b><small>NV ${Lv.lv} · ${titleOf(Lv.lv)}</small><span class="hpb xp"><i style="width:${Math.round(Lv.pct*100)}%"></i><em>${Math.max(0,Math.round(xpOf(u)-Lv.cur))}/${Lv.nxt-Lv.cur} XP</em></span><span class="pf" style="color:var(--honey);font-size:11px">${hf(honeyOf(u))}🍯 · 🔥${streakOf(u)}</span></div><span class="aground"></span></div>
+   <div class="poses">${pp.map(([p,i])=>`<button class="${pose===p?'on':''}" data-act="ppose" data-v="${p}" aria-label="${p}">${i}</button>`).join('')}</div>
+   <div class="subtabs">${tabs.map(([k,n])=>`<button class="${profTab===k?'on':''}" data-act="ptab" data-v="${k}">${n}</button>`).join('')}</div>${body}</div>`);
+  setTimeout(()=>{const a=document.activeElement;if(a&&a.blur&&a.tagName==='INPUT')a.blur();},60);}
+
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.14.0',d:'3 dez 2026',t:['🫙 Super pote no palco: 1% de TUDO o que mexe (mel ganho, gasto e oferecido) cai no pote, gota a gota. Quem recebe fica com 99%; nos gastos o 1% sai do valor gasto. O mel passa a ter casas decimais','🎁 Oferecer mel com 3 tamanhos — UM POUCO, JUSTO e MUITO — ou outro valor, e uma mensagem','👛 Carteira no topo: fichas, super pote, pote das decisões, mel e XP num só sítio','🛒 Compras: o mel vai para quem pôs cada produto no carrinho (não para quem fecha a lista) e há botão 🗑 LIMPAR a lista','📊 Painel com arena: os dois frente a frente, barras de XP e do dia, coroa para quem vai à frente, números a contar','⚙ Toca no teu boneco: o teu perfil com poses, ficha, guarda-roupa (roupa à escolha ou automática e cores) e itens (recompensas, troféus, prendas)','🏛 Mural de pedra: placas gravadas de bronze, prata e ouro, placa do dia, "quase gravadas" com progresso e monumentos de vida','🛍 Loja do Mel em cartões, 2 por linha, com barra do que falta','🕹 Apps numa grelha de 2×2','🗨️ Comentários nas fotos e vídeos do Baú']},
   {v:'0.13.0',d:'3 dez 2026',t:['💬 Chat renovado: toca numa mensagem para abrir o menu','❤️ Reações às mensagens (❤️ 😂 😮 😢 👍 🔥 🐝 🍯) — aparecem por baixo do balão, toca para tirar ou juntar','↩ Responder a uma mensagem: a resposta mostra a citação e tocar nela salta para o original','✏️ Editar as tuas mensagens, sem perder nada: cada versão anterior fica guardada com a hora. "editada" no balão abre o histórico 🕓 do original até à atual','📋 Copiar o texto de uma mensagem']},
   {v:'0.12.0',d:'3 dez 2026',t:['◀ ▶ Setas à volta da data nas missões diárias, semanais e mensais: vai aos dias (semanas, meses) anteriores e espreita os próximos','⏪ O dia de ontem continua editável: os dias acabam muitas vezes depois da meia-noite — marca o que ficou por fazer e recebe o mel','🔑 Mais para trás é preciso o OK do par: botão PEDIR, o outro recebe o pedido nas missões e diz SIM ou NÃO (fica aberto 24h)','⚖️ As penalizações das diárias só nascem depois de passar o dia de ontem (e as semanais depois da segunda-feira)']},
   {v:'0.11.0',d:'2 dez 2026',t:['🌦 Tempo da Maia (IPMA + Open-Meteo, uma vez por dia): temperatura no topo, painel com o dia hora a hora (temperatura, chuva, humidade, pressão, vento, UV, nascer/pôr do sol) e previsão nos dias do calendário','🌅 O palco muda com a hora e o tempo: sol a atravessar o céu, nuvens, chuva, nevoeiro, trovoada, noite estrelada','🧥 Roupa conforme o tempo: casaco, gorro e cachecol no frio, impermeável e guarda-chuva na chuva, calções e óculos no calor, pijama à noite','🪙 Moeda nova em 16-bit ao estilo Flip It: carrega e solta para dar força (ou sacode a moeda para cima), voo com rotação, ressaltos, suspense e faíscas','⚖️ Penalizações: diárias e semanais falhadas — o par escolhe entre perder o dobro do mel, perder uma perk ou ficar a dever uma recompensa (sem resposta em 24h aplica-se o mel)']},
@@ -1667,14 +1906,17 @@ function vHive(){return `<div class="subtabs">${[['decide','🪙 DECIDIR'],['sho
 function vShop(){const rs=live('rewards').sort((a,b)=>a.cost-b.cost);const red=live('redemptions').filter(r=>!r.delivered).sort((a,b)=>b.ts-a.ts);const bal=honeyOf(me);
   return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/wallet.png" alt="" style="width:48px"> LOJA DO MEL ${infoB('loja')}</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small>
   ${red.length?`<h3>📦 POR ENTREGAR</h3>${red.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${USERS[r.by].name} trocou · ${fmtWhen(r.ts)}</small></div>${r.by!==me?`<button class="green fit" data-act="deliver" data-id="${r.id}">ENTREGUE ✓</button>`:`<small class="fit">à espera…</small>`}</div>`).join('')}`:''}
-  <h3>RECOMPENSAS · tens ${bal}🍯</h3>
-  ${rs.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1" data-act="edit" data-k="rewards" data-id="${r.id}"><b>${esc(r.title)}</b><br><small>${r.cost}🍯 · ✎</small></div><button class="${bal>=r.cost?'gold':'ghost'} fit" data-act="redeem" data-id="${r.id}" ${bal>=r.cost?'':'disabled'}>COMPRAR</button><button class="x" data-act="dr" data-id="${r.id}">✕</button></div>`).join('')}
+  <div class="shopkeep px">${pIco('shopping',56)||'<span style="font-size:44px">🛍</span>'}<div class="say2">Bem-vind${me==='luna'?'a':'o'}! Tens <b>${hf(bal)}🍯</b> para gastar.<br><small>${rs.filter(r=>bal>=r.cost).length} de ${rs.length} recompensas ao teu alcance</small></div></div>
+  <div class="rgrid">${rs.map((r,ix)=>{const ok=bal>=r.cost,pc=Math.min(100,bal/r.cost*100),hue=[ '#b13e53','#3b5dc9','#38b764','#ef7d57','#5d275d','#1fb5a6','#a05b3b','#29366f'][ix%8];
+    return `<div class="rcard px ${ok?'ok':''}" style="--rc:${hue}"><div class="rtop"><span class="ric">${esc(r.icon||'🎁')}</span><span class="rprice">${r.cost}🍯</span><button class="rx2" data-act="edit" data-k="rewards" data-id="${r.id}" aria-label="editar">✎</button></div>
+     <b class="rt">${esc(r.title)}</b>${ok?'':`<div class="rbar"><i style="width:${pc}%"></i></div><small class="rmiss">faltam ${hf(r.cost-bal)}🍯</small>`}
+     <div class="rbtns"><button class="${ok?'gold':'ghost'}" data-act="redeem" data-id="${r.id}" ${ok?'':'disabled'}>${ok?'COMPRAR':'🔒'}</button><button class="x" data-act="dr" data-id="${r.id}" aria-label="apagar">✕</button></div></div>`;}).join('')}</div>
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA RECOMPENSA</b><div class="row"><input id="nr_i" data-keep placeholder="🎁" maxlength="4" class="fit" style="width:64px;text-align:center"><input id="nr_t" data-keep placeholder="ex.: Dormir até tarde ao domingo" maxlength="60"></div><input id="nr_c" data-keep type="number" min="1" max="10000" placeholder="preço em 🍯"><button class="gold" data-act="ar">ADICIONAR RECOMPENSA</button></div>`;}
 function vStats(){const hiveXP=xpOf('paulo')+xpOf('luna');const hl=levelOf(hiveXP/2);const cells=24,fill=Math.round(hl.pct*cells);
-  const col=u=>{const L=levelOf(xpOf(u)),s=stats(u),t=s.tok;return `<div class="card px">${sprite(u,5,'bob')}<b class="pf" style="font-size:10px">${USERS[u].name}</b><div class="big">${honeyOf(u)}🍯</div><small>NV ${L.lv} ${titleOf(L.lv)}<br>${s.quests} missões · 🔥${s.streak}<br>${live('achs').filter(a=>a.user===u).length} conquistas</small><div style="margin-top:6px;font-size:15px">${Object.keys(CATS).map(c=>`${CATS[c].i}${t[c]}`).join(' ')}</div></div>`;};
+  const col=u=>{const L=levelOf(xpOf(u)),s=stats(u),t=s.tok;return `<div class="card px">${sprite(u,5,'bob')}<b class="pf" style="font-size:10px">${USERS[u].name}</b><div class="big">${hf(honeyOf(u))}🍯</div><small>NV ${L.lv} ${titleOf(L.lv)}<br>${s.quests} missões · 🔥${s.streak}<br>${live('achs').filter(a=>a.user===u).length} conquistas</small><div style="margin-top:6px;font-size:15px">${Object.keys(CATS).map(c=>`${CATS[c].i}${t[c]}`).join(' ')}</div></div>`;};
   return `<h2>🏠 A COLMEIA · NÍVEL ${hl.lv}</h2><div style="display:flex;justify-content:center">${sprite('hive',8)}</div>
   <div class="hex">${Array.from({length:cells},(_,i)=>`<i class="${i<fill?'f':''}"></i>`).join('')}</div>
-  <p class="note" style="text-align:center">${Math.round(hl.pct*100)}% até ao nível ${hl.lv+1} da colmeia · ${honeyOf('paulo')+honeyOf('luna')}🍯 na colmeia</p>
+  <p class="note" style="text-align:center">${Math.round(hl.pct*100)}% até ao nível ${hl.lv+1} da colmeia · ${hf(honeyOf('paulo')+honeyOf('luna'))}🍯 na colmeia</p>
   <div class="cmp">${col('paulo')}${col('luna')}</div>`;}
 function vLog(){const ls=live('ledger').sort((a,b)=>b.ts-a.ts).slice(0,80);
   return `<h2>📜 REGISTO DA COLMEIA</h2><ul class="log">${ls.map(l=>{const tk=l.tokens?Object.entries(l.tokens).map(([c,n])=>`${n>0?'+':''}${n}${CATS[c]?CATS[c].i:''}`).join(' '):'';
@@ -1737,7 +1979,7 @@ function notifs(){const N=[],p=partner(),P=USERS[p].name;const qm=new Map(S.ques
   for(const m of live('messages'))if(m.from===p)add({ts:m.ts,who:p,k:'msg',ic:'💬',txt:`${P}: ${m.text}`,go:'chat'});
   for(const c of live('completions'))if(c.user===p)add({ts:c.ts,who:p,k:'quests',ic:'✔️',art:qa(c.questId),txt:`${P} completou "${qt(c.questId)}"`,go:'q:'+c.questId});
   for(const r of live('reacts'))if(r.user===p){if(r.msg){const m=S.messages.find(x=>x.id===r.msg);if(m&&m.from===me)add({ts:r.ts,who:p,k:'msg',ic:r.e,txt:`${P} reagiu ${r.e} à tua mensagem "${snip(m.text,40)}"`,go:'chat'});}else add({ts:r.ts,who:p,k:'social',ic:r.e,txt:`${P} reagiu ${r.e} a "${qt(r.quest)}"`,go:'q:'+r.quest});}
-  for(const c of live('comments'))if(c.user===p)add({ts:c.ts,who:p,k:'social',ic:'🗨️',txt:`${P} comentou em "${qt(c.quest)}": ${c.text}`,go:'q:'+c.quest});
+  for(const c of live('comments'))if(c.user===p)add(c.mem?{ts:c.ts,who:p,k:'social',ic:'🗨️',txt:`${P} comentou uma memória: ${c.text}`,go:'vault'}:{ts:c.ts,who:p,k:'social',ic:'🗨️',txt:`${P} comentou em "${qt(c.quest)}": ${c.text}`,go:'q:'+c.quest});
   for(const e of live('events'))if(e.by===p)add({ts:e.ts,who:p,k:'other',ic:'📅',txt:`${P} agendou: ${e.title}`,go:'cal'});
   for(const c of live('claims'))if(c.by===p)add({ts:c.ts,who:p,k:'other',ic:'📜',txt:`${P} pede verificação: ${c.title}`,go:'wall'});
   for(const r of live('redemptions'))if(r.by===p)add({ts:r.ts,who:p,k:'other',ic:'🛍',txt:`${P} trocou uma recompensa: ${r.title}`,go:'hive'});
@@ -2049,6 +2291,13 @@ const ACTS={
   qhoney:()=>{const xs=live('quests').filter(q=>(qmCad==='all'||q.cad===qmCad)&&(qmWho==='all'||q.who===qmWho));if(!xs.length||!confirm(`Pôr o mel base atual em ${xs.length} missões?`))return;xs.forEach(q=>put('quests',{id:q.id,honey:CADS[q.cad].h}));toast('Mel atualizado ✔');questManager();render();},
   dr2:b=>{dashRange=b.dataset.v;render();},fw:b=>{feedWho=b.dataset.v;render();},
   aved:()=>{avDraft=avOf(me);avEditor();},
+  prof:b=>{profPose=null;profTab='stats';profSheet(b.dataset.v);},
+  ppose:b=>{profPose=b.dataset.v;sfx('blip');profSheet(profU);},
+  ptab:b=>{profTab=b.dataset.v;profSheet(profU);},
+  outfit:b=>{put('profiles',{id:'p_'+me,user:me,outfit:b.dataset.v});wxO=null;avKey='';sfx('blip');render();profSheet(me);},
+  wearc:b=>{const pr=profOf(me),w=Object.assign({},pr&&pr.wear||{},{[b.dataset.k]:b.dataset.v});put('profiles',{id:'p_'+me,user:me,wear:w});avKey='';render();profSheet(me);},
+  wearreset:()=>{put('profiles',{id:'p_'+me,user:me,wear:{}});avKey='';render();profSheet(me);},
+  achd:b=>achSheet(b.dataset.id),
   avset:b=>{avDraft[b.dataset.k]=b.dataset.v;avEditor();},
   avreset:()=>{avDraft=Object.assign({},AVDEF[me]);avEditor();},
   avsave:()=>{put('profiles',{id:'p_'+me,user:me,av:avDraft});closeModal();sfx('lvl');doCheer(me);render();},
@@ -2071,8 +2320,15 @@ const ACTS={
   pnewprod:()=>{const t=pQ.trim();pQ='';back=shopPanel;editItem('shopProds',null,t?{name:t}:null);},
   stog:b=>{const i=live('listItems').find(x=>x.id===b.dataset.id);if(!i)return;put('listItems',{id:i.id,done:!i.done,doneBy:me,doneTs:now()});sfx(i.done?'undo':'coin');render();},
   sclear:()=>{const L=curList();const d=listItems(L.id).filter(i=>i.done);if(!d.length)return;const h=Math.min(d.length,SHOP_CAP);
-    d.forEach(i=>del('listItems',i.id));put('ledger',{id:'buy_'+uid(),user:me,honey:h,xp:h,buy:d.length,tokens:{home:1},reason:`🛒 Compras feitas: ${L.name} (${d.length})`,ts:now()});
-    sfx('buy');floatText('+'+h+' 🍯');celebrate('wallet','🛒 Compras feitas!');checkAch();render();},
+    /* o mel vai para quem registou (pôs no carrinho) cada produto, não para quem fecha a lista */
+    const by={};d.forEach(i=>{const u=USERS[i.doneBy]?i.doneBy:me;by[u]=(by[u]||0)+1;});const us=Object.keys(by).sort((a,b)=>by[b]-by[a]);let left=h,mine=0;const id=uid();
+    us.forEach((u,ix)=>{const hu=ix===us.length-1?left:Math.round(h*by[u]/d.length);left-=hu;if(u===me)mine=hu;
+      const e={id:'buy_'+id+(us.length>1?'_'+u:''),user:u,honey:hu,xp:hu,buy:by[u],reason:`🛒 Compras feitas: ${L.name} (${by[u]})${u!==me?' · lista fechada por '+USERS[me].name:''}`,ts:now()};if(ix===0)e.tokens={home:1};put('ledger',e);});
+    d.forEach(i=>del('listItems',i.id));
+    sfx('buy');if(mine)floatText('+'+mine+' 🍯');celebrate('wallet',us.length===1&&us[0]!==me?`🛒 +${h}🍯 para ${USERS[us[0]].name}`:'🛒 Compras feitas!');checkAch();render();},
+  slistclr:()=>{const L=curList();const o=listItems(L.id).filter(i=>!i.done);if(!o.length)return;if(!confirm(`Limpar os ${o.length} produtos por comprar de "${L.name}"?`))return;o.forEach(i=>del('listItems',i.id));sfx('undo');toast('🗑 Lista limpa');render();},
+  wallet:()=>walletSheet(),
+  potinfo:()=>potSheet(),
   tab:b=>{tab=b.dataset.v;window.scrollTo(0,0);render();},
   pick:b=>pick(b.dataset.v),
   pinok:b=>{const u=b.dataset.v;const prof=live('profiles').find(p=>p.id==='p_'+u);if(prof&&prof.pin===hashPin(u,val('pin_in')))login(u);else{toast('PIN errado 🐝');sfx('undo');}},
@@ -2109,9 +2365,12 @@ const ACTS={
   mvers:(b,e)=>{if(e)e.stopPropagation();msgVers(b.dataset.id);},
   mjump:(b,e)=>{if(e)e.stopPropagation();msgJump(b.dataset.id);},
   mcopy:b=>{const m=msgById(b.dataset.id);closeModal();if(m&&navigator.clipboard)navigator.clipboard.writeText(m.text).then(()=>toast('📋 Copiada'),()=>toast('Não deu para copiar'));},
-  gift:()=>{if(honeyOf(me)<GIFT){toast(`Precisas de ${GIFT}🍯 para oferecer`);return;}const id=uid(),p=partner();
-    put('ledger',{id:'g1_'+id,user:me,honey:-GIFT,xp:0,gift:true,reason:'🎁 Oferta para '+USERS[p].name,ts:now()});put('ledger',{id:'g2_'+id,user:p,honey:GIFT,xp:0,gift:true,reason:'🎁 Oferta de '+USERS[me].name,ts:now()});
-    put('messages',{id:uid(),from:me,text:`🎁 enviei-te ${GIFT} de mel!`,ts:now()});sfx('buy');celebrate('kiss',`🎁 +${GIFT}🍯 para ${USERS[p].name}`);checkAch();render();},
+  gift:()=>giftSheet(),
+  gamt:b=>{giftAmt=+b.dataset.v;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',x===b));const i=document.getElementById('g_amt');if(i)i.value='';const l=document.getElementById('g_lbl');if(l)l.textContent=giftAmt;sfx('blip');},
+  gsend:()=>{const v=Math.round(+val('g_amt')||giftAmt||0),note=val('g_note').slice(0,80),p=partner();
+    if(!(v>0)){toast('Escolhe quanto mel');return;}if(honeyOf(me)<v){toast(`Só tens ${hf(honeyOf(me))}🍯`);return;}const id=uid();
+    put('ledger',{id:'g1_'+id,user:me,honey:-v,xp:0,gift:true,reason:'🎁 Oferta para '+USERS[p].name,ts:now()});put('ledger',{id:'g2_'+id,user:p,honey:v,xp:0,gift:true,reason:'🎁 Oferta de '+USERS[me].name+(note?' · '+note:''),ts:now()});
+    put('messages',{id:uid(),from:me,text:`🎁 enviei-te ${v} de mel!${note?' '+note:''}`,ts:now()});closeModal();sfx('buy');celebrate('kiss',`🎁 +${v}🍯 para ${USERS[p].name}`);checkAch();render();},
   wf:b=>{wallFilter=b.dataset.v;render();},
   claim:()=>{const t=val('cl_t');if(!t){toast('O que conseguiste?');return;}const h=Math.min(500,Math.max(5,parseInt(val('cl_h'))||50));
     put('claims',{id:uid(),by:me,title:t,cat:val('cl_k')||'mind',honey:h,verified:false,ts:now()});clear('cl_t','cl_h');toast(`Enviado para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name} verificar ⚖️`);render();},
@@ -2124,6 +2383,8 @@ const ACTS={
   addvideo:()=>modal(`<h2>+ VÍDEO</h2><input id="vid_url" placeholder="Link do YouTube / Drive / iCloud"><input id="vid_cap" placeholder="Legenda" style="margin-top:8px"><input id="vid_date" type="date" value="${ymd()}" style="margin-top:8px"><div class="row" style="margin-top:10px"><button class="ghost" data-act="close">CANCELAR</button><button class="gold" data-act="savevid">ADICIONAR</button></div>`),
   savevid:()=>{const u=val('vid_url');if(!/^https?:\/\//i.test(u)){toast('Cola um link que comece por https://');return;}addMemory({type:'video',src:u,caption:val('vid_cap'),date:val('vid_date')||ymd()});closeModal();sfx('coin');floatText('+'+MEM_H+' 🍯');checkAch();render();},
   openmem:b=>openMem(b.dataset.id),
+  mcsend:b=>{const t=val('mc_in');if(!t)return;put('comments',{id:uid(),mem:b.dataset.id,user:me,text:t.slice(0,300),ts:now()});sfx('blip');openMem(b.dataset.id);setTimeout(()=>{const l=document.getElementById('mcms');if(l)l.scrollTop=l.scrollHeight;const a=document.activeElement;if(a&&a.blur)a.blur();},60);render();},
+  mcdel:b=>{del('comments',b.dataset.id);openMem(b.dataset.m);render();},
   delmem:b=>{if(confirm('Apagar esta memória?')){del('memories',b.dataset.id);del('ledger','m_'+b.dataset.id);closeModal();render();}},
   hs:b=>{hiveSub=b.dataset.v;render();},
   redeem:b=>{const r=live('rewards').find(x=>x.id===b.dataset.id);if(!r||honeyOf(me)<r.cost)return;if(!confirm(`Gastar ${r.cost}🍯 em "${r.title}"?`))return;const id=uid();
@@ -2277,7 +2538,7 @@ function penBanner(){if(!penOn())return '';const j=penToJudge(),m=penMine();let 
 function penSheet(){const j=penToJudge();if(!j.length){closeModal();render();return;}const p=j[0],u=p.user,U=USERS[u].name,perks=perksOf(u),rw=live('rewards').sort((a,b)=>a.cost-b.cost);
   const left=Math.max(0,p.due-now()),hh=Math.floor(left/3600000),mm=Math.floor(left%3600000/60000);
   modal(`<h2>⚖️ PENALIZAÇÃO</h2><div class="penhead">${av(u,2.2,'idle')}<div><b>${esc(U)}</b> não fez <b>"${esc(p.title)}"</b><small>${p.cad==='daily'?'Diária de '+fmtDate(p.period):'Semanal ('+p.period+')'} · escolhe em ${hh}h${pad(mm)} ou aplica-se o mel${j.length>1?` · ${j.length-1} na fila`:''}</small></div></div>
-   <button class="penopt" data-act="penh" data-id="${p.id}"><span class="pi">🍯</span><span><b>Perder ${p.honey}🍯</b><small>O dobro da recompensa da missão (${U} tem ${honeyOf(u)}🍯)</small></span></button>
+   <button class="penopt" data-act="penh" data-id="${p.id}"><span class="pi">🍯</span><span><b>Perder ${p.honey}🍯</b><small>O dobro da recompensa da missão (${U} tem ${hf(honeyOf(u))}🍯)</small></span></button>
    <div class="penopt col"><div class="pt"><span class="pi">🎟</span><span><b>Perder uma perk conquistada</b><small>Um vale que ${U} comprou e ainda não usou</small></span></div>
     ${perks.length?perks.map(r=>`<button class="ghost pchip" data-act="penp" data-id="${p.id}" data-r="${r.id}">${esc(r.icon||'🎁')} ${esc(r.title)}</button>`).join(''):`<small class="note">${U} não tem perks por usar.</small>`}</div>
    <div class="penopt col"><div class="pt"><span class="pi">🎁</span><span><b>Fica a dever-te uma recompensa</b><small>Escolhe da lista — ${U} tem de ta dar</small></span></div>
@@ -2295,17 +2556,17 @@ Object.assign(ACTS,{
 /* ================= Central de Decisões · moeda (Flip It) ================= */
 const SUPER_PCT=.1,SUPER_GOAL=100,FLIP_COST=1;
 let decMode='coin',decLast=null,decBusy=false;
-const spentAll=()=>live('ledger').filter(l=>(l.honey||0)<0&&!l.gift&&!l.pot).reduce((a,l)=>a-l.honey,0);
+const spentAll=()=>live('ledger').filter(l=>(l.honey||0)<0&&!l.gift&&!l.pot&&(l.ts||0)<TAX_T).reduce((a,l)=>a-l.honey,0);
 const potOut=k=>live('ledger').filter(l=>l.pot===k&&(l.honey||0)>0).reduce((a,l)=>a+l.honey,0);
-const decidePot=()=>Math.max(0,live('ledger').filter(l=>l.flip).reduce((a,l)=>a-l.honey,0)*(1-SUPER_PCT)-potOut('decide'));
-const superPot=()=>Math.max(0,spentAll()*SUPER_PCT-potOut('super'));
+const decidePot=()=>Math.max(0,live('ledger').filter(l=>l.flip).reduce((a,l)=>a-l.honey*((l.ts||0)<TAX_T?(1-SUPER_PCT):(1-TAX)),0)-potOut('decide'));
+const superPot=()=>Math.max(0,spentAll()*SUPER_PCT+taxPot()-potOut('super'));
 const f1=x=>(Math.round(x*10)/10).toLocaleString('pt-PT');
 function vDecide(){const bal=honeyOf(me),pot=decidePot(),sp=superPot(),ds=live('decisions').sort((a,b)=>b.ts-a.ts).slice(0,12);
   const teamQ=activeQ().filter(q=>q.who==='team'&&!doneFor(q,me));
   const A=decMode==='write'?(val('dc_a')||'Opção A'):decMode==='duo'?'Paulo':'CARA',B=decMode==='write'?(val('dc_b')||'Opção B'):decMode==='duo'?'Luna':'COROA';
-  return `<h2>🪙 CENTRAL DE DECISÕES ${infoB('decidir')}</h2><small class="note">Na dúvida, a moeda decide. Cada lançamento custa ${FLIP_COST}🍯: ${Math.round((1-SUPER_PCT)*100)}% vai para o pote das decisões e ${Math.round(SUPER_PCT*100)}% para o super pote.</small>
+  return `<h2>🪙 CENTRAL DE DECISÕES ${infoB('decidir')}</h2><small class="note">Na dúvida, a moeda decide. Cada lançamento custa ${FLIP_COST}🍯: 99% vai para o pote das decisões e 1% para o super pote.</small>
   <div class="pots"><div class="pot px"><b class="pf">POTE DAS DECISÕES</b><span class="pv">${f1(pot)}🍯</span><small>Vai inteiro para quem cumprir a próxima missão decidida pela moeda.</small></div>
-   <div class="pot px super"><b class="pf">SUPER POTE</b><span class="pv">${f1(sp)} / ${SUPER_GOAL}🍯</span><div class="bar"><i style="width:${Math.min(100,sp/SUPER_GOAL*100)}%"></i></div><small>Recebe ${Math.round(SUPER_PCT*100)}% de todo o mel gasto na app. Quando chegar a ${SUPER_GOAL}, partem-no os dois.</small>${sp>=SUPER_GOAL?'<button class="gold" data-act="dcsuper">🔨 PARTIR O SUPER POTE</button>':''}</div></div>
+   <div class="pot px super"><b class="pf">SUPER POTE</b><span class="pv">${f1(sp)} / ${SUPER_GOAL}🍯</span><div class="bar"><i style="width:${Math.min(100,sp/SUPER_GOAL*100)}%"></i></div><small>Recebe 1% de tudo o que mexe na app (mel ganho, gasto e oferecido). Quando chegar a ${SUPER_GOAL}, partem-no os dois.</small>${sp>=SUPER_GOAL?'<button class="gold" data-act="dcsuper">🔨 PARTIR O SUPER POTE</button>':''}</div></div>
   <div class="card px decide">
    <div class="seg3">${[['coin','CARA / COROA'],['write','ESCREVER'],['duo','PAULO / LUNA']].map(([k,n])=>`<button class="${decMode===k?'gold':'ghost'}" data-act="dcmode" data-v="${k}">${n}</button>`).join('')}</div>
    <input id="dc_q" data-keep placeholder="O que vamos decidir? (opcional)" maxlength="80">
@@ -2356,11 +2617,11 @@ Object.assign(ACTS,{
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACTS[b.dataset.act];if(f){f(b,e);}});
 document.addEventListener('change',e=>{if(e.target.id==='ssmin'){localStorage.setItem('everyday.ss.min',e.target.value);ssIdle();toast('🌙 Liga-se após '+e.target.value+' min');return;}if(e.target.id==='nq_s'||e.target.id==='nq_e'){const o=np();o.qs=val('nq_s')||'23:00';o.qe=val('nq_e')||'08:00';setNp(o);toast('Horas de silêncio guardadas');}});
-document.addEventListener('input',e=>{if(e.target.id==='pq'){pQ=e.target.value;refreshPanel();}});
+document.addEventListener('input',e=>{if(e.target.id==='pq'){pQ=e.target.value;refreshPanel();}else if(e.target.id==='g_amt'){const v=Math.round(+e.target.value||0);if(v>0){giftAmt=v;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',+x.dataset.v===v));const l=document.getElementById('g_lbl');if(l)l.textContent=v;}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
   if(id&&id.startsWith('ed_')){e.preventDefault();edSave();return;}
   if(id==='pq'){e.preventDefault();if(pQ.trim())ACTS.pfree();return;}
-  if(id==='msg_in'){e.preventDefault();ACTS.send();}else if(id==='cm_in'){e.preventDefault();const b=$('[data-act="csend"]');if(b)b.click();}else if(id==='nq_t'){ACTS.aq();}else if(id==='ne_t'){ACTS.ae();}else if(id==='pin_in'){const b=$('[data-act="pinok"]');if(b)b.click();}else if(id==='pin_new'){ACTS.pinsave();}else if(id==='cl_t'){ACTS.claim();}});
+  if(id==='msg_in'){e.preventDefault();ACTS.send();}else if(id==='mc_in'){e.preventDefault();const b=$('[data-act="mcsend"]');if(b)b.click();}else if(id==='g_amt'||id==='g_note'){e.preventDefault();ACTS.gsend();}else if(id==='cm_in'){e.preventDefault();const b=$('[data-act="csend"]');if(b)b.click();}else if(id==='nq_t'){ACTS.aq();}else if(id==='ne_t'){ACTS.ae();}else if(id==='pin_in'){const b=$('[data-act="pinok"]');if(b)b.click();}else if(id==='pin_new'){ACTS.pinsave();}else if(id==='cl_t'){ACTS.claim();}});
 document.getElementById('mem_file').addEventListener('change',async e=>{const files=[...e.target.files].slice(0,12);e.target.value='';if(!files.length)return;toast('A reduzir e guardar '+files.length+' foto(s)…');
   for(const f of files){try{const src=await compress(f);addMemory({type:'photo',src,caption:'',date:ymd(new Date(f.lastModified||now()))});}catch(err){toast('Não foi possível ler '+f.name);}}
   sfx('coin');floatText('+'+files.length*MEM_H+' 🍯');checkAch();render();});

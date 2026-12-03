@@ -182,6 +182,7 @@ export async function notifyDiff(prevIn: unknown, nextIn: unknown): Promise<void
       add(u, "shop", mine.length === 1 ? `🛒 ${nm(u)} pôs na lista` : `🛒 ${nm(u)} juntou ${mine.length} produtos à lista`, names.slice(0, 8).join(", "), "buy", "shop");
     }
     for (const c of fresh("comments")) {
+      if (c.mem) { add(c.user, "social", `🗨️ ${nm(c.user)} comentou uma memória`, str(c.text).slice(0, 120), "vault", "social"); continue; }
       const q = quests.get(str(c.quest));
       add(c.user, "social", `🗨️ ${nm(c.user)} comentou`, `${q ? str(q.title) + ": " : ""}${str(c.text).slice(0, 120)}`, "notif", "social");
     }
