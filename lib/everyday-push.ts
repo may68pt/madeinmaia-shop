@@ -167,7 +167,7 @@ export async function notifyDiff(prevIn: unknown, nextIn: unknown): Promise<void
     };
     const nm = (u: unknown) => NAMES[str(u)] || "";
 
-    for (const m of fresh("messages")) add(m.from, "msg", `💬 ${nm(m.from)}`, str(m.text).slice(0, 140), "chat", "msg");
+    for (const m of fresh("messages")) add(m.from, "msg", m.re ? `↩ ${nm(m.from)} respondeu` : `💬 ${nm(m.from)}`, str(m.text).slice(0, 140), "chat", "msg");
     const quests = new Map((next.quests || []).map((q) => [q.id, q]));
     for (const c of fresh("completions")) {
       const q = quests.get(str(c.questId));
@@ -185,7 +185,13 @@ export async function notifyDiff(prevIn: unknown, nextIn: unknown): Promise<void
       const q = quests.get(str(c.quest));
       add(c.user, "social", `🗨️ ${nm(c.user)} comentou`, `${q ? str(q.title) + ": " : ""}${str(c.text).slice(0, 120)}`, "notif", "social");
     }
+    const msgs = new Map((next.messages || []).map((m) => [m.id, m]));
     for (const r of fresh("reacts")) {
+      if (r.msg) {
+        const m = msgs.get(str(r.msg));
+        add(r.user, "msg", `${str(r.e)} ${nm(r.user)} reagiu à tua mensagem`, m ? str(m.text).slice(0, 120) : "", "chat", "msg");
+        continue;
+      }
       const q = quests.get(str(r.quest));
       add(r.user, "social", `${str(r.e)} ${nm(r.user)} reagiu`, q ? str(q.title) : "", "notif");
     }

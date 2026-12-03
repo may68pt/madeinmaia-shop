@@ -98,6 +98,27 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .msg.luna .bub{background:#7a3b4a}.msg.mine.luna .bub{background:#7a3b4a}
 .msg.paulo.mine .bub,.msg.paulo .bub{background:#2b4f8f}
 .bub small{display:block;font-size:14px;margin-top:3px}
+.mcol{display:flex;flex-direction:column;gap:3px;min-width:0;align-items:flex-start}.msg.mine .mcol{align-items:flex-end}
+.bub{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.bub:active{transform:translate(1px,1px);box-shadow:2px 2px 0 #000}
+.rq{display:block;border-left:4px solid var(--gold);background:rgba(0,0,0,.28);padding:3px 6px;margin:0 0 5px;font-size:15px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;cursor:pointer}
+.rq b{color:var(--honey);font-weight:normal}
+.edt{color:var(--honey);cursor:pointer;text-decoration:underline dotted}
+.mrx{display:flex;gap:3px;flex-wrap:wrap;margin-top:-6px;padding:0 4px;position:relative;z-index:1}
+.mrx .rxc{font-size:13px;padding:1px 5px;min-height:22px;box-shadow:2px 2px 0 #000}
+.msg.flash .bub{animation:mflash 1.2s steps(6)}
+@keyframes mflash{0%,40%,80%{outline:3px solid var(--gold)}20%,60%,100%{outline:3px solid transparent}}
+.cbar{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:6px 0 0;background:var(--panel2);border:3px solid #000;border-left:6px solid var(--gold);font-size:15px}
+.cbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbar button{padding:2px 8px}
+.msheet .prev{padding:8px 10px;border:3px solid #000;background:var(--panel2);margin:8px 0;max-height:120px;overflow:auto;overflow-wrap:anywhere}
+.msheet .emo{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.msheet .emo button{font-family:system-ui,sans-serif;font-size:24px;padding:4px 8px;background:var(--panel)}
+.msheet .emo button.on{background:var(--deep);outline:3px solid var(--gold)}
+.vers .v{padding:8px 10px;border:3px solid #000;background:var(--panel2);margin:6px 0;overflow-wrap:anywhere}
+.vers .v.cur{border-color:var(--gold)}
+.vers .v small{display:block;font-size:14px;color:var(--mute);margin-bottom:3px}
+.vers .v s{opacity:.75}
 .quick{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
 .quick button{font-size:16px;font-family:system-ui;padding:4px 8px;background:var(--panel)}
 /* wall */
@@ -525,7 +546,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.12.0-alpha';
+const VERSION='0.13.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1186,7 +1207,7 @@ function dayLog(k){const L=[],qm=new Map(S.quests.map(q=>[q.id,q])),qt=id=>{cons
   const nm=u=>USERS[u]?USERS[u].name:'A colmeia',add=o=>L.push(o);
   for(const c of live('completions'))if(c.day===k||(!c.day&&day(c.ts))){const q=qm.get(c.questId);const l=live('ledger').find(x=>x.id==='c_'+c.id);
     add({ts:c.ts,who:c.user,ic:'✔️',art:q?questArt(q):null,txt:`${nm(c.user)} completou "${qt(c.questId)}"${l&&l.honey?` · +${l.honey}🍯`:''}`,go:'q:'+c.questId});}
-  for(const r of live('reacts'))if(day(r.ts))add({ts:r.ts,who:r.user,ic:r.e,txt:`${nm(r.user)} reagiu ${r.e} a "${qt(r.quest)}"`,go:'q:'+r.quest});
+  for(const r of live('reacts'))if(day(r.ts)){if(r.msg){const m=S.messages.find(x=>x.id===r.msg);add({ts:r.ts,who:r.user,ic:r.e,txt:`${nm(r.user)} reagiu ${r.e} a "${m?snip(m.text,40):'mensagem'}"`,go:'chat'});}else add({ts:r.ts,who:r.user,ic:r.e,txt:`${nm(r.user)} reagiu ${r.e} a "${qt(r.quest)}"`,go:'q:'+r.quest});}
   for(const c of live('comments'))if(day(c.ts))add({ts:c.ts,who:c.user,ic:'🗨️',txt:`${nm(c.user)} comentou "${qt(c.quest)}": ${c.text}`,go:'q:'+c.quest});
   for(const m of live('messages'))if(day(m.ts))add({ts:m.ts,who:m.from,ic:'💬',txt:`${nm(m.from)}: ${m.text}`,go:'chat'});
   for(const e of live('events'))if(day(e.ts)&&USERS[e.by])add({ts:e.ts,who:e.by,ic:'📅',txt:`${nm(e.by)} agendou "${e.title}"`,go:'ev:'+e.id});
@@ -1245,11 +1266,53 @@ function newEvent(k){modal(`<h2>+ NOVO EVENTO</h2><div class="form" style="paddi
 const readKey=()=>'everyday.read.'+me;
 function unread(){if(!me)return 0;const t=+localStorage.getItem(readKey())||0;return live('messages').filter(m=>m.from!==me&&m.ts>t).length;}
 function markRead(){const ms=live('messages');const mx=ms.reduce((a,m)=>Math.max(a,m.ts),0);if(mx)localStorage.setItem(readKey(),mx);}
+const MRX=['❤️','😂','😮','😢','👍','🔥','🐝','🍯'];
+let chatRe=null,chatEd=null;
+const msgById=id=>live('messages').find(m=>m.id===id);
+const msgRx=id=>live('reacts').filter(r=>r.msg===id);
+const autoMsg=t=>/^(🎁 enviei|🛍 Acabei|🪙|🔨|⚖️|🔓|🔒)/.test(t||'');
+const snip=(t,n=60)=>{t=String(t||'').replace(/\s+/g,' ');return t.length>n?t.slice(0,n)+'…':t;};
+const nmU=u=>USERS[u]?USERS[u].name:'';
 function vChat(){const ms=live('messages').sort((a,b)=>a.ts-b.ts).slice(-200);
-  return `<div id="msgs" class="px">${ms.map(m=>`<div class="msg ${m.from} ${m.from===me?'mine':''}">${sprite(m.from,2)}<div class="bub">${esc(m.text)}<small>${USERS[m.from]?USERS[m.from].name:''} · ${fmtWhen(m.ts)}</small></div></div>`).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
+  const bar=chatEd&&msgById(chatEd)?`<div class="cbar"><span>✏️ A editar a mensagem — o original fica guardado</span><button class="ghost fit" data-act="mcancel">✕</button></div>`
+    :chatRe&&msgById(chatRe)?(()=>{const r=msgById(chatRe);return `<div class="cbar"><span>↩ A responder ${r.from==='luna'?'à':'ao'} ${nmU(r.from)}: «${esc(snip(r.text,50))}»</span><button class="ghost fit" data-act="mcancel">✕</button></div>`;})():'';
+  return `<div id="msgs" class="px">${ms.map(m=>{
+    const re=m.re?S.messages.find(x=>x.id===m.re):null;
+    const q=m.re?`<span class="rq" data-act="mjump" data-id="${m.re}">↩ ${re&&!re.del?`<b>${esc(nmU(re.from))}:</b> ${esc(snip(re.text,50))}`:'<i>mensagem apagada</i>'}</span>`:'';
+    const g={};msgRx(m.id).forEach(r=>{(g[r.e]=g[r.e]||[]).push(r.user);});
+    const rx=Object.keys(g).length?`<div class="mrx">${Object.entries(g).map(([e,us])=>`<button class="rxc ${us.includes(me)?'on':''}" data-act="mrx" data-id="${m.id}" data-e="${e}" title="${esc(us.map(nmU).join(', '))}">${e}${us.length>1?`<i>${us.length}</i>`:''}</button>`).join('')}</div>`:'';
+    const ed=m.edits&&m.edits.length?` · <span class="edt" data-act="mvers" data-id="${m.id}">editada${m.edits.length>1?' ×'+m.edits.length:''}</span>`:'';
+    return `<div class="msg ${m.from} ${m.from===me?'mine':''}" id="m_${m.id}">${sprite(m.from,2)}<div class="mcol"><div class="bub" data-act="mmenu" data-id="${m.id}">${q}${esc(m.text)}<small>${nmU(m.from)} · ${fmtWhen(m.ts)}${ed}</small></div>${rx}</div></div>`;}).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
+  ${bar}
   <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="gold" style="font-family:'Press Start 2P';font-size:8px" data-act="gift">🎁 OFERECER ${GIFT}🍯</button></div>
-  <div class="row"><input id="msg_in" data-keep placeholder="Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">ENVIAR</button></div>`;}
-function sendMsg(text){text=(text||'').trim();if(!text)return;put('messages',{id:uid(),from:me,text,ts:now()});sfx('blip');if(isLove(text))celebrate('kiss','💌 Beijinho enviado!');checkAch();render();}
+  <div class="row"><input id="msg_in" data-keep placeholder="${chatEd?'Corrige a mensagem…':`Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…`}" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">${chatEd?'GUARDAR':'ENVIAR'}</button></div>`;}
+function sendMsg(text){text=(text||'').trim();if(!text)return;
+  if(chatEd){saveEdit(chatEd,text);return;}
+  const o={id:uid(),from:me,text,ts:now()};if(chatRe&&msgById(chatRe))o.re=chatRe;chatRe=null;
+  put('messages',o);sfx('blip');if(isLove(text))celebrate('kiss','💌 Beijinho enviado!');checkAch();render();}
+/* editar: a versão anterior vai para m.edits (com a hora em que foi escrita), nada se perde */
+function saveEdit(id,text){const m=msgById(id);chatEd=null;
+  if(!m||m.from!==me){render();return;}
+  if(text===m.text){toast('Sem alterações');render();return;}
+  const edits=(m.edits||[]).concat([{text:m.text,ts:m.et||m.ts}]);
+  put('messages',{id,text,edits,et:now()});sfx('blip');toast('✏️ Editada — o original fica no histórico');render();}
+function toggleMsgReact(mid,e){if(!mid||!e)return;const id='mx_'+mid+'_'+me+'_'+rxKey(e);const x=S.reacts.find(r=>r.id===id);
+  if(x&&!x.del)del('reacts',id);else{put('reacts',{id,msg:mid,user:me,e,ts:now(),del:false});sfx('blip');}}
+function msgMenu(id){const m=msgById(id);if(!m)return;const mine=new Set(msgRx(id).filter(r=>r.user===me).map(r=>r.e));
+  const canEd=m.from===me&&!autoMsg(m.text);
+  modal(`<div class="msheet"><div class="phead"><h2>💬 MENSAGEM</h2><button class="ghost" data-act="close">✕</button></div>
+   <div class="prev">${esc(m.text)}<br><small style="font-size:14px;color:var(--mute)">${nmU(m.from)} · ${fmtWhen(m.ts)}</small></div>
+   <div class="emo">${MRX.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxm" data-id="${id}" data-e="${e}">${e}</button>`).join('')}</div>
+   <div class="row"><button class="gold" data-act="mreply" data-id="${id}">↩ RESPONDER</button>${canEd?`<button class="blue" data-act="medit" data-id="${id}">✏️ EDITAR</button>`:''}</div>
+   <div class="row">${m.edits&&m.edits.length?`<button class="ghost" data-act="mvers" data-id="${id}">🕓 VERSÕES (${m.edits.length+1})</button>`:''}<button class="ghost" data-act="mcopy" data-id="${id}">📋 COPIAR</button></div></div>`);}
+function msgVers(id){const m=msgById(id);if(!m)return;const ed=m.edits||[];
+  const vs=ed.map((v,i)=>({text:v.text,ts:v.ts,lab:i===0?'ORIGINAL':'VERSÃO '+(i+1)})).concat([{text:m.text,ts:m.et||m.ts,lab:'ATUAL',cur:1}]);
+  modal(`<div class="vers"><div class="phead"><h2>🕓 VERSÕES</h2><button class="ghost" data-act="close">✕</button></div>
+   <p class="note">Mensagem d${m.from==='luna'?'a':'o'} ${nmU(m.from)} · editada ${ed.length}× · da mais antiga para a atual</p>
+   ${vs.map(v=>`<div class="v ${v.cur?'cur':''}"><small><b class="pf" style="font-size:7px;color:${v.cur?'var(--lime)':'var(--honey)'}">${v.lab}</b> · ${fmtWhen(v.ts)}</small>${v.cur?esc(v.text):`<s>${esc(v.text)}</s>`}</div>`).join('')}
+   <button class="ghost" data-act="close">FECHAR</button></div>`);}
+function msgJump(id){const el=document.getElementById('m_'+id);if(!el){toast('Essa mensagem já é antiga demais para mostrar');return;}
+  el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
 
 /* ---- wall ---- */
 function vWall(){
@@ -1496,6 +1559,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.13.0',d:'3 dez 2026',t:['💬 Chat renovado: toca numa mensagem para abrir o menu','❤️ Reações às mensagens (❤️ 😂 😮 😢 👍 🔥 🐝 🍯) — aparecem por baixo do balão, toca para tirar ou juntar','↩ Responder a uma mensagem: a resposta mostra a citação e tocar nela salta para o original','✏️ Editar as tuas mensagens, sem perder nada: cada versão anterior fica guardada com a hora. "editada" no balão abre o histórico 🕓 do original até à atual','📋 Copiar o texto de uma mensagem']},
   {v:'0.12.0',d:'3 dez 2026',t:['◀ ▶ Setas à volta da data nas missões diárias, semanais e mensais: vai aos dias (semanas, meses) anteriores e espreita os próximos','⏪ O dia de ontem continua editável: os dias acabam muitas vezes depois da meia-noite — marca o que ficou por fazer e recebe o mel','🔑 Mais para trás é preciso o OK do par: botão PEDIR, o outro recebe o pedido nas missões e diz SIM ou NÃO (fica aberto 24h)','⚖️ As penalizações das diárias só nascem depois de passar o dia de ontem (e as semanais depois da segunda-feira)']},
   {v:'0.11.0',d:'2 dez 2026',t:['🌦 Tempo da Maia (IPMA + Open-Meteo, uma vez por dia): temperatura no topo, painel com o dia hora a hora (temperatura, chuva, humidade, pressão, vento, UV, nascer/pôr do sol) e previsão nos dias do calendário','🌅 O palco muda com a hora e o tempo: sol a atravessar o céu, nuvens, chuva, nevoeiro, trovoada, noite estrelada','🧥 Roupa conforme o tempo: casaco, gorro e cachecol no frio, impermeável e guarda-chuva na chuva, calções e óculos no calor, pijama à noite','🪙 Moeda nova em 16-bit ao estilo Flip It: carrega e solta para dar força (ou sacode a moeda para cima), voo com rotação, ressaltos, suspense e faíscas','⚖️ Penalizações: diárias e semanais falhadas — o par escolhe entre perder o dobro do mel, perder uma perk ou ficar a dever uma recompensa (sem resposta em 24h aplica-se o mel)']},
   {v:'0.10.3',d:'2 dez 2026',t:['📅 Agenda mais limpa: só os próximos 5 eventos; tocar num dia abre a folha desse dia (agenda, missões, mel, diário e + evento)','🎂 Eventos anuais mostram o n.º do ano (aniversários)']},
@@ -1672,7 +1736,7 @@ function notifs(){const N=[],p=partner(),P=USERS[p].name;const qm=new Map(S.ques
   const cut=now()-30*864e5;const add=o=>{if((o.ts||0)>cut)N.push(o);};
   for(const m of live('messages'))if(m.from===p)add({ts:m.ts,who:p,k:'msg',ic:'💬',txt:`${P}: ${m.text}`,go:'chat'});
   for(const c of live('completions'))if(c.user===p)add({ts:c.ts,who:p,k:'quests',ic:'✔️',art:qa(c.questId),txt:`${P} completou "${qt(c.questId)}"`,go:'q:'+c.questId});
-  for(const r of live('reacts'))if(r.user===p)add({ts:r.ts,who:p,k:'social',ic:r.e,txt:`${P} reagiu ${r.e} a "${qt(r.quest)}"`,go:'q:'+r.quest});
+  for(const r of live('reacts'))if(r.user===p){if(r.msg){const m=S.messages.find(x=>x.id===r.msg);if(m&&m.from===me)add({ts:r.ts,who:p,k:'msg',ic:r.e,txt:`${P} reagiu ${r.e} à tua mensagem "${snip(m.text,40)}"`,go:'chat'});}else add({ts:r.ts,who:p,k:'social',ic:r.e,txt:`${P} reagiu ${r.e} a "${qt(r.quest)}"`,go:'q:'+r.quest});}
   for(const c of live('comments'))if(c.user===p)add({ts:c.ts,who:p,k:'social',ic:'🗨️',txt:`${P} comentou em "${qt(c.quest)}": ${c.text}`,go:'q:'+c.quest});
   for(const e of live('events'))if(e.by===p)add({ts:e.ts,who:p,k:'other',ic:'📅',txt:`${P} agendou: ${e.title}`,go:'cal'});
   for(const c of live('claims'))if(c.by===p)add({ts:c.ts,who:p,k:'other',ic:'📜',txt:`${P} pede verificação: ${c.title}`,go:'wall'});
@@ -2036,6 +2100,15 @@ const ACTS={
   eskip:b=>{const e=live('events').find(x=>x.id===b.dataset.id);if(!e||!confirm(`"${e.title}" não acontece a ${fmtDate(b.dataset.d)}?`))return;put('events',{id:e.id,skip:[...(e.skip||[]),b.dataset.d]});toast('Só este dia foi retirado');render();if(document.querySelector('.daybox'))dayPop(calSel);},
   send:()=>{const el=document.getElementById('msg_in');const t=el?el.value:'';if(el)el.value='';sendMsg(t);},
   qe:b=>sendMsg(b.dataset.v),
+  mmenu:b=>msgMenu(b.dataset.id),
+  mrx:b=>{toggleMsgReact(b.dataset.id,b.dataset.e);render();},
+  mrxm:b=>{toggleMsgReact(b.dataset.id,b.dataset.e);closeModal();render();},
+  mreply:b=>{chatRe=b.dataset.id;chatEd=null;closeModal();render();const i=document.getElementById('msg_in');if(i)i.focus();},
+  medit:b=>{const m=msgById(b.dataset.id);if(!m)return;chatEd=m.id;chatRe=null;closeModal();render();const i=document.getElementById('msg_in');if(i){i.value=m.text;i.focus();}},
+  mcancel:()=>{const wasEd=chatEd;chatRe=null;chatEd=null;render();if(wasEd){const i=document.getElementById('msg_in');if(i)i.value='';}},
+  mvers:(b,e)=>{if(e)e.stopPropagation();msgVers(b.dataset.id);},
+  mjump:(b,e)=>{if(e)e.stopPropagation();msgJump(b.dataset.id);},
+  mcopy:b=>{const m=msgById(b.dataset.id);closeModal();if(m&&navigator.clipboard)navigator.clipboard.writeText(m.text).then(()=>toast('📋 Copiada'),()=>toast('Não deu para copiar'));},
   gift:()=>{if(honeyOf(me)<GIFT){toast(`Precisas de ${GIFT}🍯 para oferecer`);return;}const id=uid(),p=partner();
     put('ledger',{id:'g1_'+id,user:me,honey:-GIFT,xp:0,gift:true,reason:'🎁 Oferta para '+USERS[p].name,ts:now()});put('ledger',{id:'g2_'+id,user:p,honey:GIFT,xp:0,gift:true,reason:'🎁 Oferta de '+USERS[me].name,ts:now()});
     put('messages',{id:uid(),from:me,text:`🎁 enviei-te ${GIFT} de mel!`,ts:now()});sfx('buy');celebrate('kiss',`🎁 +${GIFT}🍯 para ${USERS[p].name}`);checkAch();render();},
