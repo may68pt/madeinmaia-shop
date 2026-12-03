@@ -657,6 +657,44 @@ nav button span{font-size:clamp(15px,5vw,19px)}
 .wgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.wcard{min-width:0;padding:4px 0}.wcard small{font-size:13px;white-space:nowrap}
 .wtok{grid-template-columns:repeat(3,1fr)}
 .tablet b.engr{font-size:6px}.tablet.big b.engr{font-size:9px}
+
+/* ===== 0.15 ===== */
+.avw{position:relative;line-height:0}.avw>.acc{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.accg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.acard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 3px 6px;text-align:center;font-family:'VT323',monospace;background:var(--panel2);color:var(--ink)}
+.acard b{font-weight:normal;font-size:14px;line-height:1}.acard small{font-size:12px;line-height:1}.acard button{padding:4px 6px;font-size:7px;width:100%}
+.acard.on{outline:3px solid var(--gold);background:var(--deep)}.acard.lockd>.av,.acard.lockd>.avw{filter:brightness(.6)}
+.moodc{padding:8px;margin:8px 0;background:linear-gradient(90deg,#3b2a5c,var(--panel));border-left:6px solid var(--honey)}.moodc small{display:block;font-size:15px}
+.moods{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.moods button{font-family:system-ui;font-size:22px;padding:3px 6px;background:var(--panel)}
+.walker .mood{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-family:system-ui;font-size:13px;background:#fff;border:2px solid #000;padding:0 2px;line-height:1.1;z-index:2}
+.fmood{font-family:system-ui;font-size:13px}
+.goal{padding:10px;margin:8px 0}.goal .gic{font-size:30px;font-family:system-ui}.goal small{display:block;color:var(--mute);font-size:15px}.goal.won{outline:3px solid var(--lime)}
+.gbar{position:relative;height:16px;background:#000;border:2px solid #000;margin:14px 0 8px}.gbar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#a7f070 0 6px,#38b764 6px 9px)}
+.gbar .ms{position:absolute;top:-14px;transform:translateX(-50%);font-size:10px;color:var(--mute);z-index:1}.gbar .ms.on{color:var(--honey)}.gbar .ms:last-of-type{transform:translateX(-90%)}
+.gtop{display:flex;gap:14px;font-size:15px;margin-bottom:6px}.gtop span{display:flex;align-items:center;gap:4px}
+.bills{padding:10px;margin:10px 0}.bill{display:flex;align-items:center;gap:8px;padding:6px;margin:6px 0;border:2px solid #000;border-left:6px solid var(--mute);background:var(--panel2)}
+.bill .bic{font-size:22px;font-family:system-ui}.bill small{display:block;color:var(--mute);font-size:14px}.bill.paid{border-left-color:var(--lime);opacity:.75}.bill.late{border-left-color:var(--red);background:#3a1c2a}.bill.soon{border-left-color:var(--honey)}
+.bill .bst{font-family:'Press Start 2P';font-size:7px;color:var(--lime)}.bill button{font-size:7px;padding:5px 6px}
+.pantry{padding:8px;margin:8px 0;border-left:6px solid var(--cyan)}.pchips{display:flex;gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:4px}
+.pchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 8px;font-family:'VT323',monospace;background:var(--panel2);color:var(--ink);position:relative;min-width:84px}
+.pchip span{font-family:system-ui;font-size:22px}.pchip b{font-weight:normal;font-size:15px}.pchip small{font-size:12px}.pchip em{position:absolute;top:2px;right:4px;font-style:normal;color:var(--lime);font-family:'Press Start 2P';font-size:9px}
+.wheelw{position:relative;width:260px;height:260px;margin:24px auto 12px}
+.wheel{width:100%;height:100%;border-radius:50%;border:5px solid #000;box-shadow:4px 4px 0 #000,inset 0 0 0 4px rgba(255,255,255,.25);position:relative;overflow:hidden}
+.wl{position:absolute;left:50%;top:0;width:0;height:50%;transform-origin:50% 100%}.wl i{position:absolute;top:12px;left:-12px;width:24px;text-align:center;font-style:normal;font-family:system-ui;font-size:20px}
+.wptr{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:26px;color:var(--gold);text-shadow:2px 2px 0 #000;z-index:2}
+.whub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:var(--gold);color:#1a1c2c;font-size:10px;z-index:2;box-shadow:3px 3px 0 #000}
+.whub:active{transform:translate(-50%,-50%) scale(.95)}
+.wres{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;border-left:6px solid var(--gold)}.wres>span{font-size:32px;font-family:system-ui}.wres small{display:block;color:var(--mute);font-size:14px}
+.ideas{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.idea{font-size:15px;background:var(--panel2);border:2px solid #000;padding:1px 2px 1px 6px;display:flex;align-items:center;gap:4px}
+.idea button{padding:0 5px;font-size:9px;min-height:0;box-shadow:none;background:transparent;border:0;color:var(--mute)}
+.recapb{display:block;width:100%;text-align:left;margin:8px 0;padding:10px;font-family:'VT323',monospace;font-size:17px;background:linear-gradient(90deg,#29366f,#5d275d);color:var(--ink)}
+.recapb b{font-family:'Press Start 2P';font-size:8px;color:var(--honey)}.recapb.need{animation:jarw .8s steps(2) infinite;outline:3px solid var(--gold)}
+.recap{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin:8px 0}.recap .vsb{font-size:14px}
+.rcol{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:3px solid #000;background:var(--panel2);text-align:center}.rcol.win{background:#3c2c0a;outline:3px solid var(--gold)}
+.rcol .crown{position:absolute;top:-14px;font-size:22px;font-family:system-ui}.rcol b{font-size:9px}.rcol small{font-size:14px;line-height:1.15}
+.otd{padding:8px;margin:8px 0;border-left:6px solid var(--org);background:linear-gradient(90deg,#4a2a2a,var(--panel))}
+.otdl{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.otdl button{flex:0 0 96px;height:96px;padding:0;background:#000 center/cover no-repeat;position:relative}
+.otdl em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:13px;background:rgba(0,0,0,.7);padding:1px}
 </style>
 </head>
 <body>
@@ -674,7 +712,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.14.0-alpha';
+const VERSION='0.15.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -698,7 +736,7 @@ const CATS={
   mind:{n:'Mente',i:'🧘',c:'#73eff7',t:['Calma','Foco','Zen']},
   family:{n:'Família',i:'👨‍👩‍👧‍👦',c:'#ef7da8',t:['Laços','Clã','Dinastia']}
 };
-const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config','reacts','comments','reads','decisions','penalties','unlocks'];
+const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config','reacts','comments','reads','decisions','penalties','unlocks','moods','goals','deposits','ideas','items','recaps'];
 let TREE_COST=[3,10,25], TREE_BONUS=[0,2,5,10], VOTES_PER_SEASON=5, SEASON_GOAL=10, FOCUS_X=2, SEASON_BONUS=50, LVL=25, ACH_X=1, GIFT=10, MEM_H=3, SHOP_CAP=10, TOK_CAD={daily:1,weekly:1,monthly:2,yearly:5,life:10}, CF={};
 const CFG_DEF={h_daily:5,h_weekly:15,h_monthly:40,h_yearly:100,h_life:250,k_daily:1,k_weekly:1,k_monthly:2,k_yearly:5,k_life:10,
   seasonOn:'1',focusX:2,votes:5,seasonGoal:10,seasonBonus:50,treeOn:'1',t1:3,t2:10,t3:25,b1:2,b2:5,b3:10,
@@ -797,7 +835,10 @@ function levelOf(xp){const lv=Math.floor(Math.sqrt(Math.max(0,xp)/LVL))+1;const 
 const titleOf=lv=>TITLES[Math.min(lv-1,TITLES.length-1)];
 function doneFor(q,user,key=periodKey(q.cad)){return live('completions').find(c=>c.questId===q.id&&c.period===key&&(q.who==='team'||c.user===(q.who==='each'?user:q.who)));}
 function daysSet(u){return new Set(live('completions').filter(c=>c.user===u).map(c=>c.day));}
-function streakOf(u){const s=daysSet(u);const d=new Date();if(!s.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(ymd(d))){n++;d.setDate(d.getDate()-1);}return n;}
+const SHIELD_COST=15,SHIELD_MAX=3;
+const shieldsOf=u=>live('ledger').filter(l=>l.user===u&&l.shield);
+function streakDays(u){const s=daysSet(u);shieldsOf(u).forEach(l=>s.add(l.shield));return s;}
+function streakOf(u){const s=streakDays(u);const d=new Date();if(!s.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(ymd(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function treeLevel(cat){let n=0;for(let i=0;i<3;i++)if(live('tree').some(t=>t.id===cat+'_'+i))n=i+1;else break;return n;}
 const season=()=>ym();
 function voteTotals(se=season()){const t={};for(const v of live('votes'))if(v.season===se)for(const c in v.alloc)t[c]=(t[c]||0)+v.alloc[c];return t;}
@@ -942,7 +983,11 @@ let avKey='';
 function avDefs(){const k=JSON.stringify([avOf('paulo'),avOf('luna'),outfitOf('paulo'),outfitOf('luna'),wearOf('paulo'),wearOf('luna')]);if(k===avKey)return;avKey=k;
   let h='';for(const u of ['paulo','luna']){const a=avOf(u);for(const fr of ['i0','i1','w0','w1','h0','h1'])h+=`<symbol id="av-${u}-${fr}" viewBox="0 0 18 22">${avRects(wearGrid(avPixels(a,fr),a,outfitOf(u),u))}</symbol>`;}
   document.getElementById('avdefs').innerHTML=h+catDefs();}
-function av(u,sc=2,mode='idle',cls=''){if(!USERS[u])return sprite('hive',sc*.8);
+function av(u,sc=2,mode='idle',cls=''){if(!USERS[u])return sprite('hive',sc*.8);const ak=accOf(u),pose=POSE[mode]||mode;
+  if(!ak||!ACC[ak]||pose==='dormir')return avBase(u,sc,mode,cls);
+  const inner=avBase(u,sc,mode,'').replace(/class="av happy /,'class="av ');const hp=mode==='happy'||pose==='festejar'?'happy':'';
+  return `<span class="av avw ${hp} ${cls}">${inner}${accSvg(ak,sc,(u==='luna'?1:0)+(pose==='sentar'?2:0))}</span>`;}
+function avBase(u,sc=2,mode='idle',cls=''){
   const pose=POSE[mode]||mode;if(AV_POSES.includes(pose)&&avIsDef(u)&&asHas('c/'+u,pose)){const o=AVO||outfitOf(u),key=o!=='normal'&&pose!=='dormir'?(wearSheet(u,o)||'c/'+u):'c/'+u;return `<span class="av ${mode==='happy'||pose==='festejar'?'happy':''} ${cls}" aria-label="${USERS[u].name}">${asImg(key,Math.round(18*sc),pose)}</span>`;}
   if(!POSE[mode])mode='happy';const m=mode[0];
   return `<svg class="av ${mode==='happy'?'happy':''} ${cls}" width="${Math.round(18*sc)}" height="${Math.round(22*sc)}" viewBox="0 0 18 22" shape-rendering="crispEdges" style="--ad:-${(Math.random()*3.6).toFixed(2)}s" aria-label="${USERS[u].name}"><use class="f1 ${m}" href="#av-${u}-${m}0"/><use class="f2 ${m}" href="#av-${u}-${m}1"/></svg>`;}
@@ -955,7 +1000,7 @@ function stageMoment(){const h=new Date().getHours();if(h>=23||h<7)return 'dormi
 function stage(){const mom=stageMoment();const mk=(u,dur,x)=>{const ch=cheer&&cheer.u===u&&cheer.until>now();const dl=-(((Date.now()/1000)+(u==='luna'?dur*.5:0))%dur).toFixed(2);
     const pose=ch?(cheer.pose||'festejar'):mom;const still=!!pose&&avIsDef(u);const say=ch?(pose==='cozinhar'?'🍳 Já está!':pose==='varrer'?'🧹 Tudo limpo!':pose==='beijo'?'😘 Muah!':'🎉 Boa!'):pose==='dormir'?'💤':lastSay(u).slice(0,26);
     const umb=outfitOf(u)==='chuva'&&pose!=='dormir';
-    return `<div class="walker ${ch?'cheer':''} ${still?'pose':''} ${umb?'umbw':''}" style="--dur:${dur}s;--dl:${dl}s;--x:${still?(u==='paulo'?'30%':'52%'):x};--sd:${u==='paulo'?-1:-7}s"><span class="say">${esc(say)}</span>${umb?umbrella(u,2.4):''}${av(u,2.4,still?pose:ch?'happy':'walk')}</div>`;};
+    return `<div class="walker ${ch?'cheer':''} ${still?'pose':''} ${umb?'umbw':''}" style="--dur:${dur}s;--dl:${dl}s;--x:${still?(u==='paulo'?'30%':'52%'):x};--sd:${u==='paulo'?-1:-7}s"><span class="say">${esc(say)}</span>${moodOf(u)&&!ch?`<span class="mood">${moodOf(u)}</span>`:''}${umb?umbrella(u,2.4):''}${av(u,2.4,still?pose:ch?'happy':'walk')}</div>`;};
   const sky=wxOn()?stageSky():{cls:'',html:'<span class="moon"></span>'};
   return `<div class="stage ${sky.cls}"><button class="ssbtn" data-act="ss" title="Ecrã de sonho" aria-label="Ecrã de sonho">⛶</button>${sky.html}<span class="hv">${sprite('hive',2)}</span>${stagePot()}${mk('paulo',19,'18%')}${mk('luna',23,'62%')}${tissotStage()}${cpStage()}<span class="ground"></span></div>`;}
 
@@ -1245,7 +1290,7 @@ function render(){
 }
 function hud(){const u=USERS[me],p=partner();const L=levelOf(xpOf(me));const f=focusCat();
   return `<header class="hud px"><div class="who" data-act="prof" data-v="${me}" style="cursor:pointer">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
-  <div class="stats"><span class="pf honey">${pIco('honey-token',22,'hud-as')||'🍯'} ${hf(honeyOf(me))} ${(()=>{const n=tab==='notif'?0:unreadN();return `<button class="gear bell ${tab==='notif'?'gold':'ghost'}" data-act="tab" data-v="notif" aria-label="notificações">${pIco('notifications',20,'hud-as')||'🔔'}${n?`<i class="badge">${n>99?'99+':n}</i>`:''}</button>`;})()} <button class="gear ${tab==='set'?'gold':'ghost'}" data-act="tab" data-v="set" aria-label="definições">${pIco('settings',20,'hud-as')||'⚙'}</button></span><span class="streak">${pIco('streak',20,'hud-as')||'🔥'} ${streakOf(me)} <i>${streakOf(me)===1?'dia':'dias'}</i><i class="long"> seguido${streakOf(me)===1?'':'s'}</i></span></div></header>
+  <div class="stats"><span class="pf honey">${pIco('honey-token',22,'hud-as')||'🍯'} ${hf(honeyOf(me))} ${(()=>{const n=tab==='notif'?0:unreadN();return `<button class="gear bell ${tab==='notif'?'gold':'ghost'}" data-act="tab" data-v="notif" aria-label="notificações">${pIco('notifications',20,'hud-as')||'🔔'}${n?`<i class="badge">${n>99?'99+':n}</i>`:''}</button>`;})()} <button class="gear ${tab==='set'?'gold':'ghost'}" data-act="tab" data-v="set" aria-label="definições">${pIco('settings',20,'hud-as')||'⚙'}</button></span><span class="streak" data-act="shield" style="cursor:pointer">${shieldsOf(me).some(l=>l.shield===ymd())?'🛡':''}${pIco('streak',20,'hud-as')||'🔥'} ${streakOf(me)} <i>${streakOf(me)===1?'dia':'dias'}</i><i class="long"> seguido${streakOf(me)===1?'':'s'}</i></span></div></header>
   <div class="hivebar">${wxChip()}<span>🏠 Colmeia <b>${hf(honeyOf('paulo')+honeyOf('luna'))}</b>🍯</span><span>${av(p,.9)} ${USERS[p].name} <b>${hf(honeyOf(p))}</b>🍯</span><button class="wchip" data-act="wallet" aria-label="carteira">🎟 <b>${Object.values(hiveTokens()).reduce((a,b)=>a+b,0)}</b> fichas</button><button class="wchip" data-act="potinfo" aria-label="super pote">🫙 <b>${hf(superPot())}</b></button>${f?`<span>Foco ${CATS[f].i} <b>x${FOCUS_X}</b></span>`:''}<span class="sync ${Sync.mode}">${Sync.label()}</span></div>${Sync.mode!=='remote'?`<button class="syncwarn" data-act="tab" data-v="set">⚠ NÃO SINCRONIZADO · ${esc(Sync.err||'A ligar ao servidor…')} Os dados ${partner()==='luna'?'da Luna':'do Paulo'} não chegam aqui. Toca para resolver.</button>`:''}`;}
 function walletSheet(){const t=hiveTokens(),p=partner();
   const row=(ic,n,v,sub,act)=>`<div class="wrow px" ${act?`data-act="${act}"`:''}><span class="wi">${ic}</span><div style="flex:1"><b>${n}</b>${sub?`<small>${sub}</small>`:''}</div><span class="wv">${v}</span></div>`;
@@ -1315,7 +1360,7 @@ function vQuests(){
   const vk=viewKey(questFilter),past=offOf(questFilter)<0,pend=past?periodBounds(questFilter,qDate(questFilter))[1]:null;
   const list=activeQ().filter(q=>q.cad===questFilter&&(!past||!q.ts||ymd(new Date(q.ts))<=pend)).sort((a,b)=>{const ad=!!doneFor(a,me,vk),bd=!!doneFor(b,me,vk);return ad-bd||(a.ts||0)-(b.ts||0);});
   return `<div class="chips">${Object.keys(CADS).map(c=>{const n=countOpen(c);return `<button class="chip ${c===questFilter?'on':''}" data-act="qf" data-v="${c}">${cadIc(c,22)} ${CADS[c].n}${n?`<em>${n}</em>`:''}</button>`;}).join('')}</div>
-  ${ulBanner()}${penBanner()}${questFilter==='daily'&&!offOf('daily')?tissotCard(true):''}<div class="period">${periodNav(questFilter)}<span class="pr">${infoB('missoes','Como funcionam as missões')}<button class="ghost pdec" data-act="ngo" data-go="hive:decide">🪙 DECIDIR</button></span></div>
+  ${moodCard()}${ulBanner()}${penBanner()}${questFilter==='daily'&&!offOf('daily')?tissotCard(true):''}<div class="period">${periodNav(questFilter)}<span class="pr">${infoB('missoes','Como funcionam as missões')}<button class="ghost pdec" data-act="ngo" data-go="hive:decide">🪙 DECIDIR</button></span></div>
   ${pastBanner(questFilter)}<ul class="quests ${['locked','pending','future'].includes(editState(questFilter,vk))?'ro':''}">${list.map(questRow).join('')||`<div class="empty">${whoAv('team',2.4)}${catSvg('sleep',2)}<br>${past?'Não havia missões '+CADS[questFilter].n.toLowerCase()+' nessa altura.':'Ainda não há missões '+CADS[questFilter].n.toLowerCase()+'.'}</div>`}</ul>
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA MISSÃO</b>
    <input id="nq_t" data-keep placeholder="ex.: Fazer o jantar juntos" maxlength="80">
@@ -1395,7 +1440,7 @@ function vCal(){const y=calCursor.getFullYear(),mo=calCursor.getMonth();const fi
   const up=upcoming(5);
   const famLegend=live('events').some(e=>e.cat==='family')?`<p class="note"><i style="display:inline-block;width:10px;height:10px;background:#5d3a5a;border:2px solid #000"></i> dias com família · toca num dia para ver tudo</p>`:'<p class="note">Toca num dia para ver a agenda e o diário.</p>';
   return `<div class="calhead"><button class="ghost" data-act="cm" data-v="-1">◀</button><b>${MONTHS[mo].toUpperCase()} ${y}</b><button class="ghost" data-act="cm" data-v="1">▶</button></div>
-  <div class="grid7">${cells}</div>${famLegend}
+  <div class="grid7">${cells}</div>${famLegend}${billsCard()}
   <div class="uphead"><h3>PRÓXIMOS EVENTOS</h3><button class="gold" data-act="newev" data-v="${calSel>=today?calSel:today}">+ EVENTO</button></div>
   ${up.map(o=>evRow(o.e,o.k,true)).join('')||`<div class="note" style="display:flex;align-items:center;gap:10px">${artImg('calendar',56,'floaty')}Sem eventos nos próximos 2 meses. Adiciona algo divertido!</div>`}`;}
 /* one event line (agenda and day sheet) */
@@ -1437,7 +1482,7 @@ function giftSheet(){const p=partner(),bal=honeyOf(me),A=giftAmts();if(giftAmt==
   setTimeout(()=>{const a=document.activeElement;if(a&&a.blur)a.blur();},80);}
 const msgById=id=>live('messages').find(m=>m.id===id);
 const msgRx=id=>live('reacts').filter(r=>r.msg===id);
-const autoMsg=t=>/^(🎁 enviei|🛍 Acabei|🪙|🔨|⚖️|🔓|🔒)/.test(t||'');
+const autoMsg=t=>/^(🎁 enviei|🛍 Acabei|🪙|🔨|⚖️|🔓|🔒|🏁|🎡|🎯)/.test(t||'');
 const snip=(t,n=60)=>{t=String(t||'').replace(/\s+/g,' ');return t.length>n?t.slice(0,n)+'…':t;};
 const nmU=u=>USERS[u]?USERS[u].name:'';
 function vChat(){const ms=live('messages').sort((a,b)=>a.ts-b.ts).slice(-200);
@@ -1549,7 +1594,7 @@ function unlock(cat,i){if(treeLevel(cat)!==i||hiveTokens()[cat]<TREE_COST[i])ret
 /* ---- vault ---- */
 function ytId(u){const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null;}
 function vVault(){const ms=live('memories').filter(m=>vaultFilter==='all'||m.type===vaultFilter).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ts-a.ts);
-  return `<h2>📷 BAÚ DE MEMÓRIAS</h2>
+  return `<h2>📷 BAÚ DE MEMÓRIAS</h2>${otdCard()}
   <div class="row"><button class="gold" data-act="addphoto">+ FOTOS</button><button class="org" data-act="addvideo">+ LINK DE VÍDEO</button></div>
   <div class="subtabs">${[['all','TUDO'],['photo','FOTOS'],['video','VÍDEOS']].map(([k,n])=>`<button class="${vaultFilter===k?'on':''}" data-act="vf" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="vault">${ms.map(m=>{const yt=m.type==='video'&&ytId(m.src);const bg=m.type==='photo'?m.src:yt?`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`:'';
@@ -1589,7 +1634,7 @@ function vBuy(){const L=curList();const pm=prodMap();const cats=shopCatsSorted()
   const doneHtml=done.map(row).join('');
   return `<div class="chips">${chips}</div>
   <div class="row"><h2 style="flex:1">${esc(L.icon||'📋')} ${esc(L.name).toUpperCase()}</h2>${open.length?`<button class="ghost fit" data-act="slistclr" title="Limpar a lista">🗑 LIMPAR</button>`:''}<button class="ghost fit" data-act="edit" data-k="lists" data-id="${L.id}">✎</button></div>
-  <button class="gold bigadd" data-act="padd">+ ADICIONAR</button>
+  <button class="gold bigadd" data-act="padd">+ ADICIONAR</button>${pantryCard()}
   ${body||`<div class="empty">${whoAv('team',2.4,'walk')}<br>A lista está vazia.<br>Toca em <b style="color:var(--honey)">+ ADICIONAR</b> e escolhe uma categoria. 🛒</div>`}
   ${priced?`<p class="note">💶 Estimativa (${priced} com preço): ${eur(lo)}${hi>lo?' – '+eur(hi):''}</p>`:''}
   ${done.length?`<div class="shead"><span>🧺</span>NO CARRINHO (${done.length})</div>${doneHtml}<button class="green bigadd" data-act="sclear">✔ COMPRAS FEITAS · FECHAR (+${Math.min(done.length,SHOP_CAP)}🍯)</button><p class="note">O mel vai para quem pôs cada produto no carrinho${(()=>{const c={};done.forEach(i=>{const u=USERS[i.doneBy]?i.doneBy:me;c[u]=(c[u]||0)+1;});return ': '+Object.entries(c).map(([u,n])=>USERS[u].name+' '+n).join(' · ');})()}</p>`:''}
@@ -1697,7 +1742,7 @@ function manage(kind){if(kind==='catalog'){pManage=true;pCat=null;pQ='';shopPane
 /* ---- dashboard ---- */
 let dashRange='7',feedWho='all';
 function rangeStart(r){if(r==='all')return 0;const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(+r-1));return d.getTime();}
-function bestStreak(u){const ds=[...daysSet(u)].sort();let best=0,run=0,prev=null;for(const k of ds){const d=new Date(k+'T12:00');run=prev&&Math.round((d-prev)/864e5)===1?run+1:1;if(run>best)best=run;prev=d;}return best;}
+function bestStreak(u){const ds=[...streakDays(u)].sort();let best=0,run=0,prev=null;for(const k of ds){const d=new Date(k+'T12:00');run=prev&&Math.round((d-prev)/864e5)===1?run+1:1;if(run>best)best=run;prev=d;}return best;}
 function metrics(u,st){const L=live('ledger').filter(l=>l.user===u&&(l.ts||0)>=st);const tok={};for(const c in CATS)tok[c]=0;
   let honey=0,bought=0;for(const l of L){if(l.honey>0&&!l.gift)honey+=l.honey;if(l.buy)bought+=l.buy;if(l.tokens)for(const c in l.tokens)if(l.tokens[c]>0&&c in tok)tok[c]+=l.tokens[c];}
   return{honey,bought,tok,quests:live('completions').filter(c=>c.user===u&&(c.ts||0)>=st).length,
@@ -1730,7 +1775,7 @@ function dashHero(){const P='paulo',L='luna',hp=honeyOf(P),hl=honeyOf(L),lead=hp
     const pose=lead===u?'festejar':pc>=1&&qs.length?'feliz':u===P?'acenar':'parado';
     return `<button class="fighter ${u} ${lead===u?'lead':''}" data-act="prof" data-v="${u}" style="--uc:${USERS[u].color}">${lead===u?'<span class="crown">👑</span>':''}
      <span class="fav">${av(u,3.2,pose)}</span><span class="plat"></span>
-     <b class="pf fname">${USERS[u].name}${u===me?'<i>TU</i>':''}</b><span class="lvl">NV ${Lv.lv} · ${titleOf(Lv.lv)}</span>
+     <b class="pf fname">${USERS[u].name}${u===me?'<i>TU</i>':''}${moodOf(u)?` <span class="fmood" title="${moodName(moodOf(u))}">${moodOf(u)}</span>`:''}</b><span class="lvl">NV ${Lv.lv} · ${titleOf(Lv.lv)}</span>
      <span class="hpb xp"><i style="width:${Math.round(Lv.pct*100)}%"></i><em>XP ${Math.round(Lv.pct*100)}%</em></span>
      <span class="hpb day"><i style="width:${Math.round(pc*100)}%"></i><em>HOJE ${d}/${qs.length}</em></span>
      <span class="fstats"><span>${pIco('honey-token',18)||'🍯'}<b class="cnt" data-n="${honeyOf(u)}">${hf(honeyOf(u))}</b></span><span>${pIco('streak',18)||'🔥'}<b class="cnt" data-n="${st}">${st}</b></span></span>
@@ -1746,7 +1791,7 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
   const mxTok=Math.max(1,...Object.keys(CATS).map(c=>Math.max(A.tok[c],B.tok[c])));
   const fi=feedItems().filter(f=>feedWho==='all'||f.who===feedWho).slice(0,40);
   const hiveXP=xpOf('paulo')+xpOf('luna'),hl=levelOf(hiveXP/2),cells=24,fill=Math.round(hl.pct*cells);
-  return `<h2>📊 PAINEL DO PAULO & DA LUNA</h2>
+  return `<h2>📊 PAINEL DO PAULO & DA LUNA</h2>${recapBanner()}
   ${dashHero()}
   <div class="subtabs">${[['1','HOJE'],['7','7 DIAS'],['30','30 DIAS'],['all','SEMPRE']].map(([k,n])=>`<button class="${dashRange===k?'on':''}" data-act="dr2" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="lead px">${ld} ${lead}</div>
@@ -1762,6 +1807,131 @@ function vDash(){const st=rangeStart(dashRange);const A=metrics('paulo',st),B=me
   <div class="subtabs">${[['all','TODOS'],['paulo','PAULO'],['luna','LUNA']].map(([k,n])=>`<button class="${feedWho===k?'on':''}" data-act="fw" data-v="${k}">${n}</button>`).join('')}</div>
   <ul class="feed">${fi.map(f=>`<li>${USERS[f.who]?av(f.who,1.2):sprite('hive',1.2)}<div>${esc(f.txt)}<br><small>${USERS[f.who]?USERS[f.who].name:'Colmeia'} · ${fmtWhen(f.ts)}</small></div>${f.h?`<span class="${f.h<0?'neg':'pos'}">${f.h>0?'+':''}${f.h}🍯</span>`:''}</li>`).join('')||`<div class="empty">${whoAv('team',2.4,'walk')}<br>Ainda sem atividade.</div>`}</ul>`;}
 
+
+
+/* ================= 0.15: acessórios, humor, metas, contas, despensa, roleta, resumo semanal, neste dia, seguro ================= */
+/* ---- acessórios (pixel art por cima da cabeça, grelha 18×22) ---- */
+const ACC={
+  antenna:{n:'Antenas de abelha',i:'🐝',price:10,px:[[6,-3,1,3,'#1a1c2c'],[11,-3,1,3,'#1a1c2c'],[5,-5,2,2,'#ffcd75'],[11,-5,2,2,'#ffcd75']]},
+  flower:{n:'Flor no cabelo',i:'🌸',price:10,px:[[12,0,3,1,'#ef7da8'],[13,-1,1,3,'#ef7da8'],[13,0,1,1,'#ffcd75']]},
+  bow:{n:'Laço',i:'🎀',price:12,px:[[10,0,2,2,'#b13e53'],[13,0,2,2,'#b13e53'],[12,0,1,1,'#ef7d8a']]},
+  party:{n:'Chapéu de festa',i:'🥳',price:15,px:[[9,-6,1,1,'#ffcd75'],[8,-5,2,1,'#41a6f6'],[8,-4,3,1,'#ef7da8'],[7,-3,4,1,'#41a6f6'],[7,-2,5,1,'#ef7da8'],[6,-1,6,1,'#41a6f6'],[6,0,7,1,'#ef7da8']]},
+  santa:{n:'Gorro de Natal',i:'🎅',price:20,px:[[5,-2,9,2,'#b13e53'],[7,-3,6,1,'#b13e53'],[11,-4,3,1,'#b13e53'],[14,-5,2,2,'#f4f4f4'],[3,0,12,1,'#f4f4f4']]},
+  shades:{n:'Óculos de sol',i:'🕶️',price:25,px:[[5,6,8,1,'#1a1c2c'],[6,7,3,2,'#1a1c2c'],[9,7,3,2,'#1a1c2c'],[6,7,1,1,'#73eff7'],[9,7,1,1,'#73eff7']]},
+  phones:{n:'Headphones',i:'🎧',price:30,px:[[4,-1,10,1,'#333c57'],[3,0,1,1,'#333c57'],[14,0,1,1,'#333c57'],[2,4,2,4,'#333c57'],[14,4,2,4,'#333c57'],[2,5,1,2,'#ef7d57'],[15,5,1,2,'#ef7d57']]},
+  tophat:{n:'Cartola',i:'🎩',price:40,px:[[3,0,12,1,'#333c57'],[5,-5,8,5,'#333c57'],[5,-1,8,1,'#b13e53']]},
+  halo:{n:'Auréola',i:'😇',lock:u=>bestStreak(u)>=14,ld:'Recorde de 14 dias seguidos',px:[[6,-5,6,1,'#fff2be'],[5,-4,1,1,'#fff2be'],[12,-4,1,1,'#fff2be'],[6,-3,6,1,'#fff2be']]},
+  crown:{n:'Coroa',i:'👑',lock:u=>live('achs').filter(a=>a.user===u&&ACH.some(z=>z.id===a.ach)).length>=10,ld:'Grava 10 placas no Mural',px:[[5,-1,8,2,'#ffcd75'],[5,-3,1,2,'#ffcd75'],[8,-3,2,2,'#ffcd75'],[12,-3,1,2,'#ffcd75'],[8,-1,2,1,'#b13e53'],[5,0,8,1,'#f4b41b']]}
+};
+let ACCO=null;
+function accOf(u){if(ACCO!==null)return ACCO;const p=S.profiles.find(x=>x.id==='p_'+u&&!x.del);return p&&p.acc||'';}
+const accHas=(u,k)=>{const a=ACC[k];if(!a)return false;if(a.lock)return a.lock(u);return live('items').some(i=>i.id==='it_'+u+'_'+k);};
+const ACCSVG={};
+function accSvg(k,sc,dy=0){const ck=k+'|'+dy;if(!ACCSVG[ck]){const m=new Map();for(const [x,y,w,h,c] of ACC[k].px)for(let i=0;i<w;i++)for(let j=0;j<h;j++)m.set((x+i)+','+(y+j+dy),c);
+    const o=new Map(m);for(const key of m.keys()){const [x,y]=key.split(',').map(Number);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const nk=(x+a)+','+(y+b);if(!m.has(nk)&&!o.has(nk))o.set(nk,'#1a1c2c');}}
+    let r='';for(const [key,c] of o){const [x,y]=key.split(',');r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`;}ACCSVG[ck]=r;}
+  return `<svg class="acc" width="${Math.round(18*sc)}" height="${Math.round(22*sc)}" viewBox="0 0 18 22" shape-rendering="crispEdges">${ACCSVG[ck]}</svg>`;}
+function accPrev(u,k,sc=1.8){ACCO=k;const h=av(u,sc,'parado');ACCO=null;return h;}
+function accGrid(u,shop){const cur=accOf(u);
+  return `<div class="accg">${shop?'':`<button class="acard px ${!cur?'on':''}" data-act="acceq" data-v="">${accPrev(u,'')}<b>Nada</b></button>`}${Object.entries(ACC).map(([k,a])=>{const has=accHas(u,k),can=!a.lock&&honeyOf(u)>=a.price;
+    return `<div class="acard px ${cur===k?'on':''} ${has?'':'lockd'}">${accPrev(u,k)}<b>${a.i} ${a.n}</b>${has?`<button class="${cur===k?'ghost':'gold'}" data-act="acceq" data-v="${cur===k?'':k}">${cur===k?'TIRAR':'VESTIR'}</button>`:a.lock?`<small>🔒 ${a.ld}</small>`:`<button class="${can?'gold':'ghost'}" data-act="accbuy" data-v="${k}" ${can?'':'disabled'}>${a.price}🍯</button>`}</div>`;}).join('')}</div>`;}
+
+/* ---- humor do dia ---- */
+const MOODS=[['😄','Feliz'],['🥰','Apaixonad@'],['😌','Calm@'],['🤩','Cheio de energia'],['😴','Cansad@'],['😤','Stressad@'],['😢','Em baixo'],['🤒','Doente']];
+const moodOf=(u,k=ymd())=>{const m=S.moods.find(x=>x.id==='md_'+u+'_'+k&&!x.del);return m?m.e:'';};
+const moodName=e=>{const m=MOODS.find(x=>x[0]===e);return m?m[1].replace('@',me==='luna'?'a':'o'):'';};
+function moodCard(){if(!me||moodOf(me)||new Date().getHours()<5)return '';const p=partner(),pm=moodOf(p);
+  return `<div class="moodc px"><b class="pf" style="font-size:8px">☀️ COMO TE SENTES HOJE?</b>${pm?`<small>${USERS[p].name} está ${pm} hoje</small>`:''}<div class="moods">${MOODS.map(([e,n])=>`<button data-act="mood" data-v="${e}" title="${n}">${e}</button>`).join('')}</div></div>`;}
+
+/* ---- metas de poupança ---- */
+const GOAL_MS=[[25,5],[50,10],[75,15],[100,50]];
+const goalSaved=id=>live('deposits').filter(d=>d.goal===id).reduce((a,d)=>a+(+d.amt||0),0);
+const eur2=x=>(+x||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR',maximumFractionDigits:2});
+function vGoals(){const gs=live('goals').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.ts-b.ts);
+  return `<h2>🎯 METAS DE POUPANÇA</h2><small class="note">Juntem dinheiro para algo que querem os dois. A cada marco (25%, 50%, 75%, 100%) a colmeia dá mel aos dois.</small>
+  ${gs.map(g=>{const sv=goalSaved(g.id),pc=Math.min(100,sv/g.target*100),ds=live('deposits').filter(d=>d.goal===g.id).sort((a,b)=>b.ts-a.ts);
+    return `<div class="goal px ${pc>=100?'won':''}"><div class="row"><span class="gic">${esc(g.icon||'🎯')}</span><div style="flex:1"><b>${esc(g.title)}</b><small>${eur2(sv)} de ${eur2(g.target)} · ${Math.floor(pc)}%</small></div><button class="x" data-act="goaldel" data-id="${g.id}" aria-label="apagar">✕</button></div>
+     <div class="gbar">${GOAL_MS.map(([m])=>`<span class="ms ${pc>=m?'on':''}" style="left:${m}%">${m===100?'🏁':'◆'}</span>`).join('')}<i style="width:${pc}%"></i></div>
+     <div class="gtop">${['paulo','luna'].map(u=>`<span>${av(u,1)} ${eur2(ds.filter(d=>d.user===u).reduce((a,d)=>a+(+d.amt||0),0))}</span>`).join('')}</div>
+     ${pc<100?`<div class="row"><input id="gd_${g.id}" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="€ a juntar"><button class="gold fit" data-act="goaladd" data-id="${g.id}">+ JUNTAR</button></div>`:`<p class="pf" style="font-size:9px;color:var(--lime);text-align:center">🎉 META CUMPRIDA!</p>`}
+     ${ds.length?`<small class="note">Último: ${USERS[ds[0].user]?USERS[ds[0].user].name:''} juntou ${eur2(ds[0].amt)} · ${fmtWhen(ds[0].ts)}</small>`:''}</div>`;}).join('')||`<div class="empty">${whoAv('team',2.4,'happy')}<br>Ainda sem metas. A viagem dos sonhos? O sofá novo? 🛋</div>`}
+  <div class="form px"><b class="pf" style="font-size:9px">+ NOVA META</b><div class="row"><input id="ng_i" data-keep placeholder="✈️" maxlength="4" class="fit" style="width:64px;text-align:center"><input id="ng_t" data-keep placeholder="ex.: Viagem ao Japão" maxlength="60"></div><input id="ng_v" data-keep type="number" inputmode="decimal" min="1" placeholder="Objetivo em €"><button class="gold" data-act="goalnew">CRIAR META</button></div>`;}
+function goalMilestones(g){const pc=goalSaved(g.id)/g.target*100;for(const [m,h] of GOAL_MS)if(pc>=m)for(const u of ['paulo','luna']){const id='gm_'+g.id+'_'+m+'_'+u;if(!S.ledger.some(l=>l.id===id)){put('ledger',{id,user:u,honey:h,xp:h,tokens:u===me?{money:1}:undefined,reason:`🎯 ${g.title}: ${m}%`,ts:now()});if(u===me)celebrate('wallet',m===100?`🏁 META CUMPRIDA: ${g.title}!`:`🎯 ${g.title} a ${m}% · +${h}🍯`);}}
+  if(pc>=100&&!g.done)put('goals',{id:g.id,done:true});}
+
+/* ---- contas da casa: cada conta é uma missão mensal + um evento mensal na agenda ---- */
+const bills=()=>activeQ().filter(q=>q.bill).sort((a,b)=>(a.bill.day||1)-(b.bill.day||1));
+function billsCard(){const bs=bills(),t=new Date(),dd=t.getDate();
+  return `<div class="bills px"><div class="row"><b class="pf" style="font-size:9px;flex:1">💡 CONTAS DA CASA · ${MONTHS[t.getMonth()].toUpperCase()}</b><button class="gold fit" data-act="billnew">+ CONTA</button></div>
+   ${bs.map(q=>{const done=doneFor(q,q.who==='each'?me:q.who==='team'?me:q.who),late=!done&&dd>q.bill.day,soon=!done&&!late&&q.bill.day-dd<=3;
+     return `<div class="bill ${done?'paid':late?'late':soon?'soon':''}"><span class="bic">${esc(q.bill.icon||'💡')}</span><div style="flex:1"><b>${esc(q.title)}</b><small>dia ${q.bill.day}${q.bill.amt?' · ~'+eur2(q.bill.amt):''} · ${q.who==='team'?'qualquer um':q.who==='each'?'cada um':USERS[q.who].name}</small></div>${done?'<span class="bst">✔ PAGA</span>':`<button class="${late?'red':'green'} fit" data-act="billpay" data-id="${q.id}">${late?'ATRASADA · PAGAR':'PAGAR'}</button>`}<button class="x" data-act="billdel" data-id="${q.id}" aria-label="apagar">✕</button></div>`;}).join('')||'<small class="note">Renda, luz, água, internet… adiciona as contas do mês: cada uma vira uma missão mensal (com mel) e aparece na agenda.</small>'}</div>`;}
+function billForm(){modal(`<h2>💡 NOVA CONTA</h2><div class="form" style="padding:0;margin:8px 0"><div class="row"><input id="nb_i" placeholder="💡" maxlength="4" class="fit" style="width:64px;text-align:center"><input id="nb_t" placeholder="ex.: Pagar a luz" maxlength="60"></div>
+  <div class="row"><input id="nb_d" type="number" min="1" max="28" placeholder="Dia do mês (1–28)"><input id="nb_a" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Valor aprox. €"></div>
+  <select id="nb_w">${whoOpts('team')}</select></div><div class="row"><button class="ghost" data-act="close">CANCELAR</button><button class="gold" data-act="billsave">GUARDAR</button></div>`);}
+
+/* ---- despensa: produtos que costumam acabar ---- */
+function pantry(){const open=new Set(live('listItems').filter(i=>!i.done).map(i=>i.prod).filter(Boolean));const H={};
+  for(const i of S.listItems)if(i.prod&&i.done&&i.doneTs)(H[i.prod]=H[i.prod]||new Set()).add(ymd(new Date(i.doneTs)));
+  const pmm=prodMap(),pm={},out=[],td=new Date(ymd()+'T12:00');pmm.forEach((v,k)=>{if(!v.del)pm[k]=v;});
+  for(const [pid,set] of Object.entries(H)){if(open.has(pid)||!pm[pid])continue;const ds=[...set].sort();if(ds.length<2)continue;
+    const gaps=[];for(let i=1;i<ds.length;i++)gaps.push((new Date(ds[i]+'T12:00')-new Date(ds[i-1]+'T12:00'))/864e5);const avg=gaps.reduce((a,b)=>a+b,0)/gaps.length;if(avg<1)continue;
+    const since=(td-new Date(ds[ds.length-1]+'T12:00'))/864e5;if(since>=avg*.85)out.push({pid,p:pm[pid],avg:Math.round(avg),since:Math.round(since),r:since/avg});}
+  return out.sort((a,b)=>b.r-a.r).slice(0,8);}
+function pantryCard(){const ps=pantry();if(!ps.length)return '';
+  return `<div class="pantry px"><b class="pf" style="font-size:8px">💡 TALVEZ ESTEJA A ACABAR</b><div class="pchips">${ps.map(o=>`<button class="pchip" data-act="padd1" data-id="${o.pid}"><span>${esc(o.p.icon||'🛒')}</span><b>${esc(o.p.name)}</b><small>há ${o.since}d · dura ~${o.avg}d</small><em>+</em></button>`).join('')}</div></div>`;}
+
+/* ---- roleta de encontros ---- */
+const DATE_IDEAS=[['🍕','Pizza e filme no sofá'],['🌅','Pôr do sol na praia'],['🍣','Jantar de sushi'],['🎳','Bowling'],['🧺','Piquenique no parque'],['🎨','Pintar juntos'],['🍳','Cozinhar uma receita nova'],['🚲','Passeio de bicicleta'],['🎬','Cinema'],['☕','Café e pastéis de nata'],['🎲','Noite de jogos'],['🛁','Noite de spa em casa'],['🌳','Caminhada no Parque da Cidade'],['🎤','Karaoke em casa'],['🍦','Gelado à beira-mar'],['🌌','Ver as estrelas']];
+let wheelRot=0,wheelBusy=false,wheelLast=null;
+function wheelIdeas(){const own=live('ideas').filter(x=>!x.hide).map(x=>[x.icon||'💡',x.title,x.id]);const hidden=new Set(live('ideas').filter(x=>x.hide).map(x=>x.title));
+  return [...own,...DATE_IDEAS.filter(d=>!hidden.has(d[1]))].slice(0,16);}
+function vWheel(){const I=wheelIdeas(),n=Math.max(1,I.length),seg=360/n,cols=['#b13e53','#ef7d57','#ffcd75','#38b764','#41a6f6','#5d275d','#1fb5a6','#ef7da8'];
+  const grad=I.map((_,i)=>`${cols[i%cols.length]} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
+  return `<h2>🎡 ROLETA DE ENCONTROS</h2><small class="note">Sem ideias para hoje? Gira a roleta (${FLIP_COST}🍯, vai para o pote das decisões) e marquem na agenda.</small>
+  <div class="wheelw"><span class="wptr">▼</span><div class="wheel" id="wheel" style="background:conic-gradient(${grad});transform:rotate(${wheelRot}deg)">${I.map((d,i)=>`<span class="wl" style="transform:rotate(${i*seg+seg/2}deg)"><i>${d[0]}</i></span>`).join('')}</div><button class="whub pf" data-act="wspin" ${wheelBusy?'disabled':''}>GIRA</button></div>
+  ${wheelLast?`<div class="wres px"><span>${wheelLast[0]}</span><div style="flex:1"><b>${esc(wheelLast[1])}</b><small>A roleta escolheu!</small></div><button class="gold fit" data-act="wcal">📅 MARCAR</button></div>`:''}
+  <h3>💡 IDEIAS (${I.length})</h3><div class="ideas">${I.map(d=>`<span class="idea">${d[0]} ${esc(d[1])}<button data-act="idel" data-v="${esc(d[1])}" data-id="${d[2]||''}" aria-label="tirar">✕</button></span>`).join('')}</div>
+  <div class="row"><input id="ni_i" data-keep placeholder="💡" maxlength="4" class="fit" style="width:64px;text-align:center"><input id="ni_t" data-keep placeholder="Nova ideia de encontro" maxlength="50"><button class="gold fit" data-act="inew">+</button></div>`;}
+
+/* ---- resumo da semana ---- */
+const PRIZES=[['☕','Pequeno-almoço na cama'],['🎬','Escolhes o filme'],['💆','Massagem de 15 min'],['🍝','O outro faz o jantar'],['🧹','Um dia de folga das tarefas'],['🍫','Um doce surpresa'],['🛋','Comando da TV por uma noite'],['🌅','Passeio à tua escolha'],['🎵','Escolhes a música no carro'],['🛁','Banho de espuma preparado']];
+function weekBounds(back=1){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)-7*back);const a=d.getTime(),b=a+7*864e5;return [a,b,ymd(d)];}
+function weekStats(u,a,b){const k0=ymd(new Date(a)),k1=ymd(new Date(b-1));let honey=0;for(const l of live('ledger'))if(l.user===u&&l.honey>0&&!l.gift&&l.ts>=a&&l.ts<b)honey+=l.honey;
+  return{honey,quests:live('completions').filter(c=>c.user===u&&c.day>=k0&&c.day<=k1).length,achs:live('achs').filter(x=>x.user===u&&x.ts>=a&&x.ts<b).length,days:[...daysSet(u)].filter(d=>d>=k0&&d<=k1).length};}
+function recapOf(back=1){const [a,b,wk]=weekBounds(back),P=weekStats('paulo',a,b),L=weekStats('luna',a,b);const win=P.honey===L.honey?null:P.honey>L.honey?'paulo':'luna';return{a,b,wk,P,L,win,rec:S.recaps.find(r=>r.id==='rc_'+wk&&!r.del)};}
+function recapSheet(){const R=recapOf();const {P,L,win,rec,wk}=R;const seed=+wk.replace(/-/g,'');const opts=[0,1,2].map(i=>PRIZES[(seed+i*3)%PRIZES.length]);
+  const col=(u,x)=>`<div class="rcol ${win===u?'win':''}">${win===u?'<span class="crown">👑</span>':''}${av(u,2.6,win===u?'festejar':'parado')}<b class="pf">${USERS[u].name}</b><span class="pf" style="color:var(--honey)">${x.honey}🍯</span><small>⚔️ ${x.quests} missões<br>📅 ${x.days}/7 dias<br>🏆 ${x.achs} placas</small></div>`;
+  let foot='';
+  if(!win)foot=`<p style="text-align:center">🤝 Empate perfeito! +10🍯 para cada um.</p>`;
+  else if(rec)foot=`<div class="wres px"><span>${esc(rec.icon||'🎁')}</span><div style="flex:1"><b>${esc(rec.prize)}</b><small>${USERS[win].name} escolheu · ${USERS[win===me?partner():me]&&win===me?'o par entrega':'tens de entregar'}</small></div></div>`;
+  else if(win===me)foot=`<h3>🏆 GANHASTE! ESCOLHE O TEU PRÉMIO</h3><div class="gopts">${opts.map(([i,t])=>`<button class="gopt px" data-act="rprize" data-i="${i}" data-t="${esc(t)}" data-wk="${wk}"><span class="gi">${i}</span><small>${esc(t)}</small></button>`).join('')}</div><small class="note">${USERS[partner()].name} tem de te entregar o prémio.</small>`;
+  else foot=`<p style="text-align:center">${USERS[win].name} ganhou e está a escolher o prémio… 😅 Para a semana é tua!</p>`;
+  modal(`<div class="phead"><h2>🏁 RESUMO DA SEMANA</h2><button class="ghost" data-act="close">✕</button></div><p class="note" style="text-align:center">${fmtDate(wk)} – ${fmtDate(ymd(new Date(R.b-1)))}</p>
+   <div class="recap">${col('paulo',P)}<span class="vsb pf">VS</span>${col('luna',L)}</div>${foot}<button class="ghost" data-act="close">FECHAR</button>`);
+  localStorage.setItem('everyday.recap.'+wk,'1');}
+function maybeRecap(){if(!me||$('#modal').innerHTML)return;const R=recapOf();if(!R.P.honey&&!R.L.honey)return;
+  if(!R.win)for(const u of ['paulo','luna']){const id='rt_'+R.wk+'_'+u;if(!S.ledger.some(l=>l.id===id))put('ledger',{id,user:u,honey:10,xp:10,reason:'🤝 Empate na semana de '+fmtDate(R.wk),ts:now()});}
+  if(!localStorage.getItem('everyday.recap.'+R.wk)||(R.win===me&&!R.rec))recapSheet();}
+function recapBanner(){const R=recapOf();if(!R.P.honey&&!R.L.honey)return '';const need=R.win===me&&!R.rec;
+  return `<button class="recapb px ${need?'need':''}" data-act="recap">🏁 <b>RESUMO DA SEMANA</b> · ${R.win?USERS[R.win].name+' ganhou':'empate'}${need?' — escolhe o prémio!':''} ›</button>`;}
+
+/* ---- neste dia ---- */
+function onThisDay(){const md=ymd().slice(5),y=+ymd().slice(0,4);return live('memories').filter(m=>m.date&&m.date.slice(5)===md&&+m.date.slice(0,4)<y);}
+function otdCard(){const ms=onThisDay();if(!ms.length)return '';
+  return `<div class="otd px"><b class="pf" style="font-size:8px">📅 NESTE DIA</b><div class="otdl">${ms.map(m=>{const yt=m.type==='video'&&ytId(m.src),bg=m.type==='photo'?m.src:yt?`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`:'',n=+ymd().slice(0,4)-+m.date.slice(0,4);
+    return `<button style="${bg?`background-image:url('${esc(bg)}')`:''}" data-act="openmem" data-id="${m.id}"><em>há ${n} ano${n>1?'s':''}</em></button>`;}).join('')}</div></div>`;}
+
+/* ---- seguro de sequência ---- */
+function shieldSheet(){const s=streakDays(me),y=new Date();y.setDate(y.getDate()-1);const yk=ymd(y),tk=ymd(),b=new Date();b.setDate(b.getDate()-2);
+  const mo=ym(),used=shieldsOf(me).filter(l=>l.shield.slice(0,7)===mo).length,left=SHIELD_MAX-used,bal=honeyOf(me);
+  const canY=!s.has(yk)&&s.has(ymd(b)),canT=!s.has(tk);
+  modal(`<div class="phead"><h2>🛡 SEGURO DE SEQUÊNCIA</h2><button class="ghost" data-act="close">✕</button></div>
+   <div class="potbig"><span style="font-size:48px">🔥</span><div><div class="pf" style="color:var(--honey);font-size:16px">${streakOf(me)} dias</div><small>recorde ${bestStreak(me)} · ${left}/${SHIELD_MAX} seguros este mês</small></div></div>
+   <p>Num dia de doença ou de folga, paga <b style="color:var(--honey)">${SHIELD_COST}🍯</b> para proteger a sequência — o dia conta como se tivesses cumprido (mas não dá mel nem conta para os dias de equipa).</p>
+   ${canY?`<button class="gold bigadd" data-act="shbuy" data-v="${yk}" ${left>0&&bal>=SHIELD_COST?'':'disabled'}>🛡 PROTEGER ONTEM (${fmtDate(yk)}) · ${SHIELD_COST}🍯</button>`:''}
+   ${canT?`<button class="${canY?'ghost':'gold'} bigadd" data-act="shbuy" data-v="${tk}" ${left>0&&bal>=SHIELD_COST?'':'disabled'}>🤒 PROTEGER HOJE · ${SHIELD_COST}🍯</button>`:`<p class="note">✔ Hoje já está garantido.</p>`}
+   ${shieldsOf(me).length?`<small class="note">Usados: ${shieldsOf(me).slice(-6).map(l=>fmtDate(l.shield)).join(', ')}</small>`:''}
+   <button class="ghost" data-act="close">FECHAR</button>`);}
 
 /* ---- perfil: ficha, guarda-roupa, itens ---- */
 let profU=null,profTab='stats',profPose=null;
@@ -1781,7 +1951,8 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
     body=`<p class="note">Escolhe a tua roupa. Em <b>Automático</b> vestes-te conforme o tempo da Maia (e pijama à noite).</p>
      <div class="wgrid">${OUTFITS.map(([k,i,n])=>`<button class="wcard px ${of===k?'on':''}" data-act="outfit" data-v="${k}">${k==='auto'?`<span class="wauto">${WXI[(wxNow()||{}).k]?WXI[wxNow().k][0]:'🌦'}</span>`:wearPrev(u,k)}<small>${i} ${n}</small></button>`).join('')}</div>
      <h3>🎨 CORES</h3>${WEARK.map(([k,n])=>`<div class="wcol"><span>${n}</span><div>${WPAL.map(c=>`<button class="swatch ${w[k]===c?'on':''}" style="background:${c}" data-act="wearc" data-k="${k}" data-v="${c}" aria-label="${c}"></button>`).join('')}</div></div>`).join('')}
-     <button class="ghost" data-act="wearreset">↺ CORES ORIGINAIS</button>`;}
+     <button class="ghost" data-act="wearreset">↺ CORES ORIGINAIS</button>
+     <h3>👒 ACESSÓRIOS</h3>${accGrid(u)}`;}
   else{const reds=live('redemptions').filter(r=>r.by===u).sort((a,b)=>b.ts-a.ts);
     const tro=live('achs').filter(a=>a.user===u).sort((a,b)=>b.ts-a.ts).map(a=>({x:a,d:ACH.find(z=>z.id===a.ach)})).filter(o=>o.d);
     const gifts=live('ledger').filter(l=>l.user===u&&String(l.id).startsWith('g2_'));
@@ -1797,6 +1968,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.15.0',d:'3 dez 2026',t:['🏁 Resumo da semana: à segunda aparece o duelo da semana anterior; quem ganhou escolhe um prémio que o outro tem de entregar (empate dá +10🍯 a cada um)','☀️ Humor do dia: escolhe como te sentes nas missões; aparece por cima do teu boneco no palco e no painel','🎯 Metas de poupança na Colmeia: juntem euros para um objetivo; marcos de 25/50/75/100% dão mel aos dois','💡 Contas da casa na Agenda: cada conta vira uma missão mensal com mel e um evento mensal; atrasadas ficam a vermelho','🛒 Despensa: a lista sugere o que costuma acabar, pelo histórico de compras','🎡 Roleta de encontros na Colmeia: gira, e marca o encontro na agenda; ideias vossas ou da lista','👒 Acessórios para o boneco: antenas, flor, laço, chapéu de festa, gorro de Natal, óculos, headphones e cartola na Loja; auréola e coroa desbloqueiam-se com conquistas','📅 Neste dia: o Baú mostra as memórias de há um ano (ou mais)','🛡 Seguro de sequência: toca no 🔥 do topo para proteger ontem ou hoje (15🍯, até 3 por mês)']},
   {v:'0.14.0',d:'3 dez 2026',t:['🫙 Super pote no palco: 1% de TUDO o que mexe (mel ganho, gasto e oferecido) cai no pote, gota a gota. Quem recebe fica com 99%; nos gastos o 1% sai do valor gasto. O mel passa a ter casas decimais','🎁 Oferecer mel com 3 tamanhos — UM POUCO, JUSTO e MUITO — ou outro valor, e uma mensagem','👛 Carteira no topo: fichas, super pote, pote das decisões, mel e XP num só sítio','🛒 Compras: o mel vai para quem pôs cada produto no carrinho (não para quem fecha a lista) e há botão 🗑 LIMPAR a lista','📊 Painel com arena: os dois frente a frente, barras de XP e do dia, coroa para quem vai à frente, números a contar','⚙ Toca no teu boneco: o teu perfil com poses, ficha, guarda-roupa (roupa à escolha ou automática e cores) e itens (recompensas, troféus, prendas)','🏛 Mural de pedra: placas gravadas de bronze, prata e ouro, placa do dia, "quase gravadas" com progresso e monumentos de vida','🛍 Loja do Mel em cartões, 2 por linha, com barra do que falta','🕹 Apps numa grelha de 2×2','🗨️ Comentários nas fotos e vídeos do Baú']},
   {v:'0.13.0',d:'3 dez 2026',t:['💬 Chat renovado: toca numa mensagem para abrir o menu','❤️ Reações às mensagens (❤️ 😂 😮 😢 👍 🔥 🐝 🍯) — aparecem por baixo do balão, toca para tirar ou juntar','↩ Responder a uma mensagem: a resposta mostra a citação e tocar nela salta para o original','✏️ Editar as tuas mensagens, sem perder nada: cada versão anterior fica guardada com a hora. "editada" no balão abre o histórico 🕓 do original até à atual','📋 Copiar o texto de uma mensagem']},
   {v:'0.12.0',d:'3 dez 2026',t:['◀ ▶ Setas à volta da data nas missões diárias, semanais e mensais: vai aos dias (semanas, meses) anteriores e espreita os próximos','⏪ O dia de ontem continua editável: os dias acabam muitas vezes depois da meia-noite — marca o que ficou por fazer e recebe o mel','🔑 Mais para trás é preciso o OK do par: botão PEDIR, o outro recebe o pedido nas missões e diz SIM ou NÃO (fica aberto 24h)','⚖️ As penalizações das diárias só nascem depois de passar o dia de ontem (e as semanais depois da segunda-feira)']},
@@ -1902,7 +2074,7 @@ function questIdeas(){const have=new Set(live('quests').map(q=>q.title.toLowerCa
   back=questIdeas;}
 
 /* ---- hive ---- */
-function vHive(){return `<div class="subtabs">${[['decide','🪙 DECIDIR'],['shop','🛍 LOJA'],['tree','🌳 ÁRVORE'],['log','📜 REGISTO']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+(({decide:vDecide,shop:vShop,tree:vTree,log:vLog})[hiveSub]||vShop)();}
+function vHive(){return `<div class="subtabs">${[['decide','🪙 DECIDIR'],['wheel','🎡 ROLETA'],['shop','🛍 LOJA'],['goals','🎯 METAS'],['tree','🌳 ÁRVORE'],['log','📜 REGISTO']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+(({decide:vDecide,wheel:vWheel,shop:vShop,goals:vGoals,tree:vTree,log:vLog})[hiveSub]||vShop)();}
 function vShop(){const rs=live('rewards').sort((a,b)=>a.cost-b.cost);const red=live('redemptions').filter(r=>!r.delivered).sort((a,b)=>b.ts-a.ts);const bal=honeyOf(me);
   return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/wallet.png" alt="" style="width:48px"> LOJA DO MEL ${infoB('loja')}</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small>
   ${red.length?`<h3>📦 POR ENTREGAR</h3>${red.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${USERS[r.by].name} trocou · ${fmtWhen(r.ts)}</small></div>${r.by!==me?`<button class="green fit" data-act="deliver" data-id="${r.id}">ENTREGUE ✓</button>`:`<small class="fit">à espera…</small>`}</div>`).join('')}`:''}
@@ -1911,6 +2083,7 @@ function vShop(){const rs=live('rewards').sort((a,b)=>a.cost-b.cost);const red=l
     return `<div class="rcard px ${ok?'ok':''}" style="--rc:${hue}"><div class="rtop"><span class="ric">${esc(r.icon||'🎁')}</span><span class="rprice">${r.cost}🍯</span><button class="rx2" data-act="edit" data-k="rewards" data-id="${r.id}" aria-label="editar">✎</button></div>
      <b class="rt">${esc(r.title)}</b>${ok?'':`<div class="rbar"><i style="width:${pc}%"></i></div><small class="rmiss">faltam ${hf(r.cost-bal)}🍯</small>`}
      <div class="rbtns"><button class="${ok?'gold':'ghost'}" data-act="redeem" data-id="${r.id}" ${ok?'':'disabled'}>${ok?'COMPRAR':'🔒'}</button><button class="x" data-act="dr" data-id="${r.id}" aria-label="apagar">✕</button></div></div>`;}).join('')}</div>
+  <h3>👒 ACESSÓRIOS PARA O TEU BONECO</h3><small class="note">Compra com mel e veste no teu perfil (⚙). Alguns só se desbloqueiam com conquistas.</small>${accGrid(me,true)}
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA RECOMPENSA</b><div class="row"><input id="nr_i" data-keep placeholder="🎁" maxlength="4" class="fit" style="width:64px;text-align:center"><input id="nr_t" data-keep placeholder="ex.: Dormir até tarde ao domingo" maxlength="60"></div><input id="nr_c" data-keep type="number" min="1" max="10000" placeholder="preço em 🍯"><button class="gold" data-act="ar">ADICIONAR RECOMPENSA</button></div>`;}
 function vStats(){const hiveXP=xpOf('paulo')+xpOf('luna');const hl=levelOf(hiveXP/2);const cells=24,fill=Math.round(hl.pct*cells);
   const col=u=>{const L=levelOf(xpOf(u)),s=stats(u),t=s.tok;return `<div class="card px">${sprite(u,5,'bob')}<b class="pf" style="font-size:10px">${USERS[u].name}</b><div class="big">${hf(honeyOf(u))}🍯</div><small>NV ${L.lv} ${titleOf(L.lv)}<br>${s.quests} missões · 🔥${s.streak}<br>${live('achs').filter(a=>a.user===u).length} conquistas</small><div style="margin-top:6px;font-size:15px">${Object.keys(CATS).map(c=>`${CATS[c].i}${t[c]}`).join(' ')}</div></div>`;};
@@ -1977,6 +2150,9 @@ const readTs=()=>{const r=S.reads.find(x=>x.id==='nr_'+me&&!x.del);return r?+r.t
 function notifs(){const N=[],p=partner(),P=USERS[p].name;const qm=new Map(S.quests.map(q=>[q.id,q]));const qt=id=>{const q=qm.get(id);return q?q.title:'missão';};const qa=id=>{const q=qm.get(id);return q?questArt(q):null;};
   const cut=now()-30*864e5;const add=o=>{if((o.ts||0)>cut)N.push(o);};
   for(const m of live('messages'))if(m.from===p)add({ts:m.ts,who:p,k:'msg',ic:'💬',txt:`${P}: ${m.text}`,go:'chat'});
+  for(const m of live('moods'))if(m.user===p)add({ts:m.ts,who:p,k:'social',ic:m.e,txt:`${P} está ${m.e} hoje`,go:'dash'});
+  for(const d of live('deposits'))if(d.user===p){const g=S.goals.find(x=>x.id===d.goal);add({ts:d.ts,who:p,k:'other',ic:'🎯',txt:`${P} juntou ${eur2(d.amt)} para "${g?g.title:'meta'}"`,go:'hive'});}
+  for(const m of onThisDay())add({ts:new Date(ymd()+'T08:00').getTime(),who:m.by,k:'other',ic:'📅',txt:`Neste dia, há ${+ymd().slice(0,4)-+m.date.slice(0,4)} ano(s): uma memória no Baú`,go:'vault'});
   for(const c of live('completions'))if(c.user===p)add({ts:c.ts,who:p,k:'quests',ic:'✔️',art:qa(c.questId),txt:`${P} completou "${qt(c.questId)}"`,go:'q:'+c.questId});
   for(const r of live('reacts'))if(r.user===p){if(r.msg){const m=S.messages.find(x=>x.id===r.msg);if(m&&m.from===me)add({ts:r.ts,who:p,k:'msg',ic:r.e,txt:`${P} reagiu ${r.e} à tua mensagem "${snip(m.text,40)}"`,go:'chat'});}else add({ts:r.ts,who:p,k:'social',ic:r.e,txt:`${P} reagiu ${r.e} a "${qt(r.quest)}"`,go:'q:'+r.quest});}
   for(const c of live('comments'))if(c.user===p)add(c.mem?{ts:c.ts,who:p,k:'social',ic:'🗨️',txt:`${P} comentou uma memória: ${c.text}`,go:'vault'}:{ts:c.ts,who:p,k:'social',ic:'🗨️',txt:`${P} comentou em "${qt(c.quest)}": ${c.text}`,go:'q:'+c.quest});
@@ -2223,6 +2399,7 @@ function vApps(){const cats=['Todas',...new Set(MIM_APPS.map(a=>a.c))],list=MIM_
   <div class="apps">${list.map(a=>`<div class="card px app" style="--abg:${a.bg}"><div class="bn" style="${a.bn?`background-image:url('${a.bn}')`:''}">${a.bn?'':a.e||'✨'}<span class="th">${a.th?`<img src="${a.th}" alt="" onerror="this.replaceWith(document.createTextNode('${a.e||'✨'}'))">`:a.e||'✨'}</span></div>
     <div class="in"><span class="cat">${esc(a.c.toUpperCase())}</span><h3>${esc(a.t)}</h3><p>${esc(a.d)}</p><a class="btnl" href="${a.u}">ABRIR ▶</a></div></div>`).join('')}</div>`;}
 
+setTimeout(()=>{try{maybeRecap();}catch(e){console.warn(e);}},3500);
 const VIEWS={quests:vQuests,cal:vCal,buy:vBuy,chat:vChat,dash:vDash,wall:vWall,tree:()=>{hiveSub='tree';return vHive();},vault:vVault,hive:vHive,set:vSet,notif:vNotif,apps:vApps};
 
 
@@ -2298,6 +2475,38 @@ const ACTS={
   wearc:b=>{const pr=profOf(me),w=Object.assign({},pr&&pr.wear||{},{[b.dataset.k]:b.dataset.v});put('profiles',{id:'p_'+me,user:me,wear:w});avKey='';render();profSheet(me);},
   wearreset:()=>{put('profiles',{id:'p_'+me,user:me,wear:{}});avKey='';render();profSheet(me);},
   achd:b=>achSheet(b.dataset.id),
+  acceq:b=>{const k=b.dataset.v;if(k&&!accHas(me,k))return;put('profiles',{id:'p_'+me,user:me,acc:k});sfx('blip');if(k)doCheer(me);render();if($('#modal .psheet'))profSheet(me);},
+  accbuy:b=>{const k=b.dataset.v,a=ACC[k];if(!a||a.lock||accHas(me,k))return;if(honeyOf(me)<a.price){toast('Mel insuficiente');return;}if(!confirm(`Comprar ${a.n} por ${a.price}🍯?`))return;
+    put('items',{id:'it_'+me+'_'+k,user:me,item:k,ts:now()});put('ledger',{id:'acc_'+me+'_'+k,user:me,honey:-a.price,xp:0,reason:'👒 '+a.n,ts:now()});put('profiles',{id:'p_'+me,user:me,acc:k});sfx('buy');celebrate('wallet','👒 '+a.n+'!');render();if($('#modal .psheet'))profSheet(me);},
+  mood:b=>{put('moods',{id:'md_'+me+'_'+ymd(),user:me,e:b.dataset.v,day:ymd(),ts:now()});sfx('blip');toast(b.dataset.v+' '+moodName(b.dataset.v));render();},
+  goalnew:()=>{const t=val('ng_t'),v=+val('ng_v');if(!t||!(v>0)){toast('Dá um nome e um valor à meta');return;}put('goals',{id:uid(),title:t,icon:val('ng_i')||'🎯',target:v,by:me,ts:now()});clear('ng_t','ng_v','ng_i');sfx('blip');render();},
+  goaladd:b=>{const g=live('goals').find(x=>x.id===b.dataset.id),v=Math.round((+val('gd_'+b.dataset.id)||0)*100)/100;if(!g||!(v>0)){toast('Quanto juntaram?');return;}
+    put('deposits',{id:uid(),goal:g.id,user:me,amt:v,ts:now()});sfx('coin');floatText('+'+eur2(v));goalMilestones(g);render();},
+  goaldel:b=>{const g=live('goals').find(x=>x.id===b.dataset.id);if(!g||!confirm(`Apagar a meta "${g.title}"? (o mel dos marcos fica)`))return;del('goals',g.id);live('deposits').filter(d=>d.goal===g.id).forEach(d=>del('deposits',d.id));render();},
+  billnew:()=>billForm(),
+  billsave:()=>{const t=val('nb_t'),d=Math.min(28,Math.max(1,parseInt(val('nb_d'))||1)),a=+val('nb_a')||0,w=val('nb_w')||'team',ic=val('nb_i')||'💡';if(!t){toast('Dá um nome à conta');return;}
+    const qid=uid(),now_=new Date(),day=new Date(now_.getFullYear(),now_.getMonth(),d);
+    put('quests',{id:qid,title:t,cad:'monthly',who:w,cat:'money',honey:CADS.monthly.h,bill:{day:d,amt:a,icon:ic},by:me,ts:now()});
+    put('events',{id:'ev_'+qid,title:ic+' '+t,date:ymd(day),time:'',who:w==='team'||w==='each'?'both':w,cat:'money',rep:'m1',days:1,bill:qid,by:me,ts:now()});
+    closeModal();sfx('blip');toast('💡 Conta adicionada: missão mensal + agenda');render();},
+  billpay:b=>{toggleQuest(b.dataset.id);},
+  billdel:b=>{const q=live('quests').find(x=>x.id===b.dataset.id);if(!q||!confirm(`Apagar a conta "${q.title}"?`))return;del('quests',q.id);del('events','ev_'+q.id);render();},
+  padd1:b=>{addToList(b.dataset.id);sfx('blip');render();},
+  wspin:()=>{if(wheelBusy)return;if(honeyOf(me)<FLIP_COST){toast(`Precisas de ${FLIP_COST}🍯`);return;}const I=wheelIdeas(),n=I.length,seg=360/n,idx=Math.floor(Math.random()*n);
+    put('ledger',{id:'wh_'+uid(),user:me,honey:-FLIP_COST,xp:0,flip:true,reason:'🎡 Roleta de encontros',ts:now()});
+    wheelRot=wheelRot+360*6+((360-(idx*seg+seg/2))-(wheelRot%360)+360)%360;wheelBusy=true;wheelLast=null;sfx('blip');
+    const w=document.getElementById('wheel');if(w){w.style.transition='transform 4s cubic-bezier(.17,.67,.21,1)';w.style.transform=`rotate(${wheelRot}deg)`;}
+    setTimeout(()=>{wheelBusy=false;wheelLast=I[idx];sfx('coin');celebrate('date','🎡 '+I[idx][1]);put('messages',{id:uid(),from:me,text:`🎡 A roleta escolheu o nosso próximo encontro: ${I[idx][0]} ${I[idx][1]}!`,ts:now()});render();},4100);},
+  wcal:()=>{if(!wheelLast)return;const t=wheelLast[0]+' '+wheelLast[1];newEvent(ymd());setTimeout(()=>{const i=document.getElementById('ne_t');if(i)i.value=t;},60);},
+  inew:()=>{const t=val('ni_t');if(!t)return;put('ideas',{id:uid(),title:t,icon:val('ni_i')||'💡',by:me,ts:now()});clear('ni_t','ni_i');render();},
+  idel:b=>{if(b.dataset.id)del('ideas',b.dataset.id);else put('ideas',{id:'hide_'+rxKey(b.dataset.v),title:b.dataset.v,hide:true,ts:now()});render();},
+  recap:()=>recapSheet(),
+  rprize:b=>{const wk=b.dataset.wk,R=recapOf();if(R.wk!==wk||R.win!==me||R.rec)return;const t=b.dataset.t,i=b.dataset.i;
+    put('recaps',{id:'rc_'+wk,wk,winner:me,prize:t,icon:i,ts:now()});put('redemptions',{id:'rp_'+wk,title:'🏁 '+t,icon:i,cost:0,by:me,ts:now(),delivered:false,prize:wk});
+    put('messages',{id:uid(),from:me,text:`🏁 Ganhei a semana! O meu prémio: ${i} ${t} 😎`,ts:now()});sfx('ach');celebrate('wallet','🏁 '+t);recapSheet();render();},
+  shield:()=>shieldSheet(),
+  shbuy:b=>{const k=b.dataset.v;if(honeyOf(me)<SHIELD_COST)return;if(shieldsOf(me).some(l=>l.shield===k))return;
+    put('ledger',{id:'sh_'+me+'_'+k,user:me,honey:-SHIELD_COST,xp:0,shield:k,reason:'🛡 Seguro de sequência · '+fmtDate(k),ts:now()});sfx('coin');toast('🛡 Sequência protegida!');closeModal();render();},
   avset:b=>{avDraft[b.dataset.k]=b.dataset.v;avEditor();},
   avreset:()=>{avDraft=Object.assign({},AVDEF[me]);avEditor();},
   avsave:()=>{put('profiles',{id:'p_'+me,user:me,av:avDraft});closeModal();sfx('lvl');doCheer(me);render();},
@@ -2621,7 +2830,7 @@ document.addEventListener('input',e=>{if(e.target.id==='pq'){pQ=e.target.value;r
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
   if(id&&id.startsWith('ed_')){e.preventDefault();edSave();return;}
   if(id==='pq'){e.preventDefault();if(pQ.trim())ACTS.pfree();return;}
-  if(id==='msg_in'){e.preventDefault();ACTS.send();}else if(id==='mc_in'){e.preventDefault();const b=$('[data-act="mcsend"]');if(b)b.click();}else if(id==='g_amt'||id==='g_note'){e.preventDefault();ACTS.gsend();}else if(id==='cm_in'){e.preventDefault();const b=$('[data-act="csend"]');if(b)b.click();}else if(id==='nq_t'){ACTS.aq();}else if(id==='ne_t'){ACTS.ae();}else if(id==='pin_in'){const b=$('[data-act="pinok"]');if(b)b.click();}else if(id==='pin_new'){ACTS.pinsave();}else if(id==='cl_t'){ACTS.claim();}});
+  if(id==='msg_in'){e.preventDefault();ACTS.send();}else if(id==='mc_in'){e.preventDefault();const b=$('[data-act="mcsend"]');if(b)b.click();}else if(id==='g_amt'||id==='g_note'){e.preventDefault();ACTS.gsend();}else if(id==='ni_t'){e.preventDefault();ACTS.inew();}else if(id&&id.startsWith('gd_')){e.preventDefault();const b=$(`[data-act="goaladd"][data-id="${id.slice(3)}"]`);if(b)b.click();}else if(id==='cm_in'){e.preventDefault();const b=$('[data-act="csend"]');if(b)b.click();}else if(id==='nq_t'){ACTS.aq();}else if(id==='ne_t'){ACTS.ae();}else if(id==='pin_in'){const b=$('[data-act="pinok"]');if(b)b.click();}else if(id==='pin_new'){ACTS.pinsave();}else if(id==='cl_t'){ACTS.claim();}});
 document.getElementById('mem_file').addEventListener('change',async e=>{const files=[...e.target.files].slice(0,12);e.target.value='';if(!files.length)return;toast('A reduzir e guardar '+files.length+' foto(s)…');
   for(const f of files){try{const src=await compress(f);addMemory({type:'photo',src,caption:'',date:ymd(new Date(f.lastModified||now()))});}catch(err){toast('Não foi possível ler '+f.name);}}
   sfx('coin');floatText('+'+files.length*MEM_H+' 🍯');checkAch();render();});

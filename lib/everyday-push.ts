@@ -196,6 +196,10 @@ export async function notifyDiff(prevIn: unknown, nextIn: unknown): Promise<void
       const q = quests.get(str(r.quest));
       add(r.user, "social", `${str(r.e)} ${nm(r.user)} reagiu`, q ? str(q.title) : "", "notif");
     }
+    for (const m of fresh("moods")) add(m.user, "social", `${str(m.e)} ${nm(m.user)} está ${str(m.e)} hoje`, "Como te sentes tu?", "dash", "social");
+    const goals = new Map((next.goals || []).map((g) => [g.id, g]));
+    for (const d of fresh("deposits")) { const g = goals.get(str(d.goal)); add(d.user, "social", `🎯 ${nm(d.user)} juntou ${str(d.amt)}€`, g ? str(g.title) : "", "hive"); }
+    for (const r of fresh("recaps")) add(r.winner, "verify", `🏁 ${nm(r.winner)} ganhou a semana`, `Prémio: ${str(r.icon)} ${str(r.prize)} — agora é contigo!`, "hive");
     for (const c of fresh("claims")) add(c.by, "verify", `⚖️ ${nm(c.by)} pede verificação`, str(c.title), "wall");
     for (const r of fresh("redemptions")) add(r.by, "verify", `🛍 ${nm(r.by)} trocou uma recompensa`, `${str(r.title)} — agora é contigo!`, "hive");
     for (const p of fresh("penalties")) add(p.user, "verify", `⚖️ ${nm(p.user)} falhou uma missão`, `"${str(p.title)}" — escolhe a penalização: -${str(p.honey)}🍯, uma perk ou uma recompensa`, "quests");
