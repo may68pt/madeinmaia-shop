@@ -49,6 +49,7 @@ export const products = pgTable("products", {
   status: text("status").notNull().default("draft"),
   publishedAt: timestamp("published_at", { withTimezone: true }),
   badges: jsonb("badges").$type<ProductBadges>().notNull().default({}),
+  traits: jsonb("traits").$type<string[]>().notNull().default([]),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -199,6 +200,35 @@ export const designFeedback = pgTable("design_feedback", {
   vote: integer("vote").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [uniqueIndex("design_feedback_visitor_product_idx").on(table.visitorId, table.productSlug)]);
+
+export const swipeSessions = pgTable("swipe_sessions", {
+  id: text("id").primaryKey(),
+  visitorId: text("visitor_id").notNull(),
+  context: text("context").notNull().default("online"),
+  audience: text("audience"),
+  buyingFor: text("buying_for"),
+  ageBand: text("age_band"),
+  swipes: integer("swipes").notNull().default(0),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index("swipe_sessions_started_idx").on(table.startedAt)]);
+
+export const swipeEvents = pgTable("swipe_events", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  visitorId: text("visitor_id").notNull(),
+  productSlug: text("product_slug").notNull(),
+  action: text("action").notNull(),
+  dwellMs: integer("dwell_ms"),
+  position: integer("position"),
+  pickedBy: text("picked_by"),
+  context: text("context").notNull().default("online"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("swipe_events_created_idx").on(table.createdAt),
+  index("swipe_events_product_idx").on(table.productSlug),
+  index("swipe_events_session_idx").on(table.sessionId),
+]);
 
 export const userAccounts = pgTable("user_accounts", {
   id: serial("id").primaryKey(),
