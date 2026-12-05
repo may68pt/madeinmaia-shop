@@ -60,7 +60,7 @@ export function DesignImagePanel({ creds, url, name, alt, title, caption, onChan
     } catch { setEntry(null); } finally { setLoading(false); }
   }, [creds.user, creds.key, crunchable, url]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const id = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(id); }, [load]);
 
   async function recrunch() {
     setCrunching(true);
@@ -122,7 +122,7 @@ export function LibraryCrunchPanel({ creds }: { creds: StudioCreds }) {
     } catch { /* keep the last report */ }
   }, [creds.user, creds.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const id = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(id); }, [load]);
 
   async function crunchAll() {
     stop.current = false;

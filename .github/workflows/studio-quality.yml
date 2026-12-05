@@ -1,10 +1,13 @@
-name: Verify Studio Quality Dashboard
+name: Verify shop build
 on:
   pull_request:
     branches: [main]
     paths:
-      - 'app/studio/**'
-      - 'components/product-quality-dashboard.tsx'
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'db/**'
+      - 'drizzle/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/studio-quality.yml'

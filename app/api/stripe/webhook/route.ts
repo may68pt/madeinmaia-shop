@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import Stripe from "stripe";
 import { getDb } from "@/db";
 import { orders } from "@/db/schema";
-import { sendOrderStatusEmail } from "@/lib/order-email";
+import { markOrderPaid } from "@/lib/order-payment";
+import { publicOrigin } from "@/lib/public-origin";
 import { grantItem } from "@/lib/cyberpet/items";
 
 export async function POST(request: Request) {
@@ -24,14 +25,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ received:true });
     }
     const reference = session.metadata?.reference;
-    if (reference) {
-      const db = getDb();
-      const [order] = await db.select().from(orders).where(eq(orders.reference,reference));
-      if (order && order.status !== "paid") {
-        await db.update(orders).set({ status:"paid", paymentReference:session.id }).where(eq(orders.reference,reference));
-        await sendOrderStatusEmail({ ...order, status:"paid" }).catch(()=>undefined);
-      }
-    }
+    // Multibanco references are "completed" before they are paid: wait for async_payment_succeeded.
+    if (reference && session.payment_status === "paid") await markOrderPaid(reference, { id:session.id, metadata:session.metadata }, `${publicOrigin(request)}/checkout/sucesso`);
   }
   if (event.type === "checkout.session.expired") {
     const reference = event.data.object.metadata?.reference;
