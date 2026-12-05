@@ -6,7 +6,8 @@ import { analyticsEvents, orders } from "@/db/schema";
 
 export const dynamic="force-dynamic";
 
-const eventNames=["page_view","product_view","product_click","product_configure","add_to_cart","remove_from_cart","cart_open","begin_checkout","checkout_submit","checkout_redirect","linklabel_view","linklabel_action","linklabel_next","collection_view","search","engaged_session","scroll_depth","product_gallery","product_impression","site_click","outbound_click","page_exit","web_vital","client_error"] as const;
+const eventNames=["page_view","product_view","product_click","product_configure","add_to_cart","remove_from_cart","cart_open","begin_checkout","checkout_submit","checkout_redirect","linklabel_view","linklabel_action","linklabel_next","collection_view","search","engaged_session","scroll_depth","product_gallery","product_impression","site_click","outbound_click","page_exit","web_vital","client_error","checkout_error","purchase"] as const;
+const BOT_UA=/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|monitor|uptime|python|curl|wget|axios|node-fetch|go-http|java\//i;
 const eventSchema=z.object({eventName:z.enum(eventNames),visitorId:z.string().uuid(),sessionId:z.string().uuid(),path:z.string().max(500),entityType:z.enum(["product","linklabel","collection","page"]).optional(),entityId:z.string().max(160).optional(),referrer:z.string().max(1000).optional(),device:z.enum(["mobile","tablet","desktop"]),metadata:z.record(z.string(),z.union([z.string().max(240),z.number(),z.boolean()])).default({})});
 const eventBatchSchema=z.union([eventSchema,z.array(eventSchema).min(1).max(25)]);
 const requestCounters=new Map<string,{started:number;count:number}>();
@@ -16,6 +17,8 @@ function authenticated(request:Request){return Boolean(process.env.STUDIO_PASSWO
 
 export async function POST(request:Request){
   if(!validOrigin(request))return NextResponse.json({error:"Invalid origin"},{status:403});
+  // Crawlers and monitors were inflating "visitors" by ~1000x; drop them before they reach the stats.
+  const userAgent=request.headers.get("user-agent")??"";if(!userAgent||BOT_UA.test(userAgent))return new NextResponse(null,{status:204});
   if(Number(request.headers.get("content-length")||0)>48_000)return NextResponse.json({error:"Event batch too large"},{status:413});
   const parsed=eventBatchSchema.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return NextResponse.json({error:"Invalid event"},{status:400});

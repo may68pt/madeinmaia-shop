@@ -1,5 +1,7 @@
 "use client";
 
+import { metaTrack } from "@/lib/meta-pixel";
+
 export type AnalyticsEventName =
   | "page_view"
   | "product_view"
@@ -24,7 +26,9 @@ export type AnalyticsEventName =
   | "outbound_click"
   | "page_exit"
   | "web_vital"
-  | "client_error";
+  | "client_error"
+  | "checkout_error"
+  | "purchase";
 
 type EventOptions = {
   entityType?: "product" | "linklabel" | "collection" | "page";
@@ -80,6 +84,17 @@ export function trackEvent(eventName:AnalyticsEventName,options:EventOptions={})
     device:window.innerWidth<640?"mobile":window.innerWidth<1024?"tablet":"desktop",
     metadata,
   });
+  forwardToMeta(eventName,options);
   if(queue.length>=12)flushAnalytics();
   else if(flushTimer===undefined)flushTimer=window.setTimeout(flushAnalytics,800);
+}
+
+/* Mirror the shopping funnel to the Meta Pixel (only runs with a pixel id and marketing consent). */
+function forwardToMeta(eventName:AnalyticsEventName,options:EventOptions){
+  const value=typeof options.metadata?.value==="number"?options.metadata.value/100:undefined;
+  const money=value===undefined?{}:{value,currency:"EUR"};
+  if(eventName==="product_view"&&options.entityId)metaTrack("ViewContent",{content_ids:[options.entityId],content_type:"product"});
+  else if(eventName==="add_to_cart")metaTrack("AddToCart",{content_ids:options.entityId?[options.entityId]:[],content_type:"product",...money});
+  else if(eventName==="begin_checkout")metaTrack("InitiateCheckout",{num_items:options.metadata?.items,...money});
+  else if(eventName==="search"&&typeof options.metadata?.query==="string")metaTrack("Search",{search_string:options.metadata.query});
 }

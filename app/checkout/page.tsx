@@ -10,6 +10,8 @@ import { clearCart, removeCartItem, updateCartQuantity, useCart } from "@/lib/ca
 import { BrandLogo } from "@/components/brand-logo";
 import { calculateShippingCents } from "@/lib/shipping";
 import { trackEvent } from "@/lib/analytics";
+import { readAttribution } from "@/lib/attribution";
+import { consentState, metaCookies } from "@/lib/meta-pixel";
 import { useLocale } from "@/components/locale-provider";
 
 type Result = { reference:string; paymentUrl:string|null; testMode:boolean };
@@ -33,11 +35,12 @@ export default function CheckoutPage() {
     const form=new FormData(event.currentTarget);
     const customer=Object.fromEntries(["name","email","phone","address","postalCode","city","country"].map((key)=>[key,String(form.get(key)??"")]));
     try {
-      const response=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({customer,termsAccepted:form.get("termsAccepted")==="on",items:cart.map(({slug,productType,color,printColor,size,quantity})=>({slug,productType:productType||"adult-tshirt",color,printColor:printColor||"black",size,quantity}))})});
-      const data=await response.json() as Result&{error?:string};
-      if(!response.ok)throw new Error(data.error||"Não foi possível criar a encomenda.");
+      const attribution=readAttribution();const consent=consentState();
+      const response=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({customer,termsAccepted:form.get("termsAccepted")==="on",attribution:attribution?{source:attribution.source,medium:attribution.medium,campaign:attribution.campaign,content:attribution.content,fbclid:attribution.fbclid,landing:attribution.landing}:undefined,meta:{...(consent==="granted"?metaCookies():{}),consent:consent??undefined},items:cart.map(({slug,productType,color,printColor,size,quantity})=>({slug,productType:productType||"adult-tshirt",color,printColor:printColor||"black",size,quantity}))})});
+      const data=await response.json().catch(()=>({})) as Result&{error?:string;reason?:string};
+      if(!response.ok){trackEvent("checkout_error",{metadata:{status:response.status,reason:(data.reason||data.error||"unknown").slice(0,200)}});throw new Error(data.error||"Não foi possível criar a encomenda.");}
       setResult(data);if(data.paymentUrl){trackEvent("checkout_redirect",{metadata:{reference:data.reference,value:subtotal+shipping}});window.location.assign(data.paymentUrl);}else clearCart();
-    } catch(reason){setError(reason instanceof Error?reason.message:"Ocorreu um erro.");} finally {setLoading(false);}
+    } catch(reason){if(!(reason instanceof Error&&reason.message))trackEvent("checkout_error",{metadata:{status:0,reason:"network"}});setError(reason instanceof Error?reason.message:"Ocorreu um erro.");} finally {setLoading(false);}
   }
 
   if(result)return <main className="grid min-h-screen place-items-center bg-[var(--accent-brand)] p-6 text-[var(--ink)]"><div className="max-w-xl bg-white p-8 text-center sm:p-12"><CheckCircle2 className="mx-auto size-14 text-[var(--brand)]"/><h1 className="mt-6 text-5xl font-black uppercase tracking-[-.06em]">{strings.orderReceived}</h1><p className="mt-5 text-lg text-black/60">{strings.reference} <strong className="text-black">{result.reference}</strong></p>{result.testMode&&<p className="mt-4 bg-[#fff0ea] p-4 text-sm">Test mode</p>}<Button asChild className="mt-8 rounded-none bg-[var(--ink)] text-white"><Link href="/loja">{strings.backToShop}</Link></Button></div></main>;
