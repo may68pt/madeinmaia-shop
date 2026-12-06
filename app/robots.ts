@@ -4,7 +4,7 @@ export default function robots(): MetadataRoute.Robots {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://madeinmaia.pt";
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/studio", "/api/", "/catalogo", "/mimbo-the-good-stuff-machine"] },
+      { userAgent: "*", allow: "/", disallow: ["/studio", "/api/", "/catalogo", "/mimbo-the-good-stuff-machine", "/linklabel?seen="] },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   };

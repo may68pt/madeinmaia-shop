@@ -16,6 +16,10 @@ type LinkLabelEntry = DiscoveryEntry & { id:string; linkUrl:string|null; linkLab
 const FALLBACK_ENTRY:LinkLabelEntry={id:"fallback",title:"Made in Maia is a label with a link.",type:"text",body:"Every piece carries a doorway to something unexpected — a story, an image, a video, an internet gem or a place worth finding.",category:"Link Label",tags:["made-in-maia"],mediaUrl:null,linkUrl:"/marca",linkLabel:"Meet the brand",weight:1};
 function chooseWeighted(entries: LinkLabelEntry[]) { const total=entries.reduce((sum,entry)=>sum+Math.max(1,entry.weight),0);let cursor=Math.random()*total;return entries.find((entry)=>(cursor-=Math.max(1,entry.weight))<=0)??entries[0]; }
 
+// Every "Load more" link is a new random ?seen= URL, an endless URL space that search crawlers
+// followed ~10k times/day from 19 Nov 2026. Keep those pages out of the index.
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ seen?:string }> }) { const { seen } = await searchParams; return seen ? { robots: { index:false, follow:false } } : {}; }
+
 export default async function LinkLabelPage({ searchParams }: { searchParams: Promise<{ preview?:string; seen?:string }> }) {
   const { preview, seen } = await searchParams;
   const previewId = Number(preview);
