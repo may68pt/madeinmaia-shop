@@ -576,6 +576,121 @@ nav button span{font-size:clamp(15px,5vw,19px)}
 .rbar{height:6px;margin:0 8px;background:#000;border:1px solid #000}.rbar i{display:block;height:100%;background:var(--honey)}
 .rmiss{padding:2px 8px;color:var(--mute);font-size:13px}
 .rbtns{display:flex;gap:4px;padding:6px 8px 8px}.rbtns button:first-child{flex:1;font-size:8px}.rbtns .x{padding:0 8px}
+/* ===== 0.16: banners da Loja do Mel — cenas com os bonecos ===== */
+.rban{position:relative;height:104px;overflow:hidden;border-bottom:3px solid #000;cursor:pointer;background:#1a1c2c;-webkit-tap-highlight-color:transparent}
+.rban .bgz{position:absolute;inset:0;transform-origin:50% 70%;transition:transform .35s steps(4)}
+.rban.sh-c .bgz{transform:scale(1.7);filter:blur(1.5px) saturate(1.15)}
+.rban.sh-m .bgz{transform:scale(1.15)}
+.rban .bgz b{position:absolute;display:block}
+.rban .fig{position:absolute;line-height:0;transform:translateX(-50%);z-index:3}
+.rban .fig.fl{transform:translateX(-50%) scaleX(-1)}
+.rban .fig .av,.rban .fig .as{filter:drop-shadow(2px 0 0 #000) drop-shadow(-1px 0 0 #000)}
+.rban.sh-w .fig::after{content:'';position:absolute;left:12%;right:12%;bottom:-2px;height:4px;background:rgba(0,0,0,.35);z-index:-1}
+.rban .pr{position:absolute;font-style:normal;font-family:system-ui;line-height:1;transform:translateX(-50%);filter:drop-shadow(2px 2px 0 #000);z-index:4;pointer-events:none}
+.rban .vig{position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 -18px 18px -10px rgba(0,0,0,.45)}
+.rban.sh-c .vig{box-shadow:inset 0 0 26px 6px rgba(0,0,0,.55)}
+.rban .shot{position:absolute;left:4px;top:4px;z-index:6;font:5px/1 'Press Start 2P';color:#f4f4f4;background:rgba(0,0,0,.6);padding:3px 4px;border:1px solid #000;letter-spacing:.5px}
+.rban .shot i{font-style:normal;color:var(--honey);margin-left:3px}
+.rban .rprice,.rban .rx2{z-index:7}
+.rcard:not(.ok) .rban .bgz,.rcard:not(.ok) .rban .fig,.rcard:not(.ok) .rban .pr{filter:saturate(.35) brightness(.78)}
+.rcard:not(.ok) .rban::after{content:'🔒';position:absolute;right:5px;bottom:4px;z-index:7;font:13px system-ui;filter:drop-shadow(1px 1px 0 #000)}
+.rcard.ok .rban::before{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;z-index:6;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent)}
+.anim .rcard.ok .rban::before{animation:rshine 4.5s steps(18) infinite}
+@keyframes rshine{0%,70%{left:-40%}100%{left:120%}}
+.rban .stamp{position:absolute;right:6px;top:24px;z-index:5;font:9px/1 'Press Start 2P';color:#fff;background:#b13e53;border:3px solid #000;padding:5px 6px;transform:rotate(-12deg);box-shadow:2px 2px 0 #000}
+.rban .glow{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 0,rgba(166,227,255,.45),transparent 70%);mix-blend-mode:screen}
+.anim .rban .glow{animation:rflick 1.6s steps(1) infinite}
+@keyframes rflick{0%{opacity:.9}20%{opacity:.5}35%{opacity:1}60%{opacity:.65}80%{opacity:.95}}
+/* props que mexem */
+.anim .rban .bob{animation:rbob 1.4s steps(4) infinite}
+@keyframes rbob{0%,100%{margin-top:0;translate:0 0}50%{translate:0 -4px}}
+.anim .rban .zz{animation:rzz 2.2s steps(6) infinite}
+@keyframes rzz{0%{opacity:0;translate:0 6px}30%{opacity:1}100%{opacity:0;translate:8px -10px}}
+.anim .rban .steam{animation:rsteam 1.8s steps(5) infinite}
+@keyframes rsteam{0%{opacity:0;translate:0 4px}40%{opacity:1}100%{opacity:0;translate:-3px -10px}}
+.anim .rban .tw{animation:rtw 1.2s steps(2) infinite}
+@keyframes rtw{50%{opacity:.2;scale:.7}}
+.anim .rban .float{animation:rfloat 2s steps(8) infinite}
+@keyframes rfloat{0%{opacity:0;translate:0 14px}25%{opacity:1}100%{opacity:0;translate:0 -6px}}
+.anim .rban .puff{animation:rpuff 1s steps(4) infinite}
+@keyframes rpuff{0%{opacity:1;scale:.6}100%{opacity:0;scale:1.3;translate:-8px -4px}}
+.anim .rban .flame{animation:rflame .6s steps(2) infinite}
+@keyframes rflame{50%{scale:.85 1.1}}
+.anim .rban .spin{animation:rspin 2.4s steps(8) infinite}
+@keyframes rspin{to{rotate:360deg}}
+/* ---- cenários ---- */
+/* cinema */
+.s-cine .bgz{background:radial-gradient(ellipse at 50% 22%,rgba(65,166,246,.45),transparent 60%),linear-gradient(#0e0f1a,#29366f)}
+.s-cine .screen{left:16%;right:16%;top:8px;height:30px;background:linear-gradient(#a6e3ff,#41a6f6);border:3px solid #000;box-shadow:0 0 16px 2px rgba(65,166,246,.8)}
+.anim .s-cine .screen{animation:rflick 1.6s steps(1) infinite}
+.s-cine .sofa{left:6%;right:6%;bottom:0;height:22px;background:linear-gradient(#b13e53 0 8px,#7a2a3a 8px);border:3px solid #000;border-bottom:0;box-shadow:inset 6px 0 0 #8f3446,inset -6px 0 0 #8f3446}
+/* quarto */
+.s-bed .bgz{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/29px 19px,linear-gradient(#1a1c2c,#3b2a5c)}
+.s-bed .win{left:10%;top:8px;width:34px;height:30px;border:3px solid #000;background:radial-gradient(circle at 65% 35%,#ffcd75 5px,transparent 6px),linear-gradient(#29366f,#41a6f6);box-shadow:inset 0 0 0 1px #566c86}
+.s-bed .win::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;background:#000}
+.s-bed .bed{left:6%;width:58%;bottom:0;height:20px;background:linear-gradient(#f4f4f4 0 5px,#3b5dc9 5px);border:3px solid #000;border-bottom:0}
+.s-bed .bed::before{content:'';position:absolute;left:3px;top:-9px;width:18px;height:10px;background:#f4f4f4;border:3px solid #000}
+.s-bed .flr{left:0;right:0;bottom:0;height:8px;background:#5d275d;z-index:-1}
+.s-bed.sh-m .bed,.s-bed.sh-c .bed{display:none}
+/* cozinha */
+.s-kitchen .bgz{background:repeating-conic-gradient(#f4f4f4 0 25%,#c2c3c7 0 50%) 0 0/16px 16px}
+.s-kitchen .ctr{left:0;right:0;bottom:0;height:20px;background:linear-gradient(#ef7d57 0 5px,#a05b3b 5px);border-top:3px solid #000}
+.s-kitchen .shelf{left:8%;top:12px;width:44%;height:6px;background:#a05b3b;border:2px solid #000}
+.s-kitchen .shelf::before{content:'🍳 🫙 🧂';position:absolute;bottom:4px;left:2px;font:12px system-ui;white-space:nowrap}
+/* spa */
+.s-spa .bgz{background:radial-gradient(circle,rgba(255,255,255,.35) 2px,transparent 3px) 0 0/23px 27px,radial-gradient(circle,rgba(255,255,255,.2) 3px,transparent 4px) 9px 11px/31px 29px,linear-gradient(#3b2a5c,#b55088)}
+.anim .s-spa .bgz{animation:rbub 6s steps(30) infinite}
+@keyframes rbub{to{background-position:0 -54px,9px -47px,0 0}}
+.s-spa .mat{left:20%;right:30%;bottom:0;height:16px;background:linear-gradient(#f4f4f4 0 4px,#73eff7 4px);border:3px solid #000;border-bottom:0}
+.s-spa.sh-m .mat,.s-spa.sh-c .mat{display:none}
+/* encontro */
+.s-date .bgz{background:linear-gradient(#29366f,#5d275d 45%,#b55088 70%,#ffcd75)}
+.s-date .lights{left:0;right:0;top:10px;height:10px;background:radial-gradient(circle,#ffcd75 2px,transparent 3px) 0 0/14px 10px;border-top:2px solid #1a1c2c;border-radius:0 0 50% 50%/0 0 8px 8px}
+.anim .s-date .lights{animation:rtw 1.6s steps(2) infinite}
+.s-date .gnd{left:0;right:0;bottom:0;height:14px;background:#1a1c2c;box-shadow:0 -3px 0 #333c57}
+/* café com azulejos */
+.s-cafe .bgz{background:radial-gradient(circle,#3b5dc9 3px,transparent 4px) 8px 8px/16px 16px,conic-gradient(from 45deg,#f4f4f4 25%,#cfe0ff 0 50%,#f4f4f4 0 75%,#cfe0ff 0) 0 0/16px 16px}
+.s-cafe .tbl{left:32%;right:32%;bottom:0;height:22px;background:linear-gradient(#a05b3b 0 6px,transparent 6px);}
+.s-cafe .tbl::after{content:'';position:absolute;left:44%;width:6px;top:6px;bottom:0;background:#5d3a2a;border:2px solid #000;border-bottom:0}
+.s-cafe .tbl::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;border:2px solid #000}
+.s-cafe .flr{left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,#333c57 0 8px,#1a1c2c 8px 16px);z-index:-1}
+/* Porto ao fundo */
+.s-porto .bgz{background:linear-gradient(#ef7d57,#ffcd75 55%,#41a6f6 55% 70%,#29366f 70%)}
+.s-porto .roofs{left:0;right:0;bottom:12px;height:34px;background:linear-gradient(90deg,#b13e53 0 14px,#f4f4f4 14px 26px,#ffcd75 26px 40px,#3b5dc9 40px 52px,#ef7d57 52px 66px) 0 100%/66px 22px repeat-x,linear-gradient(90deg,transparent 0 6px,#a05b3b 6px 20px,transparent 20px 34px,#7a2a3a 34px 48px,transparent 48px) 0 0/66px 12px repeat-x;border-bottom:3px solid #000}
+.s-porto .gnd{left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(90deg,#566c86 0 6px,#333c57 6px 12px)}
+.anim .s-porto .roofs,.anim .s-porto .gnd{animation:rscroll 5s linear infinite}
+@keyframes rscroll{to{background-position-x:-66px,-66px}}
+/* casa arrumada */
+.s-clean .bgz{background:repeating-linear-gradient(90deg,#ffcd75 0 10px,#f4c060 10px 20px)}
+.s-clean .frame{left:12%;top:10px;width:26px;height:20px;border:3px solid #000;background:linear-gradient(#41a6f6,#38b764)}
+.s-clean .flr{left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#a05b3b 0 22px,#8a4c30 22px 24px);border-top:3px solid #000}
+/* ar livre / praia */
+.s-out .bgz,.s-beach .bgz{background:linear-gradient(#41a6f6,#a6e3ff)}
+.s-out .sun,.s-beach .sun{right:12%;top:8px;width:18px;height:18px;background:#ffcd75;box-shadow:0 0 0 3px rgba(255,205,117,.4)}
+.s-out .cloud,.s-beach .cloud{left:0;right:0;top:12px;height:12px;background:radial-gradient(ellipse 14px 6px,#fff 90%,transparent) 0 0/70px 12px repeat-x}
+.anim .s-out .cloud,.anim .s-beach .cloud{animation:rcloud 9s linear infinite}
+@keyframes rcloud{to{background-position-x:-70px}}
+.s-out .gnd{left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#38b764 0 8px,#2f9e56 8px 16px);border-top:3px solid #a7f070}
+.s-out .tree{left:-4px;bottom:16px;width:100%;height:30px;background:radial-gradient(circle at 10px 10px,#257179 9px,transparent 10px) 0 0/90px 30px repeat-x}
+.anim .s-out .gnd,.anim .s-out .tree{animation:rscroll2 4s linear infinite}
+@keyframes rscroll2{to{background-position-x:-90px}}
+.s-beach .sea{left:0;right:0;bottom:14px;height:16px;background:repeating-linear-gradient(90deg,#3b5dc9 0 10px,#41a6f6 10px 20px);border-top:2px solid #f4f4f4}
+.anim .s-beach .sea{animation:rscroll3 3s steps(10) infinite}
+@keyframes rscroll3{to{background-position-x:-20px}}
+.s-beach .sand{left:0;right:0;bottom:0;height:14px;background:#ffcd75;border-top:3px solid #f4f4f4}
+/* prenda / festa */
+.s-gift .bgz{background:linear-gradient(45deg,transparent 46%,#ffcd75 46% 54%,transparent 54%) 0 0/22px 22px,linear-gradient(-30deg,transparent 46%,#73eff7 46% 54%,transparent 54%) 7px 5px/26px 26px,linear-gradient(80deg,transparent 46%,#b13e53 46% 54%,transparent 54%) 3px 13px/19px 30px,radial-gradient(circle at 50% 100%,#b55088,#3b2a5c)}
+.anim .s-gift .bgz{animation:rconf 3s steps(15) infinite}
+@keyframes rconf{to{background-position:0 22px,7px 31px,3px 43px,0 0}}
+.s-gift .flr{left:0;right:0;bottom:0;height:12px;background:#29366f;border-top:3px solid #000}
+/* gato */
+.s-cat .bgz{background:linear-gradient(#5d275d 0 70%,#3b2a5c 70%)}
+.s-cat .rug{left:14%;right:14%;bottom:2px;height:12px;background:repeating-linear-gradient(90deg,#ef7d57 0 6px,#ffcd75 6px 12px);border:3px solid #000;border-radius:50%}
+.s-cat .win{right:10%;top:8px;width:28px;height:26px;border:3px solid #000;background:linear-gradient(#41a6f6,#a6e3ff)}
+/* mel (por defeito) */
+.s-honey .bgz{background:radial-gradient(circle at 50% 75%,rgba(255,236,170,.55),transparent 55%),conic-gradient(from 90deg at 2px 2px,transparent 25%,rgba(0,0,0,.12) 0) 0 0/12px 12px,linear-gradient(var(--rc),color-mix(in srgb,var(--rc) 55%,#000))}
+.s-honey .spot{left:22%;right:22%;bottom:0;height:12px;background:#ffcd75;border:3px solid #000;border-bottom:0;box-shadow:inset 0 3px 0 #fff3c4}
+.s-honey .drip{left:0;right:0;top:0;height:10px;background:radial-gradient(circle at 50% 0,#ffcd75 6px,transparent 7px) 0 0/22px 10px repeat-x}
 /* apps 2x2 */
 .apps{grid-template-columns:1fr 1fr!important;gap:10px!important}
 .app .bn{height:78px!important;font-size:38px!important}.app .th{width:38px!important;height:38px!important;bottom:-16px!important;left:6px!important;font-size:20px!important}
@@ -712,7 +827,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.15.0-alpha';
+const VERSION='0.16.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1968,6 +2083,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.16.0',d:'6 dez 2026',t:['🎬 Loja do Mel com banners novos: cada recompensa é uma cena com os vossos bonecos a fazer a coisa — cinema no sofá, pequeno-almoço na cama, massagem, encontro ao pôr do sol, pastéis de nata nos azulejos, folga enquanto o outro varre…','🎥 Três versões por cena (grande plano, plano médio e plano geral): toca no banner para trocar','🔒 Quando ainda não chega o mel, a cena fica apagada; quando chega, ganha brilho']},
   {v:'0.15.0',d:'3 dez 2026',t:['🏁 Resumo da semana: à segunda aparece o duelo da semana anterior; quem ganhou escolhe um prémio que o outro tem de entregar (empate dá +10🍯 a cada um)','☀️ Humor do dia: escolhe como te sentes nas missões; aparece por cima do teu boneco no palco e no painel','🎯 Metas de poupança na Colmeia: juntem euros para um objetivo; marcos de 25/50/75/100% dão mel aos dois','💡 Contas da casa na Agenda: cada conta vira uma missão mensal com mel e um evento mensal; atrasadas ficam a vermelho','🛒 Despensa: a lista sugere o que costuma acabar, pelo histórico de compras','🎡 Roleta de encontros na Colmeia: gira, e marca o encontro na agenda; ideias vossas ou da lista','👒 Acessórios para o boneco: antenas, flor, laço, chapéu de festa, gorro de Natal, óculos, headphones e cartola na Loja; auréola e coroa desbloqueiam-se com conquistas','📅 Neste dia: o Baú mostra as memórias de há um ano (ou mais)','🛡 Seguro de sequência: toca no 🔥 do topo para proteger ontem ou hoje (15🍯, até 3 por mês)']},
   {v:'0.14.0',d:'3 dez 2026',t:['🫙 Super pote no palco: 1% de TUDO o que mexe (mel ganho, gasto e oferecido) cai no pote, gota a gota. Quem recebe fica com 99%; nos gastos o 1% sai do valor gasto. O mel passa a ter casas decimais','🎁 Oferecer mel com 3 tamanhos — UM POUCO, JUSTO e MUITO — ou outro valor, e uma mensagem','👛 Carteira no topo: fichas, super pote, pote das decisões, mel e XP num só sítio','🛒 Compras: o mel vai para quem pôs cada produto no carrinho (não para quem fecha a lista) e há botão 🗑 LIMPAR a lista','📊 Painel com arena: os dois frente a frente, barras de XP e do dia, coroa para quem vai à frente, números a contar','⚙ Toca no teu boneco: o teu perfil com poses, ficha, guarda-roupa (roupa à escolha ou automática e cores) e itens (recompensas, troféus, prendas)','🏛 Mural de pedra: placas gravadas de bronze, prata e ouro, placa do dia, "quase gravadas" com progresso e monumentos de vida','🛍 Loja do Mel em cartões, 2 por linha, com barra do que falta','🕹 Apps numa grelha de 2×2','🗨️ Comentários nas fotos e vídeos do Baú']},
   {v:'0.13.0',d:'3 dez 2026',t:['💬 Chat renovado: toca numa mensagem para abrir o menu','❤️ Reações às mensagens (❤️ 😂 😮 😢 👍 🔥 🐝 🍯) — aparecem por baixo do balão, toca para tirar ou juntar','↩ Responder a uma mensagem: a resposta mostra a citação e tocar nela salta para o original','✏️ Editar as tuas mensagens, sem perder nada: cada versão anterior fica guardada com a hora. "editada" no balão abre o histórico 🕓 do original até à atual','📋 Copiar o texto de uma mensagem']},
@@ -2075,12 +2191,87 @@ function questIdeas(){const have=new Set(live('quests').map(q=>q.title.toLowerCa
 
 /* ---- hive ---- */
 function vHive(){return `<div class="subtabs">${[['decide','🪙 DECIDIR'],['wheel','🎡 ROLETA'],['shop','🛍 LOJA'],['goals','🎯 METAS'],['tree','🌳 ÁRVORE'],['log','📜 REGISTO']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+(({decide:vDecide,wheel:vWheel,shop:vShop,goals:vGoals,tree:vTree,log:vLog})[hiveSub]||vShop)();}
+/* ===== 0.16: banners da Loja do Mel — cenas com os bonecos =====
+   Quem compra (tu) aparece a aproveitar; o teu par aparece a entregar.
+   Cada cena tem 3 versões (grande plano, plano médio, plano geral): toca no banner para trocar. */
+const RVER={};
+const rHash=s=>[...String(s)].reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,7);
+const rFig=(u,sc,pose,x,b,o={})=>`<span class="fig ${o.fl?'fl':''}" style="left:${x};bottom:${b}px;${o.z?'z-index:'+o.z:''}">${u==='tissot'?(asImg('c/tissot',Math.round(26*sc),pose)||'<span style="font-size:'+Math.round(16*sc)+'px">🐈‍⬛</span>'):av(u,sc,pose)}</span>`;
+const rPr=(t,x,pos,sz,c='')=>`<i class="pr ${c}" style="left:${x};${pos};font-size:${sz}px">${t}</i>`;
+const RSHOT={c:'GRANDE PLANO',m:'PLANO MÉDIO',w:'PLANO GERAL'};
+const RDECO={cine:'<b class="screen"></b><b class="sofa"></b>',bed:'<b class="win"></b><b class="flr"></b><b class="bed"></b>',kitchen:'<b class="shelf"></b><b class="ctr"></b>',
+  spa:'<b class="mat"></b>',date:'<b class="lights"></b><b class="gnd"></b>',cafe:'<b class="flr"></b><b class="tbl"></b>',porto:'<b class="roofs"></b><b class="gnd"></b>',
+  clean:'<b class="frame"></b><b class="flr"></b>',out:'<b class="sun"></b><b class="cloud"></b><b class="tree"></b><b class="gnd"></b>',beach:'<b class="sun"></b><b class="cloud"></b><b class="sea"></b><b class="sand"></b>',
+  gift:'<b class="flr"></b>',cat:'<b class="win"></b><b class="rug"></b>',honey:'<b class="drip"></b><b class="spot"></b>'};
+/* cada cena: k = palavras/emojis que a ativam, s = cenário, v = versões [plano, (eu, par, ícone)=>html, cenário opcional] */
+const RSC=[
+ {k:/cinema|filme|s[ée]rie|netflix|\btv\b|pipoca|🎬|🍿|📺/iu,s:'cine',v:[
+  ['w',(m,p,ic)=>rFig(p,2.1,'sentar','36%',10)+rFig(m,2.1,'sentar','64%',10,{fl:1})+rPr('🍿','50%','bottom:8px',15,'bob')],
+  ['c',(m,p,ic)=>rFig(m,6,'feliz','46%',-60)+'<b class="glow"></b>'+rPr('🍿','16%','bottom:6px',24,'bob')+rPr(ic,'82%','top:22px',22,'tw')],
+  ['m',(m,p,ic)=>rFig(m,3.3,'acenar','32%',4)+rFig(p,3.3,'sentar','72%',4,{fl:1})+rPr(ic,'52%','top:40px',18,'bob')]]},
+ {k:/pequeno.?almo|na cama|brunch|torrada|🥐|🥞/iu,s:'bed',v:[
+  ['w',(m,p,ic)=>rFig(m,2.6,'dormir','34%',14)+rFig(p,2.4,'cozinhar','78%',4,{fl:1})+rPr(ic,'72%','bottom:42px',16,'bob')+rPr('☕','86%','bottom:40px',11,'steam')+rPr('💤','24%','top:36px',11,'zz')],
+  ['c',(m,p,ic)=>rFig(m,6,'feliz','40%',-60)+rPr(ic,'78%','bottom:8px',30,'bob')+rPr('☕','88%','top:14px',16,'steam')],
+  ['m',(m,p,ic)=>rFig(p,3.4,'cozinhar','40%',2)+rPr(ic,'70%','bottom:32px',22,'bob')+rPr('✨','80%','top:22px',12,'tw'),'kitchen']]},
+ {k:/saltar|tarefa|folga|limp|loi[çc]a|aspira|arruma|🧹|🧽/iu,s:'clean',v:[
+  ['m',(m,p,ic)=>rFig(p,3.2,'varrer','30%',4)+rFig(m,3.2,'sentar','74%',4,{fl:1})+rPr('😎','74%','top:26px',13,'bob')+rPr('💨','10%','bottom:6px',14,'puff')],
+  ['c',(m,p,ic)=>rFig(m,6,'festejar','42%',-60)+'<b class="stamp">FOLGA!</b>'+rPr(ic,'84%','bottom:6px',22)],
+  ['w',(m,p,ic)=>rFig(p,2,'varrer','28%',14)+rFig(m,2.4,'dormir','72%',16)+rPr('💨','14%','bottom:14px',11,'puff')+rPr('💤','80%','top:36px',10,'zz')]]},
+ {k:/massag|spa|relax|💆|🧖/iu,s:'spa',v:[
+  ['c',(m,p,ic)=>rFig(p,5.2,'cozinhar','60%',-30,{fl:1,z:2})+rFig(m,6,'sentar','42%',-56,{z:3})+rPr('✨','14%','top:24px',12,'tw')+rPr(ic,'86%','bottom:8px',20,'bob')],
+  ['m',(m,p,ic)=>rFig(p,3.3,'cozinhar','58%',12,{fl:1,z:2})+rFig(m,3.4,'sentar','42%',2,{z:3})+rPr(ic,'86%','top:24px',18,'bob')+rPr('🕯️','12%','bottom:4px',14,'flame')],
+  ['w',(m,p,ic)=>rFig(m,2.4,'dormir','42%',16)+rFig(p,2.2,'cozinhar','76%',4,{fl:1})+rPr('🕯️','10%','bottom:4px',12,'flame')+rPr('🕯️','92%','bottom:4px',12,'flame')+rPr(ic,'50%','top:20px',15,'bob')]]},
+ {k:/encontro|surpresa|rom[aâ]nt|namor|\bdate\b|jantar fora|🌹|💐|🍷/iu,s:'date',v:[
+  ['c',(m,p,ic)=>rFig(m,5.4,'beijo','32%',-48)+rFig(p,5.4,'beijo','68%',-48,{fl:1})+rPr('💕','50%','top:16px',16,'float')],
+  ['w',(m,p,ic)=>rFig(m,2,'andar','42%',12)+rFig(p,2,'andar','58%',12,{fl:1})+rPr(ic,'50%','top:30px',14,'bob'),'porto'],
+  ['m',(m,p,ic)=>rFig(p,3.4,'acenar','32%',10)+rFig(m,3.4,'feliz','70%',10,{fl:1})+rPr(ic,'50%','bottom:44px',20,'bob')]]},
+ {k:/nata|past[ée]is|caf[ée]|bolo|doce|gelado|chocolate|🥮|☕|🍰|🍦|🍫/iu,s:'cafe',v:[
+  ['m',(m,p,ic)=>rFig(m,3,'sentar','24%',6)+rFig(p,3,'sentar','76%',6,{fl:1})+rPr(ic,'46%','bottom:23px',17,'bob')+rPr('☕','58%','bottom:22px',11,'steam')],
+  ['c',(m,p,ic)=>rFig(m,6,'feliz','42%',-60)+rPr(ic,'80%','bottom:4px',32,'bob')+rPr('✨','70%','top:22px',11,'tw')],
+  ['w',(m,p,ic)=>rFig(m,2,'andar','40%',12)+rFig(p,2,'andar','56%',12,{fl:1})+rPr(ic,'82%','top:22px',14,'bob'),'porto']]},
+ {k:/jantar|cozinh|comida|refei|pizza|sushi|chef|almo[çc]o|🍝|🍕|🍣|🍔|🍲/iu,s:'kitchen',v:[
+  ['m',(m,p,ic)=>rFig(p,3.4,'cozinhar','34%',2)+rPr(ic,'62%','bottom:28px',20,'bob')+rPr('♨️','60%','bottom:50px',12,'steam')+rFig(m,2.6,'feliz','86%',2,{fl:1})],
+  ['c',(m,p,ic)=>rFig(p,6,'cozinhar','48%',-60)+rPr('♨️','20%','top:22px',16,'steam')+rPr(ic,'82%','bottom:6px',26,'bob')],
+  ['w',(m,p,ic)=>rFig(m,2,'sentar','26%',8)+rFig(p,2,'sentar','74%',8,{fl:1})+rPr(ic,'46%','bottom:23px',13)+rPr('🕯️','58%','bottom:22px',10,'flame'),'cafe']]},
+ {k:/dormir|sesta|acordar tarde|pregui[çc]a|domingo|descans|😴|🛌|💤/iu,s:'bed',v:[
+  ['w',(m,p,ic)=>rFig(m,2.8,'dormir','34%',14)+rPr('💤','46%','top:30px',13,'zz')+rPr(ic,'82%','top:24px',16,'bob')],
+  ['c',(m,p,ic)=>rFig(m,6,'dormir','50%',-34)+rPr('💤','80%','top:20px',18,'zz')],
+  ['m',(m,p,ic)=>rFig(m,3.4,'dormir','36%',8)+rFig(p,3.4,'acenar','82%',2,{fl:1})+rPr('🤫','82%','top:20px',12,'bob')]]},
+ {k:/beij|abra[çc]|mimo|carinho|festinha|amor|😘|💋|🤗|❤️|💕/iu,s:'date',v:[
+  ['c',(m,p,ic)=>rFig(m,5.4,'beijo','32%',-48)+rFig(p,5.4,'beijo','68%',-48,{fl:1})+rPr(ic,'50%','top:16px',16,'float')],
+  ['m',(m,p,ic)=>rFig(m,3.4,'beijo','38%',10)+rFig(p,3.4,'beijo','62%',10,{fl:1})+rPr('💕','50%','top:22px',14,'float')],
+  ['w',(m,p,ic)=>rFig(m,2,'feliz','40%',12)+rFig(p,2,'feliz','60%',12,{fl:1})+rPr('❤️','50%','top:20px',22,'bob')]]},
+ {k:/viage|passeio|praia|f[ée]rias|fim.de.semana|escapad|caminhad|piquenique|✈️|🏖|🌊|🧺|🚗/iu,s:'beach',v:[
+  ['w',(m,p,ic)=>rFig(m,2,'andar','42%',12)+rFig(p,2,'andar','58%',12,{fl:1})+rPr(ic,'50%','top:28px',14,'bob')],
+  ['c',(m,p,ic)=>rFig(m,6,'feliz','40%',-60)+rPr('☀️','16%','top:22px',18,'spin')+rPr(ic,'82%','bottom:8px',26,'bob')],
+  ['m',(m,p,ic)=>rFig(m,3.2,'festejar','34%',4)+rFig(p,3.2,'acenar','68%',4,{fl:1})+rPr(ic,'86%','top:22px',16,'bob'),'out']]},
+ {k:/prenda|presente|oferta|compr|roupa|livro|🎁|🛍|👗|📚/iu,s:'gift',v:[
+  ['m',(m,p,ic)=>rFig(p,3.3,'acenar','30%',6)+rFig(m,3.3,'festejar','72%',6,{fl:1})+rPr(ic,'50%','bottom:38px',20,'bob')],
+  ['c',(m,p,ic)=>rFig(m,6,'festejar','44%',-60)+rPr(ic,'82%','bottom:10px',28,'bob')],
+  ['w',(m,p,ic)=>rFig(m,2,'festejar','34%',10)+rFig(p,2,'festejar','66%',10,{fl:1})+rPr(ic,'50%','bottom:12px',20,'bob')]]},
+ {k:/tissot|gat[oa]|🐈|🐱/iu,s:'cat',v:[
+  ['m',(m,p,ic)=>rFig(m,3.2,'sentar','32%',4)+rFig('tissot',2.4,'ronronar','70%',4)],
+  ['c',(m,p,ic)=>rFig('tissot',5,'brincar','50%',-22)+rPr(ic,'84%','top:22px',18,'bob')],
+  ['w',(m,p,ic)=>rFig(m,2,'acenar','24%',8)+rFig('tissot',1.6,'andar','52%',8)+rFig(p,2,'feliz','80%',8,{fl:1})]]},
+ {k:/escolh|jogo|game|vit[óo]ria|rei|rainha|👑|🎮|🏆/iu,s:'honey',v:[
+  ['c',(m,p,ic)=>rFig(m,6,'festejar','46%',-60)+rPr('👑','46%','top:4px',24,'bob')+rPr(ic,'84%','bottom:8px',22)],
+  ['m',(m,p,ic)=>rFig(m,3.4,'festejar','36%',10)+rPr('👑','36%','top:12px',14,'bob')+rFig(p,3,'acenar','76%',10,{fl:1})],
+  ['w',(m,p,ic)=>rFig(m,2.2,'festejar','50%',12)+rPr('👑','50%','top:30px',12,'bob')+rFig(p,2,'feliz','22%',4)+rPr(ic,'82%','top:22px',16,'tw')]]}
+];
+const RDEF={s:'honey',v:[
+  ['c',(m,p,ic)=>rFig(m,6,'feliz','40%',-60)+rPr(ic,'78%','bottom:10px',32,'bob')+rPr('✨','88%','top:22px',11,'tw')],
+  ['m',(m,p,ic)=>rFig(p,3.2,'acenar','28%',12)+rFig(m,3.2,'festejar','72%',12,{fl:1})+rPr(ic,'50%','top:28px',22,'bob')],
+  ['w',(m,p,ic)=>rFig(m,2,'acenar','24%',12)+rFig(p,2,'acenar','76%',12,{fl:1})+rPr(ic,'50%','bottom:13px',28,'bob')+rPr('✨','36%','top:24px',10,'tw')+rPr('✨','64%','top:30px',10,'tw')]]};
+function rScene(r){const t=(r.title||'')+' '+(r.icon||'');return RSC.find(s=>s.k.test(t))||RDEF;}
+function rBanner(r){const sc=rScene(r),n=sc.v.length,vi=(rHash(r.id)+(RVER[r.id]||0))%n,[shot,fn,bg]=sc.v[vi],s=bg||sc.s;
+  const p=me==='paulo'?'luna':'paulo',ic=esc(r.icon||'🎁');
+  return `<div class="rban s-${s} sh-${shot}" data-act="rver" data-id="${r.id}" title="Toca para outra versão"><div class="bgz">${RDECO[s]||''}</div>${fn(me,p,ic)}<b class="vig"></b><span class="shot">${RSHOT[shot]}<i>${'●'.repeat(vi+1)}${'○'.repeat(n-vi-1)}</i></span>`;}
 function vShop(){const rs=live('rewards').sort((a,b)=>a.cost-b.cost);const red=live('redemptions').filter(r=>!r.delivered).sort((a,b)=>b.ts-a.ts);const bal=honeyOf(me);
   return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/wallet.png" alt="" style="width:48px"> LOJA DO MEL ${infoB('loja')}</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small>
   ${red.length?`<h3>📦 POR ENTREGAR</h3>${red.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${USERS[r.by].name} trocou · ${fmtWhen(r.ts)}</small></div>${r.by!==me?`<button class="green fit" data-act="deliver" data-id="${r.id}">ENTREGUE ✓</button>`:`<small class="fit">à espera…</small>`}</div>`).join('')}`:''}
   <div class="shopkeep px">${pIco('shopping',56)||'<span style="font-size:44px">🛍</span>'}<div class="say2">Bem-vind${me==='luna'?'a':'o'}! Tens <b>${hf(bal)}🍯</b> para gastar.<br><small>${rs.filter(r=>bal>=r.cost).length} de ${rs.length} recompensas ao teu alcance</small></div></div>
   <div class="rgrid">${rs.map((r,ix)=>{const ok=bal>=r.cost,pc=Math.min(100,bal/r.cost*100),hue=[ '#b13e53','#3b5dc9','#38b764','#ef7d57','#5d275d','#1fb5a6','#a05b3b','#29366f'][ix%8];
-    return `<div class="rcard px ${ok?'ok':''}" style="--rc:${hue}"><div class="rtop"><span class="ric">${esc(r.icon||'🎁')}</span><span class="rprice">${r.cost}🍯</span><button class="rx2" data-act="edit" data-k="rewards" data-id="${r.id}" aria-label="editar">✎</button></div>
+    return `<div class="rcard px ${ok?'ok':''}" style="--rc:${hue}">${rBanner(r)}<span class="rprice">${r.cost}🍯</span><button class="rx2" data-act="edit" data-k="rewards" data-id="${r.id}" aria-label="editar">✎</button></div>
      <b class="rt">${esc(r.title)}</b>${ok?'':`<div class="rbar"><i style="width:${pc}%"></i></div><small class="rmiss">faltam ${hf(r.cost-bal)}🍯</small>`}
      <div class="rbtns"><button class="${ok?'gold':'ghost'}" data-act="redeem" data-id="${r.id}" ${ok?'':'disabled'}>${ok?'COMPRAR':'🔒'}</button><button class="x" data-act="dr" data-id="${r.id}" aria-label="apagar">✕</button></div></div>`;}).join('')}</div>
   <h3>👒 ACESSÓRIOS PARA O TEU BONECO</h3><small class="note">Compra com mel e veste no teu perfil (⚙). Alguns só se desbloqueiam com conquistas.</small>${accGrid(me,true)}
@@ -2600,6 +2791,7 @@ const ACTS={
     celebrate(/jantar|encontro|date|cinema|surpresa/i.test(r.title)?'date':'wallet','🛍 '+r.title);put('redemptions',{id,rewardId:r.id,title:r.title,icon:r.icon,cost:r.cost,by:me,ts:now(),delivered:false});put('ledger',{id:'r_'+id,user:me,honey:-r.cost,xp:0,reason:'🛍 '+r.title,ts:now()});
     put('messages',{id:uid(),from:me,text:`🛍 Acabei de trocar "${r.title}" — agora é contigo! 😄`,ts:now()});sfx('buy');checkAch();render();},
   deliver:b=>{put('redemptions',{id:b.dataset.id,delivered:true,deliveredBy:me});sfx('coin');render();},
+  rver:b=>{RVER[b.dataset.id]=(RVER[b.dataset.id]||0)+1;render();},
   dr:b=>{if(confirm('Tirar esta recompensa da loja?')){del('rewards',b.dataset.id);render();}},
   ar:()=>{const t=val('nr_t'),c=parseInt(val('nr_c'));if(!t||!c){toast('Nome e preço, por favor');return;}put('rewards',{id:uid(),title:t,icon:val('nr_i')||'🎁',cost:Math.min(10000,Math.max(1,c)),by:me,ts:now()});clear('nr_t','nr_c','nr_i');render();},
   savekey2:()=>{Sync.key=val('key_top');localStorage.setItem('everyday.key',Sync.key);toast('A ligar…');Sync.init();},
