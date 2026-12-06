@@ -12,10 +12,13 @@ const eventBatchSchema=z.union([eventSchema,z.array(eventSchema).min(1).max(25)]
 const requestCounters=new Map<string,{started:number;count:number}>();
 
 function validOrigin(request:Request){const origin=request.headers.get("origin");if(!origin)return true;try{return new URL(origin).host===(request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()||request.headers.get("host")||new URL(request.url).host);}catch{return false;}}
+const botAgent=/headless|\bbot\b|bot\/|crawl|spider|slurp|lighthouse|pagespeed|preview|phantom|puppeteer|playwright|selenium|python-requests|curl\/|wget/i;
+function stripSeen(path:string){const [base,query]=path.split("?",2);if(!query)return path;const params=new URLSearchParams(query);params.delete("seen");const rest=params.toString();return rest?`${base}?${rest}`:base;}
 function authenticated(request:Request){return Boolean(process.env.STUDIO_PASSWORD&&request.headers.get("x-studio-user")===(process.env.STUDIO_USERNAME||"madeinmaia")&&request.headers.get("x-studio-key")===process.env.STUDIO_PASSWORD);}
 
 export async function POST(request:Request){
   if(!validOrigin(request))return NextResponse.json({error:"Invalid origin"},{status:403});
+  if(botAgent.test(request.headers.get("user-agent")||""))return new NextResponse(null,{status:204});
   if(Number(request.headers.get("content-length")||0)>48_000)return NextResponse.json({error:"Event batch too large"},{status:413});
   const parsed=eventBatchSchema.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return NextResponse.json({error:"Invalid event"},{status:400});
@@ -24,7 +27,7 @@ export async function POST(request:Request){
   const now=Date.now();
   for(const event of events){const counter=requestCounters.get(event.visitorId);if(!counter||now-counter.started>60_000)requestCounters.set(event.visitorId,{started:now,count:1});else{counter.count+=1;if(counter.count>120)return NextResponse.json({error:"Rate limited"},{status:429});}}
   if(requestCounters.size>10_000)requestCounters.clear();
-  const values=events.map((event)=>{if(event.eventName==="search"&&typeof event.metadata.query==="string")event.metadata.query=event.metadata.query.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,"[email]").slice(0,80);let referrerHost:string|null=null;if(event.referrer)try{const host=new URL(event.referrer).hostname;referrerHost=host===new URL(request.url).hostname?"direct/internal":host.slice(0,160);}catch{referrerHost=null;}return {...event,referrerHost};});
+  const values=events.map((event)=>{if(event.eventName==="search"&&typeof event.metadata.query==="string")event.metadata.query=event.metadata.query.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,"[email]").slice(0,80);let referrerHost:string|null=null;if(event.referrer)try{const host=new URL(event.referrer).hostname;referrerHost=host===new URL(request.url).hostname?"direct/internal":host.slice(0,160);}catch{referrerHost=null;}return {...event,path:stripSeen(event.path),referrerHost};});
   try{await getDb().insert(analyticsEvents).values(values);return new NextResponse(null,{status:204});}catch{return NextResponse.json({error:"Analytics unavailable"},{status:503});}
 }
 
