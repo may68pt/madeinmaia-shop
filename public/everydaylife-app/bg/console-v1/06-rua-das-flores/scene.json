@@ -1,0 +1,52 @@
+{
+  "id": "console-rua-das-flores",
+  "title": "Rua das Flores · Rain on Granite",
+  "region": "Porto",
+  "paletteId": "violet-rain",
+  "paletteFX": [
+    "#515c88",
+    "#7f9bbb",
+    "#abb8d1"
+  ],
+  "width": 108,
+  "height": 234,
+  "plate": "background.png",
+  "poster": "poster.png",
+  "mask": "layers/30-ui-readability.png",
+  "animations": [
+    {
+      "id": "rain",
+      "sheet": "sprites/10-far-rain.png",
+      "x": 26,
+      "y": 122,
+      "frameW": 66,
+      "frameH": 59,
+      "cols": 4,
+      "rows": 3,
+      "frameCount": 12,
+      "fps": 8,
+      "phaseMs": 0,
+      "z": 10,
+      "mode": "loop",
+      "staticPose": "layers/10-far-rain-pose.png"
+    },
+    {
+      "id": "rings",
+      "sheet": "sprites/20-near-rings.png",
+      "x": 28,
+      "y": 170,
+      "frameW": 37,
+      "frameH": 19,
+      "cols": 4,
+      "rows": 2,
+      "frameCount": 8,
+      "fps": 6,
+      "phaseMs": 465,
+      "z": 20,
+      "mode": "loop",
+      "staticPose": "layers/20-near-rings-pose.png"
+    }
+  ],
+  "metaNotes": "108 × 234 indexed artwork. Two separate pixel-FX loops; terrain stays in the plate.",
+  "paletteColors": 32
+}

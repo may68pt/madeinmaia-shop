@@ -372,6 +372,14 @@ span.av{display:inline-block;vertical-align:bottom;line-height:0;flex:0 0 auto}
 .walker.pose{animation:none!important}
 .hud-as{vertical-align:middle;margin:-4px 0}
 /* Ecrã de sonho (screensaver) */
+.stage .stbg{position:absolute;left:0;z-index:0;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.stage.hasbg{background:#0b0d1a}.stage.hasbg .sun,.stage.hasbg .cl,.stage.hasbg .moon,.stage.hasbg .ground{display:none}.stage.hasbg .rainfx,.stage.hasbg .snowfx,.stage.hasbg .fogfx,.stage.hasbg .flash{z-index:1}
+#ss{overflow:hidden}#ss .ssbg{position:absolute;left:50%;top:50%;width:108px;height:234px;transform:translate(-50%,-50%) scale(var(--bs,3));transform-origin:center;display:none;image-rendering:pixelated;image-rendering:crisp-edges}
+#ss.hasbg:not(.land) .ssbg{display:block}#ss.hasbg:not(.land){background:#0b0d1a}
+.bggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 4px}.bgreg{display:block;font-size:8px;color:var(--honey);margin-top:10px}
+.bgpick{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px;background:var(--panel);min-width:0}.bgpick img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 62%;image-rendering:pixelated;display:block;border:2px solid #000}
+.bgpick small{font-family:'VT323',monospace;font-size:13px;line-height:1;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.bgpick.on{background:var(--gold);outline:2px solid #fff}.bgpick.on small{color:#000}
+.bgclassic{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;font-size:24px;background:#1a1c2c;border:2px solid #000}
 .ssbtn{position:absolute;left:6px;top:6px;z-index:4;width:30px;height:30px;padding:0;font-size:15px;line-height:1;background:rgba(0,0,0,.45);border:2px solid #000;color:#fff}
 #ss{position:fixed;inset:0;z-index:50;background:#0b0d1a;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #ss.on{display:block}
@@ -820,6 +828,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
 <input type="file" id="mem_file" accept="image/*" multiple hidden>
 <input type="file" id="import_file" accept="application/json,.json" hidden>
 <script src="anim/as.js?v=20261130"></script>
+<script src="bg/console-v1/scenes.js?v=1"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -827,7 +836,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.16.0-alpha';
+const VERSION='0.17.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1117,7 +1126,7 @@ function stage(){const mom=stageMoment();const mk=(u,dur,x)=>{const ch=cheer&&ch
     const umb=outfitOf(u)==='chuva'&&pose!=='dormir';
     return `<div class="walker ${ch?'cheer':''} ${still?'pose':''} ${umb?'umbw':''}" style="--dur:${dur}s;--dl:${dl}s;--x:${still?(u==='paulo'?'30%':'52%'):x};--sd:${u==='paulo'?-1:-7}s"><span class="say">${esc(say)}</span>${moodOf(u)&&!ch?`<span class="mood">${moodOf(u)}</span>`:''}${umb?umbrella(u,2.4):''}${av(u,2.4,still?pose:ch?'happy':'walk')}</div>`;};
   const sky=wxOn()?stageSky():{cls:'',html:'<span class="moon"></span>'};
-  return `<div class="stage ${sky.cls}"><button class="ssbtn" data-act="ss" title="Ecrã de sonho" aria-label="Ecrã de sonho">⛶</button>${sky.html}<span class="hv">${sprite('hive',2)}</span>${stagePot()}${mk('paulo',19,'18%')}${mk('luna',23,'62%')}${tissotStage()}${cpStage()}<span class="ground"></span></div>`;}
+  bgPrep();return `<div class="stage ${sky.cls} ${BG.cur?'hasbg':''}">${bgId()?'<canvas class="bgcv stbg" width="108" height="234" aria-hidden="true"></canvas>':''}<button class="ssbtn" data-act="ss" title="Ecrã de sonho" aria-label="Ecrã de sonho">⛶</button>${sky.html}<span class="hv">${sprite('hive',2)}</span>${stagePot()}${mk('paulo',19,'18%')}${mk('luna',23,'62%')}${tissotStage()}${cpStage()}<span class="ground"></span></div>`;}
 
 let potSeen=null;
 function stagePot(){const sp=superPot(),pct=Math.min(100,sp/SUPER_GOAL*100),full=sp>=SUPER_GOAL;
@@ -1401,7 +1410,7 @@ function render(){
   if(tab==='dash'&&document.querySelector('main.enter'))countUp();
   if(socQ&&document.getElementById('soc'))socSheet(true);
   if(tab==='notif'&&unreadN())put('reads',{id:'nr_'+me,user:me,ts:now()});
-  mountCoins();
+  mountCoins();mountBg();
 }
 function hud(){const u=USERS[me],p=partner();const L=levelOf(xpOf(me));const f=focusCat();
   return `<header class="hud px"><div class="who" data-act="prof" data-v="${me}" style="cursor:pointer">${sprite(me,4,'bob')}<div><b class="pf">${u.name}</b><small>NV ${L.lv} · ${titleOf(L.lv)}</small><div class="bar"><i style="width:${Math.round(L.pct*100)}%"></i></div></div></div>
@@ -2083,6 +2092,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.17.0',d:'6 dez 2026',t:['🏞 16 cenários novos para o palco em 16-bit (Ribeira, Ponte D. Luís, Clérigos, São Bento, Foz, Matosinhos, Leça, Gerês, Serra da Estrela, Douro, Paiva…), cada um com água, luzes, ondas, chuva ou folhas animadas','⚙ Escolhe em Definições › Cenário do palco: um fixo, "um por dia" ou o palco clássico de sempre','🌙 No ecrã de sonho o cenário ocupa o ecrã inteiro, com o relógio legível por cima']},
   {v:'0.16.0',d:'6 dez 2026',t:['🎬 Loja do Mel com banners novos: cada recompensa é uma cena com os vossos bonecos a fazer a coisa — cinema no sofá, pequeno-almoço na cama, massagem, encontro ao pôr do sol, pastéis de nata nos azulejos, folga enquanto o outro varre…','🎥 Três versões por cena (grande plano, plano médio e plano geral): toca no banner para trocar','🔒 Quando ainda não chega o mel, a cena fica apagada; quando chega, ganha brilho']},
   {v:'0.15.0',d:'3 dez 2026',t:['🏁 Resumo da semana: à segunda aparece o duelo da semana anterior; quem ganhou escolhe um prémio que o outro tem de entregar (empate dá +10🍯 a cada um)','☀️ Humor do dia: escolhe como te sentes nas missões; aparece por cima do teu boneco no palco e no painel','🎯 Metas de poupança na Colmeia: juntem euros para um objetivo; marcos de 25/50/75/100% dão mel aos dois','💡 Contas da casa na Agenda: cada conta vira uma missão mensal com mel e um evento mensal; atrasadas ficam a vermelho','🛒 Despensa: a lista sugere o que costuma acabar, pelo histórico de compras','🎡 Roleta de encontros na Colmeia: gira, e marca o encontro na agenda; ideias vossas ou da lista','👒 Acessórios para o boneco: antenas, flor, laço, chapéu de festa, gorro de Natal, óculos, headphones e cartola na Loja; auréola e coroa desbloqueiam-se com conquistas','📅 Neste dia: o Baú mostra as memórias de há um ano (ou mais)','🛡 Seguro de sequência: toca no 🔥 do topo para proteger ontem ou hoje (15🍯, até 3 por mês)']},
   {v:'0.14.0',d:'3 dez 2026',t:['🫙 Super pote no palco: 1% de TUDO o que mexe (mel ganho, gasto e oferecido) cai no pote, gota a gota. Quem recebe fica com 99%; nos gastos o 1% sai do valor gasto. O mel passa a ter casas decimais','🎁 Oferecer mel com 3 tamanhos — UM POUCO, JUSTO e MUITO — ou outro valor, e uma mensagem','👛 Carteira no topo: fichas, super pote, pote das decisões, mel e XP num só sítio','🛒 Compras: o mel vai para quem pôs cada produto no carrinho (não para quem fecha a lista) e há botão 🗑 LIMPAR a lista','📊 Painel com arena: os dois frente a frente, barras de XP e do dia, coroa para quem vai à frente, números a contar','⚙ Toca no teu boneco: o teu perfil com poses, ficha, guarda-roupa (roupa à escolha ou automática e cores) e itens (recompensas, troféus, prendas)','🏛 Mural de pedra: placas gravadas de bronze, prata e ouro, placa do dia, "quase gravadas" com progresso e monumentos de vida','🛍 Loja do Mel em cartões, 2 por linha, com barra do que falta','🕹 Apps numa grelha de 2×2','🗨️ Comentários nas fotos e vídeos do Baú']},
@@ -2295,7 +2305,7 @@ function vSet(){const prof=live('profiles').find(p=>p.id==='p_'+me);const ps=pus
   <div class="card px"><b class="pf" style="font-size:9px">AVATAR & ANIMAÇÕES</b><div class="row" style="margin-top:8px;align-items:flex-end"><span class="fit">${av(me,3,'happy')}</span><button class="gold" data-act="aved">✎ EDITAR O MEU AVATAR</button></div>
    <div class="row" style="margin-top:8px"><button class="${animOn()?'gold':'ghost'}" data-act="animt">${animOn()?'✨ ANIMAÇÕES ON':'ANIMAÇÕES OFF'}</button><button class="${localStorage.getItem('everyday.stage')!=='0'?'gold':'ghost'}" data-act="staget">${localStorage.getItem('everyday.stage')!=='0'?'🌙 PALCO ON':'PALCO OFF'}</button><button class="${tissotOn()?'gold':'ghost'}" data-act="tist">${tissotOn()?'🐈‍⬛ TISSOT ON':'TISSOT OFF'}</button><button class="${wxOn()?'gold':'ghost'}" data-act="wxt">${wxOn()?'🌦 TEMPO ON':'TEMPO OFF'}</button><button class="${wearOn()?'gold':'ghost'}" data-act="wxw">${wearOn()?'🧥 ROUPA DO TEMPO ON':'ROUPA DO TEMPO OFF'}</button></div>
    <small>O palco é a faixa onde o Paulo e a Luna passeiam no topo de cada separador.</small></div>
-  ${ssSettings()}${cpSettings()}
+  ${bgSettings()}${ssSettings()}${cpSettings()}
   <div class="card px"><b class="pf" style="font-size:9px">🔔 NOTIFICAÇÕES PUSH</b><p style="margin:8px 0">${({on:'🔔 Ativas neste aparelho',off:'🔕 Desligadas neste aparelho',blocked:'🚫 Bloqueadas no browser',unsupported:'📵 Não suportadas aqui'+(/iPhone|iPad/.test(navigator.userAgent)&&!isApp()?' — instala a app no ecrã principal':'')})[ps]}</p>
    <div class="row">${ps==='off'?'<button class="gold" data-act="pushon">🔔 ATIVAR</button>':ps==='on'?'<button class="gold" data-act="pushtest">📨 TESTAR</button>':''}<button class="ghost" data-act="manage" data-k="notif">⚙ GERIR</button></div></div>
   ${devicesCard()}
@@ -2464,9 +2474,9 @@ const SC=[
 function ssBall(x,y,c1,c2){const c=SS.x,X=Math.round(x),Y=Math.round(y);c.fillStyle='#1a1c2c';c.fillRect(X-2,Y-1,5,3);c.fillRect(X-1,Y-2,3,5);c.fillStyle=c1;c.fillRect(X-1,Y-1,3,3);if(c2){c.fillStyle=c2;c.fillRect(X,Y,1,1);}c.fillStyle='#fff';c.fillRect(X-1,Y-1,1,1);}
 function ssNext(){if(!SS.order.length)SS.order=SC.map((_,i)=>i).sort(()=>Math.random()-.5);if(SS.order[0]===SS.si&&SS.order.length>1)SS.order.push(SS.order.shift());
   SS.si=SS.order.shift();SS.sc=Object.create(SC[SS.si]);SS.sc.init();SS.scT=0;const cap=document.querySelector('#ss .cap');if(cap){cap.textContent=SS.sc.l;cap.style.opacity=1;clearTimeout(SS.capT);SS.capT=setTimeout(()=>{cap.style.opacity=.35;},3500);}}
-function ssResize(){const w=innerWidth,h=innerHeight,sc=Math.max(2,Math.floor(Math.min(w/96,h/70)));SS.W=Math.ceil(w/sc);SS.H=Math.ceil(h/sc);SS.gy=Math.round(SS.H*.8);
+function ssResize(){const w=innerWidth,h=innerHeight;SS.land=w>h;bgPrep();bgMark();const ss=document.getElementById('ss');if(ss){ss.style.setProperty('--bs',Math.max(w/108,h/234).toFixed(4));ss.classList.toggle('land',SS.land);}const sc=Math.max(2,Math.floor(Math.min(w/96,h/70)));SS.W=Math.ceil(w/sc);SS.H=Math.ceil(h/sc);SS.gy=Math.round(SS.H*.8);
   SS.cv.width=SS.W;SS.cv.height=SS.H;SS.x=SS.cv.getContext('2d');SS.x.imageSmoothingEnabled=false;SS.stars=Array.from({length:Math.round(SS.W*SS.H/90)},()=>({x:Math.random()*SS.W,y:Math.random()*SS.gy*.75,p:Math.random()*6,s:Math.random()<.15?2:1}));}
-function ssSky(t,dark){const c=SS.x,tod=wxTod(),night=dark||tod==='night',dusk=!night&&(tod==='dusk'||tod==='dawn'),wn=wxNow(),wk=wn?wn.k:'sun',wet=WET.includes(wk),grey=wet||wk==='cloud'||wk==='fog'||wk==='storm';
+function ssSky(t,dark){if(BG.cur&&!SS.land)return ssSkyScene(t,dark);const c=SS.x,tod=wxTod(),night=dark||tod==='night',dusk=!night&&(tod==='dusk'||tod==='dawn'),wn=wxNow(),wk=wn?wn.k:'sun',wet=WET.includes(wk),grey=wet||wk==='cloud'||wk==='fog'||wk==='storm';
   const g=c.createLinearGradient(0,0,0,SS.gy);if(night){g.addColorStop(0,'#0b0d1a');g.addColorStop(1,'#29366f');}else if(dusk){g.addColorStop(0,'#3b2a5c');g.addColorStop(1,'#ef7d57');}else{g.addColorStop(0,'#41a6f6');g.addColorStop(1,'#a6e3ff');}
   c.fillStyle=g;c.fillRect(0,0,SS.W,SS.gy);
   if(night||dusk)SS.stars.forEach(s=>{const a=.4+.6*Math.abs(Math.sin(t*1.3+s.p));c.globalAlpha=night?a:a*.4;c.fillStyle='#f4f4f4';c.fillRect(Math.round(s.x),Math.round(s.y),s.s,s.s);});c.globalAlpha=1;
@@ -2497,9 +2507,9 @@ function ssLoop(ts){if(!SS.on)return;SS.raf=requestAnimationFrame(ssLoop);const 
   ssParts(dt);const d=new Date(),ck=document.querySelector('#ss .clock b');if(ck){const s=d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});if(ck.textContent!==s){ck.textContent=s;document.querySelector('#ss .clock small').textContent=d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});}}}
 function ssBar(){const b=document.querySelector('#ss .bar');if(!b)return;b.classList.add('show');clearTimeout(SS.barT);SS.barT=setTimeout(()=>b.classList.remove('show'),3200);}
 async function ssStart(){if(SS.on||!me)return;let el=document.getElementById('ss');
-  if(!el){el=document.createElement('div');el.id='ss';el.innerHTML='<canvas></canvas><div class="clock"><b></b><small></small></div><div class="cap"></div><div class="bar"><button class="ghost" data-act="ssnext">PRÓXIMA ▶</button><button class="gold" data-act="ssoff">SAIR ✕</button></div>';document.body.appendChild(el);
+  if(!el){el=document.createElement('div');el.id='ss';el.innerHTML='<canvas class="bgcv ssbg" width="108" height="234" data-mask="1" aria-hidden="true"></canvas><canvas class="ssfg"></canvas><div class="clock"><b></b><small></small></div><div class="cap"></div><div class="bar"><button class="ghost" data-act="ssnext">PRÓXIMA ▶</button><button class="gold" data-act="ssoff">SAIR ✕</button></div>';document.body.appendChild(el);
     el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))ssBar();});}
-  SS.cv=el.querySelector('canvas');SS.fr=ssFrames();if(!SS.img&&window.AS){SS.img={};for(const k of ['paulo','luna','tissot']){const im=new Image();im.src=AS['c/'+k].s;SS.img[k]=im;}}SS.parts=[];SS.on=true;SS.last=0;el.classList.add('on');ssResize();ssNext();ssBar();
+  SS.cv=el.querySelector('canvas.ssfg')||el.querySelector('canvas');SS.fr=ssFrames();if(!SS.img&&window.AS){SS.img={};for(const k of ['paulo','luna','tissot']){const im=new Image();im.src=AS['c/'+k].s;SS.img[k]=im;}}SS.parts=[];SS.on=true;SS.last=0;el.classList.add('on');ssResize();ssNext();ssBar();
   try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});}catch(e){}
   try{if(navigator.wakeLock)SS.wl=await navigator.wakeLock.request('screen');}catch(e){}
   SS.raf=requestAnimationFrame(ssLoop);}
@@ -2517,6 +2527,60 @@ function ssSettings(){const m=+localStorage.getItem('everyday.ss.min')||2;return
   <select id="ssmin" data-act-change="ssmin">${[1,2,5,10].map(n=>`<option value="${n}"${n===m?' selected':''}>${n} min</option>`).join('')}</select></div>
   <small>Em automático, liga-se sozinho depois de uns minutos sem tocar na app. Também abre no botão ⛶ do palco. Toca no ecrã para SAIR.</small></div>`;}
 
+/* ================= cenários do palco · 16-bit Console Edition (bg/console-v1/) =================
+   16 cenários do Norte (108×234, retrato) com duas camadas de FX animadas cada (sheets em grelha, frame em linha).
+   Escolha em ⚙ › 🏞 CENÁRIO DO PALCO (localStorage everyday.bg: '' = palco clássico, 'daily' = um por dia, ou o id).
+   Só se carrega o cenário escolhido: primeiro o background.png, depois as duas sheets e a máscara.
+   Enquanto o novo não chega fica o anterior; se falhar, volta ao palco clássico.
+   Ecrã de sonho: cena centrada e em "cover" (scale = max(vw/108, vh/234)), pixels inteiros, máscara de leitura por baixo do relógio;
+   em paisagem fica o palco clássico. Palco pequeno: a cena à largura do palco, com o chão (80% da altura) no chão do palco. */
+const BGC=window.BG_CONSOLE||{scenes:[]},BG_BASE='bg/'+(BGC.v||'console-v1')+'/',BG_W=BGC.w||108,BG_H=BGC.h||234;
+const bgList=()=>BGC.scenes||[];
+const bgScene=id=>bgList().find(x=>x.id===id);
+const bgSel=()=>{try{return localStorage.getItem('everyday.bg')||'';}catch(e){return '';}};
+function bgDaily(d=new Date()){const L=bgList();if(!L.length)return '';return L[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%L.length].id;}
+function bgId(){const s=bgSel();if(!s)return '';if(s==='daily')return bgDaily();return bgScene(s)?s:'';}
+/* frame de uma animação ao fim de el ms (fps fixos, com fase) e o retângulo na sheet */
+const bgFrame=(el,a)=>Math.floor((el+(a.phaseMs||0))*a.fps/1000)%a.frameCount;
+const bgRect=(f,a)=>[(f%a.cols)*a.frameW,Math.floor(f/a.cols)*a.frameH,a.frameW,a.frameH];
+const BGI={},BG={cur:null,want:null,t0:0,raf:0};
+function bgImg(u){let im=BGI[u];if(!im){im=new Image();im.decoding='async';im.onload=()=>{im.ok=1;bgReady();};im.onerror=()=>{im.bad=1;bgReady();};im.src=BG_BASE+u;BGI[u]=im;}return im;}
+function bgPrep(){const id=bgId();BG.want=id||null;if(!id){BG.cur=null;return;}const sc=bgScene(id),pl=bgImg(sc.p+'/background.png');
+  if(pl.ok){if(BG.cur!==id){BG.cur=id;BG.t0=performance.now();}sc.a.forEach(a=>bgImg(sc.p+'/'+a.sheet));bgImg(sc.p+'/'+sc.mask);}
+  else if(pl.bad&&BG.cur===id)BG.cur=null;else if(pl.bad)BG.cur=BG.cur&&BG.cur!==id&&bgScene(BG.cur)?BG.cur:null;}
+function bgReady(){const was=BG.cur;bgPrep();bgMark();if(BG.cur!==was||BG.cur)for(const c of document.querySelectorAll('canvas.bgcv'))c._k='';bgKick();}
+const bgMotion=()=>{try{return animOn()&&!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return animOn();}};
+function bgDraw(x,mask,el){const sc=bgScene(BG.cur);if(!sc)return false;const P=BGI[sc.p+'/background.png'];if(!P||!P.ok)return false;
+  x.imageSmoothingEnabled=false;x.clearRect(0,0,BG_W,BG_H);x.drawImage(P,0,0);
+  if(bgMotion())for(const a of sc.a){const im=BGI[sc.p+'/'+a.sheet];if(!im||!im.ok)continue;const [sx,sy,w,h]=bgRect(bgFrame(el,a),a);x.drawImage(im,sx,sy,w,h,Math.round(a.x),Math.round(a.y),w,h);}
+  if(mask){const m=BGI[sc.p+'/'+sc.mask];if(m&&m.ok)x.drawImage(m,0,0);}return true;}
+function bgMark(){for(const st of document.querySelectorAll('.stage'))st.classList.toggle('hasbg',!!BG.cur);const ss=document.getElementById('ss');if(ss)ss.classList.toggle('hasbg',!!BG.cur);}
+function bgTick(){BG.raf=0;if(!BG.cur||document.hidden)return;const sc=bgScene(BG.cur);if(!sc)return;
+  const cvs=[...document.querySelectorAll('canvas.bgcv')].filter(c=>c.getClientRects().length&&(()=>{const r=c.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;})());
+  if(!cvs.length)return;const mo=bgMotion(),el=performance.now()-BG.t0,key=BG.cur+'|'+(mo?sc.a.map(a=>bgFrame(el,a)).join(','):'s');
+  for(const c of cvs)if(c._k!==key){const x=c.getContext('2d');if(bgDraw(x,c.dataset.mask==='1',el))c._k=key;}
+  if(mo)BG.raf=requestAnimationFrame(bgTick);}
+function bgKick(){if(!BG.raf)BG.raf=requestAnimationFrame(bgTick);}
+/* palco pequeno: a cena à largura do palco, com a linha do chão (base 0.8) no chão do palco */
+function mountBg(){bgPrep();bgMark();const st=document.querySelector('.stage'),c=st&&st.querySelector('canvas.stbg');
+  if(c){const s=st.clientWidth/BG_W,base=(BGC.base||.8)*BG_H;c.style.width=(BG_W*s).toFixed(1)+'px';c.style.height=(BG_H*s).toFixed(1)+'px';c.style.top=Math.round(st.clientHeight-11-base*s)+'px';}
+  bgKick();}
+addEventListener('resize',()=>{if(document.querySelector('canvas.stbg'))mountBg();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bgKick();});
+addEventListener('scroll',()=>{if(BG.cur&&!BG.raf)bgKick();},{passive:true});
+/* ecrã de sonho com cenário: o canvas da frente fica transparente (só personagens, partículas e o tempo) */
+function ssSkyScene(t,dark){const c=SS.x,wn=wxNow(),wk=wn?wn.k:'sun',wet=WET.includes(wk);c.clearRect(0,0,SS.W,SS.H);bgKick();
+  if(wet){c.fillStyle='rgba(166,227,255,.6)';const n=Math.round(SS.W*(wk==='drizzle'?.2:.45));for(let i=0;i<n;i++){const x=(i*37.7+t*40)%(SS.W+20)-10,y=((i*53.3)+t*(110+i%5*12))%SS.H;c.fillRect(Math.round(x-y*.2),Math.round(y),1,3);}}
+  if(wk==='storm'&&(t%7)>6.6){c.fillStyle='rgba(255,255,255,.45)';c.fillRect(0,0,SS.W,SS.H);}
+  if(dark){c.fillStyle='rgba(11,13,26,.45)';c.fillRect(0,0,SS.W,SS.H);}}
+/* ⚙ escolher o cenário: miniaturas por região (só carregam aqui) */
+function bgSettings(){const sel=bgSel(),L=bgList();if(!L.length)return '';const regs=[...new Set(L.map(x=>x.r))];
+  const card=(v,inner,lab)=>`<button class="bgpick ${sel===v?'on':''}" data-act="bgset" data-v="${v}" aria-pressed="${sel===v}">${inner}<small>${esc(lab)}</small></button>`;
+  return `<div class="card px"><b class="pf" style="font-size:9px">🏞 CENÁRIO DO PALCO</b>
+  <p style="margin:8px 0">16 cenários do Norte em 16-bit, com água, luzes, ondas e folhas animadas. Aparecem no palco e no ecrã de sonho.</p>
+  <div class="bggrid">${card('','<span class="bgclassic">🌙</span>','Clássico')}${card('daily','<span class="bgclassic">🎲</span>','Um por dia')}</div>
+  ${regs.map(r=>`<b class="bgreg pf">${esc(r)}</b><div class="bggrid">${L.filter(x=>x.r===r).map(x=>card(x.id,`<img src="${BG_BASE}${x.p}/poster.png" alt="" loading="lazy" decoding="async">`,x.t.split(' · ')[0])).join('')}</div>`).join('')}
+  ${bgId()?`<small>Agora: ${esc(bgScene(bgId()).t)}</small>`:''}</div>`;}
 /* ---------- CyberPet (madeinmaia.pt/petz) ----------
    Read-only: shows the pet next to Tissot and hands real actions to the CyberPet app through deep links,
    so the game rules stay in one place. Same browser → reads the 'cyberpet.bridge' snapshot; otherwise
@@ -2706,6 +2770,7 @@ const ACTS={
   wxr:()=>{toast('A atualizar a previsão…');wxLoad(true);},
   wxt:()=>{localStorage.setItem('everyday.wxon',wxOn()?'0':'1');wxO=null;avKey='';if(wxOn())wxLoad();render();},
   wxw:()=>{localStorage.setItem('everyday.wxwear',wearOn()?'0':'1');wxO=null;avKey='';render();},
+  bgset:b=>{try{localStorage.setItem('everyday.bg',b.dataset.v||'');}catch(e){}sfx('blip');render();if(bgId())toast('🏞 '+bgScene(bgId()).t);},
   staget:()=>{localStorage.setItem('everyday.stage',localStorage.getItem('everyday.stage')==='0'?'1':'0');render();},
   edit:b=>{const k=b.dataset.k,id=b.dataset.id||null;if(!$('#modal').innerHTML)back=null;editItem(k,id,k==='listItems'?{list:shopList}:null);},
   esave:()=>edSave(),edel:()=>edDel(),eback:()=>{edState=null;goBack();},

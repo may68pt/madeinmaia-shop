@@ -1,0 +1,52 @@
+{
+  "id": "console-leca",
+  "title": "Leça · Granite Tide Pools",
+  "region": "Atlantic",
+  "paletteId": "leca-blue",
+  "paletteFX": [
+    "#3c728b",
+    "#75b4b5",
+    "#b4d7cb"
+  ],
+  "width": 108,
+  "height": 234,
+  "plate": "background.png",
+  "poster": "poster.png",
+  "mask": "layers/30-ui-readability.png",
+  "animations": [
+    {
+      "id": "surf",
+      "sheet": "sprites/10-far-surf.png",
+      "x": 0,
+      "y": 134,
+      "frameW": 68,
+      "frameH": 24,
+      "cols": 4,
+      "rows": 3,
+      "frameCount": 12,
+      "fps": 8,
+      "phaseMs": 0,
+      "z": 10,
+      "mode": "loop",
+      "staticPose": "layers/10-far-surf-pose.png"
+    },
+    {
+      "id": "rings",
+      "sheet": "sprites/20-near-rings.png",
+      "x": 41,
+      "y": 167,
+      "frameW": 37,
+      "frameH": 19,
+      "cols": 4,
+      "rows": 2,
+      "frameCount": 8,
+      "fps": 6,
+      "phaseMs": 650,
+      "z": 20,
+      "mode": "loop",
+      "staticPose": "layers/20-near-rings-pose.png"
+    }
+  ],
+  "metaNotes": "108 × 234 indexed artwork. Two separate pixel-FX loops; terrain stays in the plate.",
+  "paletteColors": 32
+}

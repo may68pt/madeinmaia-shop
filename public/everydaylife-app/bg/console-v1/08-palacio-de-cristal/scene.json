@@ -1,0 +1,52 @@
+{
+  "id": "console-palacio-de-cristal",
+  "title": "Palácio de Cristal · Moon Garden",
+  "region": "Porto",
+  "paletteId": "garden-mint",
+  "paletteFX": [
+    "#437363",
+    "#87ba80",
+    "#d1e8a9"
+  ],
+  "width": 108,
+  "height": 234,
+  "plate": "background.png",
+  "poster": "poster.png",
+  "mask": "layers/30-ui-readability.png",
+  "animations": [
+    {
+      "id": "leaves",
+      "sheet": "sprites/10-far-leaves.png",
+      "x": 8,
+      "y": 158,
+      "frameW": 35,
+      "frameH": 40,
+      "cols": 4,
+      "rows": 3,
+      "frameCount": 12,
+      "fps": 8,
+      "phaseMs": 0,
+      "z": 10,
+      "mode": "loop",
+      "staticPose": "layers/10-far-leaves-pose.png"
+    },
+    {
+      "id": "motes",
+      "sheet": "sprites/20-near-motes.png",
+      "x": 46,
+      "y": 182,
+      "frameW": 54,
+      "frameH": 38,
+      "cols": 4,
+      "rows": 2,
+      "frameCount": 8,
+      "fps": 6,
+      "phaseMs": 539,
+      "z": 20,
+      "mode": "loop",
+      "staticPose": "layers/20-near-motes-pose.png"
+    }
+  ],
+  "metaNotes": "108 × 234 indexed artwork. Two separate pixel-FX loops; terrain stays in the plate.",
+  "paletteColors": 32
+}

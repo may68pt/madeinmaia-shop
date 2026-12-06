@@ -1,0 +1,52 @@
+{
+  "id": "console-peneda-geres",
+  "title": "Peneda-Gerês · Falls at Blue Hour",
+  "region": "Highlands",
+  "paletteId": "geres-pool",
+  "paletteFX": [
+    "#3b7c87",
+    "#7fc7c2",
+    "#b9e8d2"
+  ],
+  "width": 108,
+  "height": 234,
+  "plate": "background.png",
+  "poster": "poster.png",
+  "mask": "layers/30-ui-readability.png",
+  "animations": [
+    {
+      "id": "cascade",
+      "sheet": "sprites/10-far-cascade.png",
+      "x": 56,
+      "y": 129,
+      "frameW": 14,
+      "frameH": 51,
+      "cols": 4,
+      "rows": 3,
+      "frameCount": 12,
+      "fps": 8,
+      "phaseMs": 0,
+      "z": 10,
+      "mode": "loop",
+      "staticPose": "layers/10-far-cascade-pose.png"
+    },
+    {
+      "id": "rings",
+      "sheet": "sprites/20-near-rings.png",
+      "x": 36,
+      "y": 178,
+      "frameW": 37,
+      "frameH": 19,
+      "cols": 4,
+      "rows": 2,
+      "frameCount": 8,
+      "fps": 6,
+      "phaseMs": 724,
+      "z": 20,
+      "mode": "loop",
+      "staticPose": "layers/20-near-rings-pose.png"
+    }
+  ],
+  "metaNotes": "108 × 234 indexed artwork. Two separate pixel-FX loops; terrain stays in the plate.",
+  "paletteColors": 32
+}

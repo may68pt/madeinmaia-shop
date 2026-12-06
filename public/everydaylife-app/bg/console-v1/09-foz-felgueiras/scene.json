@@ -1,0 +1,52 @@
+{
+  "id": "console-foz-felgueiras",
+  "title": "Foz · Lantern at Felgueiras",
+  "region": "Atlantic",
+  "paletteId": "lighthouse-teal",
+  "paletteFX": [
+    "#457b8e",
+    "#8fc4bc",
+    "#d5efd8"
+  ],
+  "width": 108,
+  "height": 234,
+  "plate": "background.png",
+  "poster": "poster.png",
+  "mask": "layers/30-ui-readability.png",
+  "animations": [
+    {
+      "id": "surf",
+      "sheet": "sprites/10-far-surf.png",
+      "x": 40,
+      "y": 150,
+      "frameW": 68,
+      "frameH": 24,
+      "cols": 4,
+      "rows": 3,
+      "frameCount": 12,
+      "fps": 8,
+      "phaseMs": 0,
+      "z": 10,
+      "mode": "loop",
+      "staticPose": "layers/10-far-surf-pose.png"
+    },
+    {
+      "id": "beacon",
+      "sheet": "sprites/20-near-beacon.png",
+      "x": 60,
+      "y": 91,
+      "frameW": 11,
+      "frameH": 10,
+      "cols": 4,
+      "rows": 2,
+      "frameCount": 8,
+      "fps": 6,
+      "phaseMs": 576,
+      "z": 20,
+      "mode": "loop",
+      "staticPose": "layers/20-near-beacon-pose.png"
+    }
+  ],
+  "metaNotes": "108 × 234 indexed artwork. Two separate pixel-FX loops; terrain stays in the plate.",
+  "paletteColors": 32
+}

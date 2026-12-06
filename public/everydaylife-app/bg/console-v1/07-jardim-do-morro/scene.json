@@ -1,0 +1,52 @@
+{
+  "id": "console-jardim-do-morro",
+  "title": "Jardim do Morro · City Across the River",
+  "region": "Porto",
+  "paletteId": "morro-indigo",
+  "paletteFX": [
+    "#526d77",
+    "#87cba2",
+    "#d1edc3"
+  ],
+  "width": 108,
+  "height": 234,
+  "plate": "background.png",
+  "poster": "poster.png",
+  "mask": "layers/30-ui-readability.png",
+  "animations": [
+    {
+      "id": "motes",
+      "sheet": "sprites/10-far-motes.png",
+      "x": 22,
+      "y": 156,
+      "frameW": 54,
+      "frameH": 38,
+      "cols": 4,
+      "rows": 3,
+      "frameCount": 12,
+      "fps": 8,
+      "phaseMs": 0,
+      "z": 10,
+      "mode": "loop",
+      "staticPose": "layers/10-far-motes-pose.png"
+    },
+    {
+      "id": "stars",
+      "sheet": "sprites/20-near-stars.png",
+      "x": 58,
+      "y": 52,
+      "frameW": 43,
+      "frameH": 31,
+      "cols": 4,
+      "rows": 2,
+      "frameCount": 8,
+      "fps": 6,
+      "phaseMs": 502,
+      "z": 20,
+      "mode": "loop",
+      "staticPose": "layers/20-near-stars-pose.png"
+    }
+  ],
+  "metaNotes": "108 × 234 indexed artwork. Two separate pixel-FX loops; terrain stays in the plate.",
+  "paletteColors": 32
+}

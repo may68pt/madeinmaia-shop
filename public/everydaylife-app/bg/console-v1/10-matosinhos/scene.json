@@ -1,0 +1,52 @@
+{
+  "id": "console-matosinhos",
+  "title": "Matosinhos · Apricot Surf",
+  "region": "Atlantic",
+  "paletteId": "sunrise-aqua",
+  "paletteFX": [
+    "#698da0",
+    "#adcbcb",
+    "#f2e7ce"
+  ],
+  "width": 108,
+  "height": 234,
+  "plate": "background.png",
+  "poster": "poster.png",
+  "mask": "layers/30-ui-readability.png",
+  "animations": [
+    {
+      "id": "surf",
+      "sheet": "sprites/10-far-surf.png",
+      "x": 19,
+      "y": 133,
+      "frameW": 68,
+      "frameH": 24,
+      "cols": 4,
+      "rows": 3,
+      "frameCount": 12,
+      "fps": 8,
+      "phaseMs": 0,
+      "z": 10,
+      "mode": "loop",
+      "staticPose": "layers/10-far-surf-pose.png"
+    },
+    {
+      "id": "gull",
+      "sheet": "sprites/20-near-gull.png",
+      "x": 65,
+      "y": 109,
+      "frameW": 19,
+      "frameH": 12,
+      "cols": 4,
+      "rows": 2,
+      "frameCount": 8,
+      "fps": 6,
+      "phaseMs": 613,
+      "z": 20,
+      "mode": "loop",
+      "staticPose": "layers/20-near-gull-pose.png"
+    }
+  ],
+  "metaNotes": "108 × 234 indexed artwork. Two separate pixel-FX loops; terrain stays in the plate.",
+  "paletteColors": 32
+}
