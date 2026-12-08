@@ -27,24 +27,15 @@ Standard for every Made in Maia app (agreed 7 Dec 2026). Shared status lives in 
 
 What the code does now: `app/api/outrunning/scores` reads `OUTRUNNING_DATABASE_URL`. If it is **not set**, nothing changes (legacy: shop DB, table `game_scores`). If it **is set**, the route uses only `outrunning_db` with its own pool (max 2 connections). It refuses any URL that isn't `outrunning_db` or that points at the shop database. The score rate limiter is now in memory, so the game no longer writes to the shop's `rate_limits` table.
 
-1. **No new instance.** Use the existing `madeinmaia-shop-db` server (no extra cost).
-2. **Create the database and role** on that server (psql as its existing user, using its External URL from the Render dashboard):
-   ```sql
-   CREATE ROLE outrunning_app LOGIN PASSWORD '<new strong password>';
-   CREATE DATABASE outrunning_db OWNER outrunning_app;
-   REVOKE ALL ON DATABASE outrunning_db FROM PUBLIC;
-   ```
-   `OUTRUNNING_DATABASE_URL` = the same host as the shop's URL, but with user `outrunning_app`, its password, and `/outrunning_db` at the end. The code accepts this (different database name) and still rejects the shop database itself.
-   If Render refuses `CREATE ROLE`/`CREATE DATABASE` for that user, stop and report back. The fallback is a separate schema + role inside the shop database, which needs a small code change.
-3. **Create the schema** (as outrunning_app):
-   `psql "$OUTRUNNING_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/apps/outrunning/0001_init.sql`
-   The script aborts if it isn't connected to `outrunning_db`.
-4. **Dry-run the copy**, then copy for real. It only reads from the shop, refuses double copies and checks counts and checksums:
-   ```
-   SHOP_DATABASE_URL=... OUTRUNNING_DATABASE_URL=... node scripts/apps/copy-outrunning-scores.mjs
-   SHOP_DATABASE_URL=... OUTRUNNING_DATABASE_URL=... node scripts/apps/copy-outrunning-scores.mjs --apply
-   ```
-5. **Cut over**: add `OUTRUNNING_DATABASE_URL` (the Internal URL if same region) to the `madeinmaia-shop` service on Render. Saving it redeploys.
+**Easy way (recommended):** one script does steps 1–4 on the existing shop server and prints the value for step 5. Checked 8 Dec 2026: the shop login can create databases and logins; 37 Outrunning scores to copy.
+
+1. Render → madeinmaia-shop → **Shell**: `node scripts/apps/setup-outrunning-db.mjs` (check only, changes nothing).
+2. Same Shell: `node scripts/apps/setup-outrunning-db.mjs --apply`. It creates login `outrunning_app` (random password), database `outrunning_db` (closed to everyone else), the table, copies the scores and verifies them.
+3. (done by the script)
+4. (done by the script)
+5. **Cut over**: copy the `OUTRUNNING_DATABASE_URL` it prints into Render → madeinmaia-shop → Environment. Saving redeploys.
+
+Manual equivalent: `CREATE ROLE outrunning_app LOGIN PASSWORD '…'; CREATE DATABASE outrunning_db OWNER outrunning_app; REVOKE ALL ON DATABASE outrunning_db FROM PUBLIC;`, then `db/apps/outrunning/0001_init.sql` and `scripts/apps/copy-outrunning-scores.mjs`.
 6. **Verify**: open /outrunning-portugal, check the leaderboard shows the same top 10, post one score, and confirm it lands in `outrunning_db`, not the shop.
 7. **Clean up later** (separate PR, after a week): remove legacy mode from `lib/outrunning/db-config.ts`, then archive and drop the shop's `game_scores` rows. That drop is irreversible: back up first.
 
