@@ -829,6 +829,8 @@ nav button span{font-size:clamp(15px,5vw,19px)}
 <input type="file" id="import_file" accept="application/json,.json" hidden>
 <script src="anim/as.js?v=20261130"></script>
 <script src="bg/console-v1/scenes.js?v=1"></script>
+<script src="bg/console-v2/scenes.js?v=1"></script>
+<script src="bg/living-scenes-v1/tracks.js?v=1"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -836,7 +838,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.17.0-alpha';
+const VERSION='0.18.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -2092,6 +2094,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.18.0',d:'8 dez 2026',t:['🏞 Cenários vivos: cada cenário ganhou 5 cenas animadas — gaivotas, rabelos, elétricos, gatos, cães, corredores, bicicletas, papagaios de papel, lanternas de São João, estrelas cadentes, nuvens e mais (52 sprites novos)','🗺 16 cenários novos (Volume 2): Aliados, Bolhão, Casa da Música, Carmo, Miragaia, Serralves, Castelo do Queijo, Aguda, Espinho, Aveiro, Costa Nova, Caminha, Arouca, Marão, Piódão e Montesinho — 32 no total','Respeita as animações desligadas e o "reduzir movimento"; o cenário "um por dia" continua igual']},
   {v:'0.17.0',d:'6 dez 2026',t:['🏞 16 cenários novos para o palco em 16-bit (Ribeira, Ponte D. Luís, Clérigos, São Bento, Foz, Matosinhos, Leça, Gerês, Serra da Estrela, Douro, Paiva…), cada um com água, luzes, ondas, chuva ou folhas animadas','⚙ Escolhe em Definições › Cenário do palco: um fixo, "um por dia" ou o palco clássico de sempre','🌙 No ecrã de sonho o cenário ocupa o ecrã inteiro, com o relógio legível por cima']},
   {v:'0.16.0',d:'6 dez 2026',t:['🎬 Loja do Mel com banners novos: cada recompensa é uma cena com os vossos bonecos a fazer a coisa — cinema no sofá, pequeno-almoço na cama, massagem, encontro ao pôr do sol, pastéis de nata nos azulejos, folga enquanto o outro varre…','🎥 Três versões por cena (grande plano, plano médio e plano geral): toca no banner para trocar','🔒 Quando ainda não chega o mel, a cena fica apagada; quando chega, ganha brilho']},
   {v:'0.15.0',d:'3 dez 2026',t:['🏁 Resumo da semana: à segunda aparece o duelo da semana anterior; quem ganhou escolhe um prémio que o outro tem de entregar (empate dá +10🍯 a cada um)','☀️ Humor do dia: escolhe como te sentes nas missões; aparece por cima do teu boneco no palco e no painel','🎯 Metas de poupança na Colmeia: juntem euros para um objetivo; marcos de 25/50/75/100% dão mel aos dois','💡 Contas da casa na Agenda: cada conta vira uma missão mensal com mel e um evento mensal; atrasadas ficam a vermelho','🛒 Despensa: a lista sugere o que costuma acabar, pelo histórico de compras','🎡 Roleta de encontros na Colmeia: gira, e marca o encontro na agenda; ideias vossas ou da lista','👒 Acessórios para o boneco: antenas, flor, laço, chapéu de festa, gorro de Natal, óculos, headphones e cartola na Loja; auréola e coroa desbloqueiam-se com conquistas','📅 Neste dia: o Baú mostra as memórias de há um ano (ou mais)','🛡 Seguro de sequência: toca no 🔥 do topo para proteger ontem ou hoje (15🍯, até 3 por mês)']},
@@ -2534,30 +2537,47 @@ function ssSettings(){const m=+localStorage.getItem('everyday.ss.min')||2;return
    Enquanto o novo não chega fica o anterior; se falhar, volta ao palco clássico.
    Ecrã de sonho: cena centrada e em "cover" (scale = max(vw/108, vh/234)), pixels inteiros, máscara de leitura por baixo do relógio;
    em paisagem fica o palco clássico. Palco pequeno: a cena à largura do palco, com o chão (80% da altura) no chão do palco. */
-const BGC=window.BG_CONSOLE||{scenes:[]},BG_BASE='bg/'+(BGC.v||'console-v1')+'/',BG_W=BGC.w||108,BG_H=BGC.h||234;
-const bgList=()=>BGC.scenes||[];
+const BGC=window.BG_CONSOLE||{scenes:[]},BGC2=window.BG_CONSOLE2||{scenes:[]},BGL=window.BG_LIVING||{atlases:{},tracks:{}},BG_W=BGC.w||108,BG_H=BGC.h||234;
+/* Volume 2 (bg/console-v2/) junta-se à lista; cada cenário resolve os ficheiros no seu próprio pacote (sc.b) */
+const BG_ALL=[...(BGC.scenes||[]),...(BGC2.scenes||[])];
+const bgList=()=>BG_ALL;
+const bgDir=sc=>(sc.b||BGC.v||'console-v1')+'/'+sc.p+'/';
 const bgScene=id=>bgList().find(x=>x.id===id);
 const bgSel=()=>{try{return localStorage.getItem('everyday.bg')||'';}catch(e){return '';}};
-function bgDaily(d=new Date()){const L=bgList();if(!L.length)return '';return L[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%L.length].id;}
+function bgDaily(d=new Date()){const L=BGC.scenes||[];if(!L.length)return '';return L[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%L.length].id;}
 function bgId(){const s=bgSel();if(!s)return '';if(s==='daily')return bgDaily();return bgScene(s)?s:'';}
 /* frame de uma animação ao fim de el ms (fps fixos, com fase) e o retângulo na sheet */
 const bgFrame=(el,a)=>Math.floor((el+(a.phaseMs||0))*a.fps/1000)%a.frameCount;
 const bgRect=(f,a)=>[(f%a.cols)*a.frameW,Math.floor(f/a.cols)*a.frameH,a.frameW,a.frameH];
 const BGI={},BG={cur:null,want:null,t0:0,raf:0};
-function bgImg(u){let im=BGI[u];if(!im){im=new Image();im.decoding='async';im.onload=()=>{im.ok=1;bgReady();};im.onerror=()=>{im.bad=1;bgReady();};im.src=BG_BASE+u;BGI[u]=im;}return im;}
-function bgPrep(){const id=bgId();BG.want=id||null;if(!id){BG.cur=null;return;}const sc=bgScene(id),pl=bgImg(sc.p+'/background.png');
-  if(pl.ok){if(BG.cur!==id){BG.cur=id;BG.t0=performance.now();}sc.a.forEach(a=>bgImg(sc.p+'/'+a.sheet));bgImg(sc.p+'/'+sc.mask);}
+function bgImg(u){let im=BGI[u];if(!im){im=new Image();im.decoding='async';im.onload=()=>{im.ok=1;bgReady();};im.onerror=()=>{im.bad=1;bgReady();};im.src='bg/'+u;BGI[u]=im;}return im;}
+/* ---- Living Scenes (bg/living-scenes-v1/): 5 cenas por cenário — aves, barcos, pessoas, nuvens — com rota, fase e fades.
+   q = (el+fase) mod período; fora da duração não desenha; posição interpolada de f→t; atlas em grelha; opacidade com fade.
+   Os atlases são partilhados e só carregam os do cenário ativo; se um falhar, essa cena simplesmente não aparece.
+   Trovoada (off) nunca toca sozinha. Só com animações ligadas e sem "reduzir movimento". */
+const bgTracks=id=>(BGL.tracks[id]||[]).filter(t=>!t.off&&BGL.atlases[t.a]);
+const bgAtlas=t=>BGI[(BGL.v||'living-scenes-v1')+'/'+BGL.atlases[t.a].s];
+function bgCue(t,el){const q=((el+t.ph)%t.P+t.P)%t.P;if(q>=t.D)return null;const p=q/t.D;
+  return {q,x:Math.round(t.f[0]+(t.t[0]-t.f[0])*p),y:Math.round(t.f[1]+(t.t[1]-t.f[1])*p),o:t.o*Math.max(0,Math.min(1,q/t.fi,(t.D-q)/t.fo))};}
+function bgPrep(){const id=bgId();BG.want=id||null;if(!id){BG.cur=null;return;}const sc=bgScene(id),d=bgDir(sc),pl=bgImg(d+'background.png');
+  if(pl.ok){if(BG.cur!==id){BG.cur=id;BG.t0=performance.now();}sc.a.forEach(a=>bgImg(d+a.sheet));bgImg(d+sc.mask);
+    if(bgMotion())bgTracks(id).forEach(t=>bgImg((BGL.v||'living-scenes-v1')+'/'+BGL.atlases[t.a].s));}
   else if(pl.bad&&BG.cur===id)BG.cur=null;else if(pl.bad)BG.cur=BG.cur&&BG.cur!==id&&bgScene(BG.cur)?BG.cur:null;}
 function bgReady(){const was=BG.cur;bgPrep();bgMark();if(BG.cur!==was||BG.cur)for(const c of document.querySelectorAll('canvas.bgcv'))c._k='';bgKick();}
 const bgMotion=()=>{try{return animOn()&&!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return animOn();}};
-function bgDraw(x,mask,el){const sc=bgScene(BG.cur);if(!sc)return false;const P=BGI[sc.p+'/background.png'];if(!P||!P.ok)return false;
-  x.imageSmoothingEnabled=false;x.clearRect(0,0,BG_W,BG_H);x.drawImage(P,0,0);
-  if(bgMotion())for(const a of sc.a){const im=BGI[sc.p+'/'+a.sheet];if(!im||!im.ok)continue;const [sx,sy,w,h]=bgRect(bgFrame(el,a),a);x.drawImage(im,sx,sy,w,h,Math.round(a.x),Math.round(a.y),w,h);}
-  if(mask){const m=BGI[sc.p+'/'+sc.mask];if(m&&m.ok)x.drawImage(m,0,0);}return true;}
+function bgDraw(x,mask,el){const sc=bgScene(BG.cur);if(!sc)return false;const d=bgDir(sc),P=BGI[d+'background.png'];if(!P||!P.ok)return false;
+  x.imageSmoothingEnabled=false;x.globalAlpha=1;x.clearRect(0,0,BG_W,BG_H);x.drawImage(P,0,0);
+  if(bgMotion()){const L=[];
+    for(const a of sc.a){const im=BGI[d+a.sheet];if(!im||!im.ok)continue;L.push([a.z||10,()=>{const [sx,sy,w,h]=bgRect(bgFrame(el,a),a);x.drawImage(im,sx,sy,w,h,Math.round(a.x),Math.round(a.y),w,h);}]);}
+    for(const t of bgTracks(BG.cur)){const im=bgAtlas(t);if(!im||!im.ok)continue;const c=bgCue(t,el);if(!c||c.o<=0)continue;const A=BGL.atlases[t.a];
+      L.push([t.z,()=>{const f=Math.floor(c.q*A.fps/1000)%A.n,sx=(f%A.c)*A.w,sy=Math.floor(f/A.c)*A.h,w=Math.max(1,Math.round(A.w*t.k)),h=Math.max(1,Math.round(A.h*t.k));
+        x.globalAlpha=c.o;if(t.fx){x.save();x.translate(c.x+w,0);x.scale(-1,1);x.drawImage(im,sx,sy,A.w,A.h,0,c.y,w,h);x.restore();}else x.drawImage(im,sx,sy,A.w,A.h,c.x,c.y,w,h);x.globalAlpha=1;}]);}
+    L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());}
+  if(mask){const m=BGI[d+sc.mask];if(m&&m.ok)x.drawImage(m,0,0);}return true;}
 function bgMark(){for(const st of document.querySelectorAll('.stage'))st.classList.toggle('hasbg',!!BG.cur);const ss=document.getElementById('ss');if(ss)ss.classList.toggle('hasbg',!!BG.cur);}
 function bgTick(){BG.raf=0;if(!BG.cur||document.hidden)return;const sc=bgScene(BG.cur);if(!sc)return;
   const cvs=[...document.querySelectorAll('canvas.bgcv')].filter(c=>c.getClientRects().length&&(()=>{const r=c.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;})());
-  if(!cvs.length)return;const mo=bgMotion(),el=performance.now()-BG.t0,key=BG.cur+'|'+(mo?sc.a.map(a=>bgFrame(el,a)).join(','):'s');
+  if(!cvs.length)return;const mo=bgMotion(),el=performance.now()-BG.t0,key=BG.cur+'|'+(mo?sc.a.map(a=>bgFrame(el,a)).join(',')+(bgTracks(BG.cur).length?'|'+Math.floor(el/50):''):'s');
   for(const c of cvs)if(c._k!==key){const x=c.getContext('2d');if(bgDraw(x,c.dataset.mask==='1',el))c._k=key;}
   if(mo)BG.raf=requestAnimationFrame(bgTick);}
 function bgKick(){if(!BG.raf)BG.raf=requestAnimationFrame(bgTick);}
@@ -2577,9 +2597,9 @@ function ssSkyScene(t,dark){const c=SS.x,wn=wxNow(),wk=wn?wn.k:'sun',wet=WET.inc
 function bgSettings(){const sel=bgSel(),L=bgList();if(!L.length)return '';const regs=[...new Set(L.map(x=>x.r))];
   const card=(v,inner,lab)=>`<button class="bgpick ${sel===v?'on':''}" data-act="bgset" data-v="${v}" aria-pressed="${sel===v}">${inner}<small>${esc(lab)}</small></button>`;
   return `<div class="card px"><b class="pf" style="font-size:9px">🏞 CENÁRIO DO PALCO</b>
-  <p style="margin:8px 0">16 cenários do Norte em 16-bit, com água, luzes, ondas e folhas animadas. Aparecem no palco e no ecrã de sonho.</p>
+  <p style="margin:8px 0">${L.length} cenários do Norte em 16-bit, agora vivos: além da água, luzes e ondas, passam gaivotas, barcos rabelos, elétricos, gatos, corredores, papagaios de papel e muito mais. Aparecem no palco e no ecrã de sonho. "Um por dia" roda pelos 16 primeiros.</p>
   <div class="bggrid">${card('','<span class="bgclassic">🌙</span>','Clássico')}${card('daily','<span class="bgclassic">🎲</span>','Um por dia')}</div>
-  ${regs.map(r=>`<b class="bgreg pf">${esc(r)}</b><div class="bggrid">${L.filter(x=>x.r===r).map(x=>card(x.id,`<img src="${BG_BASE}${x.p}/poster.png" alt="" loading="lazy" decoding="async">`,x.t.split(' · ')[0])).join('')}</div>`).join('')}
+  ${regs.map(r=>`<b class="bgreg pf">${esc(r)}</b><div class="bggrid">${L.filter(x=>x.r===r).map(x=>card(x.id,`<img src="bg/${bgDir(x)}poster.png" alt="" loading="lazy" decoding="async">`,x.t.split(' · ')[0])).join('')}</div>`).join('')}
   ${bgId()?`<small>Agora: ${esc(bgScene(bgId()).t)}</small>`:''}</div>`;}
 /* ---------- CyberPet (madeinmaia.pt/petz) ----------
    Read-only: shows the pet next to Tissot and hands real actions to the CyberPet app through deep links,
