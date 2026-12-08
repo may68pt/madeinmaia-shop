@@ -5,7 +5,7 @@ Standard for every Made in Maia app (agreed 7 Dec 2026). Shared status lives in 
 ## Rules
 
 - One app, one database, one database login. No app reads or writes another app's database; apps talk through documented APIs.
-- The shop keeps its own Postgres instance (`madeinmaia-shop-db`). Smaller apps get their own logical database + role on a shared "apps" instance. Heavy apps move to their own instance later.
+- **No extra cost for now:** apps get their own logical database + their own login on the instance we already pay for (`madeinmaia-shop-db`). Data and credentials are separate; CPU/RAM are shared. An app moves to its own paid instance only if it ever gets heavy enough to slow the shop.
 - Static-only apps get no database until they store server-side data.
 - Each app owns its migrations, backups and restore procedure. Public URLs and QR codes don't change.
 - Once an app's dedicated database is live, there is no fallback to the shop database.
@@ -27,13 +27,15 @@ Standard for every Made in Maia app (agreed 7 Dec 2026). Shared status lives in 
 
 What the code does now: `app/api/outrunning/scores` reads `OUTRUNNING_DATABASE_URL`. If it is **not set**, nothing changes (legacy: shop DB, table `game_scores`). If it **is set**, the route uses only `outrunning_db` with its own pool (max 2 connections). It refuses any URL that isn't `outrunning_db` or that points at the shop database. The score rate limiter is now in memory, so the game no longer writes to the shop's `rate_limits` table.
 
-1. **Create the apps instance** (Render → New → Postgres, e.g. `mim-apps-db`, Frankfurt, smallest paid plan). Costs money: Paulo's call.
-2. **Create the database and role** (psql as the instance's admin user, using its External URL):
+1. **No new instance.** Use the existing `madeinmaia-shop-db` server (no extra cost).
+2. **Create the database and role** on that server (psql as its existing user, using its External URL from the Render dashboard):
    ```sql
    CREATE ROLE outrunning_app LOGIN PASSWORD '<new strong password>';
    CREATE DATABASE outrunning_db OWNER outrunning_app;
    REVOKE ALL ON DATABASE outrunning_db FROM PUBLIC;
    ```
+   `OUTRUNNING_DATABASE_URL` = the same host as the shop's URL, but with user `outrunning_app`, its password, and `/outrunning_db` at the end. The code accepts this (different database name) and still rejects the shop database itself.
+   If Render refuses `CREATE ROLE`/`CREATE DATABASE` for that user, stop and report back. The fallback is a separate schema + role inside the shop database, which needs a small code change.
 3. **Create the schema** (as outrunning_app):
    `psql "$OUTRUNNING_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/apps/outrunning/0001_init.sql`
    The script aborts if it isn't connected to `outrunning_db`.

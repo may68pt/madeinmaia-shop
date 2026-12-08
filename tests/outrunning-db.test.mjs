@@ -52,3 +52,9 @@ test('init SQL refuses to run outside outrunning_db', () => {
   assert.match(sql, /RAISE EXCEPTION/);
   assert.doesNotMatch(sql, /\bDROP\b|\bTRUNCATE\b|\bDELETE\b/i);
 });
+
+test('outrunning_db on the same server as the shop (no extra cost) is accepted', () => {
+  const sameHost = 'postgresql://outrunning_app:pw@dpg-shop-a/outrunning_db';
+  assert.doesNotThrow(() => assertDedicatedOutrunningUrl(sameHost, SHOP));
+  assert.equal(outrunningDbMode({ DATABASE_URL: SHOP, OUTRUNNING_DATABASE_URL: sameHost }).mode, 'dedicated');
+});
