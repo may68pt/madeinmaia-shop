@@ -11,7 +11,12 @@ import { LinkLabelRedirect } from "@/components/link-label-redirect";
 import { LinkLabelNext, LinkLabelView } from "@/components/link-label-analytics";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title:"Link Label", description:"Every Made in Maia label is a link. Every visit opens something different.", alternates:{canonical:"/linklabel"} };
+const LINK_LABEL_METADATA: Metadata = { title:"Link Label", description:"Every Made in Maia label is a link. Every visit opens something different.", alternates:{canonical:"/linklabel"} };
+// "?seen=…" pages are an endless chain of URLs; keep crawlers out of them so they don't fill the analytics table.
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ preview?:string; seen?:string }> }): Promise<Metadata> {
+  const { preview, seen } = await searchParams;
+  return seen || preview ? { ...LINK_LABEL_METADATA, robots:{ index:false, follow:false } } : LINK_LABEL_METADATA;
+}
 type LinkLabelEntry = DiscoveryEntry & { id:string; linkUrl:string|null; linkLabel:string; weight:number };
 const FALLBACK_ENTRY:LinkLabelEntry={id:"fallback",title:"Made in Maia is a label with a link.",type:"text",body:"Every piece carries a doorway to something unexpected — a story, an image, a video, an internet gem or a place worth finding.",category:"Link Label",tags:["made-in-maia"],mediaUrl:null,linkUrl:"/marca",linkLabel:"Meet the brand",weight:1};
 function chooseWeighted(entries: LinkLabelEntry[]) { const total=entries.reduce((sum,entry)=>sum+Math.max(1,entry.weight),0);let cursor=Math.random()*total;return entries.find((entry)=>(cursor-=Math.max(1,entry.weight))<=0)??entries[0]; }
