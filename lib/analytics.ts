@@ -44,6 +44,7 @@ type AnalyticsPayload = {
   metadata: Record<string, string | number | boolean>;
 };
 
+const BOT_USER_AGENT=/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|bingpreview|python|curl|wget/i;
 const visitorKey="mim-analytics-visitor";
 const sessionKey="mim-analytics-session";
 const queue:AnalyticsPayload[]=[];
@@ -67,7 +68,7 @@ export function flushAnalytics(){
 }
 
 export function trackEvent(eventName:AnalyticsEventName,options:EventOptions={}){
-  if(typeof window==="undefined"||navigator.doNotTrack==="1"||window.location.pathname.startsWith("/studio"))return;
+  if(typeof window==="undefined"||navigator.doNotTrack==="1"||navigator.webdriver||BOT_USER_AGENT.test(navigator.userAgent)||window.location.pathname.startsWith("/studio"))return;
   const metadata=Object.fromEntries(Object.entries(options.metadata??{}).filter((entry):entry is [string,string|number|boolean]=>entry[1]!==undefined));
   queue.push({
     eventName,

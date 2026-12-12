@@ -14,7 +14,14 @@ const requestCounters=new Map<string,{started:number;count:number}>();
 function validOrigin(request:Request){const origin=request.headers.get("origin");if(!origin)return true;try{return new URL(origin).host===(request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()||request.headers.get("host")||new URL(request.url).host);}catch{return false;}}
 function authenticated(request:Request){return Boolean(process.env.STUDIO_PASSWORD&&request.headers.get("x-studio-user")===(process.env.STUDIO_USERNAME||"madeinmaia")&&request.headers.get("x-studio-key")===process.env.STUDIO_PASSWORD);}
 
+const BOT_USER_AGENT=/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|python|curl|wget/i;
+const RETENTION_DAYS=90;
+let lastPrune=0;
+// Keep the table small: at most once an hour, delete a batch of events older than RETENTION_DAYS.
+function pruneOldEvents(){const now=Date.now();if(now-lastPrune<3_600_000)return;lastPrune=now;void getDb().execute(sql`delete from analytics_events where id in (select id from analytics_events where created_at < now() - make_interval(days => ${RETENTION_DAYS}) limit 20000)`).catch(()=>undefined);}
+
 export async function POST(request:Request){
+  if(BOT_USER_AGENT.test(request.headers.get("user-agent")||""))return new NextResponse(null,{status:204});
   if(!validOrigin(request))return NextResponse.json({error:"Invalid origin"},{status:403});
   if(Number(request.headers.get("content-length")||0)>48_000)return NextResponse.json({error:"Event batch too large"},{status:413});
   const parsed=eventBatchSchema.safeParse(await request.json().catch(()=>null));
@@ -24,8 +31,9 @@ export async function POST(request:Request){
   const now=Date.now();
   for(const event of events){const counter=requestCounters.get(event.visitorId);if(!counter||now-counter.started>60_000)requestCounters.set(event.visitorId,{started:now,count:1});else{counter.count+=1;if(counter.count>120)return NextResponse.json({error:"Rate limited"},{status:429});}}
   if(requestCounters.size>10_000)requestCounters.clear();
+  if(events.some((event)=>event.path.startsWith("/linklabel?seen=")&&event.path.split("%2C").length>15))return new NextResponse(null,{status:204});
   const values=events.map((event)=>{if(event.eventName==="search"&&typeof event.metadata.query==="string")event.metadata.query=event.metadata.query.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,"[email]").slice(0,80);let referrerHost:string|null=null;if(event.referrer)try{const host=new URL(event.referrer).hostname;referrerHost=host===new URL(request.url).hostname?"direct/internal":host.slice(0,160);}catch{referrerHost=null;}return {...event,referrerHost};});
-  try{await getDb().insert(analyticsEvents).values(values);return new NextResponse(null,{status:204});}catch{return NextResponse.json({error:"Analytics unavailable"},{status:503});}
+  try{await getDb().insert(analyticsEvents).values(values);pruneOldEvents();return new NextResponse(null,{status:204});}catch{return NextResponse.json({error:"Analytics unavailable"},{status:503});}
 }
 
 export async function GET(request:Request){
