@@ -229,6 +229,25 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .si .q{font-family:'Press Start 2P';font-size:9px;color:var(--honey);white-space:nowrap}
 .si .box{width:26px;height:26px;flex:0 0 26px;border:3px solid #000;background:#12131f;display:flex;align-items:center;justify-content:center;color:var(--lime);font-size:16px}
 .si.done{opacity:.55}.si.done .nm{text-decoration:line-through}
+.si .nm small .eur{color:var(--honey)}.si .nm small .nop{color:var(--mute);opacity:.7}
+.sq{display:flex;align-items:center;flex:0 0 auto;border:3px solid #000;background:#12131f}
+.sq button{width:34px;height:36px;padding:0;margin:0;font-family:'Press Start 2P';font-size:14px;line-height:1;background:var(--panel2);color:var(--ink);border:0;box-shadow:none;touch-action:manipulation}
+.sq button.p{background:var(--green)}.sq button.m.one{opacity:.35}
+.sq b{min-width:30px;padding:0 2px;text-align:center;font-family:'Press Start 2P';font-size:10px;color:var(--honey)}
+.si .x{flex:0 0 auto;min-width:34px;min-height:36px;font-size:16px}
+.sumbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin:8px 0;border-left:6px solid var(--honey);font-family:'VT323',monospace;font-size:20px}
+.sumbar b{font-family:'Press Start 2P';font-size:12px;color:var(--honey)}.sumbar small{color:var(--mute);font-size:16px}
+.isheet .edl{margin:14px 0 6px;line-height:1.4}.isheet>input,.isheet>select{width:100%;box-sizing:border-box}
+.isname{display:flex;gap:6px}.isname input:first-child{width:64px;flex:0 0 64px;text-align:center;font-size:26px;font-family:system-ui}.isname input:last-child{flex:1}
+.bigq{display:flex;align-items:stretch;gap:6px;margin-top:4px}
+.bigq button{flex:0 0 64px;font-family:'Press Start 2P';font-size:22px;padding:0;min-height:58px;touch-action:manipulation}
+.bigq input{flex:1;min-width:0;text-align:center;font-family:'Press Start 2P';font-size:20px;color:var(--honey)}
+.qchips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.qchips button{flex:1;min-width:40px;padding:8px 0;font-size:10px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.pgrid label{display:block;min-width:0}.pgrid label span{display:block;font-family:'Press Start 2P';font-size:7px;line-height:1.4}.pgrid input{margin-top:4px;width:100%!important;max-width:none;box-sizing:border-box}
+.pgrid .c{color:#ff6b6b}.pgrid .a{color:#7fb4ff}
+.avgbox{margin-top:8px;padding:8px 10px;background:#12131f;border:3px solid #000;font-family:'VT323',monospace;font-size:20px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.avgbox b{font-family:'Press Start 2P';font-size:11px;color:var(--honey)}
+.tile .pp{font-size:14px;color:var(--honey)}
 .shead{display:flex;align-items:center;gap:6px;font-family:'Press Start 2P';font-size:8px;color:var(--cyan);margin:16px 4px 4px;text-shadow:2px 2px 0 #000}
 .shead span{font-size:18px;font-family:system-ui}
 .bigadd{width:100%;font-size:11px;padding:14px;margin:6px 0}
@@ -866,7 +885,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.21.0-alpha';
+const VERSION='0.22.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -960,6 +979,20 @@ function seed(){
 }
 
 const SHOP_SEED={cats:[{"id":"sc_fruta","name":"Frutas e Legumes","icon":"🥬","c":"#38b764","o":1},{"id":"sc_pao","name":"Padaria e Pastelaria","icon":"🥖","c":"#ffcd75","o":2},{"id":"sc_talho","name":"Talho","icon":"🥩","c":"#b13e53","o":3},{"id":"sc_peixe","name":"Peixaria","icon":"🐟","c":"#41a6f6","o":4},{"id":"sc_charc","name":"Charcutaria e Queijos","icon":"🧀","c":"#f4b41b","o":5},{"id":"sc_lact","name":"Laticínios e Ovos","icon":"🥛","c":"#73eff7","o":6},{"id":"sc_merc","name":"Mercearia","icon":"🍝","c":"#ef7d57","o":7},{"id":"sc_cong","name":"Congelados","icon":"🧊","c":"#3b5dc9","o":8},{"id":"sc_beb","name":"Bebidas","icon":"🥤","c":"#5d275d","o":9},{"id":"sc_snack","name":"Snacks e Doces","icon":"🍿","c":"#a7f070","o":10},{"id":"sc_hig","name":"Higiene e Beleza","icon":"🧴","c":"#94b0c2","o":11},{"id":"sc_limp","name":"Limpeza e Casa","icon":"🧽","c":"#566c86","o":12},{"id":"sc_anim","name":"Animais","icon":"🐾","c":"#ef7d57","o":13}],prods:[{"id":"sp_fruta_0","cat":"sc_fruta","name":"Bananas","icon":"🍌"},{"id":"sp_fruta_1","cat":"sc_fruta","name":"Maçãs","icon":"🍎"},{"id":"sp_fruta_2","cat":"sc_fruta","name":"Laranjas","icon":"🍊"},{"id":"sp_fruta_3","cat":"sc_fruta","name":"Limões","icon":"🍋"},{"id":"sp_fruta_4","cat":"sc_fruta","name":"Morangos","icon":"🍓"},{"id":"sp_fruta_5","cat":"sc_fruta","name":"Uvas","icon":"🍇"},{"id":"sp_fruta_6","cat":"sc_fruta","name":"Pêras","icon":"🍐"},{"id":"sp_fruta_7","cat":"sc_fruta","name":"Kiwis","icon":"🥝"},{"id":"sp_fruta_8","cat":"sc_fruta","name":"Abacate","icon":"🥑"},{"id":"sp_fruta_9","cat":"sc_fruta","name":"Tomate","icon":"🍅"},{"id":"sp_fruta_10","cat":"sc_fruta","name":"Alface","icon":"🥬"},{"id":"sp_fruta_11","cat":"sc_fruta","name":"Cebola","icon":"🧅"},{"id":"sp_fruta_12","cat":"sc_fruta","name":"Alho","icon":"🧄"},{"id":"sp_fruta_13","cat":"sc_fruta","name":"Batatas","icon":"🥔"},{"id":"sp_fruta_14","cat":"sc_fruta","name":"Batata-doce","icon":"🍠"},{"id":"sp_fruta_15","cat":"sc_fruta","name":"Cenouras","icon":"🥕"},{"id":"sp_fruta_16","cat":"sc_fruta","name":"Brócolos","icon":"🥦"},{"id":"sp_fruta_17","cat":"sc_fruta","name":"Pepino","icon":"🥒"},{"id":"sp_fruta_18","cat":"sc_fruta","name":"Courgette","icon":"🥒"},{"id":"sp_fruta_19","cat":"sc_fruta","name":"Pimentos","icon":"🫑"},{"id":"sp_fruta_20","cat":"sc_fruta","name":"Cogumelos","icon":"🍄"},{"id":"sp_fruta_21","cat":"sc_fruta","name":"Espinafres","icon":"🍃"},{"id":"sp_fruta_22","cat":"sc_fruta","name":"Coentros","icon":"🌿"},{"id":"sp_fruta_23","cat":"sc_fruta","name":"Salsa","icon":"🌿"},{"id":"sp_pao_0","cat":"sc_pao","name":"Pão","icon":"🥖"},{"id":"sp_pao_1","cat":"sc_pao","name":"Pão de forma","icon":"🍞"},{"id":"sp_pao_2","cat":"sc_pao","name":"Broa","icon":"🫓"},{"id":"sp_pao_3","cat":"sc_pao","name":"Croissants","icon":"🥐"},{"id":"sp_pao_4","cat":"sc_pao","name":"Pastéis de nata","icon":"🥮"},{"id":"sp_pao_5","cat":"sc_pao","name":"Bolo","icon":"🍰"},{"id":"sp_pao_6","cat":"sc_pao","name":"Bolachas","icon":"🍪"},{"id":"sp_pao_7","cat":"sc_pao","name":"Tostas","icon":"🥨"},{"id":"sp_talho_0","cat":"sc_talho","name":"Frango","icon":"🍗"},{"id":"sp_talho_1","cat":"sc_talho","name":"Peito de peru","icon":"🦃"},{"id":"sp_talho_2","cat":"sc_talho","name":"Carne picada","icon":"🥩"},{"id":"sp_talho_3","cat":"sc_talho","name":"Bifes","icon":"🥩"},{"id":"sp_talho_4","cat":"sc_talho","name":"Lombo de porco","icon":"🥓"},{"id":"sp_talho_5","cat":"sc_talho","name":"Entrecosto","icon":"🍖"},{"id":"sp_talho_6","cat":"sc_talho","name":"Hambúrgueres","icon":"🍔"},{"id":"sp_talho_7","cat":"sc_talho","name":"Salsichas","icon":"🌭"},{"id":"sp_talho_8","cat":"sc_talho","name":"Chouriço","icon":"🌭"},{"id":"sp_peixe_0","cat":"sc_peixe","name":"Bacalhau","icon":"🐟"},{"id":"sp_peixe_1","cat":"sc_peixe","name":"Salmão","icon":"🍣"},{"id":"sp_peixe_2","cat":"sc_peixe","name":"Pescada","icon":"🐟"},{"id":"sp_peixe_3","cat":"sc_peixe","name":"Dourada","icon":"🐠"},{"id":"sp_peixe_4","cat":"sc_peixe","name":"Sardinhas","icon":"🐟"},{"id":"sp_peixe_5","cat":"sc_peixe","name":"Camarão","icon":"🦐"},{"id":"sp_peixe_6","cat":"sc_peixe","name":"Polvo","icon":"🐙"},{"id":"sp_peixe_7","cat":"sc_peixe","name":"Lulas","icon":"🦑"},{"id":"sp_charc_0","cat":"sc_charc","name":"Fiambre","icon":"🥓"},{"id":"sp_charc_1","cat":"sc_charc","name":"Presunto","icon":"🍖"},{"id":"sp_charc_2","cat":"sc_charc","name":"Queijo flamengo","icon":"🧀"},{"id":"sp_charc_3","cat":"sc_charc","name":"Queijo fresco","icon":"🧀"},{"id":"sp_charc_4","cat":"sc_charc","name":"Mozzarella","icon":"🧀"},{"id":"sp_charc_5","cat":"sc_charc","name":"Queijo ralado","icon":"🧀"},{"id":"sp_charc_6","cat":"sc_charc","name":"Paio","icon":"🌭"},{"id":"sp_lact_0","cat":"sc_lact","name":"Leite","icon":"🥛"},{"id":"sp_lact_1","cat":"sc_lact","name":"Iogurtes","icon":"🥣"},{"id":"sp_lact_2","cat":"sc_lact","name":"Manteiga","icon":"🧈"},{"id":"sp_lact_3","cat":"sc_lact","name":"Natas","icon":"🥛"},{"id":"sp_lact_4","cat":"sc_lact","name":"Ovos","icon":"🥚"},{"id":"sp_lact_5","cat":"sc_lact","name":"Leite vegetal","icon":"🌾"},{"id":"sp_lact_6","cat":"sc_lact","name":"Kefir","icon":"🥛"},{"id":"sp_merc_0","cat":"sc_merc","name":"Arroz","icon":"🍚"},{"id":"sp_merc_1","cat":"sc_merc","name":"Massa","icon":"🍝"},{"id":"sp_merc_2","cat":"sc_merc","name":"Esparguete","icon":"🍝"},{"id":"sp_merc_3","cat":"sc_merc","name":"Feijão","icon":"🫘"},{"id":"sp_merc_4","cat":"sc_merc","name":"Grão","icon":"🫘"},{"id":"sp_merc_5","cat":"sc_merc","name":"Farinha","icon":"🌾"},{"id":"sp_merc_6","cat":"sc_merc","name":"Açúcar","icon":"🍬"},{"id":"sp_merc_7","cat":"sc_merc","name":"Sal","icon":"🧂"},{"id":"sp_merc_8","cat":"sc_merc","name":"Azeite","icon":"🫒"},{"id":"sp_merc_9","cat":"sc_merc","name":"Óleo","icon":"🛢️"},{"id":"sp_merc_10","cat":"sc_merc","name":"Vinagre","icon":"🍶"},{"id":"sp_merc_11","cat":"sc_merc","name":"Polpa de tomate","icon":"🥫"},{"id":"sp_merc_12","cat":"sc_merc","name":"Atum em lata","icon":"🥫"},{"id":"sp_merc_13","cat":"sc_merc","name":"Cereais","icon":"🥣"},{"id":"sp_merc_14","cat":"sc_merc","name":"Aveia","icon":"🥣"},{"id":"sp_merc_15","cat":"sc_merc","name":"Mel","icon":"🍯"},{"id":"sp_merc_16","cat":"sc_merc","name":"Compota","icon":"🍓"},{"id":"sp_merc_17","cat":"sc_merc","name":"Café","icon":"☕"},{"id":"sp_merc_18","cat":"sc_merc","name":"Chá","icon":"🍵"},{"id":"sp_merc_19","cat":"sc_merc","name":"Chocolate em pó","icon":"🍫"},{"id":"sp_merc_20","cat":"sc_merc","name":"Especiarias","icon":"🌶️"},{"id":"sp_merc_21","cat":"sc_merc","name":"Ketchup","icon":"🍅"},{"id":"sp_merc_22","cat":"sc_merc","name":"Maionese","icon":"🥚"},{"id":"sp_merc_23","cat":"sc_merc","name":"Mostarda","icon":"🌭"},{"id":"sp_cong_0","cat":"sc_cong","name":"Legumes congelados","icon":"🥦"},{"id":"sp_cong_1","cat":"sc_cong","name":"Douradinhos","icon":"🐟"},{"id":"sp_cong_2","cat":"sc_cong","name":"Pizza","icon":"🍕"},{"id":"sp_cong_3","cat":"sc_cong","name":"Batatas fritas","icon":"🍟"},{"id":"sp_cong_4","cat":"sc_cong","name":"Gelado","icon":"🍨"},{"id":"sp_cong_5","cat":"sc_cong","name":"Gelo","icon":"🧊"},{"id":"sp_beb_0","cat":"sc_beb","name":"Água","icon":"💧"},{"id":"sp_beb_1","cat":"sc_beb","name":"Água com gás","icon":"🫧"},{"id":"sp_beb_2","cat":"sc_beb","name":"Sumo","icon":"🧃"},{"id":"sp_beb_3","cat":"sc_beb","name":"Refrigerantes","icon":"🥤"},{"id":"sp_beb_4","cat":"sc_beb","name":"Cerveja","icon":"🍺"},{"id":"sp_beb_5","cat":"sc_beb","name":"Vinho tinto","icon":"🍷"},{"id":"sp_beb_6","cat":"sc_beb","name":"Vinho branco","icon":"🥂"},{"id":"sp_beb_7","cat":"sc_beb","name":"Vinho verde","icon":"🍾"},{"id":"sp_snack_0","cat":"sc_snack","name":"Batatas de pacote","icon":"🍿"},{"id":"sp_snack_1","cat":"sc_snack","name":"Frutos secos","icon":"🥜"},{"id":"sp_snack_2","cat":"sc_snack","name":"Pipocas","icon":"🍿"},{"id":"sp_snack_3","cat":"sc_snack","name":"Gomas","icon":"🍬"},{"id":"sp_snack_4","cat":"sc_snack","name":"Chocolates","icon":"🍫"},{"id":"sp_snack_5","cat":"sc_snack","name":"Barras de cereais","icon":"🍫"},{"id":"sp_hig_0","cat":"sc_hig","name":"Champô","icon":"🧴"},{"id":"sp_hig_1","cat":"sc_hig","name":"Gel de banho","icon":"🧼"},{"id":"sp_hig_2","cat":"sc_hig","name":"Sabonete","icon":"🧼"},{"id":"sp_hig_3","cat":"sc_hig","name":"Pasta de dentes","icon":"🪥"},{"id":"sp_hig_4","cat":"sc_hig","name":"Escova de dentes","icon":"🪥"},{"id":"sp_hig_5","cat":"sc_hig","name":"Desodorizante","icon":"🧴"},{"id":"sp_hig_6","cat":"sc_hig","name":"Papel higiénico","icon":"🧻"},{"id":"sp_hig_7","cat":"sc_hig","name":"Lâminas","icon":"🪒"},{"id":"sp_hig_8","cat":"sc_hig","name":"Algodão","icon":"☁️"},{"id":"sp_hig_9","cat":"sc_hig","name":"Pensos","icon":"🩹"},{"id":"sp_hig_10","cat":"sc_hig","name":"Creme","icon":"🧴"},{"id":"sp_limp_0","cat":"sc_limp","name":"Detergente da loiça","icon":"🍽️"},{"id":"sp_limp_1","cat":"sc_limp","name":"Detergente da roupa","icon":"🧺"},{"id":"sp_limp_2","cat":"sc_limp","name":"Amaciador","icon":"🧺"},{"id":"sp_limp_3","cat":"sc_limp","name":"Lixívia","icon":"🧪"},{"id":"sp_limp_4","cat":"sc_limp","name":"Esponjas","icon":"🧽"},{"id":"sp_limp_5","cat":"sc_limp","name":"Sacos do lixo","icon":"🗑️"},{"id":"sp_limp_6","cat":"sc_limp","name":"Rolo de cozinha","icon":"🧻"},{"id":"sp_limp_7","cat":"sc_limp","name":"Guardanapos","icon":"🧻"},{"id":"sp_limp_8","cat":"sc_limp","name":"Papel de alumínio","icon":"🎞️"},{"id":"sp_limp_9","cat":"sc_limp","name":"Pilhas","icon":"🔋"},{"id":"sp_limp_10","cat":"sc_limp","name":"Lâmpadas","icon":"💡"},{"id":"sp_anim_0","cat":"sc_anim","name":"Ração","icon":"🐾"},{"id":"sp_anim_1","cat":"sc_anim","name":"Areia","icon":"🐱"},{"id":"sp_anim_2","cat":"sc_anim","name":"Biscoitos para animais","icon":"🦴"}]};
+/* preços de referência (pesquisa online Continente/Auchan, dez 2026): [continente, auchan, unidade] — a média é a de quem tem preço */
+const PRICE_DATE='2026-12';
+const PRICE_SEED={sp_fruta_0:[1.19,1.19,'kg'],sp_fruta_1:[1.79,null,'kg'],sp_fruta_2:[1.49,null,'kg'],sp_fruta_7:[null,4.99,'kg'],sp_fruta_11:[.99,null,'kg'],sp_fruta_13:[1.33,null,'kg'],sp_fruta_14:[2.49,null,'kg'],sp_fruta_15:[1.09,null,'kg'],sp_fruta_16:[2.99,null,'kg'],sp_fruta_18:[1.99,null,'kg'],sp_fruta_21:[1.29,null,'saco 170 g'],
+  sp_talho_0:[3.59,null,'kg (inteiro aos pedaços)'],sp_talho_1:[8.99,null,'kg (bifes)'],sp_talho_2:[9.99,null,'kg (mista)'],sp_talho_4:[6.49,null,'kg'],sp_talho_5:[6.99,null,'kg'],
+  sp_peixe_0:[19.89,20.99,'kg (crescido, Noruega)'],sp_peixe_1:[12.99,12.99,'kg (posta)'],sp_peixe_2:[null,8.99,'kg'],sp_peixe_3:[10.99,7.99,'kg'],sp_peixe_5:[9.29,null,'400 g (miolo congelado)'],
+  sp_charc_2:[3.99,3.99,'fatias 500 g'],sp_charc_4:[.99,.99,'125 g'],sp_charc_5:[1.49,1.59,'200 g'],
+  sp_lact_0:[.86,.85,'1 L (marca branca)'],sp_lact_1:[null,1.24,'pack 4×125 g'],sp_lact_2:[null,1.79,'250 g'],sp_lact_4:[null,2.99,'dúzia (M)'],
+  sp_merc_0:[1.19,1.27,'1 kg (agulha)'],sp_merc_2:[.99,null,'1 kg'],sp_merc_8:[3.85,null,'75 cl (virgem extra)'],sp_merc_17:[3.99,3.79,'250 g (Delta moído)'],
+  sp_beb_0:[1.89,null,'pack 6×1,5 L'],sp_beb_1:[.49,null,'1,5 L'],sp_beb_2:[1.99,1.69,'1 L (Compal 100%)'],sp_beb_3:[5.40,null,'pack 6×33 cl'],sp_beb_4:[.89,null,'lata 33 cl'],
+  sp_limp_0:[null,.99,'1 L'],sp_hig_6:[null,5.39,'12 rolos'],
+  sp_anim_0:[15.78,null,'2,8 kg'],sp_anim_1:[6.99,7.29,'8 L (aglomerante)'],sp_tissot_1:[15.78,null,'2,8 kg'],sp_tissot_2:[6.99,7.29,'8 L (aglomerante)']};
+/* só preenche produtos que ainda não têm preço (nunca mexe no que foi editado à mão) */
+function seedPrices(){for(const [id,[c,a,u]] of Object.entries(PRICE_SEED)){const p=S.shopProds.find(x=>x.id===id&&!x.del);if(!p||p.pdate||p.pc!=null&&p.pc!==''||p.pa!=null&&p.pa!=='')continue;
+  const o={id,pc:c==null?'':c,pa:a==null?'':a,pdate:PRICE_DATE};if(!p.unit)o.unit=u;put('shopProds',o);}}
 function seedFamily(){let ch=false;const add=e=>{if(!S.events.some(x=>x.id===e.id)){S.events.push(Object.assign({by:'system',ts:now(),u:1},e));ch=true;}};
   add({id:'ev_kids_wed',title:'👧👦 Kids night (final do dia)',date:'2026-11-04',time:'',who:'paulo',cat:'family',rep:'w1',days:1});
   add({id:'ev_kids_we',title:'👧👦 Kids weekend',date:'2026-12-05',time:'',who:'paulo',cat:'family',rep:'w2',days:2});
@@ -1416,7 +1449,7 @@ function sfx(k){try{({coin:()=>{tone(988,.08);tone(1319,.25,.08);},undo:()=>{ton
 /* ---------- UI helpers ---------- */
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),2600);}
 function floatText(t){if(CF.floatOn==='0')return;const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);}
-function modal(html){$('#modal').innerHTML=`<div class="bg" data-act="bgclose"><div class="box px">${html}</div></div>`;const i=$('#modal input:not(#pq)');if(i)setTimeout(()=>i.focus(),50);}
+function modal(html){$('#modal').innerHTML=`<div class="bg" data-act="bgclose"><div class="box px">${html}</div></div>`;const i=$('#modal .isheet')?null:$('#modal input:not(#pq)');if(i)setTimeout(()=>i.focus(),50);}
 function closeModal(){$('#modal').innerHTML='';back=null;if(achQueue.length)setTimeout(showAch,150);}
 function levelUp(lv){sfx('lvl');setTimeout(()=>celebrate('jump','⬆️ NÍVEL '+lv+'!'),300);achQueue.unshift({i:'⬆️',n:'NÍVEL '+lv+'!',d:'Agora és '+titleOf(lv),h:0});showAch();}
 const opts=(obj,sel,label=(k,v)=>v.i+' '+v.n)=>Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${label(k,v)}</option>`).join('');
@@ -1826,26 +1859,72 @@ function curList(){const ls=live('lists');if(!ls.some(l=>l.id===shopList))shopLi
 function listItems(lid){return live('listItems').filter(i=>i.list===lid);}
 function itemInfo(i,pm){const p=i.prod&&pm.get(i.prod);return{name:p&&!p.del?p.name:(i.text||'?'),icon:p&&!p.del?p.icon:(i.icon||'📝'),cat:p&&!p.del?p.cat:'_free',p};}
 const eur=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',')+'€';
+const pnum=v=>{if(v==null||v==='')return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)||n<0?'':Math.round(n*100)/100;};
+const qfmt=q=>{q=+q||1;return Number.isInteger(q)?String(q):String(Math.round(q*100)/100).replace('.',',');};
+/* preço médio esperado de um produto (ou item livre): média Continente/Auchan; se não houver, o meio do intervalo antigo mín./máx. */
+function pAvg(o){if(!o)return 0;const v=[o.pc,o.pa].map(Number).filter(x=>x>0);if(v.length)return v.reduce((a,b)=>a+b,0)/v.length;
+  const lo=+o.pmin||0,hi=+o.pmax||0;return lo||hi?((lo||hi)+(hi||lo))/2:0;}
+function itemPrice(i,f){if(+i.price>0)return +i.price;return f.p?pAvg(f.p):pAvg(i);}
 function vBuy(){const L=curList();const pm=prodMap();const cats=shopCatsSorted();const items=listItems(L.id);
   const open=items.filter(i=>!i.done),done=items.filter(i=>i.done).sort((a,b)=>(b.doneTs||0)-(a.doneTs||0));
   const lists=live('lists').sort((a,b)=>(a.id==='l_super'?-1:b.id==='l_super'?1:(a.ts||0)-(b.ts||0)));
   const chips=lists.map(l=>{const n=listItems(l.id).filter(i=>!i.done).length;return `<button class="chip ${l.id===L.id?'on':''}" data-act="list" data-v="${l.id}">${esc(l.icon||'📋')} ${esc(l.name)}${n?`<em>${n}</em>`:''}</button>`;}).join('')+`<button class="chip" data-act="edit" data-k="lists" data-id="">+ LISTA</button>`;
   const groups=[...cats.map(c=>({id:c.id,name:c.name,icon:c.icon,c:c.c})),{id:'_free',name:'Outros',icon:'📝',c:'#94b0c2'}];
-  let lo=0,hi=0,priced=0;
-  const row=(i)=>{const f=itemInfo(i,pm);const g=groups.find(x=>x.id===f.cat)||groups[groups.length-1];
-    if(!i.done&&f.p&&(f.p.pmin||f.p.pmax)){const q=+i.qty||1;lo+=q*(+f.p.pmin||+f.p.pmax);hi+=q*(+f.p.pmax||+f.p.pmin);priced++;}
-    const sub=[i.note?esc(i.note):'',f.p&&f.p.unit?esc(f.p.unit):''].filter(Boolean).join(' · ');
-    return `<div class="si px ${i.done?'done':''}" style="--c:${g.c||'#94b0c2'}"><button class="tap" data-act="stog" data-id="${i.id}"><span class="box">${i.done?'✔':''}</span><span class="ic">${esc(f.icon)}</span><span class="nm">${esc(f.name)}${sub?`<small>${sub}</small>`:''}</span>${(+i.qty||1)>1?`<span class="q">×${+i.qty}</span>`:''}</button>${USERS[i.done?i.doneBy:i.by]?av(i.done?i.doneBy:i.by,.9,i.done?'happy':'idle'):''}<button class="x" data-act="edit" data-k="listItems" data-id="${i.id}" aria-label="editar">✎</button></div>`;};
+  let tot=0,priced=0,cart=0;
+  const row=(i)=>{const f=itemInfo(i,pm);const g=groups.find(x=>x.id===f.cat)||groups[groups.length-1];const q=+i.qty||1,pr=itemPrice(i,f);
+    if(pr>0){if(i.done)cart+=q*pr;else{tot+=q*pr;priced++;}}
+    const unit=(f.p?f.p.unit:i.unit)||'';
+    const money=pr>0?`<span class="eur">${q!==1?qfmt(q)+' × '+eur(pr)+' = ':'≈ '}${eur(q*pr)}</span>`:`<span class="nop">sem preço</span>`;
+    const sub=[money,unit?esc(unit):'',i.note?esc(i.note):''].filter(Boolean).join(' · ');
+    const step=i.done?(q!==1?`<span class="q">×${qfmt(q)}</span>`:'')+(USERS[i.doneBy]?av(i.doneBy,.9,'happy'):'')
+      :`<div class="sq"><button class="m ${q<=1?'one':''}" data-act="sq" data-d="-1" data-id="${i.id}" aria-label="menos">-</button><b>${qfmt(q)}</b><button class="p" data-act="sq" data-d="1" data-id="${i.id}" aria-label="mais">+</button></div>`;
+    return `<div class="si px ${i.done?'done':''}" style="--c:${g.c||'#94b0c2'}"><button class="tap" data-act="stog" data-id="${i.id}"><span class="box">${i.done?'✔':''}</span><span class="ic">${esc(f.icon)}</span><span class="nm">${esc(f.name)}<small>${sub}</small></span></button>${step}<button class="x" data-act="sitem" data-id="${i.id}" aria-label="editar">✎</button></div>`;};
   let body='';for(const g of groups){const its=open.filter(i=>itemInfo(i,pm).cat===g.id).sort((a,b)=>(a.ts||0)-(b.ts||0));if(!its.length)continue;
     body+=`<div class="shead"><span>${esc(g.icon)}</span>${esc(g.name).toUpperCase()}</div>`+its.map(row).join('');}
   const doneHtml=done.map(row).join('');
+  const sum=open.length?`<div class="sumbar px"><span>💶 Estimativa<br><small>${priced} de ${open.length} com preço · média Continente/Auchan</small></span><b>${eur(tot)}</b></div>`:'';
   return `<div class="chips">${chips}</div>
   <div class="row"><h2 style="flex:1">${esc(L.icon||'📋')} ${esc(L.name).toUpperCase()}</h2>${open.length?`<button class="ghost fit" data-act="slistclr" title="Limpar a lista">🗑 LIMPAR</button>`:''}<button class="ghost fit" data-act="edit" data-k="lists" data-id="${L.id}">✎</button></div>
   <button class="gold bigadd" data-act="padd">+ ADICIONAR</button>${pantryCard()}
-  ${body||`<div class="empty">${whoAv('team',2.4,'walk')}<br>A lista está vazia.<br>Toca em <b style="color:var(--honey)">+ ADICIONAR</b> e escolhe uma categoria. 🛒</div>`}
-  ${priced?`<p class="note">💶 Estimativa (${priced} com preço): ${eur(lo)}${hi>lo?' – '+eur(hi):''}</p>`:''}
-  ${done.length?`<div class="shead"><span>🧺</span>NO CARRINHO (${done.length})</div>${doneHtml}<button class="green bigadd" data-act="sclear">✔ COMPRAS FEITAS · FECHAR (+${Math.min(done.length,SHOP_CAP)}🍯)</button><p class="note">O mel vai para quem pôs cada produto no carrinho${(()=>{const c={};done.forEach(i=>{const u=USERS[i.doneBy]?i.doneBy:me;c[u]=(c[u]||0)+1;});return ': '+Object.entries(c).map(([u,n])=>USERS[u].name+' '+n).join(' · ');})()}</p>`:''}
-  <p class="note">Toca num produto para o pôr no carrinho. ✎ muda quantidade, nota ou lista.</p>`;}
+  ${body?sum+body:`<div class="empty">${whoAv('team',2.4,'walk')}<br>A lista está vazia.<br>Toca em <b style="color:var(--honey)">+ ADICIONAR</b> e escolhe uma categoria. 🛒</div>`}
+  ${done.length?`<div class="shead"><span>🧺</span>NO CARRINHO (${done.length})${cart>0?' · '+eur(cart):''}</div>${doneHtml}<button class="green bigadd" data-act="sclear">✔ COMPRAS FEITAS · FECHAR (+${Math.min(done.length,SHOP_CAP)}🍯)</button><p class="note">O mel vai para quem pôs cada produto no carrinho${(()=>{const c={};done.forEach(i=>{const u=USERS[i.doneBy]?i.doneBy:me;c[u]=(c[u]||0)+1;});return ': '+Object.entries(c).map(([u,n])=>USERS[u].name+' '+n).join(' · ');})()}</p>`:''}
+  <p class="note">Toca no nome para pôr no carrinho. <b>− / +</b> muda a quantidade. ✎ abre os detalhes: nome, preços, unidade, nota e lista.</p>`;}
+
+/* ---- folha de detalhes de um item da lista ---- */
+let isState=null;
+function itemSheet(id){const i=live('listItems').find(x=>x.id===id);if(!i)return;const pm=prodMap();const f=itemInfo(i,pm);const src=f.p||i;isState={id};
+  const lists=live('lists').map(l=>`<option value="${esc(l.id)}" ${l.id===i.list?'selected':''}>${esc((l.icon||'📋')+' '+l.name)}</option>`).join('');
+  const pv=v=>v==null||v===''?'':String(v).replace('.',',');
+  const who=USERS[i.by]?`Pôs na lista: ${USERS[i.by].name}${i.ts?' · '+fmtWhen(i.ts):''}`:'';
+  const pd=f.p&&f.p.pdate?` · preços de referência de ${f.p.pdate.split('-').reverse().join('/')}`:'';
+  modal(`<div class="isheet"><div class="phead"><h2>✎ ${esc(f.icon)} ${esc(f.name).toUpperCase()}</h2><button class="ghost" data-act="close">✕</button></div>
+   <div class="edl">NOME</div><div class="isname"><input id="is_icon" maxlength="4" value="${esc(f.icon)}"><input id="is_name" maxlength="80" value="${esc(f.name)}"></div>
+   ${f.p?'<small class="note">O nome, ícone, unidade e preços mudam o produto no catálogo (para a próxima vez também).</small>':''}
+   <div class="edl">QUANTIDADE</div>
+   <div class="bigq"><button class="ghost" type="button" data-act="isq" data-d="-1">-</button><input id="is_qty" inputmode="decimal" value="${qfmt(i.qty)}"><button class="green" type="button" data-act="isq" data-d="1">+</button></div>
+   <div class="qchips">${[1,2,3,4,6,12].map(n=>`<button class="ghost" type="button" data-act="isqset" data-v="${n}">${n}</button>`).join('')}</div>
+   <div class="edl">PREÇO ESPERADO (€ por unidade)</div>
+   <div class="pgrid"><label><span class="c">● CONTINENTE</span><input id="is_pc" inputmode="decimal" placeholder="—" value="${pv(src.pc)}"></label><label><span class="a">● AUCHAN</span><input id="is_pa" inputmode="decimal" placeholder="—" value="${pv(src.pa)}"></label></div>
+   <div class="edl">UNIDADE (ex.: kg, 1 L, pack 6)</div><input id="is_unit" maxlength="40" value="${esc(src.unit||'')}">
+   <div class="edl">PREÇO DESTE ITEM € (opcional, em vez da média)</div><input id="is_price" inputmode="decimal" placeholder="usa a média" value="${pv(i.price)}">
+   <div class="avgbox" id="is_avg"></div>
+   <div class="edl">NOTA (marca, tamanho…)</div><input id="is_note" maxlength="80" value="${esc(i.note||'')}">
+   <div class="edl">LISTA</div><select id="is_list">${lists}</select>
+   <small class="note">${who}${pd}</small>
+   <div class="row" style="margin-top:10px"><button class="red" data-act="isdel">APAGAR</button><button class="ghost" data-act="close">CANCELAR</button><button class="gold" data-act="issave">GUARDAR</button></div></div>`);
+  isCalc();back=null;}
+function isCalc(){const b=document.getElementById('is_avg');if(!b)return;const q=pnum(val('is_qty'))||1;const c=pnum(val('is_pc')),a=pnum(val('is_pa')),own=pnum(val('is_price'));
+  const v=[c,a].filter(x=>x>0);const avg=v.length?v.reduce((x,y)=>x+y,0)/v.length:0;const pr=own>0?own:avg;
+  b.innerHTML=`<span>Média${v.length===1?' (só '+(c>0?'Continente':'Auchan')+')':''}: <b>${avg>0?eur(avg):'—'}</b></span><span>Total ${qfmt(q)}× : <b>${pr>0?eur(pr*q):'—'}</b></span>`;}
+function isSave(){if(!isState)return;const i=live('listItems').find(x=>x.id===isState.id);if(!i)return closeModal();const f=itemInfo(i,prodMap());
+  const name=val('is_name').trim(),icon=val('is_icon').trim()||f.icon;if(!name){toast('Nome em falta');return;}
+  const qty=Math.min(999,Math.max(.01,pnum(val('is_qty'))||1)),pc=pnum(val('is_pc')),pa=pnum(val('is_pa')),unit=val('is_unit').trim(),price=pnum(val('is_price'));
+  const it={id:i.id,qty,note:val('is_note').trim(),list:val('is_list')||i.list,price};
+  if(f.p){const p=f.p,o={id:p.id};if(name!==p.name)o.name=name;if(icon!==p.icon)o.icon=icon;if(unit!==(p.unit||''))o.unit=unit;
+    if(String(pc)!==String(p.pc??''))o.pc=pc;if(String(pa)!==String(p.pa??''))o.pa=pa;if(o.pc!==undefined||o.pa!==undefined)o.pdate=ymd();
+    if(Object.keys(o).length>1)put('shopProds',o);}
+  else Object.assign(it,{text:name,icon,unit,pc,pa});
+  put('listItems',it);sfx('blip');isState=null;closeModal();render();}
 function addToList(prodId,text){const L=curList();
   const ex=listItems(L.id).find(i=>!i.done&&(prodId?i.prod===prodId:(!i.prod&&(i.text||'').toLowerCase()===text.toLowerCase())));
   if(ex)put('listItems',{id:ex.id,qty:(+ex.qty||1)+1});
@@ -1853,7 +1932,7 @@ function addToList(prodId,text){const L=curList();
   sfx('blip');}
 function onListCount(lid){const m={};for(const i of listItems(lid))if(!i.done)m[i.prod||'_t']=(m[i.prod||'_t']||0)+(+i.qty||1);return m;}
 function panelBody(){const L=curList();const cnt=onListCount(L.id);const pm=prodMap();const prods=live('shopProds');
-  const tileP=p=>`<button class="tile ${cnt[p.id]?'on':''} ${pManage?'man':''}" data-act="ptap" data-id="${p.id}"><span class="ic">${esc(p.icon||'🛒')}</span>${esc(p.name)}${cnt[p.id]?`<i class="n">${cnt[p.id]}</i>`:''}</button>`;
+  const tileP=p=>`<button class="tile ${cnt[p.id]?'on':''} ${pManage?'man':''}" data-act="ptap" data-id="${p.id}"><span class="ic">${esc(p.icon||'🛒')}</span>${esc(p.name)}${pAvg(p)>0?`<small class="pp">≈${eur(pAvg(p))}</small>`:''}${cnt[p.id]?`<i class="n">${cnt[p.id]}</i>`:''}</button>`;
   const q=pQ.trim().toLowerCase();
   if(q){const hits=prods.filter(p=>p.name.toLowerCase().includes(q)).slice(0,40);
     return `<div class="tiles">${hits.map(tileP).join('')}<button class="tile new" data-act="pfree"><span class="ic">📝</span>Adicionar «${esc(pQ.trim())}»</button><button class="tile new" data-act="pnewprod"><span class="ic">✨</span>Criar produto</button></div>`;}
@@ -1892,7 +1971,7 @@ const ED={
   shopCats:{t:'categoria',col:'shopCats',fields:()=>[{k:'icon',l:'Ícone',emoji:1},{k:'name',l:'Nome',req:1},{k:'o',l:'Ordem na lista (1 = primeiro)',num:1,min:1,max:99,dflt:50}],
     def:()=>({icon:'🛒',c:'#94b0c2',o:50}),onDel:x=>{live('shopProds').filter(p=>p.cat===x.id).forEach(p=>del('shopProds',p.id));if(pCat===x.id)pCat=null;},
     delMsg:x=>`Apagar a categoria "${x.name}" e os seus ${live('shopProds').filter(p=>p.cat===x.id).length} produtos?`},
-  shopProds:{t:'produto',col:'shopProds',fields:()=>[{k:'icon',l:'Ícone',emoji:1},{k:'name',l:'Nome',req:1},{k:'cat',l:'Categoria',sel:()=>shopCatsSorted().map(c=>[c.id,c.icon+' '+c.name])},{k:'unit',l:'Unidade (ex.: kg, pack 6)'},{k:'pmin',l:'Preço mín. € (opcional)',num:1,opt:1,min:0,max:9999,step:'0.01'},{k:'pmax',l:'Preço máx. € (opcional)',num:1,opt:1,min:0,max:9999,step:'0.01'}],
+  shopProds:{t:'produto',col:'shopProds',fields:()=>[{k:'icon',l:'Ícone',emoji:1},{k:'name',l:'Nome',req:1},{k:'cat',l:'Categoria',sel:()=>shopCatsSorted().map(c=>[c.id,c.icon+' '+c.name])},{k:'unit',l:'Unidade (ex.: kg, pack 6)'},{k:'pc',l:'Preço Continente € (opcional)',num:1,opt:1,min:0,max:9999,step:'0.01'},{k:'pa',l:'Preço Auchan € (opcional)',num:1,opt:1,min:0,max:9999,step:'0.01'}],
     def:()=>({icon:'🛒',cat:pCat||(shopCatsSorted()[0]||{}).id})},
 
   devices:{t:'aparelho',col:'devices',fields:()=>[{k:'name',l:'Nome do aparelho',req:1}],noNew:1,
@@ -2175,6 +2254,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.22.0',d:'13 dez 2026',t:['🛒 Lista de compras editável: ✎ em cada item abre os detalhes — nome, ícone, quantidade, preços, unidade, nota e lista','➖➕ Quantidade rápida: botões − e + em cada linha (toca, toca, toca); nos detalhes há também atalhos 1 · 2 · 3 · 4 · 6 · 12','💶 Preço esperado por item: preço Continente e Auchan e a média dos dois; o total da linha e a estimativa da lista contam com a quantidade','🔎 45 produtos do supermercado já vêm com preços de referência pesquisados no Continente e no Auchan (dez 2026); os outros podem ganhar preço nos detalhes','🧺 O carrinho mostra quanto já vai em €']},
   {v:'0.21.0',d:'13 dez 2026',t:['💬 O chat abre logo na última mensagem: a página encosta à conversa e a caixa ocupa o ecrã até à caixa de escrever — nada de andar a fazer scroll','⬆ Só carrega as últimas 40 mensagens; MENSAGENS ANTERIORES traz mais 40 de cada vez, sem perderes o sítio','↩ Tocar numa citação ou numa fixada antiga carrega o que for preciso e salta para lá','📱 A caixa ajusta-se quando o teclado abre']},
   {v:'0.20.0',d:'13 dez 2026',t:['📌 Fixar mensagens: no menu de uma mensagem, 📌 FIXAR. A fixada mais recente fica numa faixa no topo do chat — toca para saltar até ela','📌 Com várias fixadas, a faixa mostra quantas são e ☰ abre a lista, onde podes saltar ou desafixar','Os balões fixados têm 📌 junto à hora']},
   {v:'0.19.1',d:'13 dez 2026',t:['🪙 Moeda com nome na borda: PAULO e LUNA escritos à volta de cada face (em cima e em baixo, com ★ dos lados); CARA e COROA também','✍️ Nas opções escritas, o texto de cada opção aparece na borda da sua face e muda enquanto escreves (textos compridos dividem-se pelos dois arcos)','Letras com acentos e cedilha (NÃO, SOFÁ, AÇÚCAR); textos que não cabem cortam-se numa palavra, com …','A moeda ficou um pouco maior para caber o texto']},
@@ -2888,6 +2968,13 @@ const ACTS={
   ptap:b=>{const id=b.dataset.id;if(pManage){back=shopPanel;editItem('shopProds',id);return;}addToList(id);refreshPanel();render();},
   pfree:()=>{const t=pQ.trim();if(!t)return;addToList(null,t);toast('+ '+t);pQ='';shopPanel();render();},
   pnewprod:()=>{const t=pQ.trim();pQ='';back=shopPanel;editItem('shopProds',null,t?{name:t}:null);},
+  sq:b=>{const i=live('listItems').find(x=>x.id===b.dataset.id);if(!i)return;const q=+i.qty||1,d=+b.dataset.d;const n=Math.round((q+d)*100)/100;if(n<1&&d<0){sfx('undo');toast('✎ Para tirar, abre os detalhes › APAGAR');return;}
+    put('listItems',{id:i.id,qty:Math.min(999,n)});sfx(d>0?'blip':'undo');render();},
+  sitem:b=>itemSheet(b.dataset.id),
+  isq:b=>{const e=document.getElementById('is_qty');if(!e)return;const q=pnum(e.value)||1,n=Math.round((q+ +b.dataset.d)*100)/100;e.value=qfmt(Math.max(1,Math.min(999,n)));sfx('blip');isCalc();},
+  isqset:b=>{const e=document.getElementById('is_qty');if(e){e.value=b.dataset.v;sfx('blip');isCalc();}},
+  issave:()=>isSave(),
+  isdel:()=>{if(!isState)return;const i=live('listItems').find(x=>x.id===isState.id);if(!i)return;if(!confirm(`Tirar "${itemInfo(i,prodMap()).name}" da lista?`))return;del('listItems',i.id);isState=null;sfx('undo');closeModal();render();},
   stog:b=>{const i=live('listItems').find(x=>x.id===b.dataset.id);if(!i)return;put('listItems',{id:i.id,done:!i.done,doneBy:me,doneTs:now()});sfx(i.done?'undo':'coin');render();},
   sclear:()=>{const L=curList();const d=listItems(L.id).filter(i=>i.done);if(!d.length)return;const h=Math.min(d.length,SHOP_CAP);
     /* o mel vai para quem registou (pôs no carrinho) cada produto, não para quem fecha a lista */
@@ -3245,7 +3332,7 @@ Object.assign(ACTS,{
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACTS[b.dataset.act];if(f){f(b,e);}});
 document.addEventListener('change',e=>{if(e.target.id==='ssmin'){localStorage.setItem('everyday.ss.min',e.target.value);ssIdle();toast('🌙 Liga-se após '+e.target.value+' min');return;}if(e.target.id==='nq_s'||e.target.id==='nq_e'){const o=np();o.qs=val('nq_s')||'23:00';o.qe=val('nq_e')||'08:00';setNp(o);toast('Horas de silêncio guardadas');}});
-document.addEventListener('input',e=>{if((e.target.id==='dc_a'||e.target.id==='dc_b')&&PC.el&&!PC.busy){PC.setFaces(val('dc_a')||'Opção A',val('dc_b')||'Opção B');}else if(e.target.id==='pq'){pQ=e.target.value;refreshPanel();}else if(e.target.id==='g_amt'){const v=Math.round(+e.target.value||0);if(v>0){giftAmt=v;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',+x.dataset.v===v));const l=document.getElementById('g_lbl');if(l)l.textContent=v;}}});
+document.addEventListener('input',e=>{if(/^is_(qty|pc|pa|price)$/.test(e.target.id||''))isCalc();if((e.target.id==='dc_a'||e.target.id==='dc_b')&&PC.el&&!PC.busy){PC.setFaces(val('dc_a')||'Opção A',val('dc_b')||'Opção B');}else if(e.target.id==='pq'){pQ=e.target.value;refreshPanel();}else if(e.target.id==='g_amt'){const v=Math.round(+e.target.value||0);if(v>0){giftAmt=v;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',+x.dataset.v===v));const l=document.getElementById('g_lbl');if(l)l.textContent=v;}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
   if(id&&id.startsWith('ed_')){e.preventDefault();edSave();return;}
   if(id==='pq'){e.preventDefault();if(pQ.trim())ACTS.pfree();return;}
@@ -3300,7 +3387,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 if(me)checkAch();
 Sync.init();
 wxLoad();
-setTimeout(()=>{if(me&&Sync.mode!=='init'){penScan();penAuto();}},6000);
+setTimeout(()=>{if(me&&Sync.mode!=='init'){penScan();penAuto();try{seedPrices();}catch(e){console.warn(e)}}},6000);
 setInterval(()=>{wxLoad();if(me){touchDevice();try{penScan();penAuto();}catch(e){console.warn(e)}if(!$('#modal').innerHTML&&!PC.busy)render();}},60000); // rolls quests over at midnight
 </script>
 </body>
