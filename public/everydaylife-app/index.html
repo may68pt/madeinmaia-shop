@@ -857,7 +857,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.19.0-alpha';
+const VERSION='0.19.1-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -2140,6 +2140,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.19.1',d:'13 dez 2026',t:['🪙 Moeda com nome na borda: PAULO e LUNA escritos à volta de cada face (em cima e em baixo, com ★ dos lados); CARA e COROA também','✍️ Nas opções escritas, o texto de cada opção aparece na borda da sua face e muda enquanto escreves (textos compridos dividem-se pelos dois arcos)','A moeda ficou um pouco maior para caber o texto']},
   {v:'0.19.0',d:'13 dez 2026',t:['💬 Responder e reagir às mensagens ficou à vista: cada balão tem ↩ e ☺ por baixo','👉 Arrasta um balão para o lado para lhe responder (como no WhatsApp)','❤️ Toque duplo num balão dá logo um coração (outra vez tira)','☺ abre uma barra rápida de emojis por cima do balão; ⋯ mostra muitos mais','A resposta mostra a citação e tocar nela salta para a mensagem original']},
   {v:'0.18.0',d:'8 dez 2026',t:['🏞 Cenários vivos: cada cenário ganhou 5 cenas animadas — gaivotas, rabelos, elétricos, gatos, cães, corredores, bicicletas, papagaios de papel, lanternas de São João, estrelas cadentes, nuvens e mais (52 sprites novos)','🗺 16 cenários novos (Volume 2): Aliados, Bolhão, Casa da Música, Carmo, Miragaia, Serralves, Castelo do Queijo, Aguda, Espinho, Aveiro, Costa Nova, Caminha, Arouca, Marão, Piódão e Montesinho — 32 no total','Respeita as animações desligadas e o "reduzir movimento"; o cenário "um por dia" continua igual']},
   {v:'0.17.0',d:'6 dez 2026',t:['🏞 16 cenários novos para o palco em 16-bit (Ribeira, Ponte D. Luís, Clérigos, São Bento, Foz, Matosinhos, Leça, Gerês, Serra da Estrela, Douro, Paiva…), cada um com água, luzes, ondas, chuva ou folhas animadas','⚙ Escolhe em Definições › Cenário do palco: um fixo, "um por dia" ou o palco clássico de sempre','🌙 No ecrã de sonho o cenário ocupa o ecrã inteiro, com o relógio legível por cima']},
@@ -2943,15 +2944,51 @@ const ACTS={
    Canvas pequeno (120×104) ampliado com pixels inteiros. Faces desenhadas pixel a pixel em dourado:
    retratos do Paulo e da Luna, cara/coroa, ou letras A/B. Carregar e soltar para dar força, sacudir para cima na moeda,
    voo com rotação (a face achata linha a linha), sombra, ressaltos com poeira e tremor, oscilação de suspense, flash e faíscas. */
-const PCW=120,PCH=116,PCR=24,PCG=100; // tamanho, raio da moeda, linha do chão
+const PCW=120,PCH=116,PCR=30,PCG=100; // tamanho, raio da moeda, linha do chão
 const GOLD={o:'#3d2408',d:'#8a5a12',m:'#c98a10',b:'#f4b41b',l:'#ffcd75',w:'#fff2be'};
 const PCI={crown:['................','..X....X....X...','.XLX..XLX..XLX..','.XLLX.XLLX.XLLX.','.XLLLXLLLLXLLLX.','.XLLLLLLLLLLLLX.','.XLLDLLLDLLLDLX.','.XLLLLLLLLLLLLX.','.XDDDDDDDDDDDDX.','.XLLLLLLLLLLLLX.','.XXXXXXXXXXXXXX.'],
   sun:['......X.X.......','..X...XLX...X...','...X.XLLLX.X....','....XLLLLLX.....','.XXXLLDLDLLXXX..','....XLLLLLLX....','...XLLDLLDLLX...','....XLLDDLLX.....'.slice(0,16),'.XXXLLLLLLLXXX..','....XLLLLLX.....','...X.XLLLX.X....','..X...XLX...X...','......X.X.......']};
-function pcFace(kind,val){const S_=PCR*2+2,c=document.createElement('canvas');c.width=c.height=S_;const x=c.getContext('2d'),C=PCR+.5;
+/* letras 3×5 para escrever à volta da borda da moeda (sem acentos; ★ e · como separadores) */
+const PCFONT=(()=>{const F={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'1000111011101011000110001',N:'10011101101110011001',O:'010101101101010',P:'110101110100100',Q:'010101101110011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'1000110001101011101110001',X:'101101010101101',Y:'101101010010010',Z:'111001010100111',
+  0:'111101101101111',1:'010110010010111',2:'110001010100111',3:'110001010001110',4:'101101111001001',5:'111100110001110',6:'011100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001110',
+  '.':'0000000010','!':'11101','?':'110001010000010',',':'0000000110','-':'000000111000000',"'":'1010000000',':':'01010','+':'000010111010000','/':'001001010100100','&':'010101010101011','*':'101010101','★':'0010001110111110111001010','·':'0000010000','(':'0110101010001'.slice(0,10),')':'1001010101'};
+  const W={M:5,N:4,W:5,'.':2,'!':1,',':2,"'":2,':':1,'*':3,'★':5,'·':2,'(':2,')':2};const g={};
+  for(const k in F){const w=W[k]||3,rows=[];for(let y=0;y<5;y++)rows.push([...F[k].slice(y*w,y*w+w).padEnd(w,'0')].map(Number));g[k]=rows;}
+  g[' ']=[[0,0],[0,0],[0,0],[0,0],[0,0]];g['*']=[[0,0,0],[1,0,1],[0,1,0],[1,0,1],[0,0,0]];g['·']=[[0,0],[0,0],[1,0],[0,0],[0,0]];g['(']=[[0,1],[1,0],[1,0],[1,0],[0,1]];g[')']=[[1,0],[0,1],[0,1],[0,1],[1,0]];
+  return g;})();
+const pcNorm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+/* tira de texto: devolve {w, on(col,row)} */
+function pcStrip(t){const cols=[];[...t].forEach((ch,i)=>{const g=PCFONT[ch]||PCFONT['?'];if(i)cols.push([0,0,0,0,0]);for(let xx=0;xx<g[0].length;xx++)cols.push(g.map(r=>r[xx]));});
+  return {w:cols.length,on:(c,r)=>c>=0&&c<cols.length&&r>=0&&r<5&&cols[c][r]===1};}
+const pcW=t=>pcStrip(t).w;
+/* escreve o nome/opção à volta da borda, com letras direitas (pixel a pixel, sem rodar) a seguir a curva:
+   cabe numa linha → em cima e em baixo; mais comprido → 1.ª parte em cima, resto em baixo; ★ dos lados */
+const PC_ARC=41,PC_BEND=34; // largura de cada arco e raio da curva das letras (mais largo = mais suave) // largura útil de cada arco, em pixels
+function pcRimLines(label){const t=pcNorm(label);if(!t)return null;if(pcW(t)<=PC_ARC)return [t,t];
+  const fit=u=>{if(pcW(u)<=PC_ARC)return u;while(u.length>1&&pcW(u+'.')>PC_ARC)u=u.slice(0,-1);return u.replace(/\s+$/,'')+'.';};
+  const w=t.split(' ');let best=null;
+  for(let i=1;i<w.length;i++){const l1=w.slice(0,i).join(' '),l2=w.slice(i).join(' ');const sc=Math.max(pcW(l1),pcW(l2));if(!best||sc<best.sc)best={l1,l2,sc};}
+  if(best&&pcW(best.l1)<=PC_ARC&&pcW(best.l2)<=PC_ARC)return [best.l1,best.l2];
+  let k=0;while(k<w.length&&pcW(w.slice(0,k+1).join(' '))<=PC_ARC)k++;if(k>0)return [w.slice(0,k).join(' '),fit(w.slice(k).join(' '))];
+  let i=1;while(i<t.length&&pcW(t.slice(0,i+1))<=PC_ARC)i++;return [t.slice(0,i),fit(t.slice(i).trim())];}
+function pcRim(x,C,label){const L=pcRimLines(label);if(!L)return;const RO=PCR-4.2;
+  const dot=(X,Y)=>{x.fillStyle=GOLD.o;x.fillRect(X,Y,1,1);};const hi=[];const on=new Set();
+  const put=(X,Y)=>{on.add(X+','+Y);hi.push([X,Y]);};
+  const line=(t,bottom)=>{const s=pcStrip(t),x0=Math.round(C-s.w/2);
+    // cada letra vai inteira: a sua altura é a do canto mais afastado do centro
+    let col=0;for(const ch of [...t]){const g=PCFONT[ch]||PCFONT['?'],w=g[0].length,gx=x0+col;
+      const mid=Math.abs(gx+w/2-C),far=Math.max(Math.abs(gx-C),Math.abs(gx+w-C)),dy=PC_BEND-Math.sqrt(PC_BEND*PC_BEND-mid*mid),yy=Math.min(RO-1.6-dy,Math.sqrt(Math.max(0,RO*RO-far*far)));
+      const gy=bottom?Math.round(C+yy)-5:Math.round(C-yy);
+      for(let r=0;r<5;r++)for(let q=0;q<w;q++)if(g[r][q])put(gx+q,gy+r);col+=w+1;}};
+  line(L[0],false);line(L[1],true);
+  const st=PCFONT['★'];for(const sx of [-1,1]){const gx=Math.round(C+sx*(RO-3)-2.5+.5),gy=Math.round(C-2.5+.5);for(let r=0;r<5;r++)for(let q=0;q<5;q++)if(st[r][q])put(gx+q,gy+r);}
+  for(const [X,Y] of hi)if(!on.has((X+1)+','+(Y+1))){x.fillStyle=GOLD.l;x.fillRect(X+1,Y+1,1,1);}
+  for(const [X,Y] of hi)dot(X,Y);}
+function pcFace(kind,val,label){const S_=PCR*2+2,c=document.createElement('canvas');c.width=c.height=S_;const x=c.getContext('2d'),C=PCR+.5;
   const px=(X,Y,col)=>{x.fillStyle=col;x.fillRect(X,Y,1,1);};
   for(let Y=0;Y<S_;Y++)for(let X=0;X<S_;X++){const dx=X-C+.5,dy=Y-C+.5,r=Math.hypot(dx,dy);if(r>PCR+.5)continue;
     let col;if(r>PCR-.6)col=GOLD.o;else if(r>PCR-2.4)col=(dx+dy<-4?GOLD.w:dx+dy>6?GOLD.d:GOLD.l);else if(r>PCR-3.6)col=GOLD.d;
-    else if(Math.abs(r-(PCR-5.5))<.5&&((X+Y)%2===0))col=GOLD.m;else col=(dx+dy<-14?GOLD.l:GOLD.b);px(X,Y,col);}
+    else if(!label&&Math.abs(r-(PCR-5.5))<.5&&((X+Y)%2===0))col=GOLD.m;else col=(dx+dy<-14?GOLD.l:GOLD.b);px(X,Y,col);}
   const emb=(grid,ox,oy,map)=>grid.forEach((row,yy)=>row.forEach((v,xx)=>{const col=map(v);if(col)px(ox+xx,oy+yy,col);}));
   if(kind==='face'){let g=null;try{const a=avOf(val);g=wearGrid(avPixels(a,'i0'),a,'normal',val);}catch(e){}
     if(g){const lum=c2=>{if(!c2)return null;const n=parseInt(c2.slice(1),16),r=n>>16,gg=n>>8&255,b=n&255,L=.3*r+.59*gg+.11*b;return L<50?GOLD.o:L<110?GOLD.d:L<170?GOLD.m:GOLD.w;};
@@ -2959,8 +2996,9 @@ function pcFace(kind,val){const S_=PCR*2+2,c=document.createElement('canvas');c.
   else if(kind==='crown'||kind==='sun'){const g=PCI[kind].map(r=>[...r]);emb(g,Math.round(C-8),Math.round(C-g.length/2),v=>v==='X'?GOLD.o:v==='L'?GOLD.w:v==='D'?GOLD.d:null);}
   else{x.font='16px "Press Start 2P"';x.textAlign='center';x.textBaseline='middle';const t=String(val||'?').slice(0,1).toUpperCase();
     x.fillStyle=GOLD.d;x.fillText(t,C+1.5,C+2.5);x.fillStyle=GOLD.w;x.fillText(t,C+.5,C+1.5);}
+  if(label)pcRim(x,C,label);
   return c;}
-function pcKind(a,b){if(a==='Paulo'&&b==='Luna')return [['face','paulo'],['face','luna']];if(a==='CARA'&&b==='COROA')return [['sun'],['crown']];return [['txt','A'],['txt','B']];}
+function pcKind(a,b){if(a==='Paulo'&&b==='Luna')return [['face','paulo','PAULO'],['face','luna','LUNA']];if(a==='CARA'&&b==='COROA')return [['sun',0,'CARA'],['crown',0,'COROA']];return [['txt','A',a],['txt','B',b]];}
 const PC={el:null,cv:null,x:null,faces:null,fk:'',th:0,y:0,sq:1,shake:0,parts:[],flash:0,busy:false,charge:0,charging:false,chT0:0,clip:null,t0:0,raf:0,go:null,
   ensure(){if(this.el)return;const w=document.createElement('div');w.className='pcoin';w.innerHTML='<canvas width="'+PCW+'" height="'+PCH+'"></canvas><div class="pclab"><span class="la"></span><span class="lb"></span></div>';
     this.el=w;this.cv=w.querySelector('canvas');this.x=this.cv.getContext('2d');this.x.imageSmoothingEnabled=false;
@@ -2969,7 +3007,7 @@ const PC={el:null,cv:null,x:null,faces:null,fk:'',th:0,y:0,sq:1,shake:0,parts:[]
       if(dy>40&&dt<600)this.power=Math.min(1.4,.7+dy/220);else this.power=pw;const b=document.querySelector(`[data-act="${this.go}"]`);if(b&&!b.disabled)b.click();};
     w.addEventListener('pointerup',up);w.addEventListener('pointercancel',()=>{p0=null;this.endCharge();});
     const loop=t=>{this.raf=requestAnimationFrame(loop);if(!this.el.isConnected)return;this.tick(t/1000);};this.raf=requestAnimationFrame(loop);},
-  setFaces(a,b){const k=pcKind(a,b),key=JSON.stringify(k);this.el.querySelector('.la').textContent=a;this.el.querySelector('.lb').textContent=b;if(key===this.fk&&this.faces)return;this.fk=key;this.faces=k.map(f=>pcFace(f[0],f[1]));},
+  setFaces(a,b){const k=pcKind(a,b),key=JSON.stringify(k);this.el.querySelector('.la').textContent=a;this.el.querySelector('.lb').textContent=b;if(key===this.fk&&this.faces)return;this.fk=key;this.faces=k.map(f=>pcFace(f[0],f[1],f[2]));},
   startCharge(){if(this.busy)return;this.charging=true;this.chT0=performance.now();this.power=.9;},
   endCharge(){if(!this.charging)return this.power||.9;this.charging=false;const c=Math.min(1,(performance.now()-this.chT0)/1100);this.charge=0;this.power=c<.12?.9:.65+.75*c;return this.power;},
   /* linha do tempo do lançamento, já com o resultado */
@@ -3153,7 +3191,7 @@ Object.assign(ACTS,{
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACTS[b.dataset.act];if(f){f(b,e);}});
 document.addEventListener('change',e=>{if(e.target.id==='ssmin'){localStorage.setItem('everyday.ss.min',e.target.value);ssIdle();toast('🌙 Liga-se após '+e.target.value+' min');return;}if(e.target.id==='nq_s'||e.target.id==='nq_e'){const o=np();o.qs=val('nq_s')||'23:00';o.qe=val('nq_e')||'08:00';setNp(o);toast('Horas de silêncio guardadas');}});
-document.addEventListener('input',e=>{if(e.target.id==='pq'){pQ=e.target.value;refreshPanel();}else if(e.target.id==='g_amt'){const v=Math.round(+e.target.value||0);if(v>0){giftAmt=v;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',+x.dataset.v===v));const l=document.getElementById('g_lbl');if(l)l.textContent=v;}}});
+document.addEventListener('input',e=>{if((e.target.id==='dc_a'||e.target.id==='dc_b')&&PC.el&&!PC.busy){PC.setFaces(val('dc_a')||'Opção A',val('dc_b')||'Opção B');}else if(e.target.id==='pq'){pQ=e.target.value;refreshPanel();}else if(e.target.id==='g_amt'){const v=Math.round(+e.target.value||0);if(v>0){giftAmt=v;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',+x.dataset.v===v));const l=document.getElementById('g_lbl');if(l)l.textContent=v;}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
   if(id&&id.startsWith('ed_')){e.preventDefault();edSave();return;}
   if(id==='pq'){e.preventDefault();if(pQ.trim())ACTS.pfree();return;}
