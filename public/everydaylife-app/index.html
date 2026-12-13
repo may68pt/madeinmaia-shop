@@ -857,7 +857,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.19.0-alpha';
+const VERSION='0.19.1-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -2140,6 +2140,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.19.1',d:'13 dez 2026',t:['🪙 Moeda com nome na borda: PAULO e LUNA escritos à volta de cada face (em cima e em baixo, com ★ dos lados); CARA e COROA também','✍️ Nas opções escritas, o texto de cada opção aparece na borda da sua face e muda enquanto escreves (textos compridos dividem-se pelos dois arcos)','Letras com acentos e cedilha (NÃO, SOFÁ, AÇÚCAR); textos que não cabem cortam-se numa palavra, com …','A moeda ficou um pouco maior para caber o texto']},
   {v:'0.19.0',d:'13 dez 2026',t:['💬 Responder e reagir às mensagens ficou à vista: cada balão tem ↩ e ☺ por baixo','👉 Arrasta um balão para o lado para lhe responder (como no WhatsApp)','❤️ Toque duplo num balão dá logo um coração (outra vez tira)','☺ abre uma barra rápida de emojis por cima do balão; ⋯ mostra muitos mais','A resposta mostra a citação e tocar nela salta para a mensagem original']},
   {v:'0.18.0',d:'8 dez 2026',t:['🏞 Cenários vivos: cada cenário ganhou 5 cenas animadas — gaivotas, rabelos, elétricos, gatos, cães, corredores, bicicletas, papagaios de papel, lanternas de São João, estrelas cadentes, nuvens e mais (52 sprites novos)','🗺 16 cenários novos (Volume 2): Aliados, Bolhão, Casa da Música, Carmo, Miragaia, Serralves, Castelo do Queijo, Aguda, Espinho, Aveiro, Costa Nova, Caminha, Arouca, Marão, Piódão e Montesinho — 32 no total','Respeita as animações desligadas e o "reduzir movimento"; o cenário "um por dia" continua igual']},
   {v:'0.17.0',d:'6 dez 2026',t:['🏞 16 cenários novos para o palco em 16-bit (Ribeira, Ponte D. Luís, Clérigos, São Bento, Foz, Matosinhos, Leça, Gerês, Serra da Estrela, Douro, Paiva…), cada um com água, luzes, ondas, chuva ou folhas animadas','⚙ Escolhe em Definições › Cenário do palco: um fixo, "um por dia" ou o palco clássico de sempre','🌙 No ecrã de sonho o cenário ocupa o ecrã inteiro, com o relógio legível por cima']},
@@ -2943,15 +2944,63 @@ const ACTS={
    Canvas pequeno (120×104) ampliado com pixels inteiros. Faces desenhadas pixel a pixel em dourado:
    retratos do Paulo e da Luna, cara/coroa, ou letras A/B. Carregar e soltar para dar força, sacudir para cima na moeda,
    voo com rotação (a face achata linha a linha), sombra, ressaltos com poeira e tremor, oscilação de suspense, flash e faíscas. */
-const PCW=120,PCH=116,PCR=24,PCG=100; // tamanho, raio da moeda, linha do chão
+const PCW=120,PCH=116,PCR=30,PCG=100; // tamanho, raio da moeda, linha do chão
 const GOLD={o:'#3d2408',d:'#8a5a12',m:'#c98a10',b:'#f4b41b',l:'#ffcd75',w:'#fff2be'};
 const PCI={crown:['................','..X....X....X...','.XLX..XLX..XLX..','.XLLX.XLLX.XLLX.','.XLLLXLLLLXLLLX.','.XLLLLLLLLLLLLX.','.XLLDLLLDLLLDLX.','.XLLLLLLLLLLLLX.','.XDDDDDDDDDDDDX.','.XLLLLLLLLLLLLX.','.XXXXXXXXXXXXXX.'],
   sun:['......X.X.......','..X...XLX...X...','...X.XLLLX.X....','....XLLLLLX.....','.XXXLLDLDLLXXX..','....XLLLLLLX....','...XLLDLLDLLX...','....XLLDDLLX.....'.slice(0,16),'.XXXLLLLLLLXXX..','....XLLLLLX.....','...X.XLLLX.X....','..X...XLX...X...','......X.X.......']};
-function pcFace(kind,val){const S_=PCR*2+2,c=document.createElement('canvas');c.width=c.height=S_;const x=c.getContext('2d'),C=PCR+.5;
+/* letras 3×5 para escrever à volta da borda da moeda (sem acentos; ★ e · como separadores) */
+const PCFONT=(()=>{const F={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'1000111011101011000110001',N:'10011101101110011001',O:'010101101101010',P:'110101110100100',Q:'010101101110011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'1000110001101011101110001',X:'101101010101101',Y:'101101010010010',Z:'111001010100111',
+  0:'111101101101111',1:'010110010010111',2:'110001010100111',3:'110001010001110',4:'101101111001001',5:'111100110001110',6:'011100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001110',
+  '.':'0000000010','!':'11101','?':'110001010000010',',':'0000000110','-':'000000111000000',"'":'1010000000',':':'01010','+':'000010111010000','/':'001001010100100','&':'010101010101011','*':'101010101','★':'0010001110111110111001010','·':'0000010000','(':'0110101010001'.slice(0,10),')':'1001010101'};
+  const W={M:5,N:4,W:5,'.':2,'!':1,',':2,"'":2,':':1,'*':3,'★':5,'·':2,'(':2,')':2};const g={};
+  for(const k in F){const w=W[k]||3,rows=[];for(let y=0;y<5;y++)rows.push([...F[k].slice(y*w,y*w+w).padEnd(w,'0')].map(Number));g[k]=rows;}
+  g[' ']=[[0,0],[0,0],[0,0],[0,0],[0,0]];g['*']=[[0,0,0],[1,0,1],[0,1,0],[1,0,1],[0,0,0]];g['·']=[[0,0],[0,0],[1,0],[0,0],[0,0]];g['(']=[[0,1],[1,0],[1,0],[1,0],[0,1]];g[')']=[[1,0],[0,1],[0,1],[0,1],[1,0]];
+  return g;})();
+/* acentos por cima (2 linhas) e cedilha por baixo, para escrever em português: NÃO, SOFÁ, AÇÚCAR… */
+const PCACC={'́':[[0,0,1],[0,1,0]],'̀':[[1,0,0],[0,1,0]],'̂':[[0,1,0],[1,0,1]],'̃':[[0,1,1],[1,1,0]],'̈':[[0,0,0],[1,0,1]]};
+PCFONT['…']=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[1,0,1,0,1]];
+const pcNorm=t=>String(t||'').toUpperCase().normalize('NFC').replace(/\s+/g,' ').trim();
+/* uma letra: forma base + acento + cedilha */
+function pcGlyph(ch){const d=ch.normalize('NFD'),base=d[0],marks=d.slice(1);const g=PCFONT[base]||PCFONT[base.normalize('NFD')[0]]||PCFONT['?'];
+  let acc=null,ced=false;for(const m of marks){if(m==='̧')ced=true;else if(PCACC[m])acc=PCACC[m];}
+  return {g,w:g[0].length,acc,ced};}
+const pcW=t=>{let w=0;[...t].forEach((ch,i)=>{w+=(i?1:0)+pcGlyph(ch).w;});return w;};
+/* escreve o nome/opção à volta da borda, com letras direitas (pixel a pixel, sem rodar) numa curva suave:
+   cabe numa linha → em cima e em baixo; mais comprido → 1.ª parte em cima, resto em baixo; ★ dos lados */
+const PC_ARC=41,PC_K0=1/68; // largura útil de cada arco; curvatura mínima das linhas
+function pcRimLines(label){const t=pcNorm(label);if(!t)return null;if(pcW(t)<=PC_ARC)return [t,t];
+  const cut=u=>{if(pcW(u)<=PC_ARC)return u;const ws=u.split(' ');while(ws.length>1&&pcW(ws.join(' ')+'…')>PC_ARC)ws.pop();let v=ws.join(' ');
+    if(pcW(v)<PC_ARC*.6)v=u; // cortar só por palavras deixava a linha quase vazia: corta a meio da palavra
+    while(v.length>1&&pcW(v+'…')>PC_ARC)v=[...v].slice(0,-1).join('');return v.replace(/\s+$/,'')+'…';};
+  const w=t.split(' ');let best=null;
+  for(let i=1;i<w.length;i++){const l1=w.slice(0,i).join(' '),l2=w.slice(i).join(' ');const sc=Math.max(pcW(l1),pcW(l2));if(!best||sc<best.sc)best={l1,l2,sc};}
+  if(best&&pcW(best.l1)<=PC_ARC&&pcW(best.l2)<=PC_ARC)return [best.l1,best.l2];
+  let k=0;while(k<w.length&&pcW(w.slice(0,k+1).join(' '))<=PC_ARC)k++;if(k>0)return [w.slice(0,k).join(' '),cut(w.slice(k).join(' '))];
+  const a=[...t];let i=1;while(i<a.length&&pcW(a.slice(0,i+1).join(''))<=PC_ARC)i++;return [a.slice(0,i).join(''),cut(a.slice(i).join('').trim())];}
+function pcRim(x,C,label){const L=pcRimLines(label);if(!L)return;const RO=PCR-4;
+  const px=[],on=new Set();const put=(X,Y)=>{const k=X+','+Y;if(on.has(k))return;on.add(k);px.push([X,Y]);};
+  /* uma linha numa parábola: y = A − k·x² (a partir do centro). Sobe k até todos os cantos caberem dentro da borda. */
+  const line=(t,bottom)=>{const G=[...t].map(pcGlyph),tw=pcW(t);let col=Math.round(C-tw/2);
+    G.forEach(o=>{o.x=col;col+=o.w+1;});
+    const up=G.some(o=>o.acc)?2:0,dn=G.some(o=>o.ced)?1:0,A0=RO-.7-(bottom?dn:up);let A=A0;
+    const ys=k=>G.map(o=>{const m=o.x+o.w/2-C;return A-k*m*m;}); // distância do centro à linha de base exterior das letras
+    const fits=Y=>G.every((o,i)=>{const outer=Y[i]+(bottom?(o.ced?1:0):(o.acc?2:0));const fx=Math.max(Math.abs(o.x-C),Math.abs(o.x+o.w-C));return fx*fx+outer*outer<=RO*RO;});
+    /* linhas largas: em vez de curvar muito, desce a linha um pouco para dentro (até 4 px) */
+    let k,Y;for(let drop=0;drop<=4;drop+=.5){A=A0-drop;k=PC_K0;Y=ys(k);for(let n=0;n<80&&!fits(Y);n++){k+=.002;Y=ys(k);}if(k<=1/40)break;}
+    G.forEach((o,i)=>{const gy=bottom?Math.round(C+Y[i])-5:Math.round(C-Y[i]);
+      for(let r=0;r<5;r++)for(let q=0;q<o.w;q++)if(o.g[r][q])put(o.x+q,gy+r);
+      if(o.acc){const ax=o.x+Math.floor((o.w-3)/2);for(let r=0;r<2;r++)for(let q=0;q<3;q++)if(o.acc[r][q])put(ax+q,gy-2+r);}
+      if(o.ced)put(o.x+Math.floor(o.w/2),gy+5);});};
+  line(L[0],false);line(L[1],true);
+  const st=PCFONT['★'];for(const sx of [-1,1]){const gx=Math.round(C+sx*(RO-3.5)-2.5),gy=Math.round(C-2.5);for(let r=0;r<5;r++)for(let q=0;q<5;q++)if(st[r][q])put(gx+q,gy+r);}
+  /* gravado: letra escura com um fio de luz por baixo/direita */
+  x.fillStyle=GOLD.l;for(const [X,Y] of px)if(!on.has((X+1)+','+(Y+1)))x.fillRect(X+1,Y+1,1,1);
+  x.fillStyle=GOLD.o;for(const [X,Y] of px)x.fillRect(X,Y,1,1);}
+function pcFace(kind,val,label){const S_=PCR*2+2,c=document.createElement('canvas');c.width=c.height=S_;const x=c.getContext('2d'),C=PCR+.5;
   const px=(X,Y,col)=>{x.fillStyle=col;x.fillRect(X,Y,1,1);};
   for(let Y=0;Y<S_;Y++)for(let X=0;X<S_;X++){const dx=X-C+.5,dy=Y-C+.5,r=Math.hypot(dx,dy);if(r>PCR+.5)continue;
     let col;if(r>PCR-.6)col=GOLD.o;else if(r>PCR-2.4)col=(dx+dy<-4?GOLD.w:dx+dy>6?GOLD.d:GOLD.l);else if(r>PCR-3.6)col=GOLD.d;
-    else if(Math.abs(r-(PCR-5.5))<.5&&((X+Y)%2===0))col=GOLD.m;else col=(dx+dy<-14?GOLD.l:GOLD.b);px(X,Y,col);}
+    else if(!label&&Math.abs(r-(PCR-5.5))<.5&&((X+Y)%2===0))col=GOLD.m;else col=(dx+dy<-14?GOLD.l:GOLD.b);px(X,Y,col);}
   const emb=(grid,ox,oy,map)=>grid.forEach((row,yy)=>row.forEach((v,xx)=>{const col=map(v);if(col)px(ox+xx,oy+yy,col);}));
   if(kind==='face'){let g=null;try{const a=avOf(val);g=wearGrid(avPixels(a,'i0'),a,'normal',val);}catch(e){}
     if(g){const lum=c2=>{if(!c2)return null;const n=parseInt(c2.slice(1),16),r=n>>16,gg=n>>8&255,b=n&255,L=.3*r+.59*gg+.11*b;return L<50?GOLD.o:L<110?GOLD.d:L<170?GOLD.m:GOLD.w;};
@@ -2959,8 +3008,9 @@ function pcFace(kind,val){const S_=PCR*2+2,c=document.createElement('canvas');c.
   else if(kind==='crown'||kind==='sun'){const g=PCI[kind].map(r=>[...r]);emb(g,Math.round(C-8),Math.round(C-g.length/2),v=>v==='X'?GOLD.o:v==='L'?GOLD.w:v==='D'?GOLD.d:null);}
   else{x.font='16px "Press Start 2P"';x.textAlign='center';x.textBaseline='middle';const t=String(val||'?').slice(0,1).toUpperCase();
     x.fillStyle=GOLD.d;x.fillText(t,C+1.5,C+2.5);x.fillStyle=GOLD.w;x.fillText(t,C+.5,C+1.5);}
+  if(label)pcRim(x,C,label);
   return c;}
-function pcKind(a,b){if(a==='Paulo'&&b==='Luna')return [['face','paulo'],['face','luna']];if(a==='CARA'&&b==='COROA')return [['sun'],['crown']];return [['txt','A'],['txt','B']];}
+function pcKind(a,b){if(a==='Paulo'&&b==='Luna')return [['face','paulo','PAULO'],['face','luna','LUNA']];if(a==='CARA'&&b==='COROA')return [['sun',0,'CARA'],['crown',0,'COROA']];return [['txt','A',a],['txt','B',b]];}
 const PC={el:null,cv:null,x:null,faces:null,fk:'',th:0,y:0,sq:1,shake:0,parts:[],flash:0,busy:false,charge:0,charging:false,chT0:0,clip:null,t0:0,raf:0,go:null,
   ensure(){if(this.el)return;const w=document.createElement('div');w.className='pcoin';w.innerHTML='<canvas width="'+PCW+'" height="'+PCH+'"></canvas><div class="pclab"><span class="la"></span><span class="lb"></span></div>';
     this.el=w;this.cv=w.querySelector('canvas');this.x=this.cv.getContext('2d');this.x.imageSmoothingEnabled=false;
@@ -2969,7 +3019,7 @@ const PC={el:null,cv:null,x:null,faces:null,fk:'',th:0,y:0,sq:1,shake:0,parts:[]
       if(dy>40&&dt<600)this.power=Math.min(1.4,.7+dy/220);else this.power=pw;const b=document.querySelector(`[data-act="${this.go}"]`);if(b&&!b.disabled)b.click();};
     w.addEventListener('pointerup',up);w.addEventListener('pointercancel',()=>{p0=null;this.endCharge();});
     const loop=t=>{this.raf=requestAnimationFrame(loop);if(!this.el.isConnected)return;this.tick(t/1000);};this.raf=requestAnimationFrame(loop);},
-  setFaces(a,b){const k=pcKind(a,b),key=JSON.stringify(k);this.el.querySelector('.la').textContent=a;this.el.querySelector('.lb').textContent=b;if(key===this.fk&&this.faces)return;this.fk=key;this.faces=k.map(f=>pcFace(f[0],f[1]));},
+  setFaces(a,b){const k=pcKind(a,b),key=JSON.stringify(k);this.el.querySelector('.la').textContent=a;this.el.querySelector('.lb').textContent=b;if(key===this.fk&&this.faces)return;this.fk=key;this.faces=k.map(f=>pcFace(f[0],f[1],f[2]));},
   startCharge(){if(this.busy)return;this.charging=true;this.chT0=performance.now();this.power=.9;},
   endCharge(){if(!this.charging)return this.power||.9;this.charging=false;const c=Math.min(1,(performance.now()-this.chT0)/1100);this.charge=0;this.power=c<.12?.9:.65+.75*c;return this.power;},
   /* linha do tempo do lançamento, já com o resultado */
@@ -3153,7 +3203,7 @@ Object.assign(ACTS,{
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACTS[b.dataset.act];if(f){f(b,e);}});
 document.addEventListener('change',e=>{if(e.target.id==='ssmin'){localStorage.setItem('everyday.ss.min',e.target.value);ssIdle();toast('🌙 Liga-se após '+e.target.value+' min');return;}if(e.target.id==='nq_s'||e.target.id==='nq_e'){const o=np();o.qs=val('nq_s')||'23:00';o.qe=val('nq_e')||'08:00';setNp(o);toast('Horas de silêncio guardadas');}});
-document.addEventListener('input',e=>{if(e.target.id==='pq'){pQ=e.target.value;refreshPanel();}else if(e.target.id==='g_amt'){const v=Math.round(+e.target.value||0);if(v>0){giftAmt=v;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',+x.dataset.v===v));const l=document.getElementById('g_lbl');if(l)l.textContent=v;}}});
+document.addEventListener('input',e=>{if((e.target.id==='dc_a'||e.target.id==='dc_b')&&PC.el&&!PC.busy){PC.setFaces(val('dc_a')||'Opção A',val('dc_b')||'Opção B');}else if(e.target.id==='pq'){pQ=e.target.value;refreshPanel();}else if(e.target.id==='g_amt'){const v=Math.round(+e.target.value||0);if(v>0){giftAmt=v;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',+x.dataset.v===v));const l=document.getElementById('g_lbl');if(l)l.textContent=v;}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
   if(id&&id.startsWith('ed_')){e.preventDefault();edSave();return;}
   if(id==='pq'){e.preventDefault();if(pQ.trim())ACTS.pfree();return;}
