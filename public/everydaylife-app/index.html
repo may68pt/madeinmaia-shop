@@ -118,6 +118,14 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .msheet .emo.more{max-height:150px;overflow-y:auto;border-top:2px dashed #000;padding-top:8px}
 .msheet .emo.more button{font-size:20px;padding:3px 6px}
 .mcol{position:relative;min-width:0}
+.pinbar{display:flex;align-items:stretch;gap:4px;margin-top:8px;border-left:6px solid var(--gold)}
+.pinbar .pb{flex:1;min-width:0;display:flex;gap:8px;align-items:center;text-align:left;background:var(--panel2);border:0;box-shadow:none;padding:6px 8px;font-family:'VT323';font-size:16px;color:var(--ink);text-transform:none}
+.pinbar .pb b{font-family:system-ui,sans-serif;font-size:14px;color:var(--honey);white-space:nowrap}
+.pinbar .pb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pinbar .pb i{font-style:normal;color:var(--honey)}
+.pinit{display:flex;gap:6px;align-items:flex-start;padding:8px;margin:6px 0;background:var(--panel2);border-left:6px solid var(--gold)}
+.pinit .pt{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.pinit small{display:block;font-size:14px;color:var(--mute)}
 .bub{position:relative;touch-action:pan-y}
 .bub.swr{box-shadow:3px 3px 0 var(--gold)}
 .bub.swr::before{content:'↩';position:absolute;left:-30px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--gold)}
@@ -857,7 +865,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.19.1-alpha';
+const VERSION='0.20.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1635,13 +1643,13 @@ const nmU=u=>USERS[u]?USERS[u].name:'';
 function vChat(){const ms=live('messages').sort((a,b)=>a.ts-b.ts).slice(-200);
   const bar=chatEd&&msgById(chatEd)?`<div class="cbar"><span>✏️ A editar a mensagem — o original fica guardado</span><button class="ghost fit" data-act="mcancel">✕</button></div>`
     :chatRe&&msgById(chatRe)?(()=>{const r=msgById(chatRe);return `<div class="cbar"><span>↩ A responder ${r.from==='luna'?'à':'ao'} ${nmU(r.from)}: «${esc(snip(r.text,50))}»</span><button class="ghost fit" data-act="mcancel">✕</button></div>`;})():'';
-  return `<div id="msgs" class="px">${ms.map(m=>{
+  return `${pinBar()}<div id="msgs" class="px">${ms.map(m=>{
     const re=m.re?S.messages.find(x=>x.id===m.re):null;
     const q=m.re?`<span class="rq" data-act="mjump" data-id="${m.re}">↩ ${re&&!re.del?`<b>${esc(nmU(re.from))}:</b> ${esc(snip(re.text,50))}`:'<i>mensagem apagada</i>'}</span>`:'';
     const g={};msgRx(m.id).forEach(r=>{(g[r.e]=g[r.e]||[]).push(r.user);});
     const rx=Object.keys(g).length?`<div class="mrx">${Object.entries(g).map(([e,us])=>`<button class="rxc ${us.includes(me)?'on':''}" data-act="mrx" data-id="${m.id}" data-e="${e}" title="${esc(us.map(nmU).join(', '))}">${e}${us.length>1?`<i>${us.length}</i>`:''}</button>`).join('')}</div>`:'';
     const ed=m.edits&&m.edits.length?` · <span class="edt" data-act="mvers" data-id="${m.id}">editada${m.edits.length>1?' ×'+m.edits.length:''}</span>`:'';
-    return `<div class="msg ${m.from} ${m.from===me?'mine':''}" id="m_${m.id}">${sprite(m.from,2)}<div class="mcol"><div class="bub" data-act="mmenu" data-id="${m.id}">${q}${esc(m.text)}<small>${nmU(m.from)} · ${fmtWhen(m.ts)}${ed}</small></div>${rx}<div class="mact"><button data-act="mreply" data-id="${m.id}" aria-label="Responder">↩</button><button data-act="mpick" data-id="${m.id}" aria-label="Reagir">☺</button></div></div></div>`;}).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
+    return `<div class="msg ${m.from} ${m.from===me?'mine':''}" id="m_${m.id}">${sprite(m.from,2)}<div class="mcol"><div class="bub" data-act="mmenu" data-id="${m.id}">${q}${esc(m.text)}<small>${m.pin?'📌 ':''}${nmU(m.from)} · ${fmtWhen(m.ts)}${ed}</small></div>${rx}<div class="mact"><button data-act="mreply" data-id="${m.id}" aria-label="Responder">↩</button><button data-act="mpick" data-id="${m.id}" aria-label="Reagir">☺</button></div></div></div>`;}).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
   ${bar}
   <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="giftbtn" data-act="gift"><span class="gb">🎁</span><span>OFERECER MEL</span></button></div>
   <div class="row"><input id="msg_in" data-keep placeholder="${chatEd?'Corrige a mensagem…':`Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…`}" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">${chatEd?'GUARDAR':'ENVIAR'}</button></div>`;}
@@ -1664,7 +1672,7 @@ function msgMenu(id){const m=msgById(id);if(!m)return;const mine=new Set(msgRx(i
    <div class="emo">${MRX.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxm" data-id="${id}" data-e="${e}">${e}</button>`).join('')}</div>
    <div class="emo more">${MRX2.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxm" data-id="${id}" data-e="${e}">${e}</button>`).join('')}</div>
    <div class="row"><button class="gold" data-act="mreply" data-id="${id}">↩ RESPONDER</button>${canEd?`<button class="blue" data-act="medit" data-id="${id}">✏️ EDITAR</button>`:''}</div>
-   <div class="row">${m.edits&&m.edits.length?`<button class="ghost" data-act="mvers" data-id="${id}">🕓 VERSÕES (${m.edits.length+1})</button>`:''}<button class="ghost" data-act="mcopy" data-id="${id}">📋 COPIAR</button></div></div>`);}
+   <div class="row">${m.edits&&m.edits.length?`<button class="ghost" data-act="mvers" data-id="${id}">🕓 VERSÕES (${m.edits.length+1})</button>`:''}<button class="ghost" data-act="mpin" data-id="${id}">📌 ${m.pin?'DESAFIXAR':'FIXAR'}</button><button class="ghost" data-act="mcopy" data-id="${id}">📋 COPIAR</button></div></div>`);}
 function msgVers(id){const m=msgById(id);if(!m)return;const ed=m.edits||[];
   const vs=ed.map((v,i)=>({text:v.text,ts:v.ts,lab:i===0?'ORIGINAL':'VERSÃO '+(i+1)})).concat([{text:m.text,ts:m.et||m.ts,lab:'ATUAL',cur:1}]);
   modal(`<div class="vers"><div class="phead"><h2>🕓 VERSÕES</h2><button class="ghost" data-act="close">✕</button></div>
@@ -1695,6 +1703,16 @@ function startReply(id){chatRe=id;chatEd=null;rxBarClose();render();const i=docu
     if(dx>8)mSwiped=performance.now();if(dx>=60&&id){if(navigator.vibrate)try{navigator.vibrate(15);}catch(_){}startReply(id);}};
   document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
   document.addEventListener('click',e=>{if(!e.target.closest('.rxbar,[data-act=mpick]'))rxBarClose();},true);})();
+/* fixar */
+const pinned=()=>live('messages').filter(m=>m.pin).sort((a,b)=>(b.pinTs||0)-(a.pinTs||0));
+function togglePin(id){const m=msgById(id);if(!m)return;
+  if(m.pin){put('messages',{id,pin:0,pinBy:null,pinTs:null});toast('📌 Desafixada');}
+  else{put('messages',{id,pin:1,pinBy:me,pinTs:now()});sfx('blip');toast('📌 Fixada no topo do chat');}}
+function pinBar(){const ps=pinned();if(!ps.length)return '';const p=ps[0];
+  return `<div class="pinbar px"><button class="pb" data-act="mjump" data-id="${p.id}"><b>📌${ps.length>1?' '+ps.length:''}</b><span><i>${esc(nmU(p.from))}:</i> ${esc(snip(p.text,70))}</span></button>${ps.length>1?`<button class="ghost fit" data-act="mpins" aria-label="Todas as fixadas">☰</button>`:`<button class="ghost fit" data-act="mpin" data-id="${p.id}" aria-label="Desafixar">✕</button>`}</div>`;}
+function pinList(){const ps=pinned();
+  modal(`<div class="msheet"><div class="phead"><h2>📌 FIXADAS (${ps.length})</h2><button class="ghost" data-act="close">✕</button></div>
+   ${ps.map(m=>`<div class="pinit px"><div class="pt" data-act="mjumpc" data-id="${m.id}"><small>${esc(nmU(m.from))} · ${fmtWhen(m.ts)} · fixada por ${esc(nmU(m.pinBy))}</small>${esc(snip(m.text,160))}</div><button class="ghost fit" data-act="mpinl" data-id="${m.id}" aria-label="Desafixar">✕</button></div>`).join('')||'<p class="note">Nenhuma mensagem fixada.</p>'}</div>`);}
 function msgJump(id){const el=document.getElementById('m_'+id);if(!el){toast('Essa mensagem já é antiga demais para mostrar');return;}
   el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
 
@@ -2140,6 +2158,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.20.0',d:'13 dez 2026',t:['📌 Fixar mensagens: no menu de uma mensagem, 📌 FIXAR. A fixada mais recente fica numa faixa no topo do chat — toca para saltar até ela','📌 Com várias fixadas, a faixa mostra quantas são e ☰ abre a lista, onde podes saltar ou desafixar','Os balões fixados têm 📌 junto à hora']},
   {v:'0.19.1',d:'13 dez 2026',t:['🪙 Moeda com nome na borda: PAULO e LUNA escritos à volta de cada face (em cima e em baixo, com ★ dos lados); CARA e COROA também','✍️ Nas opções escritas, o texto de cada opção aparece na borda da sua face e muda enquanto escreves (textos compridos dividem-se pelos dois arcos)','Letras com acentos e cedilha (NÃO, SOFÁ, AÇÚCAR); textos que não cabem cortam-se numa palavra, com …','A moeda ficou um pouco maior para caber o texto']},
   {v:'0.19.0',d:'13 dez 2026',t:['💬 Responder e reagir às mensagens ficou à vista: cada balão tem ↩ e ☺ por baixo','👉 Arrasta um balão para o lado para lhe responder (como no WhatsApp)','❤️ Toque duplo num balão dá logo um coração (outra vez tira)','☺ abre uma barra rápida de emojis por cima do balão; ⋯ mostra muitos mais','A resposta mostra a citação e tocar nela salta para a mensagem original']},
   {v:'0.18.0',d:'8 dez 2026',t:['🏞 Cenários vivos: cada cenário ganhou 5 cenas animadas — gaivotas, rabelos, elétricos, gatos, cães, corredores, bicicletas, papagaios de papel, lanternas de São João, estrelas cadentes, nuvens e mais (52 sprites novos)','🗺 16 cenários novos (Volume 2): Aliados, Bolhão, Casa da Música, Carmo, Miragaia, Serralves, Castelo do Queijo, Aguda, Espinho, Aveiro, Costa Nova, Caminha, Arouca, Marão, Piódão e Montesinho — 32 no total','Respeita as animações desligadas e o "reduzir movimento"; o cenário "um por dia" continua igual']},
@@ -2893,6 +2912,10 @@ const ACTS={
   mpick:(b,e)=>{if(e)e.stopPropagation();rxBar(b.dataset.id);},
   mrxq:b=>{const id=b.dataset.id,em=b.dataset.e,had=msgRx(id).some(r=>r.user===me&&r.e===em);toggleMsgReact(id,em);rxBarClose();render();if(!had)rxPop(id,em);},
   mmore:b=>{rxBarClose();msgMenu(b.dataset.id);},
+  mpin:b=>{togglePin(b.dataset.id);closeModal();render();},
+  mpins:()=>pinList(),
+  mpinl:b=>{togglePin(b.dataset.id);render();if(pinned().length)pinList();else closeModal();},
+  mjumpc:b=>{closeModal();msgJump(b.dataset.id);},
   mrx:b=>{toggleMsgReact(b.dataset.id,b.dataset.e);render();},
   mrxm:b=>{toggleMsgReact(b.dataset.id,b.dataset.e);closeModal();render();},
   mreply:b=>{closeModal();startReply(b.dataset.id);},
