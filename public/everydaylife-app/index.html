@@ -115,6 +115,25 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .msheet .emo{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:8px 0}
 .msheet .emo button{font-family:system-ui,sans-serif;font-size:24px;padding:4px 8px;background:var(--panel)}
 .msheet .emo button.on{background:var(--deep);outline:3px solid var(--gold)}
+.msheet .emo.more{max-height:150px;overflow-y:auto;border-top:2px dashed #000;padding-top:8px}
+.msheet .emo.more button{font-size:20px;padding:3px 6px}
+.mcol{position:relative;min-width:0}
+.bub{position:relative;touch-action:pan-y}
+.bub.swr{box-shadow:3px 3px 0 var(--gold)}
+.bub.swr::before{content:'↩';position:absolute;left:-30px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--gold)}
+.mact{display:flex;gap:4px;margin-top:3px;padding:0 2px;opacity:.75}
+.msg.mine .mact{justify-content:flex-end}
+.mact button{font-family:system-ui,sans-serif;font-size:13px;line-height:1;padding:3px 8px;min-height:24px;background:#12131f;border:2px solid #000;box-shadow:2px 2px 0 #000;color:var(--ink)}
+.mact button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #000}
+.rxbar{position:absolute;bottom:calc(100% + 4px);left:0;z-index:5;display:flex;gap:2px;padding:4px;background:var(--panel);border:3px solid #000;box-shadow:3px 3px 0 #000;animation:rxin .12s steps(3)}
+.msg.mine .rxbar{left:auto;right:0}
+.rxbar button{font-family:system-ui,sans-serif;font-size:20px;padding:2px 3px;background:none;border:0;box-shadow:none;min-height:0}
+.rxbar button.on{background:var(--deep);outline:2px solid var(--gold)}
+.rxbar .mx{font-size:16px;color:var(--mute)}
+@keyframes rxin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.rxpop{position:absolute;right:-6px;bottom:-6px;font-family:system-ui,sans-serif;font-size:26px;pointer-events:none;animation:rxpop .9s ease-out forwards}
+@keyframes rxpop{0%{transform:scale(.2)}30%{transform:scale(1.5)}60%{transform:scale(1)}100%{transform:translateY(-24px);opacity:0}}
+@media (max-width:420px){.rxbar button{font-size:17px;padding:2px 1px}}
 .vers .v{padding:8px 10px;border:3px solid #000;background:var(--panel2);margin:6px 0;overflow-wrap:anywhere}
 .vers .v.cur{border-color:var(--gold)}
 .vers .v small{display:block;font-size:14px;color:var(--mute);margin-bottom:3px}
@@ -838,7 +857,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.18.0-alpha';
+const VERSION='0.19.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1596,6 +1615,8 @@ const readKey=()=>'everyday.read.'+me;
 function unread(){if(!me)return 0;const t=+localStorage.getItem(readKey())||0;return live('messages').filter(m=>m.from!==me&&m.ts>t).length;}
 function markRead(){const ms=live('messages');const mx=ms.reduce((a,m)=>Math.max(a,m.ts),0);if(mx)localStorage.setItem(readKey(),mx);}
 const MRX=['❤️','😂','😮','😢','👍','🔥','🐝','🍯'];
+const MRX2=['😍','🥰','😘','🤗','😊','😁','🤣','😅','😉','😎','🤔','🙄','😴','🥺','😭','😡','🤯','🥳','👏','🙏','💪','🙌','👀','💯','✅','❌','⭐','🎉','💩','🐈‍⬛','☕','🍕','🍷','🛒','🏠','💤'];
+let mTap={id:null,t:0,h:0},mSwiped=0;
 let chatRe=null,chatEd=null,giftAmt=null;
 const giftAmts=()=>[['🍯','UM POUCO',Math.max(1,Math.round(GIFT/2)),'um mimo'],['⚖️','JUSTO',GIFT,'o normal'],['💛','MUITO',GIFT*3,'à grande']];
 function giftSheet(){const p=partner(),bal=honeyOf(me),A=giftAmts();if(giftAmt==null||!A.some(a=>a[2]===giftAmt))giftAmt=GIFT;
@@ -1620,7 +1641,7 @@ function vChat(){const ms=live('messages').sort((a,b)=>a.ts-b.ts).slice(-200);
     const g={};msgRx(m.id).forEach(r=>{(g[r.e]=g[r.e]||[]).push(r.user);});
     const rx=Object.keys(g).length?`<div class="mrx">${Object.entries(g).map(([e,us])=>`<button class="rxc ${us.includes(me)?'on':''}" data-act="mrx" data-id="${m.id}" data-e="${e}" title="${esc(us.map(nmU).join(', '))}">${e}${us.length>1?`<i>${us.length}</i>`:''}</button>`).join('')}</div>`:'';
     const ed=m.edits&&m.edits.length?` · <span class="edt" data-act="mvers" data-id="${m.id}">editada${m.edits.length>1?' ×'+m.edits.length:''}</span>`:'';
-    return `<div class="msg ${m.from} ${m.from===me?'mine':''}" id="m_${m.id}">${sprite(m.from,2)}<div class="mcol"><div class="bub" data-act="mmenu" data-id="${m.id}">${q}${esc(m.text)}<small>${nmU(m.from)} · ${fmtWhen(m.ts)}${ed}</small></div>${rx}</div></div>`;}).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
+    return `<div class="msg ${m.from} ${m.from===me?'mine':''}" id="m_${m.id}">${sprite(m.from,2)}<div class="mcol"><div class="bub" data-act="mmenu" data-id="${m.id}">${q}${esc(m.text)}<small>${nmU(m.from)} · ${fmtWhen(m.ts)}${ed}</small></div>${rx}<div class="mact"><button data-act="mreply" data-id="${m.id}" aria-label="Responder">↩</button><button data-act="mpick" data-id="${m.id}" aria-label="Reagir">☺</button></div></div></div>`;}).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
   ${bar}
   <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="giftbtn" data-act="gift"><span class="gb">🎁</span><span>OFERECER MEL</span></button></div>
   <div class="row"><input id="msg_in" data-keep placeholder="${chatEd?'Corrige a mensagem…':`Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…`}" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">${chatEd?'GUARDAR':'ENVIAR'}</button></div>`;}
@@ -1641,6 +1662,7 @@ function msgMenu(id){const m=msgById(id);if(!m)return;const mine=new Set(msgRx(i
   modal(`<div class="msheet"><div class="phead"><h2>💬 MENSAGEM</h2><button class="ghost" data-act="close">✕</button></div>
    <div class="prev">${esc(m.text)}<br><small style="font-size:14px;color:var(--mute)">${nmU(m.from)} · ${fmtWhen(m.ts)}</small></div>
    <div class="emo">${MRX.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxm" data-id="${id}" data-e="${e}">${e}</button>`).join('')}</div>
+   <div class="emo more">${MRX2.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxm" data-id="${id}" data-e="${e}">${e}</button>`).join('')}</div>
    <div class="row"><button class="gold" data-act="mreply" data-id="${id}">↩ RESPONDER</button>${canEd?`<button class="blue" data-act="medit" data-id="${id}">✏️ EDITAR</button>`:''}</div>
    <div class="row">${m.edits&&m.edits.length?`<button class="ghost" data-act="mvers" data-id="${id}">🕓 VERSÕES (${m.edits.length+1})</button>`:''}<button class="ghost" data-act="mcopy" data-id="${id}">📋 COPIAR</button></div></div>`);}
 function msgVers(id){const m=msgById(id);if(!m)return;const ed=m.edits||[];
@@ -1649,6 +1671,30 @@ function msgVers(id){const m=msgById(id);if(!m)return;const ed=m.edits||[];
    <p class="note">Mensagem d${m.from==='luna'?'a':'o'} ${nmU(m.from)} · editada ${ed.length}× · da mais antiga para a atual</p>
    ${vs.map(v=>`<div class="v ${v.cur?'cur':''}"><small><b class="pf" style="font-size:7px;color:${v.cur?'var(--lime)':'var(--honey)'}">${v.lab}</b> · ${fmtWhen(v.ts)}</small>${v.cur?esc(v.text):`<s>${esc(v.text)}</s>`}</div>`).join('')}
    <button class="ghost" data-act="close">FECHAR</button></div>`);}
+/* barra rápida de reações por cima do balão (sem re-render, para não mexer no scroll) */
+function rxBarClose(){document.querySelectorAll('.rxbar').forEach(x=>x.remove());}
+function rxBar(id){const open=document.querySelector('.rxbar[data-id="'+id+'"]');rxBarClose();if(open)return;
+  const col=document.querySelector('#m_'+CSS.escape(id)+' .mcol');if(!col)return;const mine=new Set(msgRx(id).filter(r=>r.user===me).map(r=>r.e));
+  const d=document.createElement('div');d.className='rxbar';d.dataset.id=id;
+  d.innerHTML=MRX.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxq" data-id="${id}" data-e="${e}">${e}</button>`).join('')+`<button class="mx" data-act="mmore" data-id="${id}" aria-label="Mais">⋯</button>`;
+  col.prepend(d);sfx('blip');}
+function rxPop(id,e){const b=document.querySelector('#m_'+CSS.escape(id)+' .bub');if(!b)return;const s=document.createElement('span');s.className='rxpop';s.textContent=e;b.appendChild(s);setTimeout(()=>s.remove(),900);}
+/* toque simples = menu; toque duplo = ❤️ */
+function bubTap(id){const t=performance.now();
+  if(mTap.id===id&&t-mTap.t<300){clearTimeout(mTap.h);mTap={id:null,t:0,h:0};const had=msgRx(id).some(r=>r.user===me&&r.e==='❤️');toggleMsgReact(id,'❤️');render();if(!had)rxPop(id,'❤️');return;}
+  clearTimeout(mTap.h);mTap={id,t,h:setTimeout(()=>{mTap={id:null,t:0,h:0};msgMenu(id);},300)};}
+function startReply(id){chatRe=id;chatEd=null;rxBarClose();render();const i=document.getElementById('msg_in');if(i)i.focus();}
+/* arrastar o balão para o lado = responder */
+(()=>{let st=null;
+  document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('#msgs .bub');if(!b||e.touches.length>1){st=null;return;}
+    const m=b.closest('.msg');st={b,id:m&&m.id.slice(2),x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,lock:0};},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
+    if(!st.lock){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){st=null;return;}if(Math.abs(dx)>10)st.lock=1;else return;}
+    st.dx=Math.max(0,Math.min(90,dx));st.b.style.transform=`translateX(${st.dx}px)`;st.b.classList.toggle('swr',st.dx>=60);},{passive:true});
+  const end=()=>{if(!st)return;const {b,id,dx}=st;st=null;b.style.transition='transform .15s';b.style.transform='';b.classList.remove('swr');setTimeout(()=>{b.style.transition='';},160);
+    if(dx>8)mSwiped=performance.now();if(dx>=60&&id){if(navigator.vibrate)try{navigator.vibrate(15);}catch(_){}startReply(id);}};
+  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
+  document.addEventListener('click',e=>{if(!e.target.closest('.rxbar,[data-act=mpick]'))rxBarClose();},true);})();
 function msgJump(id){const el=document.getElementById('m_'+id);if(!el){toast('Essa mensagem já é antiga demais para mostrar');return;}
   el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
 
@@ -2094,6 +2140,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.19.0',d:'13 dez 2026',t:['💬 Responder e reagir às mensagens ficou à vista: cada balão tem ↩ e ☺ por baixo','👉 Arrasta um balão para o lado para lhe responder (como no WhatsApp)','❤️ Toque duplo num balão dá logo um coração (outra vez tira)','☺ abre uma barra rápida de emojis por cima do balão; ⋯ mostra muitos mais','A resposta mostra a citação e tocar nela salta para a mensagem original']},
   {v:'0.18.0',d:'8 dez 2026',t:['🏞 Cenários vivos: cada cenário ganhou 5 cenas animadas — gaivotas, rabelos, elétricos, gatos, cães, corredores, bicicletas, papagaios de papel, lanternas de São João, estrelas cadentes, nuvens e mais (52 sprites novos)','🗺 16 cenários novos (Volume 2): Aliados, Bolhão, Casa da Música, Carmo, Miragaia, Serralves, Castelo do Queijo, Aguda, Espinho, Aveiro, Costa Nova, Caminha, Arouca, Marão, Piódão e Montesinho — 32 no total','Respeita as animações desligadas e o "reduzir movimento"; o cenário "um por dia" continua igual']},
   {v:'0.17.0',d:'6 dez 2026',t:['🏞 16 cenários novos para o palco em 16-bit (Ribeira, Ponte D. Luís, Clérigos, São Bento, Foz, Matosinhos, Leça, Gerês, Serra da Estrela, Douro, Paiva…), cada um com água, luzes, ondas, chuva ou folhas animadas','⚙ Escolhe em Definições › Cenário do palco: um fixo, "um por dia" ou o palco clássico de sempre','🌙 No ecrã de sonho o cenário ocupa o ecrã inteiro, com o relógio legível por cima']},
   {v:'0.16.0',d:'6 dez 2026',t:['🎬 Loja do Mel com banners novos: cada recompensa é uma cena com os vossos bonecos a fazer a coisa — cinema no sofá, pequeno-almoço na cama, massagem, encontro ao pôr do sol, pastéis de nata nos azulejos, folga enquanto o outro varre…','🎥 Três versões por cena (grande plano, plano médio e plano geral): toca no banner para trocar','🔒 Quando ainda não chega o mel, a cena fica apagada; quando chega, ganha brilho']},
@@ -2841,10 +2888,13 @@ const ACTS={
   eskip:b=>{const e=live('events').find(x=>x.id===b.dataset.id);if(!e||!confirm(`"${e.title}" não acontece a ${fmtDate(b.dataset.d)}?`))return;put('events',{id:e.id,skip:[...(e.skip||[]),b.dataset.d]});toast('Só este dia foi retirado');render();if(document.querySelector('.daybox'))dayPop(calSel);},
   send:()=>{const el=document.getElementById('msg_in');const t=el?el.value:'';if(el)el.value='';sendMsg(t);},
   qe:b=>sendMsg(b.dataset.v),
-  mmenu:b=>msgMenu(b.dataset.id),
+  mmenu:b=>{if(performance.now()-mSwiped<400)return;rxBarClose();bubTap(b.dataset.id);},
+  mpick:(b,e)=>{if(e)e.stopPropagation();rxBar(b.dataset.id);},
+  mrxq:b=>{const id=b.dataset.id,em=b.dataset.e,had=msgRx(id).some(r=>r.user===me&&r.e===em);toggleMsgReact(id,em);rxBarClose();render();if(!had)rxPop(id,em);},
+  mmore:b=>{rxBarClose();msgMenu(b.dataset.id);},
   mrx:b=>{toggleMsgReact(b.dataset.id,b.dataset.e);render();},
   mrxm:b=>{toggleMsgReact(b.dataset.id,b.dataset.e);closeModal();render();},
-  mreply:b=>{chatRe=b.dataset.id;chatEd=null;closeModal();render();const i=document.getElementById('msg_in');if(i)i.focus();},
+  mreply:b=>{closeModal();startReply(b.dataset.id);},
   medit:b=>{const m=msgById(b.dataset.id);if(!m)return;chatEd=m.id;chatRe=null;closeModal();render();const i=document.getElementById('msg_in');if(i){i.value=m.text;i.focus();}},
   mcancel:()=>{const wasEd=chatEd;chatRe=null;chatEd=null;render();if(wasEd){const i=document.getElementById('msg_in');if(i)i.value='';}},
   mvers:(b,e)=>{if(e)e.stopPropagation();msgVers(b.dataset.id);},
