@@ -132,20 +132,24 @@ function quiet(d: Device): boolean {
   try { hm = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: d.tz || "Europe/Lisbon" }).format(new Date()); } catch { return false; }
   return qs <= qe ? hm >= qs && hm < qe : hm >= qs || hm < qe;
 }
-async function deliver(toUser: string, notes: TypedNote[], onlyDevice?: string): Promise<number> {
+async function deliver(toUser: string, notes: TypedNote[], onlyDevice?: string, force = false): Promise<number> {
   const s = await loadStore();
   const dead: string[] = [];
   let sent = 0;
   for (const d of Object.values(s.devices)) {
     if (onlyDevice ? d.device !== onlyDevice : d.user !== toUser) continue;
     const mine = notes.filter((n) => d.prefs[n.type] !== "0");
-    if (!mine.length || (!onlyDevice && quiet(d))) continue;
+    if (!mine.length || (!onlyDevice && !force && quiet(d))) continue;
     d.pending = [...(d.pending || []), ...mine.map((n) => ({ title: n.title, body: n.body, tag: n.tag, tab: n.tab, ts: n.ts }))].slice(-20);
     if (await ping(d)) sent++; else dead.push(d.device);
   }
   for (const id of dead) delete s.devices[id];
   await saveStore(s);
   return sent;
+}
+/* Scheduled reminders the person set on purpose: sent even during quiet hours. */
+export async function sendReminder(user: string, title: string, body: string): Promise<number> {
+  return deliver(user, [{ type: "rem", title, body, tab: "chat", tag: "rem", ts: Date.now() }], undefined, true);
 }
 export async function sendTest(device: string): Promise<number> {
   return deliver("", [{ type: "test", title: "🔔 Every Day", body: "As notificações estão a funcionar! 🐝", tab: "set", ts: Date.now() }], device);
@@ -196,6 +200,8 @@ export async function notifyDiff(prevIn: unknown, nextIn: unknown): Promise<void
       const q = quests.get(str(r.quest));
       add(r.user, "social", `${str(r.e)} ${nm(r.user)} reagiu`, q ? str(q.title) : "", "notif");
     }
+    for (const a of fresh("answers")) add(a.user, "social", `💡 ${nm(a.user)} respondeu à pergunta do dia`, "Responde tu para veres a resposta!", "chat", "qotd");
+    for (const r of fresh("reminders")) if (Array.isArray(r.to) && (r.to as unknown[]).includes(other(str(r.by)))) add(r.by, "msg", `⏰ ${nm(r.by)} marcou-te um lembrete`, str(r.text).slice(0, 120), "chat", "msg");
     for (const m of fresh("moods")) add(m.user, "social", `${str(m.e)} ${nm(m.user)} está ${str(m.e)} hoje`, "Como te sentes tu?", "dash", "social");
     const goals = new Map((next.goals || []).map((g) => [g.id, g]));
     for (const d of fresh("deposits")) { const g = goals.get(str(d.goal)); add(d.user, "social", `🎯 ${nm(d.user)} juntou ${str(d.amt)}€`, g ? str(g.title) : "", "hive"); }

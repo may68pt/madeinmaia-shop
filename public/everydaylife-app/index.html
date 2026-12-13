@@ -118,6 +118,67 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .msheet .emo.more{max-height:150px;overflow-y:auto;border-top:2px dashed #000;padding-top:8px}
 .msheet .emo.more button{font-size:20px;padding:3px 6px}
 .mcol{position:relative;min-width:0}
+.chead{display:flex;flex-direction:column}
+.ctools{display:flex;gap:4px;margin-top:8px;align-items:stretch}
+.ctools button{font-size:8px;padding:6px 8px;position:relative}
+.ctools .qbtn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctools .dot{display:inline-block;width:7px;height:7px;background:var(--gold);margin-left:5px;vertical-align:middle;animation:blinkd 1s steps(2) infinite}
+@keyframes blinkd{50%{opacity:.2}}
+.ctools .rbtn i{font-style:normal;font-family:'Press Start 2P';font-size:7px;color:var(--honey);margin-left:3px}
+.ctools.srch input{flex:1;min-width:0}
+.cflt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 0 0}
+.cflt button{font-size:7px;padding:5px 7px;white-space:nowrap}
+.cflt button.on,.rchips button.on{background:var(--deep);outline:3px solid var(--gold)}
+.sbox{gap:6px!important}
+.scount{text-align:center;margin:0}
+.sres{display:flex;gap:8px;align-items:center;padding:6px 8px;background:var(--panel2);border-left:5px solid var(--gold);cursor:pointer;overflow-wrap:anywhere}
+.sres div{min-width:0}
+.sres small{display:block;font-size:14px;color:var(--mute)}
+.sres mark{background:var(--gold);color:#000;padding:0 2px}
+.sthumb{width:44px;height:44px;object-fit:cover;border:2px solid #000;flex:none}
+.ccomp{gap:4px;align-items:stretch}
+.ccomp .cbtn{font-family:system-ui,sans-serif;font-size:17px;padding:4px 7px;min-width:38px}
+.ccomp input{min-width:0;flex:1}
+.recbar{align-items:center;gap:6px;padding:6px 8px;background:var(--panel2);border-left:6px solid #e04848}
+.recbar .rdot{width:12px;height:12px;background:#e04848;border-radius:50%;animation:blinkd 1s steps(2) infinite;flex:none}
+.recbar b{font-family:'Press Start 2P';font-size:10px;color:var(--honey)}
+.recbar .rnote{flex:1;min-width:0;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bub.pic{padding:4px 4px 6px}
+.mimg{display:block;width:min(230px,58vw);height:auto;border:2px solid #000;background:#111;cursor:zoom-in}
+.bub .cap{display:block;padding:5px 4px 0}
+.bub.pic small{padding:0 4px}
+.aud{display:flex;align-items:center;gap:8px;min-width:170px;cursor:pointer;padding:2px 0}
+.aud .ap{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--gold);color:#000;border:2px solid #000;box-shadow:2px 2px 0 #000;font-family:system-ui,sans-serif;font-size:12px}
+.aud.on .ap{background:var(--lime)}
+.aud .abar{flex:1;height:8px;background:rgba(0,0,0,.4);border:2px solid #000;position:relative;display:block}
+.aud .abar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--honey);display:block}
+.aud em{font-style:normal;font-size:15px;min-width:30px;text-align:right}
+.tick{font-family:system-ui,sans-serif;font-size:11px;color:var(--mute);letter-spacing:-2px;margin-left:2px}
+.tick.on{color:var(--honey)}
+.msg.typing .bub{padding:7px 10px}
+.dots{display:inline-flex;gap:4px;align-items:center;height:12px}
+.dots i{width:6px;height:6px;background:var(--ink);display:block;animation:tydot 1.2s steps(2) infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes tydot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
+.bub.card{border-left:6px solid var(--gold);background:var(--panel2)!important;min-width:200px}
+.bub.card .chd{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.bub.card .ci{font-family:system-ui,sans-serif;font-size:20px}
+.bub.card .chd b{font-family:'Press Start 2P';font-size:8px;color:var(--honey);font-weight:normal}
+.bub.card .ctx{display:block}
+.bub.card .cbt{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.bub.card .cbt button{font-size:7px;padding:6px 8px}
+.pview img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border:3px solid #000;background:#000;margin:8px 0}
+.rsheet input{width:100%;margin:2px 0 8px}
+.rchips{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 8px}
+.rchips button{font-size:7px;padding:6px 8px}
+.qsheet .qq{padding:10px;margin:8px 0;background:var(--deep);border-left:6px solid var(--gold);font-size:19px;color:var(--honey)}
+.qsheet textarea{width:100%;font-family:'VT323';font-size:18px;padding:8px;background:#12131f;color:var(--ink);border:3px solid #000;margin-bottom:6px}
+.qsheet .qa{padding:8px 10px;margin:6px 0;background:var(--panel2);overflow-wrap:anywhere}
+.qsheet .qa.mine{background:var(--blue)}
+.qsheet .qa .ql{display:block;font-family:'Press Start 2P';font-size:7px;color:var(--honey);margin-bottom:4px}
+.qsheet .qpast{padding:8px;margin:6px 0;background:var(--panel2);overflow-wrap:anywhere}
+.qsheet .qpast small{display:block;font-size:14px;color:var(--mute)}
+.qsheet .qpast b{display:block;font-weight:normal;color:var(--honey);margin-bottom:3px}
 .moreold{align-self:center;font-size:8px;padding:6px 10px;margin-bottom:4px}
 .pinbar{display:flex;align-items:stretch;gap:4px;margin-top:8px;border-left:6px solid var(--gold)}
 .pinbar .pb{flex:1;min-width:0;display:flex;gap:8px;align-items:center;text-align:left;background:var(--panel2);border:0;box-shadow:none;padding:6px 8px;font-family:'VT323';font-size:16px;color:var(--ink);text-transform:none}
@@ -885,7 +946,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.22.0-alpha';
+const VERSION='0.23.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -909,7 +970,7 @@ const CATS={
   mind:{n:'Mente',i:'🧘',c:'#73eff7',t:['Calma','Foco','Zen']},
   family:{n:'Família',i:'👨‍👩‍👧‍👦',c:'#ef7da8',t:['Laços','Clã','Dinastia']}
 };
-const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config','reacts','comments','reads','decisions','penalties','unlocks','moods','goals','deposits','ideas','items','recaps'];
+const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config','reacts','comments','reads','decisions','penalties','unlocks','moods','goals','deposits','ideas','items','recaps','reminders','answers'];
 let TREE_COST=[3,10,25], TREE_BONUS=[0,2,5,10], VOTES_PER_SEASON=5, SEASON_GOAL=10, FOCUS_X=2, SEASON_BONUS=50, LVL=25, ACH_X=1, GIFT=10, MEM_H=3, SHOP_CAP=10, TOK_CAD={daily:1,weekly:1,monthly:2,yearly:5,life:10}, CF={};
 const CFG_DEF={h_daily:5,h_weekly:15,h_monthly:40,h_yearly:100,h_life:250,k_daily:1,k_weekly:1,k_monthly:2,k_yearly:5,k_life:10,
   seasonOn:'1',focusX:2,votes:5,seasonGoal:10,seasonBonus:50,treeOn:'1',t1:3,t2:10,t3:25,b1:2,b2:5,b3:10,
@@ -1182,7 +1243,7 @@ const whoAv=(w,sc=1.1,mode='idle')=>w==='team'||w==='each'||w==='both'?`<span cl
 const animOn=()=>localStorage.getItem('everyday.anim')!=='0';
 let cheer=null;
 function doCheer(u,pose){cheer={u,until:now()+(pose&&pose!=='festejar'?3400:2800),pose:pose||'festejar'};setTimeout(()=>{if(cheer&&cheer.until<=now()){cheer=null;if(!$('#modal').innerHTML)render();}},2900);}
-function lastSay(u){const f=feedItems().find(x=>x.who===u);return f?f.txt:(u===me?'Bora lá! 🐝':'Olá! 👋');}
+function lastSay(u){if(u===partner()&&typeof ptyping==='function'&&ptyping())return '✍️ a escrever…';const f=feedItems().find(x=>x.who===u);return f?f.txt:(u===me?'Bora lá! 🐝':'Olá! 👋');}
 function stageMoment(){const h=new Date().getHours();if(h>=23||h<7)return 'dormir';return ([null,null,'acenar',null,null,'sentar',null,null,'acenar',null])[Math.floor(Date.now()/40000)%10];}
 function stage(){const mom=stageMoment();const mk=(u,dur,x)=>{const ch=cheer&&cheer.u===u&&cheer.until>now();const dl=-(((Date.now()/1000)+(u==='luna'?dur*.5:0))%dur).toFixed(2);
     const pose=ch?(cheer.pose||'festejar'):mom;const still=!!pose&&avIsDef(u);const say=ch?(pose==='cozinhar'?'🍳 Já está!':pose==='varrer'?'🧹 Tudo limpo!':pose==='beijo'?'😘 Muah!':'🎉 Boa!'):pose==='dormir'?'💤':lastSay(u).slice(0,26);
@@ -1450,7 +1511,7 @@ function sfx(k){try{({coin:()=>{tone(988,.08);tone(1319,.25,.08);},undo:()=>{ton
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),2600);}
 function floatText(t){if(CF.floatOn==='0')return;const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);}
 function modal(html){$('#modal').innerHTML=`<div class="bg" data-act="bgclose"><div class="box px">${html}</div></div>`;const i=$('#modal .isheet')?null:$('#modal input:not(#pq)');if(i)setTimeout(()=>i.focus(),50);}
-function closeModal(){$('#modal').innerHTML='';back=null;if(achQueue.length)setTimeout(showAch,150);}
+function closeModal(){$('#modal').innerHTML='';back=null;if(tab==='chat'){const ch=document.querySelector('.chead');if(ch){const top=ch.getBoundingClientRect().top+scrollY-8;if(Math.abs(scrollY-top)>40)window.scrollTo(0,Math.max(0,top));}}if(achQueue.length)setTimeout(showAch,150);}
 function levelUp(lv){sfx('lvl');setTimeout(()=>celebrate('jump','⬆️ NÍVEL '+lv+'!'),300);achQueue.unshift({i:'⬆️',n:'NÍVEL '+lv+'!',d:'Agora és '+titleOf(lv),h:0});showAch();}
 const opts=(obj,sel,label=(k,v)=>v.i+' '+v.n)=>Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${label(k,v)}</option>`).join('');
 const whoOpts=sel=>[['team','👥 Equipa (qualquer um)'],['each','👫 Cada um de nós'],['paulo','Paulo'],['luna','Luna']].map(([k,n])=>`<option value="${k}" ${k===sel?'selected':''}>${n}</option>`).join('');
@@ -1458,8 +1519,8 @@ const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
 const clear=(...ids)=>ids.forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
 
 /* ---------- render ---------- */
-let lastChat=null;
-function render(){
+let lastChat=null,chatH=0;
+function render(){const y0=scrollY;
   const keep={};document.querySelectorAll('[data-keep]').forEach(el=>keep[el.id]=el.value);
   const ae=document.activeElement,aid=ae&&ae.id&&!$('#modal').contains(ae)?ae.id:null;let sel=null;try{if(aid&&ae.selectionStart!=null)sel=[ae.selectionStart,ae.selectionEnd];}catch(e){}
   const box=document.getElementById('msgs');const atBottom=!box||box.scrollHeight-box.scrollTop-box.clientHeight<60;
@@ -1470,7 +1531,7 @@ function render(){
   $('#app').innerHTML=hud()+(localStorage.getItem('everyday.stage')!=='0'?stage():'')+`<main class="${tab!==lastTab?'enter':''}">${(VIEWS[tab]||vQuests)()}</main>`+nav();lastTab=tab;
   for(const id in keep){const el=document.getElementById(id);if(el)el.value=keep[id];}
   if(aid){const el=document.getElementById(aid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
-  const m=document.getElementById('msgs');if(m){const enter=lastChat!=='chat';fitChat(enter);if(atBottom||enter)m.scrollTop=m.scrollHeight;}lastChat=tab;
+  const m=document.getElementById('msgs');if(m){const enter=lastChat!=='chat';fitChat(enter);if(!enter&&Math.abs(scrollY-y0)>2)window.scrollTo(0,y0);if(atBottom||enter)m.scrollTop=m.scrollHeight;}lastChat=tab;
   if(tab==='chat')markRead();
   if(tab==='dash'&&document.querySelector('main.enter'))countUp();
   if(socQ&&document.getElementById('soc'))socSheet(true);
@@ -1657,11 +1718,13 @@ function newEvent(k){modal(`<h2>+ NOVO EVENTO</h2><div class="form" style="paddi
 /* ---- chat ---- */
 const readKey=()=>'everyday.read.'+me;
 function unread(){if(!me)return 0;const t=+localStorage.getItem(readKey())||0;return live('messages').filter(m=>m.from!==me&&m.ts>t).length;}
-function markRead(){const ms=live('messages');const mx=ms.reduce((a,m)=>Math.max(a,m.ts),0);if(mx)localStorage.setItem(readKey(),mx);}
+function markRead(){const ms=live('messages');const mx=ms.reduce((a,m)=>Math.max(a,m.ts),0);if(mx)localStorage.setItem(readKey(),mx);
+  if(mx&&me&&!document.hidden){const cur=S.reads.find(r=>r.id==='cr_'+me);if(!cur||(cur.ts||0)<mx)put('reads',{id:'cr_'+me,user:me,ts:mx});}}
+const seenTs=()=>{const r=S.reads.find(x=>x.id==='cr_'+partner()&&!x.del);return r?r.ts||0:0;};
 const MRX=['❤️','😂','😮','😢','👍','🔥','🐝','🍯'];
 const MRX2=['😍','🥰','😘','🤗','😊','😁','🤣','😅','😉','😎','🤔','🙄','😴','🥺','😭','😡','🤯','🥳','👏','🙏','💪','🙌','👀','💯','✅','❌','⭐','🎉','💩','🐈‍⬛','☕','🍕','🍷','🛒','🏠','💤'];
 let mTap={id:null,t:0,h:0},mSwiped=0;
-let chatRe=null,chatEd=null,giftAmt=null,chatLim=40,chatTouched=0;
+let chatRe=null,chatEd=null,giftAmt=null,chatLim=40,chatTouched=0,chatQ=null,rec=null,AU=null,auId=null,remW='18',remTo='me';
 const giftAmts=()=>[['🍯','UM POUCO',Math.max(1,Math.round(GIFT/2)),'um mimo'],['⚖️','JUSTO',GIFT,'o normal'],['💛','MUITO',GIFT*3,'à grande']];
 function giftSheet(){const p=partner(),bal=honeyOf(me),A=giftAmts();if(giftAmt==null||!A.some(a=>a[2]===giftAmt))giftAmt=GIFT;
   modal(`<div class="gsheet"><div class="phead"><h2>🎁 OFERECER MEL</h2><button class="ghost" data-act="close">✕</button></div>
@@ -1676,23 +1739,25 @@ const msgRx=id=>live('reacts').filter(r=>r.msg===id);
 const autoMsg=t=>/^(🎁 enviei|🛍 Acabei|🪙|🔨|⚖️|🔓|🔒|🏁|🎡|🎯)/.test(t||'');
 const snip=(t,n=60)=>{t=String(t||'').replace(/\s+/g,' ');return t.length>n?t.slice(0,n)+'…':t;};
 const nmU=u=>USERS[u]?USERS[u].name:'';
-function vChat(){const all=live('messages').sort((a,b)=>a.ts-b.ts),ms=all.slice(-chatLim),older=all.length-ms.length;
+function vChat(){qotdAward();if(chatQ)return vChatSearch();const all=live('messages').sort((a,b)=>a.ts-b.ts),ms=all.slice(-chatLim),older=all.length-ms.length,seen=seenTs(),remM=new Set(live('reminders').filter(r=>!r.sent&&r.msg).map(r=>r.msg));
   const bar=chatEd&&msgById(chatEd)?`<div class="cbar"><span>✏️ A editar a mensagem — o original fica guardado</span><button class="ghost fit" data-act="mcancel">✕</button></div>`
     :chatRe&&msgById(chatRe)?(()=>{const r=msgById(chatRe);return `<div class="cbar"><span>↩ A responder ${r.from==='luna'?'à':'ao'} ${nmU(r.from)}: «${esc(snip(r.text,50))}»</span><button class="ghost fit" data-act="mcancel">✕</button></div>`;})():'';
-  return `${pinBar()}<div id="msgs" class="px">${older>0?`<button class="ghost moreold" data-act="mold">⬆ MENSAGENS ANTERIORES (${older})</button>`:''}${ms.map(m=>{
+  return `<div class="chead">${chatTools()}${pinBar()}</div><div id="msgs" class="px" ${chatH?`style="height:${chatH}px"`:''}>${older>0?`<button class="ghost moreold" data-act="mold">⬆ MENSAGENS ANTERIORES (${older})</button>`:''}${ms.map(m=>{
     const re=m.re?S.messages.find(x=>x.id===m.re):null;
     const q=m.re?`<span class="rq" data-act="mjump" data-id="${m.re}">↩ ${re&&!re.del?`<b>${esc(nmU(re.from))}:</b> ${esc(snip(re.text,50))}`:'<i>mensagem apagada</i>'}</span>`:'';
     const g={};msgRx(m.id).forEach(r=>{(g[r.e]=g[r.e]||[]).push(r.user);});
     const rx=Object.keys(g).length?`<div class="mrx">${Object.entries(g).map(([e,us])=>`<button class="rxc ${us.includes(me)?'on':''}" data-act="mrx" data-id="${m.id}" data-e="${e}" title="${esc(us.map(nmU).join(', '))}">${e}${us.length>1?`<i>${us.length}</i>`:''}</button>`).join('')}</div>`:'';
     const ed=m.edits&&m.edits.length?` · <span class="edt" data-act="mvers" data-id="${m.id}">editada${m.edits.length>1?' ×'+m.edits.length:''}</span>`:'';
-    return `<div class="msg ${m.from} ${m.from===me?'mine':''}" id="m_${m.id}">${sprite(m.from,2)}<div class="mcol"><div class="bub" data-act="mmenu" data-id="${m.id}">${q}${esc(m.text)}<small>${m.pin?'📌 ':''}${nmU(m.from)} · ${fmtWhen(m.ts)}${ed}</small></div>${rx}<div class="mact"><button data-act="mreply" data-id="${m.id}" aria-label="Responder">↩</button><button data-act="mpick" data-id="${m.id}" aria-label="Reagir">☺</button></div></div></div>`;}).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}</div>
+    const tk=m.from===me?` <span class="tick ${m.ts<=seen?'on':''}" title="${m.ts<=seen?'Vista':'Enviada'}">${m.ts<=seen?'✓✓':'✓'}</span>`:'';
+    return `<div class="msg ${m.from} ${m.from===me?'mine':''}" id="m_${m.id}">${sprite(m.from,2)}<div class="mcol"><div class="bub ${m.img?'pic':''} ${cardOf(m)?'card':''}" data-act="mmenu" data-id="${m.id}">${q}${mBody(m)}<small>${m.pin?'📌 ':''}${remM.has(m.id)?'⏰ ':''}${nmU(m.from)} · ${fmtWhen(m.ts)}${ed}${tk}</small></div>${rx}<div class="mact"><button data-act="mreply" data-id="${m.id}" aria-label="Responder">↩</button><button data-act="mpick" data-id="${m.id}" aria-label="Reagir">☺</button></div></div></div>`;}).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}${ptyping()?typingHTML():''}</div>
   ${bar}
   <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="giftbtn" data-act="gift"><span class="gb">🎁</span><span>OFERECER MEL</span></button></div>
-  <div class="row"><input id="msg_in" data-keep placeholder="${chatEd?'Corrige a mensagem…':`Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…`}" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">${chatEd?'GUARDAR':'ENVIAR'}</button></div>`;}
+  ${rec?`<div class="row recbar px"><span class="rdot"></span><b id="rec_t">${mmss((now()-rec.t0)/1000)}</b><span class="rnote">A gravar… máx. ${REC_MAX}s</span><button class="ghost fit" data-act="recx" aria-label="Cancelar">✕</button><button class="gold fit" data-act="recok">➤ ENVIAR</button></div>`
+  :`<div class="row ccomp">${chatEd?'':`<button class="ghost fit cbtn" data-act="mphoto" aria-label="Enviar foto">📷</button><button class="ghost fit cbtn" data-act="mrec" aria-label="Gravar voz">🎤</button>`}<input id="msg_in" data-keep placeholder="${chatEd?'Corrige a mensagem…':`Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…`}" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">${chatEd?'GUARDAR':'ENVIAR'}</button></div>`}`;}
 function sendMsg(text){text=(text||'').trim();if(!text)return;
   if(chatEd){saveEdit(chatEd,text);return;}
   const o={id:uid(),from:me,text,ts:now()};if(chatRe&&msgById(chatRe))o.re=chatRe;chatRe=null;
-  put('messages',o);sfx('blip');if(isLove(text))celebrate('kiss','💌 Beijinho enviado!');checkAch();render();}
+  put('messages',o);tyPing(false);sfx('blip');if(isLove(text))celebrate('kiss','💌 Beijinho enviado!');checkAch();render();}
 /* editar: a versão anterior vai para m.edits (com a hora em que foi escrita), nada se perde */
 function saveEdit(id,text){const m=msgById(id);chatEd=null;
   if(!m||m.from!==me){render();return;}
@@ -1702,13 +1767,13 @@ function saveEdit(id,text){const m=msgById(id);chatEd=null;
 function toggleMsgReact(mid,e){if(!mid||!e)return;const id='mx_'+mid+'_'+me+'_'+rxKey(e);const x=S.reacts.find(r=>r.id===id);
   if(x&&!x.del)del('reacts',id);else{put('reacts',{id,msg:mid,user:me,e,ts:now(),del:false});sfx('blip');}}
 function msgMenu(id){const m=msgById(id);if(!m)return;const mine=new Set(msgRx(id).filter(r=>r.user===me).map(r=>r.e));
-  const canEd=m.from===me&&!autoMsg(m.text);
+  const canEd=m.from===me&&!autoMsg(m.text)&&!m.img&&!m.aud;
   modal(`<div class="msheet"><div class="phead"><h2>💬 MENSAGEM</h2><button class="ghost" data-act="close">✕</button></div>
    <div class="prev">${esc(m.text)}<br><small style="font-size:14px;color:var(--mute)">${nmU(m.from)} · ${fmtWhen(m.ts)}</small></div>
    <div class="emo">${MRX.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxm" data-id="${id}" data-e="${e}">${e}</button>`).join('')}</div>
    <div class="emo more">${MRX2.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxm" data-id="${id}" data-e="${e}">${e}</button>`).join('')}</div>
    <div class="row"><button class="gold" data-act="mreply" data-id="${id}">↩ RESPONDER</button>${canEd?`<button class="blue" data-act="medit" data-id="${id}">✏️ EDITAR</button>`:''}</div>
-   <div class="row">${m.edits&&m.edits.length?`<button class="ghost" data-act="mvers" data-id="${id}">🕓 VERSÕES (${m.edits.length+1})</button>`:''}<button class="ghost" data-act="mpin" data-id="${id}">📌 ${m.pin?'DESAFIXAR':'FIXAR'}</button><button class="ghost" data-act="mcopy" data-id="${id}">📋 COPIAR</button></div></div>`);}
+   <div class="row">${m.edits&&m.edits.length?`<button class="ghost" data-act="mvers" data-id="${id}">🕓 VERSÕES (${m.edits.length+1})</button>`:''}<button class="ghost" data-act="mrem" data-id="${id}">⏰ LEMBRAR</button><button class="ghost" data-act="mpin" data-id="${id}">📌 ${m.pin?'DESAFIXAR':'FIXAR'}</button><button class="ghost" data-act="mcopy" data-id="${id}">📋 COPIAR</button></div></div>`);}
 function msgVers(id){const m=msgById(id);if(!m)return;const ed=m.edits||[];
   const vs=ed.map((v,i)=>({text:v.text,ts:v.ts,lab:i===0?'ORIGINAL':'VERSÃO '+(i+1)})).concat([{text:m.text,ts:m.et||m.ts,lab:'ATUAL',cur:1}]);
   modal(`<div class="vers"><div class="phead"><h2>🕓 VERSÕES</h2><button class="ghost" data-act="close">✕</button></div>
@@ -1739,13 +1804,146 @@ function startReply(id){chatRe=id;chatEd=null;rxBarClose();render();const i=docu
     if(dx>8)mSwiped=performance.now();if(dx>=60&&id){if(navigator.vibrate)try{navigator.vibrate(15);}catch(_){}startReply(id);}};
   document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
   document.addEventListener('click',e=>{if(!e.target.closest('.rxbar,[data-act=mpick]'))rxBarClose();},true);})();
+/* ===== 0.23: fotos, voz, vistos, a escrever, lembretes, pesquisa, pergunta do dia e cartões ===== */
+const mUrl=u=>!u?'':/^(data:|https?:|\/)/.test(u)?u:BASE+u;
+const mmss=s=>{s=Math.max(0,Math.floor(+s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const REC_MAX=60;
+/* ficheiros vão para o servidor (api/media) — o sync de 4 em 4 s nunca os transporta. Sem colmeia: ficam no aparelho. */
+async function upMedia(blob){
+  if(Sync.mode!=='remote')return await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});
+  const r=await fetch(BASE+'api/media',{method:'POST',headers:{'Content-Type':(blob.type||'application/octet-stream').split(';')[0],'x-hive-key':Sync.key},body:blob});
+  if(!r.ok)throw new Error('upload '+r.status);const j=await r.json();return j.url;}
+function imgPrep(file,max=1280,q=.8){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res({blob:b,w:c.width,h:c.height}):rej(new Error('blob')),'image/jpeg',q);};
+  img.onerror=rej;img.src=url;});}
+function pickChatPhoto(){const i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;const inp=document.getElementById('msg_in'),cap=(inp?inp.value:'').trim().slice(0,500);
+    toast('📷 A enviar a foto…');
+    try{const {blob,w,h}=await imgPrep(f);const u=await upMedia(blob);const el=document.getElementById('msg_in');if(el)el.value='';
+      const id=uid(),o={id,from:me,text:cap?'📷 '+cap:'📷 Foto',img:{u,w,h},ts:now()};if(cap)o.cap=cap;if(chatRe&&msgById(chatRe))o.re=chatRe;chatRe=null;
+      put('messages',o);tyPing(false);addMemory({type:'photo',src:mUrl(u),caption:cap,msg:id});sfx('coin');floatText('+'+MEM_H+' 🍯');checkAch();}
+    catch(e){toast('Não deu para enviar a foto');}
+    render();};
+  i.click();}
+/* voz */
+function recMime(){const M=window.MediaRecorder;if(!M||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return null;
+  for(const t of ['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/aac','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'])if(M.isTypeSupported&&M.isTypeSupported(t))return t;return '';}
+async function recStart(){if(rec)return;const mt=recMime();if(mt===null){toast('Este aparelho não grava áudio aqui');return;}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});}catch(e){toast('🎤 Sem acesso ao microfone');return;}
+  let mr;try{mr=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:32000}:undefined);}catch(e){mr=new MediaRecorder(st);}
+  const r={mr,st,chunks:[],t0:now(),send:false};
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data);};
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(r.iv);const ms=now()-r.t0;rec=null;render();
+    if(!r.send)return;if(ms<800){toast('🎤 Muito curto — fala um bocadinho mais');return;}
+    if(r.chunks.length)sendVoice(new Blob(r.chunks,{type:mr.mimeType||mt||'audio/webm'}),Math.max(1,Math.round(ms/1000)));};
+  mr.start(250);rec=r;sfx('blip');tyPing(true);render();
+  r.iv=setInterval(()=>{const sec=(now()-r.t0)/1000,el=document.getElementById('rec_t');if(el)el.textContent=mmss(sec);if(sec>=REC_MAX){r.send=true;try{mr.stop();}catch(e){}}},250);}
+function recStop(send){if(!rec)return;rec.send=send;try{rec.mr.stop();}catch(e){rec=null;render();}}
+async function sendVoice(blob,d){toast('🎤 A enviar…');
+  try{const u=await upMedia(blob);const o={id:uid(),from:me,text:'🎤 Mensagem de voz · '+mmss(d),aud:{u,d},ts:now()};if(chatRe&&msgById(chatRe))o.re=chatRe;chatRe=null;
+    put('messages',o);tyPing(false);sfx('blip');render();}catch(e){toast('Não deu para enviar o áudio');}}
+function auPlay(id){const m=msgById(id);if(!m||!m.aud)return;
+  if(AU&&auId===id){if(AU.paused)AU.play().catch(()=>{});else AU.pause();return;}
+  if(AU){const o=auId;AU.pause();AU=null;auId=null;auUi(o);}
+  const a=new Audio(mUrl(m.aud.u));AU=a;auId=id;
+  a.ontimeupdate=()=>{const d=a.duration&&isFinite(a.duration)?a.duration:(m.aud.d||1);const b=document.getElementById('ab_'+id);if(b)b.style.width=Math.min(100,a.currentTime/d*100)+'%';const t=document.getElementById('at_'+id);if(t)t.textContent=mmss(a.currentTime);};
+  a.onended=()=>{if(auId===id){AU=null;auId=null;}auUi(id);};a.onplay=()=>auUi();a.onpause=()=>auUi();
+  a.play().catch(()=>{toast('Não deu para tocar este áudio');AU=null;auId=null;auUi(id);});auUi();}
+function auUi(reset){document.querySelectorAll('.aud').forEach(el=>{const on=!!(AU&&auId===el.dataset.id&&!AU.paused);el.classList.toggle('on',on);const b=el.querySelector('.ap');if(b)b.textContent=on?'❚❚':'▶';});
+  if(reset){const b=document.getElementById('ab_'+reset);if(b)b.style.width='0';const m=msgById(reset),t=document.getElementById('at_'+reset);if(t&&m&&m.aud)t.textContent=mmss(m.aud.d);}}
+function photoView(id){const m=msgById(id);if(!m||!m.img)return;
+  modal(`<div class="pview"><div class="phead"><h2>📷 ${esc(nmU(m.from).toUpperCase())}</h2><button class="ghost" data-act="close">✕</button></div><img src="${esc(mUrl(m.img.u))}" alt="">${m.cap?`<p>${esc(m.cap)}</p>`:''}<p class="note">${fmtWhen(m.ts)} · guardada no 📷 Baú</p></div>`);}
+/* cartões das mensagens da app */
+const CARDS=[['🎁','PRENDA','hive:log','📜 REGISTO',1],['🛍','LOJA DO MEL','hive:shop','🛍 LOJA',1],['🪙','MOEDA','hive:decide','🪙 DECIDIR',0],['🔨','SUPER POTE','hive:log','📜 REGISTO',1],['⚖️','PENALIZAÇÃO','quests','⚔️ MISSÕES',0],['🔓','DESBLOQUEIO','quests','⚔️ MISSÕES',0],['🔒','DESBLOQUEIO','quests','⚔️ MISSÕES',0],['🏁','DUELO DA SEMANA','hive:shop','🛍 LOJA',1],['🎡','ROLETA','hive:wheel','🎡 ROLETA',1],['🎯','METAS','hive:goals','🎯 METAS',1]];
+function cardOf(m){if(!m||!autoMsg(m.text))return null;return CARDS.find(c=>m.text.startsWith(c[0]))||null;}
+function cardHTML(m,c){const body=m.text.slice(c[0].length).trim(),thx=c[4]&&m.from!==me,done=thx&&live('messages').some(x=>x.re===m.id&&x.from===me);
+  return `<span class="chd"><span class="ci">${c[0]}</span><b>${c[1]}</b></span><span class="ctx">${esc(body)}</span><span class="cbt"><button class="ghost" data-act="ngo" data-go="${c[2]}">${c[3]}</button>${thx?`<button class="${done?'ghost':'gold'}" data-act="mthx" data-id="${m.id}" ${done?'disabled':''}>${done?'💛 AGRADECIDO':'💛 OBRIGAD'+(me==='luna'?'A':'O')}</button>`:''}</span>`;}
+function mBody(m){
+  if(m.img)return `<img class="mimg" src="${esc(mUrl(m.img.u))}" alt="Foto" loading="lazy" style="aspect-ratio:${+m.img.w||4}/${+m.img.h||3}" data-act="mview" data-id="${m.id}">${m.cap?`<span class="cap">${esc(m.cap)}</span>`:''}`;
+  if(m.aud){const on=!!(AU&&auId===m.id&&!AU.paused);return `<span class="aud ${on?'on':''}" data-act="aplay" data-id="${m.id}"><b class="ap">${on?'❚❚':'▶'}</b><i class="abar"><i id="ab_${m.id}"></i></i><em id="at_${m.id}">${mmss(m.aud.d)}</em></span>`;}
+  const c=cardOf(m);if(c)return cardHTML(m,c);
+  return esc(m.text);}
+/* a escrever… (api/presence, só em memória no servidor) */
+let tyP=0,tyPost=0;
+const ptyping=()=>!!(tyP&&now()-tyP<7000);
+function typingHTML(){return `<div class="msg ${partner()} typing" id="typing">${sprite(partner(),2)}<div class="mcol"><div class="bub"><span class="dots"><i></i><i></i><i></i></span><small>${esc(USERS[partner()].name)} está a escrever…</small></div></div></div>`;}
+function tyPing(on){if(Sync.mode!=='remote'||!me)return;if(on&&now()-tyPost<2500)return;if(!on&&!tyPost)return;tyPost=on?now():0;
+  fetch(BASE+'api/presence',{method:'POST',headers:Sync.hdr(),body:JSON.stringify({user:me,typing:on?1:0})}).catch(()=>{});}
+function tyUi(){if(tab==='chat'&&!chatQ){const box=document.getElementById('msgs');if(!box)return;const el=document.getElementById('typing'),bot=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+    if(ptyping()&&!el)box.insertAdjacentHTML('beforeend',typingHTML());else if(!ptyping()&&el)el.remove();if(bot)box.scrollTop=box.scrollHeight;}
+  else if(!$('#modal').innerHTML&&!PC.busy&&!rec)render();}
+async function tyPoll(){if(Sync.mode!=='remote'||!me||document.hidden)return;
+  try{const r=await fetch(BASE+'api/presence',{headers:Sync.hdr(),cache:'no-store'});if(!r.ok)return;const j=await r.json();const t=(j.typing&&j.typing[partner()])||0;
+    const was=ptyping();tyP=t?now()-((j.now||now())-t):0;if(ptyping()!==was)tyUi();}catch(e){}}
+setInterval(tyPoll,3000);
+setInterval(()=>{if(tyP&&!ptyping()){tyP=0;tyUi();}if(tyPost&&now()-tyPost>6000)tyPost=0;},2000);
+document.addEventListener('input',e=>{const id=e.target&&e.target.id;
+  if(id==='msg_in'){if(e.target.value.trim())tyPing(true);}
+  else if(id==='chat_q'&&chatQ){chatQ.q=e.target.value;const b=document.getElementById('msgs');if(b)b.innerHTML=searchHTML();}});
+/* lembretes */
+function remAt(k){const d=new Date();if(k==='1h')return now()+3600e3;if(k==='t9'){d.setDate(d.getDate()+1);d.setHours(9,0,0,0);return d.getTime();}
+  d.setHours(k==='21'?21:18,0,0,0);if(d.getTime()<now()+60e3)d.setDate(d.getDate()+1);return d.getTime();}
+const dtLocal=ms=>{const d=new Date(ms),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;};
+function remSheet(id){const m=id?msgById(id):null,p=partner();
+  const W=[['1h','⏱ DAQUI A 1H'],['18','🌆 18:00'],['21','🌙 21:00'],['t9','☀️ AMANHÃ 9:00']];
+  const T=[['me','🙋 EU'],['p',USERS[p].name.toUpperCase()],['both','👫 OS DOIS']];
+  modal(`<div class="msheet rsheet"><div class="phead"><h2>⏰ LEMBRETE</h2><button class="ghost" data-act="close">✕</button></div>
+   <label class="note">O que lembrar</label><input id="rm_t" maxlength="160" value="${esc(m?snip(m.text,160):'')}" placeholder="Ex.: comprar pão">
+   <label class="note">Quando</label><div class="rchips">${W.map(([k,n])=>`<button class="ghost ${remW===k?'on':''}" data-act="rmw" data-v="${k}">${n}</button>`).join('')}</div>
+   <input id="rm_at" type="datetime-local" value="${dtLocal(remAt(remW))}">
+   <label class="note">Para quem</label><div class="rchips">${T.map(([k,n])=>`<button class="ghost ${remTo===k?'on':''}" data-act="rmto" data-v="${k}">${n}</button>`).join('')}</div>
+   <button class="gold bigadd" data-act="rmsave" data-id="${id||''}">⏰ GUARDAR LEMBRETE</button>
+   <p class="note">Chega como notificação à hora certa, mesmo com a app fechada (com as notificações ligadas em ⚙). Com a app aberta, aparece no ecrã.</p></div>`);}
+function remList(){const mine=live('reminders').filter(r=>(r.to||[]).includes(me)||r.by===me),pend=mine.filter(r=>!r.sent).sort((a,b)=>a.at-b.at),past=mine.filter(r=>r.sent).sort((a,b)=>b.at-a.at).slice(0,10);
+  const who=r=>{const t=r.to||[];return t.length>1?'👫 os dois':t[0]===me?'🙋 para ti':'para '+(USERS[t[0]]?USERS[t[0]].name:'');};
+  const row=(r,x)=>`<div class="pinit px"><div class="pt" ${r.msg?`data-act="mjumpc" data-id="${r.msg}"`:''}><small>${fmtWhen(r.at)} · ${who(r)}${r.by!==me?' · d'+(r.by==='luna'?'a ':'o ')+nmU(r.by):''}${r.missed?' · perdido':''}</small>${esc(r.text)}</div>${x?`<button class="ghost fit" data-act="rmdel" data-id="${r.id}" aria-label="Cancelar">✕</button>`:''}</div>`;
+  modal(`<div class="msheet"><div class="phead"><h2>⏰ LEMBRETES</h2><button class="ghost" data-act="close">✕</button></div>
+   ${pend.map(r=>row(r,1)).join('')||'<p class="note">Nenhum lembrete marcado. No menu de uma mensagem, ⏰ LEMBRAR.</p>'}
+   <button class="gold bigadd" data-act="rmnew">+ NOVO LEMBRETE</button>
+   ${past.length?`<h3>JÁ LEMBRADOS</h3>${past.map(r=>row(r,0)).join('')}`:''}</div>`);}
+function remCheck(){if(!me)return;for(const r of live('reminders')){if(!(r.to||[]).includes(me))continue;const k='everyday.rem.'+r.id;if(localStorage.getItem(k))continue;
+    if(r.sent){if(now()-r.sent<5*60e3&&!r.missed){localStorage.setItem(k,'1');remShow(r);}continue;}
+    if(r.at<=now()-(Sync.mode==='remote'?90e3:0)){localStorage.setItem(k,'1');remShow(r);if(Sync.mode!=='remote')put('reminders',{id:r.id,sent:now()});}}}
+function remShow(r){sfx('ach');toast('⏰ '+(r.by!==me?nmU(r.by)+': ':'')+snip(r.text,90));}
+setInterval(remCheck,15000);
+/* procurar */
+const normS=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function hl(t,q){t=String(t||'');if(!q)return esc(t);const nt=normS(t),nq=normS(q);if(nt.length!==t.length)return esc(t);let out='',i=0,j;
+  while(nq&&(j=nt.indexOf(nq,i))>=0){out+=esc(t.slice(i,j))+'<mark>'+esc(t.slice(j,j+nq.length))+'</mark>';i=j+nq.length;}return out+esc(t.slice(i));}
+function chatHits(){const q=normS(chatQ.q.trim()),f=chatQ.f;
+  return live('messages').filter(m=>(f==='img'?m.img:f==='aud'?m.aud:f==='pin'?m.pin:f==='app'?autoMsg(m.text):true)&&(!q||normS(m.text).includes(q))).sort((a,b)=>a.ts-b.ts);}
+function searchHTML(){const h=chatHits(),q=chatQ.q.trim();
+  if(!h.length)return `<div class="empty">${q||chatQ.f!=='all'?'Nada encontrado 🔍':'Escreve para procurar 🔍'}</div>`;
+  return `<div class="note scount">${h.length} mensage${h.length===1?'m':'ns'}${h.length>150?' · as 150 mais recentes':''}</div>`+h.slice(-150).map(m=>`<div class="sres px" data-act="mjumps" data-id="${m.id}">${m.img?`<img class="sthumb" src="${esc(mUrl(m.img.u))}" alt="" loading="lazy">`:''}<div><small>${esc(nmU(m.from))} · ${fmtWhen(m.ts)}${m.pin?' · 📌':''}</small>${hl(snip(m.text,140),q)}</div></div>`).join('');}
+function vChatSearch(){const F=[['all','TUDO'],['img','📷 FOTOS'],['aud','🎤 VOZ'],['pin','📌 FIXADAS'],['app','🃏 APP']];
+  return `<div class="chead"><div class="ctools srch"><input id="chat_q" data-keep placeholder="Procurar nas mensagens…" value="${esc(chatQ.q)}" autocomplete="off"><button class="ghost fit" data-act="csearchx" aria-label="Fechar">✕</button></div>
+  <div class="cflt">${F.map(([k,n])=>`<button class="ghost ${chatQ.f===k?'on':''}" data-act="cflt" data-v="${k}">${n}</button>`).join('')}</div></div><div id="msgs" class="px sbox" ${chatH?`style="height:${chatH}px"`:''}>${searchHTML()}</div>`;}
+function chatTools(){const rp=live('reminders').filter(r=>!r.sent&&((r.to||[]).includes(me)||r.by===me)).length,qa=qotdState();
+  return `<div class="ctools"><button class="ghost fit" data-act="csearch" aria-label="Procurar">🔍</button><button class="ghost qbtn" data-act="qotd">💡 PERGUNTA DO DIA${qa.both?' ✔':qa.mine?' ⏳':'<i class="dot"></i>'}</button><button class="ghost fit rbtn" data-act="rmlist" aria-label="Lembretes">⏰${rp?`<i>${rp}</i>`:''}</button></div>`;}
+/* pergunta do dia */
+const QOTD_H=2;
+const QS=['Qual foi o momento mais feliz que passámos juntos este ano?','Se pudéssemos viajar amanhã para qualquer sítio, para onde íamos?','Que pequena coisa que eu faço te deixa feliz?','Qual é a tua memória preferida de nós os dois?','O que gostavas que fizéssemos mais vezes?','Qual é o jantar perfeito para ti?','Que música te lembra de mim?','Se ganhássemos o Euromilhões, qual era a primeira coisa que fazias?','Qual é o teu sonho para daqui a cinco anos?','O que é que te faz rir sempre?','Que filme devíamos ver juntos esta semana?','Qual foi a melhor prenda que já recebeste?','O que é que o Tissot pensa de nós, na tua opinião?','Que hábito queres ganhar este mês?','Qual é o teu sítio preferido no Porto?','Se fôssemos personagens de um jogo, que poderes tínhamos?','O que é que eu faço que tu achas engraçado?','Que coisa nova querias aprender comigo?','Qual é o teu pequeno-almoço de sonho?','Como seria o nosso domingo perfeito?','O que te deixa mais orgulhoso(a) de ti?','Qual é o teu cheiro preferido?','Que aventura devíamos ter no próximo verão?','Qual foi a última vez que te sentiste mesmo relaxado(a)?','O que é que te dá energia num dia mau?','Se a nossa casa tivesse uma divisão extra, o que punhas lá?','Qual é a tua palavra preferida em português?','Que tradição queres que tenhamos todos os anos?','O que é que mais gostas no sítio onde vivemos?','Qual é o teu doce preferido de sempre?','Se pudesses jantar com qualquer pessoa, quem era?','O que devíamos deixar de fazer porque já não nos faz bem?','Qual foi a coisa mais corajosa que já fizeste?','Que três palavras nos descrevem como casal?','Qual é a tua estação do ano preferida e porquê?','O que é que te ajuda a adormecer?','Que série devíamos começar juntos?','Qual foi o melhor conselho que já te deram?','Se tivesses um dia sem obrigações nenhumas, o que fazias?','O que te faz sentir amado(a)?','Qual é a tua comida de conforto?','Que lugar de Portugal ainda não conheces e queres visitar?','Qual foi a tua primeira impressão de mim?','Que superpoder escolhias para um dia?','O que te apetece mesmo fazer este fim de semana?','Qual é a tua maior pancada (mania) que eu já conheço?','Que objeto da nossa casa salvavas primeiro num incêndio?','Qual é o teu animal preferido (tirando o Tissot)?','O que é que mudavas na nossa rotina?','Que missão nova devíamos pôr na app?','Qual é a tua recordação de infância preferida?','O que gostavas que eu te perguntasse mais vezes?','Que jogo devíamos jogar juntos?','Qual é o teu objetivo para esta semana?','Que cor descreve o teu dia de hoje?','O que te faz sentir em casa?','Qual é a melhor coisa que comeste este mês?','Se escrevêssemos um livro sobre nós, qual era o título?','O que é que te faz sentir grato(a) hoje?','Qual é a próxima coisa que queres comprar para a casa?'];
+const qDayIdx=d=>{const t=Math.round(new Date(d+'T12:00:00').getTime()/864e5);return ((t*37)%QS.length+QS.length)%QS.length;};
+function qotdState(d=ymd()){const a=live('answers').filter(x=>x.day===d);const mine=a.find(x=>x.user===me),his=a.find(x=>x.user===partner());return {d,q:QS[qDayIdx(d)],mine,his,both:!!(mine&&his)};}
+function qotdAward(){if(!me)return;const L=new Set(S.ledger.map(l=>l.id));
+  for(const x of live('answers'))if(x.user===me&&!L.has('qd_'+x.day+'_'+me)&&live('answers').some(y=>y.day===x.day&&y.user===partner()))
+    put('ledger',{id:'qd_'+x.day+'_'+me,user:me,honey:QOTD_H,xp:QOTD_H,reason:'💡 Pergunta do dia',ts:now()});}
+function qotdSheet(){const s=qotdState(),p=partner(),P=USERS[p].name,o=p==='luna'?'A':'O';
+  const past=[...new Set(live('answers').map(x=>x.day))].filter(d=>d!==s.d).sort().reverse().slice(0,20);
+  modal(`<div class="msheet qsheet"><div class="phead"><h2>💡 PERGUNTA DO DIA</h2><button class="ghost" data-act="close">✕</button></div>
+   <div class="qq px">${esc(s.q)}</div>
+   ${s.mine?`<div class="qa mine px"><span class="ql">🙋 TU</span>${esc(s.mine.text)}</div>`:`<textarea id="qa_in" maxlength="500" rows="3" placeholder="A tua resposta…"></textarea><button class="gold bigadd" data-act="qans">💡 RESPONDER</button>`}
+   ${s.his?(s.mine?`<div class="qa px"><span class="ql">${p==='luna'?'👩':'👨'} ${esc(P.toUpperCase())}</span>${esc(s.his.text)}</div>`:`<p class="note qlock">🔒 ${o} ${P} já respondeu — responde para veres!</p>`):`<p class="note">⏳ ${o} ${P} ainda não respondeu.</p>`}
+   <p class="note" style="text-align:center;${s.both?'color:var(--lime)':''}">${s.both?`+${QOTD_H}🍯 para cada um 💛`:`Quando os dois responderem, as respostas aparecem e cada um ganha +${QOTD_H}🍯.`}</p>
+   ${past.length?`<h3>📜 DIAS ANTERIORES</h3>${past.map(d=>{const x=qotdState(d);return `<div class="qpast px"><small>${fmtDate(d)}</small><b>${esc(x.q)}</b>${x.mine?`<div>🙋 ${esc(x.mine.text)}</div>`:''}${x.his?(x.mine?`<div>${p==='luna'?'👩':'👨'} ${esc(x.his.text)}</div>`:`<div class="note">🔒 só ${o.toLowerCase()} ${P} respondeu</div>`):''}</div>`;}).join('')}`:''}</div>`);}
 /* chat do tamanho do ecrã: a caixa vai até à caixa de escrever, e ao entrar encosta a página à conversa e desce até à última */
 function fitChat(enter){const m=document.getElementById('msgs');if(!m)return;
   const vh=window.visualViewport?visualViewport.height:innerHeight,nv=document.querySelector('nav');
   let after=0;for(let el=m.nextElementSibling;el;el=el.nextElementSibling){const cs=getComputedStyle(el);after+=el.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom);}
-  const pb=document.querySelector('.pinbar'),pbh=pb?pb.offsetHeight+8:0,navh=nv&&getComputedStyle(nv).position==='fixed'?nv.offsetHeight:0;
-  const h=Math.max(200,Math.round(vh-navh-after-pbh-22));m.style.height=h+'px';
-  if(enter){chatTouched=0;const top=(pb||m).getBoundingClientRect().top+scrollY-8;window.scrollTo(0,Math.max(0,top));
+  const ch=document.querySelector('.chead'),pbh=ch?Math.max(0,m.getBoundingClientRect().top-ch.getBoundingClientRect().top):0,navh=nv&&getComputedStyle(nv).position==='fixed'?nv.offsetHeight:0;
+  const h=Math.max(200,Math.round(vh-navh-after-pbh-22));m.style.height=h+'px';chatH=h;
+  if(enter){chatTouched=0;const top=(ch||m).getBoundingClientRect().top+scrollY-8;window.scrollTo(0,Math.max(0,top));
     const down=()=>{const b=document.getElementById('msgs');if(b&&!chatTouched)b.scrollTop=b.scrollHeight;};
     down();requestAnimationFrame(down);setTimeout(down,150);setTimeout(down,500);setTimeout(down,1200);}}
 document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('#msgs'))chatTouched=1;},{passive:true});
@@ -1764,7 +1962,7 @@ function pinList(){const ps=pinned();
 function msgJump(id){let el=document.getElementById('m_'+id);
   if(!el&&msgById(id)){const all=live('messages').sort((a,b)=>a.ts-b.ts),i=all.findIndex(m=>m.id===id);if(i>=0){chatLim=Math.max(chatLim,all.length-i+5);chatTouched=1;render();el=document.getElementById('m_'+id);}}
   if(!el){toast('Essa mensagem já não existe');return;}
-  el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
+  const box=document.getElementById('msgs');chatTouched=1;if(box){const d=el.getBoundingClientRect().top-box.getBoundingClientRect().top-(box.clientHeight-el.offsetHeight)/2;box.scrollTo({top:box.scrollTop+d,behavior:'smooth'});}else el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
 
 /* ---- wall ---- */
 function vWall(){
@@ -2254,6 +2452,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.23.0',d:'13 dez 2026',t:['📷 Fotos no chat (botão 📷 ao lado da caixa de escrever). Vão também para o Baú, com +3🍯','🎤 Mensagens de voz até 60 segundos: toca em 🎤, fala e ➤ ENVIAR','✓✓ Vistos: as tuas mensagens ficam com ✓✓ dourado quando o par já as leu','✍️ "A escrever…": vês quando o par está a escrever, no chat e no palco','⏰ Lembretes a partir de uma mensagem: para ti, para o par ou para os dois. Chegam como notificação à hora certa, mesmo com a app fechada','🔍 Procurar no chat, com filtros: fotos, voz, fixadas e mensagens da app','💡 Pergunta do dia: cada um responde e só vê a resposta do outro depois de responder. +2🍯 para cada um','🃏 As mensagens da app (prendas, loja, moeda, super pote, roleta…) são agora cartões com botões: ir ao sítio certo ou agradecer com 💛']},
   {v:'0.22.0',d:'13 dez 2026',t:['🛒 Lista de compras editável: ✎ em cada item abre os detalhes — nome, ícone, quantidade, preços, unidade, nota e lista','➖➕ Quantidade rápida: botões − e + em cada linha (toca, toca, toca); nos detalhes há também atalhos 1 · 2 · 3 · 4 · 6 · 12','💶 Preço esperado por item: preço Continente e Auchan e a média dos dois; o total da linha e a estimativa da lista contam com a quantidade','🔎 45 produtos do supermercado já vêm com preços de referência pesquisados no Continente e no Auchan (dez 2026); os outros podem ganhar preço nos detalhes','🧺 O carrinho mostra quanto já vai em €']},
   {v:'0.21.0',d:'13 dez 2026',t:['💬 O chat abre logo na última mensagem: a página encosta à conversa e a caixa ocupa o ecrã até à caixa de escrever — nada de andar a fazer scroll','⬆ Só carrega as últimas 40 mensagens; MENSAGENS ANTERIORES traz mais 40 de cada vez, sem perderes o sítio','↩ Tocar numa citação ou numa fixada antiga carrega o que for preciso e salta para lá','📱 A caixa ajusta-se quando o teclado abre']},
   {v:'0.20.0',d:'13 dez 2026',t:['📌 Fixar mensagens: no menu de uma mensagem, 📌 FIXAR. A fixada mais recente fica numa faixa no topo do chat — toca para saltar até ela','📌 Com várias fixadas, a faixa mostra quantas são e ☰ abre a lista, onde podes saltar ou desafixar','Os balões fixados têm 📌 junto à hora']},
@@ -3019,6 +3218,26 @@ const ACTS={
   mmore:b=>{rxBarClose();msgMenu(b.dataset.id);},
   mpin:b=>{togglePin(b.dataset.id);closeModal();render();},
   mpins:()=>pinList(),
+  mphoto:()=>pickChatPhoto(),
+  mrec:()=>recStart(),recx:()=>{recStop(false);tyPing(false);},recok:()=>recStop(true),
+  aplay:(b,e)=>{if(e)e.stopPropagation();auPlay(b.dataset.id);},
+  mview:(b,e)=>{if(e)e.stopPropagation();if(performance.now()-mSwiped<400)return;photoView(b.dataset.id);},
+  mthx:(b,e)=>{if(e)e.stopPropagation();const m=msgById(b.dataset.id);if(!m)return;chatRe=m.id;sendMsg('💛 Obrigad'+(me==='luna'?'a':'o')+'!');},
+  mrem:b=>{closeModal();remSheet(b.dataset.id);},
+  rmw:b=>{remW=b.dataset.v;document.querySelectorAll('[data-act=rmw]').forEach(x=>x.classList.toggle('on',x===b));const i=document.getElementById('rm_at');if(i)i.value=dtLocal(remAt(remW));},
+  rmto:b=>{remTo=b.dataset.v;document.querySelectorAll('[data-act=rmto]').forEach(x=>x.classList.toggle('on',x===b));},
+  rmsave:b=>{const t=val('rm_t').trim().slice(0,160),at=new Date(val('rm_at')).getTime();if(!t){toast('Escreve o que lembrar');return;}
+    if(!(at>now()+30e3)){toast('Escolhe uma hora no futuro');return;}const to=remTo==='me'?[me]:remTo==='p'?[partner()]:[me,partner()];
+    put('reminders',{id:uid(),by:me,to,at,text:t,msg:b.dataset.id||null,ts:now()});sfx('blip');closeModal();toast('⏰ Lembrete para '+fmtWhen(at));render();},
+  rmlist:()=>remList(),rmnew:()=>{closeModal();remSheet(null);},
+  rmdel:b=>{del('reminders',b.dataset.id);toast('⏰ Lembrete cancelado');render();remList();},
+  csearch:()=>{chatQ={q:'',f:'all'};lastChat=null;render();const i=document.getElementById('chat_q');if(i)i.focus();},
+  csearchx:()=>{chatQ=null;lastChat=null;render();},
+  cflt:b=>{chatQ.f=b.dataset.v;render();},
+  mjumps:b=>{const id=b.dataset.id;chatQ=null;lastChat=null;render();setTimeout(()=>msgJump(id),30);},
+  qotd:()=>qotdSheet(),
+  qans:()=>{const t=val('qa_in').trim().slice(0,500);if(!t){toast('Escreve a tua resposta');return;}
+    put('answers',{id:'qa_'+ymd()+'_'+me,day:ymd(),user:me,text:t,ts:now()});sfx('coin');qotdAward();if(qotdState().both){floatText('+'+QOTD_H+' 🍯');sfx('ach');}render();qotdSheet();},
   mold:()=>{const m=document.getElementById('msgs'),fromBot=m?m.scrollHeight-m.scrollTop:0;chatLim+=40;chatTouched=1;render();const n=document.getElementById('msgs');if(n)n.scrollTop=n.scrollHeight-fromBot;},
   mpinl:b=>{togglePin(b.dataset.id);render();if(pinned().length)pinList();else closeModal();},
   mjumpc:b=>{closeModal();msgJump(b.dataset.id);},
