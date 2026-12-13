@@ -118,6 +118,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .msheet .emo.more{max-height:150px;overflow-y:auto;border-top:2px dashed #000;padding-top:8px}
 .msheet .emo.more button{font-size:20px;padding:3px 6px}
 .mcol{position:relative;min-width:0}
+.moreold{align-self:center;font-size:8px;padding:6px 10px;margin-bottom:4px}
 .pinbar{display:flex;align-items:stretch;gap:4px;margin-top:8px;border-left:6px solid var(--gold)}
 .pinbar .pb{flex:1;min-width:0;display:flex;gap:8px;align-items:center;text-align:left;background:var(--panel2);border:0;box-shadow:none;padding:6px 8px;font-family:'VT323';font-size:16px;color:var(--ink);text-transform:none}
 .pinbar .pb b{font-family:system-ui,sans-serif;font-size:14px;color:var(--honey);white-space:nowrap}
@@ -865,7 +866,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.20.0-alpha';
+const VERSION='0.21.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1424,6 +1425,7 @@ const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
 const clear=(...ids)=>ids.forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
 
 /* ---------- render ---------- */
+let lastChat=null;
 function render(){
   const keep={};document.querySelectorAll('[data-keep]').forEach(el=>keep[el.id]=el.value);
   const ae=document.activeElement,aid=ae&&ae.id&&!$('#modal').contains(ae)?ae.id:null;let sel=null;try{if(aid&&ae.selectionStart!=null)sel=[ae.selectionStart,ae.selectionEnd];}catch(e){}
@@ -1431,10 +1433,11 @@ function render(){
   applyCfg();avDefs();document.body.classList.toggle('anim',animOn());if(me)shownDay=ymd();
   if(!me){$('#app').innerHTML=vLogin();return;}
   if(tab==='notif'&&lastTab!=='notif')nSeen=readTs();
+  if(tab==='chat'&&lastChat!=='chat')chatLim=40;
   $('#app').innerHTML=hud()+(localStorage.getItem('everyday.stage')!=='0'?stage():'')+`<main class="${tab!==lastTab?'enter':''}">${(VIEWS[tab]||vQuests)()}</main>`+nav();lastTab=tab;
   for(const id in keep){const el=document.getElementById(id);if(el)el.value=keep[id];}
   if(aid){const el=document.getElementById(aid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
-  const m=document.getElementById('msgs');if(m&&atBottom)m.scrollTop=m.scrollHeight;
+  const m=document.getElementById('msgs');if(m){const enter=lastChat!=='chat';fitChat(enter);if(atBottom||enter)m.scrollTop=m.scrollHeight;}lastChat=tab;
   if(tab==='chat')markRead();
   if(tab==='dash'&&document.querySelector('main.enter'))countUp();
   if(socQ&&document.getElementById('soc'))socSheet(true);
@@ -1625,7 +1628,7 @@ function markRead(){const ms=live('messages');const mx=ms.reduce((a,m)=>Math.max
 const MRX=['❤️','😂','😮','😢','👍','🔥','🐝','🍯'];
 const MRX2=['😍','🥰','😘','🤗','😊','😁','🤣','😅','😉','😎','🤔','🙄','😴','🥺','😭','😡','🤯','🥳','👏','🙏','💪','🙌','👀','💯','✅','❌','⭐','🎉','💩','🐈‍⬛','☕','🍕','🍷','🛒','🏠','💤'];
 let mTap={id:null,t:0,h:0},mSwiped=0;
-let chatRe=null,chatEd=null,giftAmt=null;
+let chatRe=null,chatEd=null,giftAmt=null,chatLim=40,chatTouched=0;
 const giftAmts=()=>[['🍯','UM POUCO',Math.max(1,Math.round(GIFT/2)),'um mimo'],['⚖️','JUSTO',GIFT,'o normal'],['💛','MUITO',GIFT*3,'à grande']];
 function giftSheet(){const p=partner(),bal=honeyOf(me),A=giftAmts();if(giftAmt==null||!A.some(a=>a[2]===giftAmt))giftAmt=GIFT;
   modal(`<div class="gsheet"><div class="phead"><h2>🎁 OFERECER MEL</h2><button class="ghost" data-act="close">✕</button></div>
@@ -1640,10 +1643,10 @@ const msgRx=id=>live('reacts').filter(r=>r.msg===id);
 const autoMsg=t=>/^(🎁 enviei|🛍 Acabei|🪙|🔨|⚖️|🔓|🔒|🏁|🎡|🎯)/.test(t||'');
 const snip=(t,n=60)=>{t=String(t||'').replace(/\s+/g,' ');return t.length>n?t.slice(0,n)+'…':t;};
 const nmU=u=>USERS[u]?USERS[u].name:'';
-function vChat(){const ms=live('messages').sort((a,b)=>a.ts-b.ts).slice(-200);
+function vChat(){const all=live('messages').sort((a,b)=>a.ts-b.ts),ms=all.slice(-chatLim),older=all.length-ms.length;
   const bar=chatEd&&msgById(chatEd)?`<div class="cbar"><span>✏️ A editar a mensagem — o original fica guardado</span><button class="ghost fit" data-act="mcancel">✕</button></div>`
     :chatRe&&msgById(chatRe)?(()=>{const r=msgById(chatRe);return `<div class="cbar"><span>↩ A responder ${r.from==='luna'?'à':'ao'} ${nmU(r.from)}: «${esc(snip(r.text,50))}»</span><button class="ghost fit" data-act="mcancel">✕</button></div>`;})():'';
-  return `${pinBar()}<div id="msgs" class="px">${ms.map(m=>{
+  return `${pinBar()}<div id="msgs" class="px">${older>0?`<button class="ghost moreold" data-act="mold">⬆ MENSAGENS ANTERIORES (${older})</button>`:''}${ms.map(m=>{
     const re=m.re?S.messages.find(x=>x.id===m.re):null;
     const q=m.re?`<span class="rq" data-act="mjump" data-id="${m.re}">↩ ${re&&!re.del?`<b>${esc(nmU(re.from))}:</b> ${esc(snip(re.text,50))}`:'<i>mensagem apagada</i>'}</span>`:'';
     const g={};msgRx(m.id).forEach(r=>{(g[r.e]=g[r.e]||[]).push(r.user);});
@@ -1703,6 +1706,18 @@ function startReply(id){chatRe=id;chatEd=null;rxBarClose();render();const i=docu
     if(dx>8)mSwiped=performance.now();if(dx>=60&&id){if(navigator.vibrate)try{navigator.vibrate(15);}catch(_){}startReply(id);}};
   document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
   document.addEventListener('click',e=>{if(!e.target.closest('.rxbar,[data-act=mpick]'))rxBarClose();},true);})();
+/* chat do tamanho do ecrã: a caixa vai até à caixa de escrever, e ao entrar encosta a página à conversa e desce até à última */
+function fitChat(enter){const m=document.getElementById('msgs');if(!m)return;
+  const vh=window.visualViewport?visualViewport.height:innerHeight,nv=document.querySelector('nav');
+  let after=0;for(let el=m.nextElementSibling;el;el=el.nextElementSibling){const cs=getComputedStyle(el);after+=el.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom);}
+  const pb=document.querySelector('.pinbar'),pbh=pb?pb.offsetHeight+8:0,navh=nv&&getComputedStyle(nv).position==='fixed'?nv.offsetHeight:0;
+  const h=Math.max(200,Math.round(vh-navh-after-pbh-22));m.style.height=h+'px';
+  if(enter){chatTouched=0;const top=(pb||m).getBoundingClientRect().top+scrollY-8;window.scrollTo(0,Math.max(0,top));
+    const down=()=>{const b=document.getElementById('msgs');if(b&&!chatTouched)b.scrollTop=b.scrollHeight;};
+    down();requestAnimationFrame(down);setTimeout(down,150);setTimeout(down,500);setTimeout(down,1200);}}
+document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('#msgs'))chatTouched=1;},{passive:true});
+document.addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#msgs'))chatTouched=1;},{passive:true});
+(window.visualViewport||window).addEventListener('resize',()=>{if(tab!=='chat')return;const m=document.getElementById('msgs');if(!m)return;const bot=m.scrollHeight-m.scrollTop-m.clientHeight<60;fitChat(false);if(bot)m.scrollTop=m.scrollHeight;});
 /* fixar */
 const pinned=()=>live('messages').filter(m=>m.pin).sort((a,b)=>(b.pinTs||0)-(a.pinTs||0));
 function togglePin(id){const m=msgById(id);if(!m)return;
@@ -1713,7 +1728,9 @@ function pinBar(){const ps=pinned();if(!ps.length)return '';const p=ps[0];
 function pinList(){const ps=pinned();
   modal(`<div class="msheet"><div class="phead"><h2>📌 FIXADAS (${ps.length})</h2><button class="ghost" data-act="close">✕</button></div>
    ${ps.map(m=>`<div class="pinit px"><div class="pt" data-act="mjumpc" data-id="${m.id}"><small>${esc(nmU(m.from))} · ${fmtWhen(m.ts)} · fixada por ${esc(nmU(m.pinBy))}</small>${esc(snip(m.text,160))}</div><button class="ghost fit" data-act="mpinl" data-id="${m.id}" aria-label="Desafixar">✕</button></div>`).join('')||'<p class="note">Nenhuma mensagem fixada.</p>'}</div>`);}
-function msgJump(id){const el=document.getElementById('m_'+id);if(!el){toast('Essa mensagem já é antiga demais para mostrar');return;}
+function msgJump(id){let el=document.getElementById('m_'+id);
+  if(!el&&msgById(id)){const all=live('messages').sort((a,b)=>a.ts-b.ts),i=all.findIndex(m=>m.id===id);if(i>=0){chatLim=Math.max(chatLim,all.length-i+5);chatTouched=1;render();el=document.getElementById('m_'+id);}}
+  if(!el){toast('Essa mensagem já não existe');return;}
   el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
 
 /* ---- wall ---- */
@@ -2158,6 +2175,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.21.0',d:'13 dez 2026',t:['💬 O chat abre logo na última mensagem: a página encosta à conversa e a caixa ocupa o ecrã até à caixa de escrever — nada de andar a fazer scroll','⬆ Só carrega as últimas 40 mensagens; MENSAGENS ANTERIORES traz mais 40 de cada vez, sem perderes o sítio','↩ Tocar numa citação ou numa fixada antiga carrega o que for preciso e salta para lá','📱 A caixa ajusta-se quando o teclado abre']},
   {v:'0.20.0',d:'13 dez 2026',t:['📌 Fixar mensagens: no menu de uma mensagem, 📌 FIXAR. A fixada mais recente fica numa faixa no topo do chat — toca para saltar até ela','📌 Com várias fixadas, a faixa mostra quantas são e ☰ abre a lista, onde podes saltar ou desafixar','Os balões fixados têm 📌 junto à hora']},
   {v:'0.19.1',d:'13 dez 2026',t:['🪙 Moeda com nome na borda: PAULO e LUNA escritos à volta de cada face (em cima e em baixo, com ★ dos lados); CARA e COROA também','✍️ Nas opções escritas, o texto de cada opção aparece na borda da sua face e muda enquanto escreves (textos compridos dividem-se pelos dois arcos)','Letras com acentos e cedilha (NÃO, SOFÁ, AÇÚCAR); textos que não cabem cortam-se numa palavra, com …','A moeda ficou um pouco maior para caber o texto']},
   {v:'0.19.0',d:'13 dez 2026',t:['💬 Responder e reagir às mensagens ficou à vista: cada balão tem ↩ e ☺ por baixo','👉 Arrasta um balão para o lado para lhe responder (como no WhatsApp)','❤️ Toque duplo num balão dá logo um coração (outra vez tira)','☺ abre uma barra rápida de emojis por cima do balão; ⋯ mostra muitos mais','A resposta mostra a citação e tocar nela salta para a mensagem original']},
@@ -2914,6 +2932,7 @@ const ACTS={
   mmore:b=>{rxBarClose();msgMenu(b.dataset.id);},
   mpin:b=>{togglePin(b.dataset.id);closeModal();render();},
   mpins:()=>pinList(),
+  mold:()=>{const m=document.getElementById('msgs'),fromBot=m?m.scrollHeight-m.scrollTop:0;chatLim+=40;chatTouched=1;render();const n=document.getElementById('msgs');if(n)n.scrollTop=n.scrollHeight-fromBot;},
   mpinl:b=>{togglePin(b.dataset.id);render();if(pinned().length)pinList();else closeModal();},
   mjumpc:b=>{closeModal();msgJump(b.dataset.id);},
   mrx:b=>{toggleMsgReact(b.dataset.id,b.dataset.e);render();},
