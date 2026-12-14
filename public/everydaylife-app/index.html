@@ -311,11 +311,12 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .avgbox b{font-family:'Press Start 2P';font-size:11px;color:var(--honey)}
 .tile .pp{font-size:14px;color:var(--honey)}
 .gwin{padding:16px;border:3px solid #000;background:linear-gradient(#3b5dc9,#29366f);box-shadow:inset 0 0 0 3px #f4f4f4,4px 6px 0 #000;margin:10px 0}
-.ghud{display:flex;gap:10px;align-items:center;padding:10px;margin:10px 0 8px;border:3px solid #000;background:linear-gradient(#38b764,#257179);box-shadow:inset 0 0 0 3px #a7f070,4px 5px 0 #000}
+.ghud{position:relative;display:flex;gap:10px;align-items:center;padding:12px 14px;margin:10px 0 8px;border:3px solid #000;background:repeating-linear-gradient(#c08a5a 0 9px,#a05b3b 9px 10px,#c08a5a 10px 19px,#8a5a36 19px 20px);box-shadow:inset 0 3px 0 #e0b080,inset 0 -4px 0 #7a4a2a,4px 6px 0 #000}
+.ghud .gnail{position:absolute;left:5px;top:5px;width:4px;height:4px;background:#94b0c2;box-shadow:0 0 0 1px #000}.ghud .gnail.r{left:auto;right:5px}
 .ghud>div:first-child{flex:1;min-width:0}.ghud b{font-family:'Press Start 2P';font-size:10px;color:#fff2be;text-shadow:2px 2px 0 #1a1c2c}.ghud small{font-family:'VT323',monospace;font-size:17px;color:#e8f7d0}
 .gsun{text-align:center;padding:6px 10px;background:#1a1c2c;border:3px solid #000;box-shadow:0 0 12px #ffcd7588}.gsun b{color:var(--honey)!important;font-size:12px!important}
 .gbar{height:10px;border:2px solid #000;background:#1a1c2c;margin:5px 0 3px}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#a7f070,#ffcd75)}.gbar.w i{background:linear-gradient(90deg,#41a6f6,#73eff7)}
-.gcvw{border:3px solid #000;box-shadow:4px 6px 0 #000,inset 0 0 0 2px #a7f070;background:#38b764;line-height:0}
+.gcvw{border:4px solid #000;outline:3px solid #c08a5a;outline-offset:-7px;box-shadow:0 0 0 3px #7a4a2a,6px 8px 0 #000;background:#38b764;line-height:0;margin:4px 3px 12px}
 #gcv{width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;touch-action:manipulation}
 .gbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 6px}.gbtns button{font-size:9px;padding:12px 4px}
 .gstat{display:grid;gap:8px;margin:6px 0}.gstat small{font-family:'Press Start 2P';font-size:7px;color:var(--mute)}.gstat b{font-family:'VT323',monospace;font-size:20px;color:var(--honey)}
@@ -1052,7 +1053,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.29.0-alpha';
+const VERSION='0.30.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -2736,6 +2737,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.30.0',d:'15 dez 2026',h:'Jardim com cara de jogo dos anos 90',t:['🎮 Jardim redesenhado: uma quinta 16-bit inteira, com céu que muda com a hora (sol, nuvens, pássaros; estrelas e lua à noite), colinas, casinha portuguesa com azulejos e chaminé, vedação, lago com nenúfar e caminho em calçada portuguesa','🚶 O Paulo e a Luna passeiam pelo caminho do jardim com a roupa que têm vestida','🌿 Plantas maiores e com mais detalhe (24 px, três tons, contorno): girassóis com pétalas, tomates em cachos, abóboras com gomos, milho com maçarocas, limões, azeitonas…; as maduras balançam e brilham','🦋 Bicharada: borboletas de dia, pirilampos à noite e uma rã no lago; lagartas a rastejar nas plantas com pragas, balões de sede e de barreira','💦 Efeitos: salpicos ao regar, terra ao semear e colheitas que saltam com "+n"; cursor dourado no talhão escolhido','🛠 As compras da loja aparecem no jardim: estufa de vidro, espantalho, colmeia com abelhas, aspersor a girar e regador']},
   {v:'0.29.0',d:'14 dez 2026',h:'Jardim: mais bonito, mais jogos e ligado às compras',t:['🎨 Jardim mais bonito: plantas com contorno, luz e sombra, canteiros de madeira, relva com tufos e flores, vedação nova e brilho nas plantas maduras','⚡ Arcade com 3 jogos: Caça às pragas, 💧 Rega rápida (rega as murchas, não afogues as outras, apanha a nuvem) e 🐝 Polinização (repete o caminho da abelha). As barreiras usam o jogo certo: tutorar → rega, polinizar → polinização, podar → pragas','🧺 Celeiro ligado às compras: se tens no celeiro algo da lista, aparece na linha do item e nos detalhes há USAR DO CELEIRO, que o tira da lista sem gastar dinheiro','📈 Banca com preço do dia: cada planta tem um preço diferente todos os dias, e no 1.º sábado do mês há Feira da Maia com tudo a ×1,5','🌡 Tempo real no jardim: com onda de calor (30° ou mais) a água evapora ao dobro; com geada (2° ou menos) as plantas sem estufa perdem qualidade','🌱 Atalho no palco: quando há colheitas maduras aparece um botão 🌱 no palco que abre o jardim']},
   {v:'0.28.0',d:'14 dez 2026',h:'🌱 Jardim da colmeia',t:['🌱 Jardim: novo jogo de horta 16-bit em Colmeia › 🌱 JARDIM, partilhado pelos dois; 15 plantas do rabanete à oliveira (tomate, morango, couve galega, girassol, lavanda, milho, abóbora, cannabis, limoeiro…)','⏱ Tempo real acelerado: as plantas crescem mesmo com a app fechada; escolhe o ritmo REAL 1×, ACELERADO 1,5× ou RÁPIDO 3×. A chuva verdadeira da Maia rega o jardim e o sol acelera','☀️ Sóis: cada missão cumprida dá 1 sol; gasta-os para acelerar plantas (+20%) ou passar barreiras','🧱 Barreiras: tomate, pimento, abóbora e cannabis param a meio e pedem um cuidado (tutorar, podar, polinizar)','⚡ Arcade: Caça às pragas, 25 s para esmagar lagartas sem tocar nas joaninhas; dá sóis e desbloqueia barreiras','🧺 Celeiro e banca: colhe com qualidade ★ a ★★★ (rega e pragas contam), vende por mel e completa o álbum de colheitas','🛠 Loja do jardim: regador grande, espantalho, aspersor, estufa, colmeia do jardim e mais terreno (até 36 talhões); estações do ano, pragas, ervas daninhas e níveis de jardineiro']},
   {v:'0.27.0',d:'14 dez 2026',h:'Roupeiro gigante e novidades destacadas',t:['🔔 Novidades destacadas: quando a app é atualizada aparece um cartão dourado no topo das notificações; toca nele para ver, uma a uma, o que mudou e porquê','🎭 Roupeiro gigante: 12 fatos completos (Astronauta, Mariachi, Escocês, Praia, Abelha rainha, Pirata, Chef, Super-herói, Pai Natal, Estrela rock, Gala, Viking) com 20% de desconto','🧢 Cabeça: sombrero, capacete espacial, chapéu de pirata, de chef, de cowboy, boina, capacete viking, coroa de flores, hastes de rena, bigodaça e máscara de herói','👕 Tronco e 👖 pernas: havaiana, smoking, camuflado, tie-dye, camisola de Natal, fato espacial, kilt, calções, saia, leggings arco-íris…','🛟 Por cima (boia, poncho, colete salva-vidas, avental, gravata, laço, colar havaiano, barba…) e 🦸 costas (capa, asas de abelha e de anjo, jetpack, guitarra, gaita de foles, cauda de dinossauro)','👗 No perfil: O MEU ROUPEIRO com tudo o que já tens']},
@@ -2917,72 +2919,156 @@ const gHours=(C,G)=>Math.round(C.h/G.speed*(gInSeason(C)||G.tools.estufa?1:2)/(G
 const gFmtH=h=>h<1?'<1 h':h<48?Math.round(h)+' h':Math.round(h/24)+' dias';
 
 /* ---------- desenho em pixel (canvas) ---------- */
-const GT=16;let gAnim=0,gRaf=0;
-function gPx(x,ctx,X,Y,c,w=1,h=1){ctx.fillStyle=c;ctx.fillRect(X,Y,w,h);}
-function gDrawPlant(ctx,X,Y,p,f){const C=CROPS[p.crop],g=p.g||0,st=g>=1?3:g>=.5?2:g>=.15?1:0,L=C.l,c=C.c,D='#1a1c2c',P=(x,y,col,w=1,h=1)=>gPx(0,ctx,X+x,Y+y,col,w,h);
-  if(st===0){P(6,11,'#c08a5a',2,1);P(9,12,'#c08a5a',2,1);return;}
-  if(st===1){P(7,9,L,1,4);P(5,9,L,2,1);P(8,8,L,2,1);P(4,8,'#a7f070');P(10,7,'#a7f070');return;}
-  const big=st===3,sw=Math.sin((f+X)/9)>.6?1:0;
+/* ---------- gráficos 16-bit "early 90s": cena com céu, casinha, calçada, personagens, bicharada e partículas ---------- */
+const GT=24;let gAnim=0,gRaf=0,gSel=-1;const gFx=[];
+const GW=176;
+function gLay(G){G=G||gS();const cols=G.plots>16?6:4,rows=Math.ceil(G.plots/cols),gx=cols===6?4:8,gy=10,gridW=cols*GT+(cols-1)*gx,ox=(GW-gridW)>>1,oy=58,pathY=oy+rows*(GT+gy)+2;
+  return {cols,rows,gx,gy,ox,oy,gridW,pathY,W:GW,H:pathY+34};}
+const gTileXY=(n,L)=>{L=L||gLay();return [L.ox+(n%L.cols)*(GT+L.gx),L.oy+(n/L.cols|0)*(GT+L.gy)];};
+/* pixel helpers */
+function gP(ctx,x,y,c,w=1,h=1){ctx.fillStyle=c;ctx.fillRect(x|0,y|0,w,h);}
+function gDisc(ctx,cx,cy,r,c,ry){ry=ry||r;for(let y=-ry;y<=ry;y++){const w=Math.round(r*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry+.01))));gP(ctx,cx-w,cy+y,c,w*2+1,1);}}
+function gLeaf(ctx,x,y,dx,dy,len,c,c2){for(let i=0;i<len;i++){const w=i<len*.25||i>len*.8?0:1;const px=x+dx*i,py=y+dy*i;gP(ctx,px,py,c,1+w,1+w);if(c2&&i%2)gP(ctx,px,py,c2);}}
+/* plantas a 24 px: fase 0 semente, 1 rebento, 2 a crescer, 3 madura. Origem do tile em (0,20) num buffer 24×44 */
+function gDrawPlant24(x,crop,st,sw){const C=CROPS[crop],L=C.l,c=C.c,P=(a,b,col,w=1,h=1)=>gP(x,a,b+20,col,w,h),D=(a,b,r,col,ry)=>gDisc(x,a,b+20,r,col,ry),LF=(a,b,dx,dy,n,col,c2)=>gLeaf(x,a,b+20,dx,dy,n,col,c2);
+  const LL='#a7f070',DK='#1e6b45';
+  if(st===0){P(8,17,'#8a5a36',8,2);P(9,16,'#9a6a40',6,1);P(10,15,'#d9a066',2,1);P(13,16,'#d9a066',2,1);return;}
+  if(st===1){P(11,13,L,2,6);D(9,12,2,LL,1);D(15,11,2,LL,1);P(8,12,'#ffffff55');P(14,11,'#ffffff55');P(10,18,'#5c3a20',4,1);return;}
+  const big=st===3,s=sw?1:0;
   switch(C.a){
-    case 'leafy':{const r=big?6:4;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y*1.6<=r*r)P(8+x,12+y-(big?1:0),(x+y)%3===0?'#ffffff22':(x*x+y*y<r*r/3?c:L));break;}
-    case 'root':{for(let i=0;i<(big?5:3);i++){P(5+i*2,6-(i%2)*2+(big?0:3),L,1,7-(i%2)*2-(big?0:3));P(4+i*2,5+(i%2)+(big?0:3),'#a7f070');}if(big){P(6,12,c,4,2);P(7,14,c,2,1);}break;}
-    case 'herb':{for(let i=0;i<(big?5:3);i++){const x=4+i*2;P(x,7+(i%2)*2,L,1,6);P(x-1,8+(i%2)*2,'#a7f070');P(x+1,10,'#a7f070');if(big&&C.fl){P(x,5+(i%2)*2,c,1,3);}}break;}
-    case 'fruit':{for(let y=0;y<5;y++)P(3+(y%2),8+y,L,10-(y%2)*2,1);P(5,7,'#a7f070',6,1);if(big)[[4,9],[8,10],[11,8],[6,12]].forEach(([x,y])=>{P(x,y,c,2,2);P(x,y,'#ffffff66');P(x+1,y-1,'#38b764');});else if(C.fl)[[5,8],[10,9]].forEach(([x,y])=>P(x,y,'#f4f4f4'));break;}
-    case 'vine':{P(12,-2,'#a05b3b',1,15);for(let y=0;y<(big?14:9);y++)P(5+((y>>1)%2)*2+sw,13-y,L,4,1);P(4,4,'#a7f070',2,1);if(big)[[5,6],[9,3],[6,10],[10,8],[4,1]].forEach(([x,y])=>{P(x,y,c,2,2);P(x,y,'#ffb0a0');});break;}
-    case 'tall':{const H=big?18:12;P(8,14-H,L,1,H);[[6,10],[9,7],[5,4]].forEach(([x,y],i)=>{if(14-y<H)P(x,y,'#a7f070',3,1);});if(big){P(5+sw,-6,c,7,5);P(7+sw,-5,'#7a4a2a',3,3);P(4+sw,-4,c,1,1);P(12+sw,-4,c,1,1);}else if(C.fl)P(7,14-H,'#257179',3,2);break;}
-    case 'corn':{const H=big?18:12;for(const x of [6,10]){P(x,14-H+2,L,1,H-2);P(x-2,10,'#a7f070',2,1);P(x+1,6,'#a7f070',2,1);}if(big){P(4,0,c,2,5);P(11,1,c,2,5);P(4,-1,'#e8d070',2,1);P(11,0,'#e8d070',2,1);}break;}
-    case 'pumpkin':{for(let i=0;i<6;i++)P(2+i*2,10+(i%2),L,2,2);P(1,9,'#a7f070',14,1);if(big){P(4,7,c,8,6);P(3,8,c,10,4);P(6,7,'#d06a3a',1,6);P(9,7,'#d06a3a',1,6);P(7,5,'#7a4a2a',2,2);P(5,8,'#ffb080',1,2);}else P(7,9,'#ffcd75',2,2);break;}
-    case 'canna':{const H=big?16:11;P(8,14-H,'#257179',1,H);const leaf=(cx,cy,s)=>{for(let k=-2;k<=2;k++){const len=s-Math.abs(k);for(let j=1;j<=len;j++)P(cx+k*j/len*2|0,cy-j+Math.abs(k),k%2?L:'#38b764');}};
-      leaf(8,14,3);leaf(5,10,3);leaf(11,9,3);if(big){leaf(4,4,3);leaf(12,3,3);leaf(8,0,3);[[8,-3],[6,2],[11,1],[8,5]].forEach(([x,y])=>{P(x,y,c,2,3);P(x,y,'#f4f4f4');P(x+1,y+1,'#b55088');});}break;}
-    case 'tree':{P(7,6,'#7a4a2a',2,8);const r=big?7:5;for(let y=-r;y<=r-2;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r)P(8+x,(big?1:3)+y,(x+y)%4===0?'#2f9e56':L);
-      if(big)[[4,0],[10,-2],[7,3],[12,2],[3,-3]].forEach(([x,y])=>{P(x,y,c,2,2);P(x,y,'#ffffff55');});break;}
-  }
-  if(big&&(f>>3)%4===0)P(13,1,'#fff2be');}
+    case 'leafy':{const R=big?9:6;D(12,15,R,crop==='couve'?'#1e6b45':L,R-2);D(12+s,13,R-2,crop==='couve'?'#257179':LL,R-4);D(12,12,R-5,c,Math.max(1,R-6));
+      for(let i=0;i<6;i++){const a=i*1.05;P(12+Math.cos(a)*(R-2),14+Math.sin(a)*(R-4),crop==='couve'?'#94b0a0':'#e8ffb0');}if(crop==='couve')for(let k=-R+3;k<R-2;k+=3)P(12+k,14,'#94b0a0',1,1);break;}
+    case 'root':{for(let i=0;i<(big?6:4);i++){const bx=7+i*2+(i>2?1:0);LF(bx,15,(i-2.5)*.25+s*.2,-1,big?12:8,L,LL);}
+      if(big){if(crop==='rabanete'){D(12,18,3,'#e43b44',2);P(10,17,'#ff9aa0',2,1);P(12,21,'#f4f4f4',1,1);}else{P(9,17,c,6,2);P(10,19,c,4,2);P(11,21,c,2,1);P(10,17,'#ffb080',2,1);}}break;}
+    case 'herb':{if(crop==='lavanda'){for(let i=0;i<7;i++){const bx=6+i*2;LF(bx,17,(i-3)*.12+s*.15,-1,big?14:9,L);if(big){for(let j=0;j<5;j++)P(bx+(i-3)*.12*(12+j)+s*.15*12,17-(10+j),j%2?'#b55088':'#d07bd8');}}}
+      else{for(let k=0;k<(big?9:6);k++){const a=k*.7,r=big?6:4;D(12+Math.cos(a)*r*.9+s*(k%2),13-Math.sin(a)*r*.6-(big?1:0),2,k%2?L:LL,1);}P(12,16,DK,1,4);}break;}
+    case 'fruit':{D(12,15,big?8:6,L,big?4:3);for(let k=0;k<5;k++)LF(7+k*2.5,15,(k-2)*.4,-1,5,LL);
+      if(big){const F=crop==='morango'?[[7,15],[12,17],[17,15],[10,13]]:[[7,14],[13,16],[17,13]];for(const [a,b] of F){if(crop==='morango'){P(a,b,c,3,3);P(a+1,b+3,c,1,1);P(a,b,'#ffd0c0');P(a+2,b+1,'#ffcd75');P(a+1,b-1,DK,2,1);}else{P(a,b,c,3,5);P(a,b+1,'#ff8a8a',1,2);P(a+1,b-1,DK,1,1);}}}
+      else if(C.fl)for(const [a,b] of [[8,12],[15,11]]){P(a,b,'#f4f4f4',3,3);P(a+1,b+1,'#ffcd75');}break;}
+    case 'vine':{P(18,big?-6:0,'#c08a5a',2,big?24:18);P(18,big?-6:0,'#e0b080',1,big?24:18);for(let y=0;y<(big?22:15);y++){const xx=11+Math.round(Math.sin((y+s)/2.4)*3);P(xx,18-y,DK,1,1);if(y%3===0){LF(xx,18-y,-1,-.4,4,L,LL);LF(xx+1,18-y,1,-.5,4,L);}}
+      if(big)for(const [a,b] of [[8,8],[13,3],[9,-1],[14,11],[7,-5]]){D(a,b,2,c);P(a-1,b-1,'#ffb0a0');P(a,b-2,DK,1,1);P(a-1,b-2,LL);}else{P(9,6,'#ffcd75',2,2);P(13,2,'#ffcd75',2,2);}break;}
+    case 'tall':{const H=big?26:16;P(12,19-H,L,2,H);P(12,19-H,LL,1,H);for(const [yy,d] of [[14,-1],[9,1],[4,-1]])if(19-yy<H)LF(12+(d>0?2:0),yy,d,-.3,6,L,LL);
+      if(big){const hy=19-H-2;D(13+s,hy,6,'#ffcd75',6);for(let i=0;i<12;i++){const a=i*Math.PI/6;P(13+s+Math.cos(a)*6,hy+Math.sin(a)*6,'#f4b41b');}D(13+s,hy,3,'#7a4a2a');for(let i=-2;i<=2;i+=2)for(let j=-2;j<=2;j+=2)P(13+s+i,hy+j,'#4a2f22');}
+      else{D(13,19-H-2,2,DK);P(12,19-H-3,LL);}break;}
+    case 'corn':{const H=big?26:17;for(const bx of [8,15]){P(bx,19-H+3,L,2,H-3);P(bx,19-H+3,LL,1,H-3);LF(bx,13,-1,-.5,6,L,LL);LF(bx+1,8,1,-.4,6,L,LL);}
+      if(big){for(const [bx,by] of [[5,2],[17,0]]){P(bx,by,'#ffcd75',3,7);for(let j=0;j<7;j+=2)P(bx+1,by+j,'#f4b41b');P(bx-1,by+2,'#a7f070',1,5);P(bx+3,by+2,'#a7f070',1,5);P(bx+1,by-2,'#d07b50',1,2);}
+        for(const bx of [8,15])for(let k=-2;k<=2;k++)P(bx+k,19-H+2-Math.abs(k),'#e8d070');}break;}
+    case 'pumpkin':{for(let i=0;i<4;i++){const bx=3+i*5;D(bx+2,15+(i%2),3,i%2?L:DK,2);P(bx+2,13+(i%2),LL);}P(2,17,DK,20,1);
+      if(big){D(12,12,7,c,5);for(const k of [-4,0,4])P(12+k,8,'#d06a3a',1,9);D(9,10,1,'#ffb080');P(11,5,'#7a4a2a',2,3);P(13,5,DK,2,1);}else{D(12,13,2,'#38b764');P(15,10,'#ffcd75',3,2);P(16,9,'#f4b41b');}break;}
+    case 'canna':{const H=big?24:15;P(12,19-H,'#257179',1,H);
+      const pal=(cx,cy,sz,dir)=>{for(let k=-3;k<=3;k++){const len=sz-Math.abs(k)*(sz/5),ax=Math.sin(k*.45)*1,ay=-Math.cos(k*.45);for(let j=1;j<=len;j++){const px=cx+ax*j*dir*1.1,py=cy+ay*j*.8;gP(x,px,py+20,k%2?L:'#38b764');if(j%2===0)gP(x,px+(k<0?-1:1),py+20,'#257179');}}};
+      pal(12,17,5,1);pal(9,12,5,-1);pal(15,11,5,1);if(big){pal(8,5,5,-1);pal(16,4,5,1);pal(12,0,5,1);
+        for(const [a,b] of [[12,-6],[9,1],[15,0],[12,6]]){P(a-1,b,c,3,5);P(a,b-1,c,1,1);for(let j=0;j<5;j+=2)P(a+(j%3)-1,b+j,'#f4f4f4');P(a+1,b+1,'#ef7d57');P(a-1,b+3,'#ef7d57');}}break;}
+    case 'tree':{P(11,8,'#7a4a2a',3,12);P(11,8,'#a05b3b',1,12);P(10,18,'#5c3a20',5,2);const R=big?10:7,cy=big?0:4;D(12,cy,R,crop==='oliveira'?'#5a7a4a':'#1e6b45',R-2);
+      for(let i=0;i<22;i++){const a=i*2.4,r=(i%5)/5*R;P(12+Math.cos(a)*r,cy+Math.sin(a)*r*.75,crop==='oliveira'?'#94b0a0':LL);}
+      if(big)for(const [a,b] of [[6,-2],[16,-4],[10,4],[17,3],[8,-7],[14,1]]){if(crop==='oliveira'){P(a,b,'#3b2a4a',2,2);P(a,b,'#8a7aa0');}else{P(a,b,c,3,2);P(a+1,b-1,c);P(a,b,'#fff2be');}}break;}
+  }}
 const GPB={};
-function gPlantBuf(p,f){const g=p.g||0,st=g>=1?3:g>=.5?2:g>=.15?1:0,sw=Math.sin((f+(p.id||'').length*7)/9)>.6?1:0,k=p.crop+st+sw;if(GPB[k])return GPB[k];
-  const c=document.createElement('canvas');c.width=GT;c.height=GT*2;const x=c.getContext('2d');gDrawPlant(x,0,GT,Object.assign({},p,{g:st===3?1:st===2?.6:st===1?.3:0}),sw?9:0);
-  const id=x.getImageData(0,0,GT,GT*2),d=id.data,W=GT,H=GT*2,A=(xx,yy)=>xx>=0&&yy>=0&&xx<W&&yy<H&&d[(yy*W+xx)*4+3]>40;const o=new Uint8ClampedArray(d);
-  for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){const i=(yy*W+xx)*4;if(A(xx,yy)){if(!A(xx,yy-1)){o[i]=Math.min(255,d[i]+45);o[i+1]=Math.min(255,d[i+1]+45);o[i+2]=Math.min(255,d[i+2]+35);}else if(!A(xx+1,yy)){o[i]=d[i]*.72;o[i+1]=d[i+1]*.72;o[i+2]=d[i+2]*.8;}}
-    else if(A(xx-1,yy)||A(xx+1,yy)||A(xx,yy-1)||A(xx,yy+1)){o[i]=26;o[i+1]=28;o[i+2]=44;o[i+3]=255;}}
+function gPlantBuf(crop,st,sw){const k=crop+st+sw;if(GPB[k])return GPB[k];const c=document.createElement('canvas');c.width=GT;c.height=GT+20;const x=c.getContext('2d');gDrawPlant24(x,crop,st,sw);
+  const W=c.width,H=c.height,id=x.getImageData(0,0,W,H),d=id.data,A=(a,b)=>a>=0&&b>=0&&a<W&&b<H&&d[(b*W+a)*4+3]>40,o=new Uint8ClampedArray(d);
+  for(let b=0;b<H;b++)for(let a=0;a<W;a++){const i=(b*W+a)*4;if(A(a,b)){if(!A(a,b-1)||!A(a-1,b)){o[i]=Math.min(255,d[i]+40);o[i+1]=Math.min(255,d[i+1]+40);o[i+2]=Math.min(255,d[i+2]+30);}else if(!A(a+1,b)||!A(a,b+1)){o[i]=d[i]*.7;o[i+1]=d[i+1]*.7;o[i+2]=d[i+2]*.82;}}
+    else if(A(a-1,b)||A(a+1,b)||A(a,b-1)||A(a,b+1)){o[i]=24;o[i+1]=22;o[i+2]=40;o[i+3]=255;}}
   x.putImageData(new ImageData(o,W,H),0,0);GPB[k]=c;return c;}
-function gDraw(){const cv=document.getElementById('gcv');if(!cv)return;const ctx=cv.getContext('2d'),G=gS(),cols=G.plots>16?6:4,rows=Math.ceil(G.plots/cols),f=gAnim++;
-  const W=cv.width,H=cv.height,P=(x,y,c,w=1,h=1)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
-  P(0,0,'#38b764',W,H);for(let y=0;y<H;y+=2)for(let x=(y>>1)%2*2;x<W;x+=4)P(x,y,'#33a85c',2,2);
-  for(let i=0;i<46;i++){const x=gHash('tx'+i)*W/100|0,y=gHash('ty'+i)*H/100|0;P(x,y,'#2a8f4f');P(x+2,y,'#2a8f4f');P(x+1,y+1,'#2a8f4f');}
-  for(let i=0;i<30;i++){const x=gHash('fx'+i)*W/100|0,y=gHash('fy'+i)*H/100|0,c=['#ef7da8','#ffcd75','#f4f4f4','#41a6f6'][i%4];P(x,y,c);P(x-1,y+1,'#257179');}
-  for(let x=0;x<W;x+=6){P(x,1,'#1a1c2c',3,8);P(x+1,2,'#e0b080',1,6);P(x,2,'#c08a5a',2,6);}P(0,3,'#a05b3b',W,1);P(0,6,'#a05b3b',W,1);
-  const ox=8,oy=14;
-  for(let n=0;n<G.plots;n++){const cx=n%cols,cy=n/cols|0,X=ox+cx*(GT+4),Y=oy+cy*(GT+8),p=gAdv(gPlot(n));
-    const wet=p.crop&&(p.w??0)>15;P(X-2,Y-2,'#1a1c2c',GT+4,GT+5);P(X-1,Y-1,'#a05b3b',GT+2,GT+2);P(X-1,Y-1,'#c08a5a',GT+2,1);P(X-1,Y+GT,'#5c3a20',GT+2,1);
-    P(X,Y,wet?'#4e2f1a':'#7a4a2a',GT,GT);for(const yy of [3,8,13]){P(X+1,Y+yy,wet?'#3b2414':'#5c3a20',GT-2,1);P(X+1,Y+yy-1,wet?'#5e3a22':'#8a5a36',GT-2,1);}
-    if(p.crop&&(p.w??0)<=15)for(const [a,b] of [[3,5],[10,10],[6,12]])P(X+a,Y+b,'#c08a5a',2,1);
-    if(p.crop){ctx.drawImage(gPlantBuf(p,f),X,Y-GT);if((p.g||0)>=1&&(f>>2)%6===0)P(X+12,Y-2,'#fff2be');}
-    if(gWeed(p)){P(X+5,Y+8,'#5a7a4a',1,5);P(X+9,Y+7,'#5a7a4a',1,6);P(X+4,Y+7,'#94b0a0',2,1);P(X+9,Y+6,'#94b0a0',2,1);}
-    if(p.crop&&gBug(p,G)){const bx=X+4+((f>>2)%6),by=Y+10;P(bx,by,'#1a1c2c',3,2);P(bx+1,by,'#b13e53');P(bx+3,by,'#1a1c2c');}
-    if(p.crop&&(p.w??0)<25&&(f>>3)%2)P(X+1,Y+1,'#41a6f6',2,3);
-    if(p.crop&&CROPS[p.crop].wall&&!p.wd&&(p.g||0)>=.6){P(X+11,Y+1,'#b13e53',4,3);P(X+11,Y+2,'#7a2a3a',4,1);}
-  }
-  const tod=typeof wxTod==='function'?wxTod():'day';if(tod==='night'){ctx.fillStyle='rgba(20,22,60,.42)';ctx.fillRect(0,0,W,H);}else if(tod==='dusk'||tod==='dawn'){ctx.fillStyle='rgba(239,125,87,.14)';ctx.fillRect(0,0,W,H);}
-  if(gRain())for(let i=0;i<30;i++){const x=(gHash('r'+i)*W/100+f*2)%W,y=(gHash('s'+i)*H/100+f*5)%H;P(x,y,'#a6e3ff',1,3);}
-  if(G.tools.colmeia){const bx=(W/2+Math.sin(f/12)*W/3)|0,by=(H/2+Math.cos(f/9)*H/3)|0;P(bx,by,'#ffcd75',3,2);P(bx+1,by,'#1a1c2c');P(bx,by-1,'#f4f4f4',2,1);}}
-function gLoop(){cancelAnimationFrame(gRaf);let last=0;const step=t=>{if(!document.getElementById('gcv'))return;if(t-last>140){last=t;gDraw();}gRaf=requestAnimationFrame(step);};gRaf=requestAnimationFrame(step);}
+const gStageOf=g=>g>=1?3:g>=.5?2:g>=.15?1:0;
+/* fundo estático em cache (céu e colinas mudam com a hora e o tempo) */
+let gBgC=null,gBgK='';
+function gSkyCols(tod,wet){if(tod==='night')return ['#141625','#1f2450','#29366f'];if(tod==='dawn')return ['#3b2a5c','#b55088','#ffcd75'];if(tod==='dusk')return ['#29366f','#5d275d','#ef7d57'];return wet?['#566c86','#7d92a8','#94b0c2']:['#3b8de0','#41a6f6','#a6e3ff'];}
+function gBg(L,G,tod,wet){const k=[L.W,L.H,L.cols,L.rows,tod,wet,JSON.stringify(G.tools)].join('|');if(gBgC&&gBgK===k)return gBgC;gBgK=k;
+  const c=document.createElement('canvas');c.width=L.W;c.height=L.H;const x=c.getContext('2d'),P=(a,b,col,w=1,h=1)=>gP(x,a,b,col,w,h),W=L.W,H=L.H;
+  const sk=gSkyCols(tod,wet);P(0,0,sk[0],W,10);P(0,10,sk[1],W,10);P(0,20,sk[2],W,14);for(let a=0;a<W;a+=2){P(a,9,sk[1]);P(a+1,19,sk[2]);}
+  if(tod==='night')for(let i=0;i<34;i++)P(gHash('st'+i)*W/100,gHash('sy'+i)*26/100,i%5?'#c2c3c7':'#fff2be');
+  /* colinas em duas camadas */
+  for(let a=0;a<W;a++){const h1=22+Math.round(Math.sin(a/19)*4+Math.sin(a/7)*1.5),h2=28+Math.round(Math.sin(a/13+2)*3);P(a,h1,tod==='night'?'#1e3a44':'#257179',1,34-h1);P(a,h2,tod==='night'?'#24503a':'#2f9e56',1,34-h2);}
+  for(let a=4;a<W;a+=11){const ty=26+(gHash('tr'+a)%4);P(a,ty,'#1e6b45',4,5);P(a+1,ty-2,'#1e6b45',2,2);P(a+1,ty+5,'#4a2f22',2,2);}
+  /* relva com dither, tufos e flores */
+  P(0,34,'#38b764',W,H-34);for(let b=34;b<H;b+=2)for(let a=((b>>1)%2)*2;a<W;a+=4)P(a,b,'#33a85c',2,2);
+  for(let i=0;i<70;i++){const a=gHash('tx'+i)*W/100|0,b=34+gHash('ty'+i)*(H-34)/100|0;P(a,b,'#2a8f4f');P(a+2,b,'#2a8f4f');P(a+1,b+1,'#2a8f4f');P(a+1,b-1,'#7fd67f');}
+  for(let i=0;i<34;i++){const a=gHash('fx'+i)*W/100|0,b=36+gHash('fy'+i)*(H-40)/100|0,col=['#ef7da8','#ffcd75','#f4f4f4','#41a6f6','#b55088'][i%5];P(a,b,col);P(a-1,b,col);P(a+1,b,col);P(a,b-1,col);P(a,b,'#fff2be');P(a,b+1,'#257179',1,2);}
+  /* casinha portuguesa: paredes brancas, barra de azulejo, telhado de telha */
+  const hx=4,hy=12;P(hx,hy+10,'#1a1c2c',36,22);P(hx+1,hy+11,'#f4f4f4',34,20);for(let a=0;a<34;a+=2){P(hx+1+a,hy+25,'#3b5dc9');P(hx+2+a,hy+26,'#41a6f6');P(hx+1+a,hy+27,'#3b5dc9');}
+  for(let r=0;r<10;r++){P(hx-2+r,hy+10-r,'#1a1c2c',40-r*2,1);P(hx-1+r,hy+10-r,r%2?'#b13e53':'#ef7d57',38-r*2,1);}for(let a=0;a<36;a+=3)P(hx+a,hy+9,'#7a2a3a');
+  P(hx+27,hy-2,'#1a1c2c',6,8);P(hx+28,hy-1,'#b13e53',4,6);
+  P(hx+5,hy+16,'#1a1c2c',9,15);P(hx+6,hy+17,'#7a4a2a',7,14);P(hx+11,hy+24,'#ffcd75');
+  const lit=tod==='night'||tod==='dusk';P(hx+20,hy+14,'#1a1c2c',10,9);P(hx+21,hy+15,lit?'#ffcd75':'#a6e3ff',8,7);P(hx+25,hy+15,'#1a1c2c',1,7);P(hx+21,hy+18,'#1a1c2c',8,1);P(hx+19,hy+23,'#38b764',12,2);P(hx+20,hy+22,'#ef7da8');P(hx+24,hy+22,'#ffcd75');P(hx+28,hy+22,'#ef7da8');
+  /* estufa ou barracão à direita */
+  const sx=W-44,sy=14;if(G.tools.estufa){P(sx,sy+6,'#1a1c2c',40,24);P(sx+1,sy+7,'#a6e3ff',38,22);for(let a=0;a<38;a+=6)P(sx+1+a,sy+7,'#f4f4f4',1,22);P(sx+1,sy+17,'#f4f4f4',38,1);for(let r=0;r<6;r++)P(sx+2+r*3,sy+6-r,'#f4f4f4',36-r*6,1);P(sx+4,sy+10,'#ffffff88',3,8);P(sx+6,sy+24,'#38b764',28,4);}
+  else{P(sx+8,sy+12,'#1a1c2c',26,18);P(sx+9,sy+13,'#a05b3b',24,16);for(let a=0;a<24;a+=4)P(sx+9+a,sy+13,'#7a4a2a',1,16);for(let r=0;r<5;r++)P(sx+6+r*2,sy+12-r,'#566c86',30-r*4,1);P(sx+17,sy+19,'#1a1c2c',8,11);P(sx+18,sy+20,'#4a2f22',6,10);}
+  /* vedação */
+  const fy=L.oy-12;for(let a=0;a<W;a+=8){P(a+2,fy,'#1a1c2c',4,11);P(a+3,fy+1,'#e0b080',2,9);P(a+3,fy+1,'#fff2be',1,9);}P(0,fy+3,'#1a1c2c',W,4);P(0,fy+4,'#c08a5a',W,2);P(0,fy+4,'#e0b080',W,1);
+  /* calçada portuguesa no caminho */
+  const py=L.pathY+6;P(0,py-1,'#1a1c2c',W,22);for(let b=0;b<20;b++)for(let a=0;a<W;a++){const wv=Math.sin((a+b*1.3)/6)*3;P(a,py+b,Math.abs(b-10-wv)<1.5?'#333c57':(a+b)%3===0?'#d8dce6':'#f4f4f4');}
+  for(let a=0;a<W;a+=3)P(a,py+((a>>1)%2?4:14),'#c2c3c7');
+  /* lago com nenúfar */
+  if(L.cols===4){const lx=W-13,ly=L.oy+L.rows*(GT+L.gy)-10;gDisc(x,lx,ly,9,'#1a1c2c',6);gDisc(x,lx,ly,8,'#3b5dc9',5);gDisc(x,lx-2,ly-1,5,'#41a6f6',3);P(lx+1,ly+1,'#38b764',4,2);P(lx+2,ly,'#ef7da8',2,1);}
+  /* canteiros de madeira */
+  for(let n=0;n<G.plots;n++){const [X,Y]=gTileXY(n,L);P(X-3,Y-3,'#1a1c2c',GT+6,GT+7);P(X-2,Y-2,'#a05b3b',GT+4,GT+4);P(X-2,Y-2,'#c08a5a',GT+4,1);P(X-2,Y+GT+1,'#5c3a20',GT+4,1);P(X-2,Y-2,'#c08a5a',1,GT+4);
+    for(const [a,b] of [[-2,-2],[GT+1,-2],[-2,GT+1],[GT+1,GT+1]])P(X+a,Y+b,'#94b0c2');}
+  gBgC=c;return c;}
+/* personagens no caminho (com a roupa da Boutique) */
+const GAVC={};
+function gAvBuf(u,fr){const a=avOf(u),k=u+fr+JSON.stringify(a)+(typeof dressKey==='function'?dressKey(u):'');if(GAVC[k])return GAVC[k];const g0=avPixels(a,fr),g=typeof dressGrid==='function'?dressGrid(g0,a,u):g0;
+  const c=document.createElement('canvas');c.width=18;c.height=22;const x=c.getContext('2d');g.forEach((row,y)=>row.forEach((col,xx)=>{if(col)gP(x,xx,y,col);}));GAVC[k]=c;return c;}
+function gWalker(ctx,u,L,f,off,spd){const W=L.W-24,t=(Date.now()/1000*spd+off)%(2*W),dir=t<W?1:-1,px=t<W?t:2*W-t,fr=(f>>1)%2?'w0':'w1',y=L.pathY+2;
+  const b=gAvBuf(u,fr);ctx.save();if(dir<0){ctx.translate(px+12+18,0);ctx.scale(-1,1);ctx.drawImage(b,0,y);}else ctx.drawImage(b,px+12,y);ctx.restore();}
+function gDraw(){const cv=document.getElementById('gcv');if(!cv)return;const ctx=cv.getContext('2d'),G=gS(),L=gLay(G),f=gAnim++,tod=typeof wxTod==='function'?wxTod():'day',wet=gRain();
+  const P=(a,b,col,w=1,h=1)=>gP(ctx,a,b,col,w,h);ctx.imageSmoothingEnabled=false;ctx.drawImage(gBg(L,G,tod,wet),0,0);
+  /* sol ou lua, nuvens, pássaros, fumo da chaminé */
+  if(tod==='night'){gDisc(ctx,L.W-56,8,4,'#fff2be');gDisc(ctx,L.W-54,7,3,'#1f2450');}else if(!wet){const sx=20+((Date.now()/60000)%1)*0+ (L.W-40)*(typeof sunP==='function'?sunP():.5);gDisc(ctx,sx,9,4,'#ffcd75');gDisc(ctx,sx,9,3,'#fff2be');}
+  for(let i=0;i<3;i++){const cx=((Date.now()/(260+i*90))+i*70)%(L.W+40)-30,cy=5+i*6,col=wet?'#c2c3c7':'#f4f4f4';P(cx,cy,col,16,3);P(cx+3,cy-2,col,8,2);P(cx+2,cy+3,'#d8dce6',13,1);}
+  if(tod==='day'&&!wet&&(f%140)<70){const bx=(f%140)*2.6,by=14+Math.sin(f/4)*2;P(bx,by,'#1a1c2c',2,1);P(bx+2,by-((f>>1)%2),'#1a1c2c',2,1);}
+  if(tod==='night'||(typeof wxNow==='function'&&(wxNow()||{}).temp<14))for(let i=0;i<4;i++){const t=(f+i*9)%36;P(37+Math.sin((f+i*9)/5)*2,8-t*.5,'#c2c3c7aa',2,2);}
+  /* talhões */
+  for(let n=0;n<G.plots;n++){const [X,Y]=gTileXY(n,L),p=gAdv(gPlot(n)),wetS=p.crop&&(p.w??0)>15;
+    P(X,Y,wetS?'#4e2f1a':'#7a4a2a',GT,GT);for(const yy of [4,10,16,21]){P(X+1,Y+yy,wetS?'#3b2414':'#5c3a20',GT-2,1);P(X+1,Y+yy-1,wetS?'#5e3a22':'#8a5a36',GT-2,1);}
+    if(wetS&&(f+n)%30<2)P(X+4+(n*7)%14,Y+6,'#a6e3ff');if(p.crop&&(p.w??0)<=15)for(const [a,b] of [[4,6],[14,12],[8,18],[18,3]]){P(X+a,Y+b,'#c08a5a',3,1);P(X+a+1,Y+b+1,'#c08a5a');}
+    if(gWeed(p)){for(const [a,h] of [[7,7],[11,9],[15,6]]){P(X+a,Y+19-h,'#5a7a4a',1,h);P(X+a-1,Y+19-h+2,'#94b0a0',1,2);}P(X+11,Y+9,'#ffcd75',2,2);P(X+16,Y+12,'#f4f4f4',2,2);}
+    if(p.crop){const st=gStageOf(p.g||0),sw=((f>>2)+n)%4===0?1:0;P(X+19,Y+14,'#1a1c2c',3,8);P(X+20,Y+15,'#e0b080',1,7);P(X+18,Y+13,'#1a1c2c',5,4);P(X+19,Y+14,CROPS[p.crop].c,3,2);
+      ctx.drawImage(gPlantBuf(p.crop,st,st===3?sw:0),X,Y-20+(st===3&&(f>>2)%8===0?-1:0));
+      if(st===3){const k=(f>>1)%4,sx=X+4,sy=Y-4;if(k<3){P(sx,sy-1,'#fff2be');P(sx-1,sy,'#fff2be',3,1);P(sx,sy+1,'#fff2be');if(k===1){P(sx-2,sy,'#fff2be');P(sx+2,sy,'#fff2be');}}}
+      if(gBug(p,G)){const bx=X+5+((f>>1)%10),by=Y+12+((f>>2)%2);P(bx-1,by-1,'#1a1c2c',7,4);for(let k=0;k<5;k++)P(bx+k,by,k%2?'#a7f070':'#38b764');P(bx+5,by,'#e43b44');P(bx+1,by+1,'#1a1c2c');P(bx+3,by+1,'#1a1c2c');}
+      if((p.w??0)<25&&(f>>2)%2){P(X+1,Y-8,'#1a1c2c',9,9);P(X+2,Y-7,'#f4f4f4',7,7);P(X+5,Y-6,'#41a6f6',1,1);P(X+4,Y-5,'#41a6f6',3,3);P(X+4,Y-5,'#a6e3ff');P(X+3,Y+1,'#f4f4f4',2,1);}
+      if(CROPS[p.crop].wall&&!p.wd&&(p.g||0)>=.6&&(f>>3)%2){P(X+GT-8,Y-8,'#1a1c2c',9,9);P(X+GT-7,Y-7,'#ffcd75',7,7);P(X+GT-4,Y-6,'#b13e53',1,4);P(X+GT-4,Y-1,'#b13e53');}}
+    if(n===gSel){const k=(f>>1)%2;for(const [a,b,dx,dy] of [[-4,-4,1,1],[GT+3,-4,-1,1],[-4,GT+3,1,-1],[GT+3,GT+3,-1,-1]]){P(X+a-k*dx,Y+b-k*dy,'#ffcd75',3*dx>0?3:3,1);P(X+a+(dx<0?-2:0)-k*dx,Y+b-k*dy,'#ffcd75',3,1);P(X+a-k*dx,Y+b+(dy<0?-2:0)-k*dy,'#ffcd75',1,3);}}}
+  /* extras da loja */
+  if(G.tools.espantalho){const ex=L.cols===4?10:L.W-14,ey=L.oy+30;P(ex+5,ey,'#7a4a2a',2,26);P(ex,ey+7,'#7a4a2a',12,2);gDisc(ctx,ex+6,ey-2,4,'#ffcd75');P(ex+3,ey-6,'#a05b3b',7,2);P(ex+1,ey-4,'#a05b3b',11,1);P(ex+4,ey-2,'#1a1c2c');P(ex+7,ey-2,'#1a1c2c');P(ex+2,ey+5,'#b13e53',8,8);P(ex+3,ey+6,'#3b5dc9',2,6);P(ex+7,ey+6,'#3b5dc9',2,6);P(ex,ey+9+((f>>3)%2),'#ffcd75',2,1);P(ex+10,ey+9,'#ffcd75',2,1);}
+  if(G.tools.colmeia){const hx=L.cols===4?L.W-22:6,hy=L.oy+4;P(hx-1,hy-1,'#1a1c2c',14,16);P(hx,hy,'#ffcd75',12,14);for(let k=2;k<14;k+=4)P(hx,hy+k,'#f4b41b',12,1);P(hx+4,hy+9,'#1a1c2c',4,3);P(hx-2,hy+14,'#7a4a2a',16,2);
+    for(let i=0;i<3;i++){const a=f/6+i*2.1,bx=hx+6+Math.cos(a)*(14+i*4),by=hy+6+Math.sin(a*1.3)*(10+i*3);P(bx,by,'#ffcd75',2,2);P(bx+1,by,'#1a1c2c');P(bx,by-1,'#f4f4f4',2,1);}}
+  if(G.tools.aspersor){const ax=L.W>>1,ay=L.oy+((L.rows*(GT+L.gy))>>1)-6;P(ax-1,ay,'#566c86',3,6);P(ax-2,ay-1,'#94b0c2',5,2);if(!wet)for(let i=0;i<10;i++){const a=(f/5+i*.63)%(Math.PI*2),r=6+((f+i*3)%12);P(ax+Math.cos(a)*r,ay+Math.sin(a)*r*.5-2,'#a6e3ff');}}
+  if(G.tools.regador){const rx=10,ry=L.oy-14;P(rx,ry,'#1a1c2c',10,7);P(rx+1,ry+1,'#94b0c2',8,5);P(rx+9,ry+1,'#1a1c2c',4,1);P(rx+12,ry,'#94b0c2',2,2);P(rx+2,ry-2,'#1a1c2c',6,2);}
+  /* bicharada: borboletas de dia, pirilampos à noite, rã no lago */
+  if(tod==='night'){for(let i=0;i<8;i++){if(((f>>1)+i*3)%7<3)continue;const bx=(gHash('ff'+i)*L.W/100+Math.sin(f/9+i)*8)|0,by=(L.oy+gHash('fz'+i)*(L.pathY-L.oy)/100+Math.cos(f/7+i)*6)|0;P(bx-1,by-1,'#ffcd7544',3,3);P(bx,by,'#fff2be');}}
+  else if(!wet)for(let i=0;i<3;i++){const bx=((f*.8+i*60)%(L.W+20))-10,by=L.oy+16+i*26+Math.sin(f/3+i)*5,w=(f>>1)%2,col=['#ef7da8','#ffcd75','#41a6f6'][i];P(bx,by,'#1a1c2c',1,2);P(bx-2,by-w,col,2,2);P(bx+1,by-w,col,2,2);}
+  if(L.cols===4&&(f%90)<20){const lx=L.W-13,ly=L.oy+L.rows*(GT+L.gy)-10;P(lx-6,ly+2-((f%90)<10?(f%90)/3:(20-(f%90))/3),'#38b764',3,2);}
+  /* Paulo e a Luna a passear */
+  gWalker(ctx,'paulo',L,f,0,7);gWalker(ctx,'luna',L,f,60,6);
+  /* chuva, noite e partículas */
+  if(wet)for(let i=0;i<44;i++){const a=(gHash('r'+i)*L.W/100+f*2)%L.W,b=(gHash('s'+i)*L.H/100+f*6)%L.H;P(a,b,'#a6e3ff',1,3);if(b>L.oy&&i%6===0)P(a-1,b+3,'#a6e3ff88',3,1);}
+  if(tod==='night'){ctx.fillStyle='rgba(16,18,56,.38)';ctx.fillRect(0,0,L.W,L.H);const g=ctx.createRadialGradient(31,40,2,31,40,30);g.addColorStop(0,'rgba(255,205,117,.35)');g.addColorStop(1,'rgba(255,205,117,0)');ctx.fillStyle=g;ctx.fillRect(0,10,70,60);}
+  else if(tod==='dusk'||tod==='dawn'){ctx.fillStyle='rgba(239,125,87,.12)';ctx.fillRect(0,0,L.W,L.H);}
+  for(let i=gFx.length-1;i>=0;i--){const q=gFx[i];q.x+=q.vx;q.y+=q.vy;q.vy+=q.g||0;q.life--;if(q.life<=0){gFx.splice(i,1);continue;}
+    if(q.txt){ctx.font='8px "Press Start 2P",monospace';ctx.fillStyle='#1a1c2c';ctx.fillText(q.txt,q.x+1,q.y+1);ctx.fillStyle=q.col;ctx.fillText(q.txt,q.x,q.y);}else P(q.x,q.y,q.col,q.s||1,q.s||1);}}
+function gBurst(n,kind,txt){const [X,Y]=gTileXY(n),cx=X+12,cy=Y+8;
+  if(kind==='water')for(let i=0;i<18;i++)gFx.push({x:cx+(Math.random()-.5)*16,y:cy-14,vx:(Math.random()-.5)*.6,vy:Math.random()*1.4+.4,g:.12,life:14,col:i%3?'#41a6f6':'#a6e3ff'});
+  if(kind==='dirt')for(let i=0;i<14;i++)gFx.push({x:cx,y:cy+8,vx:(Math.random()-.5)*2,vy:-Math.random()*2,g:.2,life:12,col:i%2?'#7a4a2a':'#c08a5a',s:2});
+  if(kind==='star')for(let i=0;i<16;i++){const a=i/16*Math.PI*2;gFx.push({x:cx,y:cy,vx:Math.cos(a)*1.6,vy:Math.sin(a)*1.6,life:12,col:i%2?'#ffcd75':'#fff2be'});}
+  if(txt)gFx.push({x:cx-10,y:cy-6,vx:0,vy:-.7,life:22,txt,col:'#ffcd75'});}
+function gLoop(){cancelAnimationFrame(gRaf);let last=0;const step=t=>{if(!document.getElementById('gcv'))return;if(t-last>110){last=t;gDraw();}gRaf=requestAnimationFrame(step);};gRaf=requestAnimationFrame(step);}
+function gTile(e){const cv=document.getElementById('gcv');if(!cv)return -1;const r=cv.getBoundingClientRect(),G=gS(),L=gLay(G);
+  const x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;
+  for(let n=0;n<G.plots;n++){const [X,Y]=gTileXY(n,L);if(x>=X-3&&x<X+GT+3&&y>=Y-12&&y<Y+GT+3)return n;}return -1;}
 
-/* ---------- ecrã ---------- */
 function gStageBadge(){const G=gS();if(!G.start)return '';let r=0;for(let n=0;n<G.plots;n++){const p=gPlot(n);if(p.crop&&gAdv(p).g>=1)r++;}return r?`<button class="gbadge" data-act="ggo" aria-label="Jardim: ${r} prontas a colher">🌱 ${r}</button>`:'';}
 function vGarden(){const G=gS(),lv=gLv(G.gxp),nx=25*lv*lv,pv=25*(lv-1)*(lv-1),suns=gSuns(),cols=G.plots>16?6:4,rows=Math.ceil(G.plots/cols);
   if(!G.start)return `<div class="gwin px" style="text-align:center"><h2>🌱 JARDIM DA COLMEIA</h2><p class="vt">Um quintal só vosso: semeiem, reguem, colham e vendam por mel. Cada missão cumprida vira ☀️ sol para o jardim crescer mais depressa.</p><button class="gold bigadd" data-act="gstart">🌱 COMEÇAR O JARDIM</button></div>`;
   setTimeout(gLoop,0);const ripe=[...Array(G.plots).keys()].map(n=>gAdv(gPlot(n))).filter(p=>p.crop&&p.g>=1).length;
-  return `<div class="ghud px"><div><b>🌱 JARDIM · NV ${lv}</b><div class="gbar"><i style="width:${Math.min(100,(G.gxp-pv)/(nx-pv)*100)}%"></i></div><small>${G.gxp-pv}/${nx-pv} XP de jardineiro</small></div><div class="gsun"><b>☀️ ${suns}</b><small>sóis</small></div></div>
-  <div class="gcvw"><canvas id="gcv" data-act="gtap" width="${8*2+cols*(GT+4)-4}" height="${14+rows*(GT+8)+4}" aria-label="Jardim: toca num talhão"></canvas></div>
+  return `<div class="ghud px"><i class="gnail"></i><i class="gnail r"></i><div><b>🌱 JARDIM DA COLMEIA · NV ${lv}</b><div class="gbar"><i style="width:${Math.min(100,(G.gxp-pv)/(nx-pv)*100)}%"></i></div><small>${G.gxp-pv}/${nx-pv} XP de jardineiro</small></div><div class="gsun"><b>☀️ ${suns}</b><small>sóis</small></div></div>
+  <div class="gcvw"><canvas id="gcv" data-act="gtap" width="${gLay(G).W}" height="${gLay(G).H}" aria-label="Jardim: toca num talhão"></canvas></div>
   <div class="gbtns"><button class="green" data-act="gwaterall">💧 REGAR${G.tools.regador?' TUDO':''}</button><button class="gold" data-act="garcade">⚡ ARCADE</button><button class="ghost" data-act="gbarn">🧺 CELEIRO${ripe?' ('+ripe+' maduras)':''}</button><button class="ghost" data-act="gshop">🛠 LOJA</button></div>
   <div class="chips">${GSPEEDS.map(([v,l])=>`<button class="chip ${G.speed===v?'on':''}" data-act="gspeed" data-v="${v}">${l}</button>`).join('')}</div>
   ${gWxNote()?`<div class="gfeira px">${gWxNote()}</div>`:''}${gFeira()?'<div class="gfeira px">🎪 FEIRA DA MAIA! Hoje as colheitas vendem-se a ×1,5.</div>':''}
   <small class="note">Toca num talhão para semear, regar, tratar ou colher. ${gRain()?'🌧 Está a chover na Maia: o jardim rega-se sozinho.':'Cada missão cumprida dá ☀️ 1 sol.'} Ritmo ${G.speed}×: o tempo é real${G.speed>1?' mas um pouco acelerado':''}.</small>`;}
-function gTile(e){const cv=document.getElementById('gcv');if(!cv)return -1;const r=cv.getBoundingClientRect(),G=gS(),cols=G.plots>16?6:4;
-  const x=(e.clientX-r.left)*cv.width/r.width-8,y=(e.clientY-r.top)*cv.height/r.height-14;const cx=Math.floor(x/(GT+4)),cy=Math.floor(y/(GT+8));
-  if(cx<0||cx>=cols||cy<0||x-cx*(GT+4)>GT+2||y-cy*(GT+8)>GT+4)return -1;const n=cy*cols+cx;return n<G.plots?n:-1;}
 function gPlotSheet(n){const G=gS(),p=gAdv(gPlot(n));
-  if(!p.crop){if(gWeed(p)){gSave(Object.assign({},gPlot(n),{wc:ymd()}));gXp(1);sfx('undo');toast('🌿 Erva daninha arrancada');render();return;}return gSeedSheet(n);}
+  if(!p.crop){if(gWeed(p)){gSave(Object.assign({},gPlot(n),{wc:ymd()}));gXp(1);gBurst(n,'dirt');sfx('undo');toast('🌿 Erva daninha arrancada');render();return;}return gSeedSheet(n);}
   const C=CROPS[p.crop],pct=Math.round(p.g*100),left=p.g>=1?0:(1-p.g)/gRate(p,G),wl=C.wall&&!p.wd&&p.g>=.6?WALLS[C.wall]:null,bug=gBug(p,G);
   modal(`<div class="phead"><h2>${C.e} ${esc(C.n).toUpperCase()}</h2><button class="ghost" data-act="close">✕</button></div>
    <div class="gstat"><div><small>CRESCIMENTO</small><div class="gbar"><i style="width:${pct}%"></i></div><b>${pct}%${p.g>=1?' · MADURA!':' · faltam ~'+gFmtH(left)}</b></div>
@@ -3611,21 +3697,21 @@ const ACTS={
   bjump:()=>{const e=document.getElementById('boutique');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},
   version:()=>changelog(),
   gstart:()=>{put('items',{id:'gd_state',start:now(),speed:1.5,plots:16,gxp:0,sa:0,ss:0,tools:{},alb:{}});sfx('coin');celebrate('wallet','🌱 Jardim!');render();},
-  gtap:(b,e)=>{const n=gTile(e);if(n>=0){sfx('blip');gPlotSheet(n);}},
+  gtap:(b,e)=>{const n=gTile(e);if(n>=0){gSel=n;sfx('blip');gPlotSheet(n);}},
   gplant:b=>{const n=+b.dataset.n,k=b.dataset.v,C=CROPS[k];if(!C||honeyOf(me)<C.seed)return;put('ledger',{id:'gd_seed_'+uid(),user:me,honey:-C.seed,xp:0,reason:'🌱 Sementes: '+C.n,ts:now()});
-    gSave({id:'gd_p_'+n,crop:k,g:0,w:100,q:100,wd:0,t0:now(),by:me});sfx('blip');closeModal();toast(C.e+' '+C.n+' semeado!');render();},
-  gwater:b=>{const n=+b.dataset.n,p=gAdv(gPlot(n));gSave(Object.assign(p,{w:100,q:Math.min(100,(p.q??100)+2)}));sfx('blip');closeModal();render();},
+    gSave({id:'gd_p_'+n,crop:k,g:0,w:100,q:100,wd:0,t0:now(),by:me});gBurst(n,'dirt');sfx('blip');closeModal();toast(C.e+' '+C.n+' semeado!');render();},
+  gwater:b=>{const n=+b.dataset.n,p=gAdv(gPlot(n));gSave(Object.assign(p,{w:100,q:Math.min(100,(p.q??100)+2)}));gBurst(n,'water');sfx('blip');closeModal();render();},
   gwaterall:()=>{const G=gS();if(!G.tools.regador){toast('💧 Toca num talhão para regar, ou compra o 🚿 Regador grande na 🛠 LOJA');return;}
-    for(let n=0;n<G.plots;n++){const p=gPlot(n);if(p.crop)gSave(Object.assign(gAdv(p),{w:100}));}sfx('coin');toast('🚿 Jardim todo regado!');render();},
-  gbug:b=>{const n=+b.dataset.n;gSave(Object.assign(gAdv(gPlot(n)),{bc:ymd()}));gXp(1);sfx('undo');toast('🐛 Pragas fora!');closeModal();render();},
+    for(let n=0;n<G.plots;n++){const p=gPlot(n);if(p.crop){gSave(Object.assign(gAdv(p),{w:100}));gBurst(n,'water');}}sfx('coin');toast('🚿 Jardim todo regado!');render();},
+  gbug:b=>{const n=+b.dataset.n;gSave(Object.assign(gAdv(gPlot(n)),{bc:ymd()}));gBurst(n,'star');gXp(1);sfx('undo');toast('🐛 Pragas fora!');closeModal();render();},
   gwall:b=>{const n=+b.dataset.n,p=gPlot(n),w=p.crop&&CROPS[p.crop].wall;gArcade(n,w==='polinizar'?'pol':w==='tutorar'?'rega':'pragas');},
   gwallsun:b=>{const n=+b.dataset.n,G=gS();if(gSuns()<2)return;put('items',{id:'gd_state',ss:(G.ss||0)+2});gSave(Object.assign(gAdv(gPlot(n)),{wd:1}));gXp(3);sfx('coin');closeModal();render();},
   gboost:b=>{const n=+b.dataset.n,G=gS();if(gSuns()<1)return;const p=gAdv(gPlot(n)),C=CROPS[p.crop],cap=C.wall&&!p.wd?.6:1;put('items',{id:'gd_state',ss:(G.ss||0)+1});
-    gSave(Object.assign(p,{g:Math.min(cap,(p.g||0)+.2)}));sfx('coin');closeModal();render();},
+    gSave(Object.assign(p,{g:Math.min(cap,(p.g||0)+.2)}));gBurst(n,'star','+20%');sfx('coin');closeModal();render();},
   gharvest:b=>{const n=+b.dataset.n,p=gAdv(gPlot(n)),C=CROPS[p.crop];if(!C||p.g<1)return;const st=gStars(p.q),inv=gInv(),key=p.crop+'~'+st,G=gS();
     inv[key]=(inv[key]||0)+C.y;put('items',{id:'gd_inv',inv});const alb=Object.assign({},G.alb);alb[p.crop]=(alb[p.crop]||0)+C.y;
     put('items',{id:'gd_state',alb,gxp:(G.gxp||0)+Math.round(C.h/6)+C.y,sa:(G.sa||0)+(C.fl&&G.tools.colmeia?1:0)});
-    if(C.per)gSave(Object.assign(p,{g:.5,q:100}));else gSave({id:p.id,crop:'',g:0,w:0,q:100,wd:0});
+    if(C.per)gSave(Object.assign(p,{g:.5,q:100}));else gSave({id:p.id,crop:'',g:0,w:0,q:100,wd:0});gBurst(n,'star','+'+C.y);
     sfx('coin');celebrate('wallet',C.e+' +'+C.y+' '+C.n);if(onList(p.crop))setTimeout(()=>toast('📝 '+C.n+' está na lista de compras — usa do celeiro nos detalhes do item'),900);closeModal();render();},
   gdig:b=>{const n=+b.dataset.n;if(!confirm('Arrancar esta planta? Perde-se o que já cresceu.'))return;gSave({id:'gd_p_'+n,crop:'',g:0,w:0,q:100,wd:0});sfx('undo');closeModal();render();},
   gbarn:()=>gBarn(),gshop:()=>gShop(),
