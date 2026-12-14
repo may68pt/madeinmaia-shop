@@ -310,6 +310,21 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .avgbox{margin-top:8px;padding:8px 10px;background:#12131f;border:3px solid #000;font-family:'VT323',monospace;font-size:20px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .avgbox b{font-family:'Press Start 2P';font-size:11px;color:var(--honey)}
 .tile .pp{font-size:14px;color:var(--honey)}
+.gwin{padding:16px;border:3px solid #000;background:linear-gradient(#3b5dc9,#29366f);box-shadow:inset 0 0 0 3px #f4f4f4,4px 6px 0 #000;margin:10px 0}
+.ghud{display:flex;gap:10px;align-items:center;padding:10px;margin:10px 0 8px;border:3px solid #000;background:linear-gradient(#38b764,#257179);box-shadow:inset 0 0 0 3px #a7f070,4px 5px 0 #000}
+.ghud>div:first-child{flex:1;min-width:0}.ghud b{font-family:'Press Start 2P';font-size:10px;color:#fff2be;text-shadow:2px 2px 0 #1a1c2c}.ghud small{font-family:'VT323',monospace;font-size:17px;color:#e8f7d0}
+.gsun{text-align:center;padding:6px 10px;background:#1a1c2c;border:3px solid #000;box-shadow:0 0 12px #ffcd7588}.gsun b{color:var(--honey)!important;font-size:12px!important}
+.gbar{height:10px;border:2px solid #000;background:#1a1c2c;margin:5px 0 3px}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#a7f070,#ffcd75)}.gbar.w i{background:linear-gradient(90deg,#41a6f6,#73eff7)}
+.gcvw{border:3px solid #000;box-shadow:4px 6px 0 #000,inset 0 0 0 2px #a7f070;background:#38b764;line-height:0}
+#gcv{width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;touch-action:manipulation}
+.gbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 6px}.gbtns button{font-size:9px;padding:12px 4px}
+.gstat{display:grid;gap:8px;margin:6px 0}.gstat small{font-family:'Press Start 2P';font-size:7px;color:var(--mute)}.gstat b{font-family:'VT323',monospace;font-size:20px;color:var(--honey)}
+.gacts{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0}
+.gseeds{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gseed{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;text-align:center;min-height:0}.gseed .ge{font-size:28px;font-family:system-ui}.gseed b{font-size:9px}.gseed small{font-family:'VT323',monospace;font-size:15px;color:var(--mute);line-height:1}.gseed em{font-style:normal;font-family:'Press Start 2P';font-size:8px;color:var(--honey)}.gseed.lockd{opacity:.45}
+.gbarn{display:flex;align-items:center;gap:8px;padding:8px;margin:6px 0;border:3px solid #000;background:#1e2140}.gbarn .ge{font-size:26px;font-family:system-ui}.gbarn b{font-size:9px;display:block}.gbarn small{font-family:'VT323',monospace;font-size:16px;color:var(--mute)}
+.galb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.galb span{font-size:24px;text-align:center;font-family:system-ui;padding:6px 0;border:2px solid #000;background:#1e2140}.galb span.off{filter:grayscale(1) brightness(.4)}.galb small{display:block;font-family:'VT323',monospace;font-size:14px;color:var(--honey)}
+.garhud{display:flex;justify-content:space-between;font-family:'Press Start 2P';font-size:14px;color:var(--honey);margin:6px 0}
+.gargrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.garc{aspect-ratio:1;font-size:40px;font-family:system-ui;background:radial-gradient(#38b764,#257179);border:3px solid #000;box-shadow:inset 0 -6px 0 #1a5a40;padding:0;touch-action:manipulation}.garc.on{background:radial-gradient(#a7f070,#38b764)}
 .bchips button.on{background:var(--honey)!important;color:#1a1c2c!important;box-shadow:0 0 12px #ffcd7588,0 3px 0 #000}
 .upd{display:grid;grid-template-columns:1fr auto;gap:6px 10px;width:100%;text-align:left;margin:10px 0;padding:12px 12px 10px;border:3px solid #000;background:linear-gradient(135deg,#5d275d,#29366f 60%,#1a1c2c);box-shadow:0 0 0 3px var(--honey),0 0 18px #ffcd7577,4px 6px 0 #000;position:relative;overflow:hidden;color:#f4f4f4}
 .anim .upd::after{content:'';position:absolute;top:0;bottom:0;width:40px;left:-60px;background:linear-gradient(90deg,transparent,#ffffff33,transparent);transform:skewX(-20deg);animation:updshine 3.2s ease-in-out infinite}@keyframes updshine{60%,100%{left:110%}}
@@ -1033,7 +1048,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.27.0-alpha';
+const VERSION='0.28.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -2715,6 +2730,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.28.0',d:'14 dez 2026',h:'🌱 Jardim da colmeia',t:['🌱 Jardim: novo jogo de horta 16-bit em Colmeia › 🌱 JARDIM, partilhado pelos dois; 15 plantas do rabanete à oliveira (tomate, morango, couve galega, girassol, lavanda, milho, abóbora, cannabis, limoeiro…)','⏱ Tempo real acelerado: as plantas crescem mesmo com a app fechada; escolhe o ritmo REAL 1×, ACELERADO 1,5× ou RÁPIDO 3×. A chuva verdadeira da Maia rega o jardim e o sol acelera','☀️ Sóis: cada missão cumprida dá 1 sol; gasta-os para acelerar plantas (+20%) ou passar barreiras','🧱 Barreiras: tomate, pimento, abóbora e cannabis param a meio e pedem um cuidado (tutorar, podar, polinizar)','⚡ Arcade: Caça às pragas, 25 s para esmagar lagartas sem tocar nas joaninhas; dá sóis e desbloqueia barreiras','🧺 Celeiro e banca: colhe com qualidade ★ a ★★★ (rega e pragas contam), vende por mel e completa o álbum de colheitas','🛠 Loja do jardim: regador grande, espantalho, aspersor, estufa, colmeia do jardim e mais terreno (até 36 talhões); estações do ano, pragas, ervas daninhas e níveis de jardineiro']},
   {v:'0.27.0',d:'14 dez 2026',h:'Roupeiro gigante e novidades destacadas',t:['🔔 Novidades destacadas: quando a app é atualizada aparece um cartão dourado no topo das notificações; toca nele para ver, uma a uma, o que mudou e porquê','🎭 Roupeiro gigante: 12 fatos completos (Astronauta, Mariachi, Escocês, Praia, Abelha rainha, Pirata, Chef, Super-herói, Pai Natal, Estrela rock, Gala, Viking) com 20% de desconto','🧢 Cabeça: sombrero, capacete espacial, chapéu de pirata, de chef, de cowboy, boina, capacete viking, coroa de flores, hastes de rena, bigodaça e máscara de herói','👕 Tronco e 👖 pernas: havaiana, smoking, camuflado, tie-dye, camisola de Natal, fato espacial, kilt, calções, saia, leggings arco-íris…','🛟 Por cima (boia, poncho, colete salva-vidas, avental, gravata, laço, colar havaiano, barba…) e 🦸 costas (capa, asas de abelha e de anjo, jetpack, guitarra, gaita de foles, cauda de dinossauro)','👗 No perfil: O MEU ROUPEIRO com tudo o que já tens']},
   {v:'0.26.0',d:'14 dez 2026',h:'Boutique do Mel',t:['👗 Boutique do Mel na Loja: vestuário, acessórios, cenário e extras','👕 Vestuário: 11 camisolas (riscas, xadrez, bolinhas, Abelha, Nata, Made in Maia…) e 6 calças — cada um compra e veste a sua; a camisa dourada desbloqueia no nível 10','🏡 Cenário: 12 decorações em pixel art para o palco (árvore e luzes de Natal, boneco de neve, galo de Barcelos, candeeiro, banco, fogueira…), compradas para a colmeia','✨ Extras: chão do palco (calçada portuguesa, praia, neve, deck, prado) e efeitos (pirilampos, corações, bolhas, confetes, estrelas cadentes, folhas)']},
   {v:'0.25.0',d:'14 dez 2026',h:'Procurar preços e onde comprar',t:['🔎 Nos detalhes de cada produto: PROCURAR PREÇO E ONDE COMPRAR — abre a pesquisa do Continente, do Auchan, a comparação de preços e as lojas perto','💡 Preço sugerido nos detalhes, com botão USAR para repor o preço de referência','🥛 Leite com chocolate: ícone novo em pixel art e preço sugerido (Ucal 1 L: 3,15€ Continente · 3,23€ Auchan)','🖼 Os produtos podem ter ícones em pixel art (escolhe-se nos detalhes)']},
@@ -2835,7 +2851,156 @@ function questIdeas(){const have=new Set(live('quests').map(q=>q.title.toLowerCa
   back=questIdeas;}
 
 /* ---- hive ---- */
-function vHive(){return `<div class="subtabs">${[['decide','🪙 DECIDIR'],['wheel','🎡 ROLETA'],['shop','🛍 LOJA'],['goals','🎯 METAS'],['tree','🌳 ÁRVORE'],['log','📜 REGISTO']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+(({decide:vDecide,wheel:vWheel,shop:vShop,goals:vGoals,tree:vTree,log:vLog})[hiveSub]||vShop)();}
+function _gNoop(){}
+/* ================= 🌱 JARDIM DA COLMEIA — jogo de horta 16-bit =================
+   Tempo real um pouco acelerado (ritmo 1×/1,5×/3×). As missões cumpridas dão ☀️ raios de sol para acelerar plantas.
+   Plantas grandes têm uma barreira (tutorar, podar, polinizar) a meio. O modo ⚡ ARCADE dá sóis e desbloqueia barreiras.
+   Dados em `items`: gd_state (estado geral), gd_inv (celeiro), gd_p_<n> (talhões). Partilhado pela colmeia; a moeda é o mel. */
+const CROPS={
+  rabanete:{n:'Rabanete',e:'🌱',h:8,seed:2,sell:4,y:2,lv:1,a:'root',c:'#e43b44',l:'#38b764'},
+  alface:{n:'Alface',e:'🥬',h:16,seed:3,sell:7,y:1,lv:1,a:'leafy',c:'#a7f070',l:'#38b764'},
+  manjericao:{n:'Manjericão',e:'🌿',h:20,seed:4,sell:4,y:3,lv:1,a:'herb',c:'#38b764',l:'#257179',per:1,m:[4,10]},
+  cenoura:{n:'Cenoura',e:'🥕',h:30,seed:4,sell:9,y:2,lv:2,a:'root',c:'#ef7d57',l:'#38b764'},
+  morango:{n:'Morango',e:'🍓',h:30,seed:6,sell:3,y:4,lv:2,a:'fruit',c:'#e43b44',l:'#38b764',per:1,fl:1,m:[3,7]},
+  couve:{n:'Couve galega',e:'🥬',h:40,seed:5,sell:16,y:1,lv:3,a:'leafy',c:'#257179',l:'#38b764',m:[9,4]},
+  tomate:{n:'Tomate',e:'🍅',h:48,seed:6,sell:4,y:5,lv:3,a:'vine',c:'#e43b44',l:'#38b764',per:1,wall:'tutorar',m:[4,10]},
+  pimento:{n:'Pimento',e:'🫑',h:44,seed:6,sell:5,y:4,lv:3,a:'fruit',c:'#b13e53',l:'#257179',per:1,wall:'tutorar',m:[4,10]},
+  girassol:{n:'Girassol',e:'🌻',h:36,seed:5,sell:14,y:1,lv:4,a:'tall',c:'#ffcd75',l:'#38b764',fl:1,m:[4,9]},
+  lavanda:{n:'Lavanda',e:'💜',h:48,seed:7,sell:8,y:2,lv:4,a:'herb',c:'#b55088',l:'#5a7a4a',per:1,fl:1,m:[3,10]},
+  milho:{n:'Milho',e:'🌽',h:60,seed:6,sell:7,y:3,lv:5,a:'corn',c:'#ffcd75',l:'#a7f070',m:[4,9]},
+  abobora:{n:'Abóbora',e:'🎃',h:80,seed:10,sell:42,y:1,lv:5,a:'pumpkin',c:'#ef7d57',l:'#38b764',wall:'polinizar',m:[3,10]},
+  cannabis:{n:'Cannabis',e:'🍁',h:96,seed:20,sell:16,y:3,lv:6,a:'canna',c:'#a7f070',l:'#257179',wall:'podar',pest:2,m:[3,10]},
+  limoeiro:{n:'Limoeiro',e:'🍋',h:168,seed:40,sell:4,y:8,lv:7,a:'tree',c:'#ffcd75',l:'#38b764',per:1},
+  oliveira:{n:'Oliveira',e:'🫒',h:240,seed:60,sell:3,y:15,lv:8,a:'tree',c:'#5a6b2a',l:'#94b0a0',per:1}};
+const WALLS={tutorar:['🪵','Tutorar','A planta está a tombar: põe-lhe uma cana.'],podar:['✂️','Podar','Corta as folhas a mais para a planta respirar.'],polinizar:['🐝','Polinizar','As flores precisam de abelhas.']};
+const GTOOLS={regador:{n:'Regador grande',e:'🚿',p:30,d:'Rega todos os talhões de uma vez.'},espantalho:{n:'Espantalho',e:'🧑‍🌾',p:40,d:'Menos 70% de pragas.'},
+  aspersor:{n:'Aspersor',e:'💦',p:80,d:'A água nunca desce abaixo de 40%.'},estufa:{n:'Estufa',e:'🏠',p:120,d:'Acaba com o castigo da estação e dá +10% de crescimento.'},
+  colmeia:{n:'Colmeia do jardim',e:'🐝',p:100,d:'Plantas com flor crescem +20% e dão +1 ☀️ por colheita.'}};
+const GSPEEDS=[[1,'🐢 REAL'],[1.5,'🌤 ACELERADO'],[3,'⚡ RÁPIDO']];
+const gS=()=>{const s=live('items').find(i=>i.id==='gd_state');return Object.assign({start:0,sa:0,ss:0,gxp:0,speed:1.5,plots:16,tools:{},alb:{}},s||{});};
+const gInv=()=>Object.assign({},(live('items').find(i=>i.id==='gd_inv')||{}).inv||{});
+const gPlot=n=>live('items').find(i=>i.id==='gd_p_'+n)||{id:'gd_p_'+n};
+const gLv=x=>Math.floor(Math.sqrt((x||0)/25))+1;
+const gHash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)%100;};
+function gSuns(){const G=gS();if(!G.start)return 0;return live('completions').filter(c=>(c.ts||0)>=G.start).length+(G.sa||0)-(G.ss||0);}
+const gRain=()=>{const n=typeof wxNow==='function'?wxNow():null;return !!(n&&WET.includes(n.k));};
+const gInSeason=C=>{if(!C.m)return true;const mo=new Date().getMonth()+1,[a,b]=C.m;return a<=b?mo>=a&&mo<=b:mo>=a||mo<=b;};
+function gRate(p,G){const C=CROPS[p.crop];let r=G.speed/C.h;if(!gInSeason(C)&&!G.tools.estufa)r*=.5;if(G.tools.estufa)r*=1.1;if(C.fl&&G.tools.colmeia)r*=1.2;
+  const n=typeof wxNow==='function'?wxNow():null;if(n&&(n.k==='sun'||n.k==='partly')&&n.day!==false)r*=1.15;if(gBug(p,G))r*=.5;return r;}
+function gBug(p,G){if(!p.crop||(p.g||0)>=1)return false;const d=ymd();if(p.bc===d)return false;const C=CROPS[p.crop];let ch=12*(C.pest||1);if(G.tools.espantalho)ch*=.3;return gHash(p.id+d)<ch;}
+const gWeed=(p)=>!p.crop&&p.wc!==ymd()&&gHash('w'+p.id+ymd())<22;
+/* avança um talhão até agora (sem gravar): crescimento, água e qualidade */
+function gAdv(p,t=now()){if(!p.crop)return p;const G=gS(),C=CROPS[p.crop],o=Object.assign({},p);const dt=Math.max(0,(t-(p.tu||t))/3.6e6);if(!dt)return o;
+  const dec=5*G.speed;let w=p.w??60,wet;if(gRain()){w=100;wet=dt;}else if(G.tools.aspersor){wet=dt;w=Math.max(40,w-dec*dt);}else{wet=w>0?Math.min(dt,w/dec):0;w=Math.max(0,w-dec*dt);}
+  const cap=C.wall&&!p.wd?.6:1;o.g=Math.min(cap,(p.g||0)+wet*gRate(p,G));o.w=w;o.q=Math.max(0,Math.min(100,(p.q??100)-(dt-wet)*3*G.speed-(gBug(p,G)?dt*1.5:0)));o.tu=t;return o;}
+const gSave=o=>put('items',Object.assign({},o,{tu:now()}));
+const gStars=q=>q>=80?3:q>=50?2:1;
+const gHours=(C,G)=>Math.round(C.h/G.speed*(gInSeason(C)||G.tools.estufa?1:2)/(G.tools.estufa?1.1:1));
+const gFmtH=h=>h<1?'<1 h':h<48?Math.round(h)+' h':Math.round(h/24)+' dias';
+
+/* ---------- desenho em pixel (canvas) ---------- */
+const GT=16;let gAnim=0,gRaf=0;
+function gPx(x,ctx,X,Y,c,w=1,h=1){ctx.fillStyle=c;ctx.fillRect(X,Y,w,h);}
+function gDrawPlant(ctx,X,Y,p,f){const C=CROPS[p.crop],g=p.g||0,st=g>=1?3:g>=.5?2:g>=.15?1:0,L=C.l,c=C.c,D='#1a1c2c',P=(x,y,col,w=1,h=1)=>gPx(0,ctx,X+x,Y+y,col,w,h);
+  if(st===0){P(6,11,'#c08a5a',2,1);P(9,12,'#c08a5a',2,1);return;}
+  if(st===1){P(7,9,L,1,4);P(5,9,L,2,1);P(8,8,L,2,1);P(4,8,'#a7f070');P(10,7,'#a7f070');return;}
+  const big=st===3,sw=Math.sin((f+X)/9)>.6?1:0;
+  switch(C.a){
+    case 'leafy':{const r=big?6:4;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y*1.6<=r*r)P(8+x,12+y-(big?1:0),(x+y)%3===0?'#ffffff22':(x*x+y*y<r*r/3?c:L));break;}
+    case 'root':{for(let i=0;i<(big?5:3);i++){P(5+i*2,6-(i%2)*2+(big?0:3),L,1,7-(i%2)*2-(big?0:3));P(4+i*2,5+(i%2)+(big?0:3),'#a7f070');}if(big){P(6,12,c,4,2);P(7,14,c,2,1);}break;}
+    case 'herb':{for(let i=0;i<(big?5:3);i++){const x=4+i*2;P(x,7+(i%2)*2,L,1,6);P(x-1,8+(i%2)*2,'#a7f070');P(x+1,10,'#a7f070');if(big&&C.fl){P(x,5+(i%2)*2,c,1,3);}}break;}
+    case 'fruit':{for(let y=0;y<5;y++)P(3+(y%2),8+y,L,10-(y%2)*2,1);P(5,7,'#a7f070',6,1);if(big)[[4,9],[8,10],[11,8],[6,12]].forEach(([x,y])=>{P(x,y,c,2,2);P(x,y,'#ffffff66');P(x+1,y-1,'#38b764');});else if(C.fl)[[5,8],[10,9]].forEach(([x,y])=>P(x,y,'#f4f4f4'));break;}
+    case 'vine':{P(12,-2,'#a05b3b',1,15);for(let y=0;y<(big?14:9);y++)P(5+((y>>1)%2)*2+sw,13-y,L,4,1);P(4,4,'#a7f070',2,1);if(big)[[5,6],[9,3],[6,10],[10,8],[4,1]].forEach(([x,y])=>{P(x,y,c,2,2);P(x,y,'#ffb0a0');});break;}
+    case 'tall':{const H=big?18:12;P(8,14-H,L,1,H);[[6,10],[9,7],[5,4]].forEach(([x,y],i)=>{if(14-y<H)P(x,y,'#a7f070',3,1);});if(big){P(5+sw,-6,c,7,5);P(7+sw,-5,'#7a4a2a',3,3);P(4+sw,-4,c,1,1);P(12+sw,-4,c,1,1);}else if(C.fl)P(7,14-H,'#257179',3,2);break;}
+    case 'corn':{const H=big?18:12;for(const x of [6,10]){P(x,14-H+2,L,1,H-2);P(x-2,10,'#a7f070',2,1);P(x+1,6,'#a7f070',2,1);}if(big){P(4,0,c,2,5);P(11,1,c,2,5);P(4,-1,'#e8d070',2,1);P(11,0,'#e8d070',2,1);}break;}
+    case 'pumpkin':{for(let i=0;i<6;i++)P(2+i*2,10+(i%2),L,2,2);P(1,9,'#a7f070',14,1);if(big){P(4,7,c,8,6);P(3,8,c,10,4);P(6,7,'#d06a3a',1,6);P(9,7,'#d06a3a',1,6);P(7,5,'#7a4a2a',2,2);P(5,8,'#ffb080',1,2);}else P(7,9,'#ffcd75',2,2);break;}
+    case 'canna':{const H=big?16:11;P(8,14-H,'#257179',1,H);const leaf=(cx,cy,s)=>{for(let k=-2;k<=2;k++){const len=s-Math.abs(k);for(let j=1;j<=len;j++)P(cx+k*j/len*2|0,cy-j+Math.abs(k),k%2?L:'#38b764');}};
+      leaf(8,14,3);leaf(5,10,3);leaf(11,9,3);if(big){leaf(4,4,3);leaf(12,3,3);leaf(8,0,3);[[8,-3],[6,2],[11,1],[8,5]].forEach(([x,y])=>{P(x,y,c,2,3);P(x,y,'#f4f4f4');P(x+1,y+1,'#b55088');});}break;}
+    case 'tree':{P(7,6,'#7a4a2a',2,8);const r=big?7:5;for(let y=-r;y<=r-2;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r)P(8+x,(big?1:3)+y,(x+y)%4===0?'#2f9e56':L);
+      if(big)[[4,0],[10,-2],[7,3],[12,2],[3,-3]].forEach(([x,y])=>{P(x,y,c,2,2);P(x,y,'#ffffff55');});break;}
+  }
+  if(big&&(f>>3)%4===0)P(13,1,'#fff2be');}
+function gDraw(){const cv=document.getElementById('gcv');if(!cv)return;const ctx=cv.getContext('2d'),G=gS(),cols=G.plots>16?6:4,rows=Math.ceil(G.plots/cols),f=gAnim++;
+  const W=cv.width,H=cv.height,P=(x,y,c,w=1,h=1)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)P(x,y,((x>>2)+(y>>2))%2?'#38b764':'#33a85c',4,4);
+  for(let i=0;i<40;i++){const x=gHash('fx'+i)*W/100|0,y=gHash('fy'+i)*H/100|0;P(x,y,['#ef7da8','#ffcd75','#f4f4f4'][i%3]);}
+  for(let x=0;x<W;x+=6){P(x,2,'#c08a5a',2,6);P(x,3,'#a05b3b',6,1);}
+  const ox=8,oy=14;
+  for(let n=0;n<G.plots;n++){const cx=n%cols,cy=n/cols|0,X=ox+cx*(GT+4),Y=oy+cy*(GT+8),p=gAdv(gPlot(n));
+    const wet=p.crop&&(p.w??0)>15;P(X-1,Y-1,'#1a1c2c',GT+2,GT+2);P(X,Y,wet?'#4e2f1a':'#7a4a2a',GT,GT);for(const yy of [3,8,13])P(X,Y+yy,wet?'#3b2414':'#5c3a20',GT,1);
+    if(p.crop&&(p.w??0)<=15)for(const [a,b] of [[3,5],[10,10],[6,12]])P(X+a,Y+b,'#c08a5a',2,1);
+    if(p.crop)gDrawPlant(ctx,X,Y,p,f);
+    if(gWeed(p)){P(X+5,Y+8,'#5a7a4a',1,5);P(X+9,Y+7,'#5a7a4a',1,6);P(X+4,Y+7,'#94b0a0',2,1);P(X+9,Y+6,'#94b0a0',2,1);}
+    if(p.crop&&gBug(p,G)){const bx=X+4+((f>>2)%6),by=Y+10;P(bx,by,'#1a1c2c',3,2);P(bx+1,by,'#b13e53');P(bx+3,by,'#1a1c2c');}
+    if(p.crop&&(p.w??0)<25&&(f>>3)%2)P(X+1,Y+1,'#41a6f6',2,3);
+    if(p.crop&&CROPS[p.crop].wall&&!p.wd&&(p.g||0)>=.6){P(X+11,Y+1,'#b13e53',4,3);P(X+11,Y+2,'#7a2a3a',4,1);}
+  }
+  const tod=typeof wxTod==='function'?wxTod():'day';if(tod==='night'){ctx.fillStyle='rgba(20,22,60,.42)';ctx.fillRect(0,0,W,H);}else if(tod==='dusk'||tod==='dawn'){ctx.fillStyle='rgba(239,125,87,.14)';ctx.fillRect(0,0,W,H);}
+  if(gRain())for(let i=0;i<30;i++){const x=(gHash('r'+i)*W/100+f*2)%W,y=(gHash('s'+i)*H/100+f*5)%H;P(x,y,'#a6e3ff',1,3);}
+  if(G.tools.colmeia){const bx=(W/2+Math.sin(f/12)*W/3)|0,by=(H/2+Math.cos(f/9)*H/3)|0;P(bx,by,'#ffcd75',3,2);P(bx+1,by,'#1a1c2c');P(bx,by-1,'#f4f4f4',2,1);}}
+function gLoop(){cancelAnimationFrame(gRaf);let last=0;const step=t=>{if(!document.getElementById('gcv'))return;if(t-last>140){last=t;gDraw();}gRaf=requestAnimationFrame(step);};gRaf=requestAnimationFrame(step);}
+
+/* ---------- ecrã ---------- */
+function vGarden(){const G=gS(),lv=gLv(G.gxp),nx=25*lv*lv,pv=25*(lv-1)*(lv-1),suns=gSuns(),cols=G.plots>16?6:4,rows=Math.ceil(G.plots/cols);
+  if(!G.start)return `<div class="gwin px" style="text-align:center"><h2>🌱 JARDIM DA COLMEIA</h2><p class="vt">Um quintal só vosso: semeiem, reguem, colham e vendam por mel. Cada missão cumprida vira ☀️ sol para o jardim crescer mais depressa.</p><button class="gold bigadd" data-act="gstart">🌱 COMEÇAR O JARDIM</button></div>`;
+  setTimeout(gLoop,0);const ripe=[...Array(G.plots).keys()].map(n=>gAdv(gPlot(n))).filter(p=>p.crop&&p.g>=1).length;
+  return `<div class="ghud px"><div><b>🌱 JARDIM · NV ${lv}</b><div class="gbar"><i style="width:${Math.min(100,(G.gxp-pv)/(nx-pv)*100)}%"></i></div><small>${G.gxp-pv}/${nx-pv} XP de jardineiro</small></div><div class="gsun"><b>☀️ ${suns}</b><small>sóis</small></div></div>
+  <div class="gcvw"><canvas id="gcv" data-act="gtap" width="${8*2+cols*(GT+4)-4}" height="${14+rows*(GT+8)+4}" aria-label="Jardim: toca num talhão"></canvas></div>
+  <div class="gbtns"><button class="green" data-act="gwaterall">💧 REGAR${G.tools.regador?' TUDO':''}</button><button class="gold" data-act="garcade">⚡ ARCADE</button><button class="ghost" data-act="gbarn">🧺 CELEIRO${ripe?' ('+ripe+' maduras)':''}</button><button class="ghost" data-act="gshop">🛠 LOJA</button></div>
+  <div class="chips">${GSPEEDS.map(([v,l])=>`<button class="chip ${G.speed===v?'on':''}" data-act="gspeed" data-v="${v}">${l}</button>`).join('')}</div>
+  <small class="note">Toca num talhão para semear, regar, tratar ou colher. ${gRain()?'🌧 Está a chover na Maia: o jardim rega-se sozinho.':'Cada missão cumprida dá ☀️ 1 sol.'} Ritmo ${G.speed}×: o tempo é real${G.speed>1?' mas um pouco acelerado':''}.</small>`;}
+function gTile(e){const cv=document.getElementById('gcv');if(!cv)return -1;const r=cv.getBoundingClientRect(),G=gS(),cols=G.plots>16?6:4;
+  const x=(e.clientX-r.left)*cv.width/r.width-8,y=(e.clientY-r.top)*cv.height/r.height-14;const cx=Math.floor(x/(GT+4)),cy=Math.floor(y/(GT+8));
+  if(cx<0||cx>=cols||cy<0||x-cx*(GT+4)>GT+2||y-cy*(GT+8)>GT+4)return -1;const n=cy*cols+cx;return n<G.plots?n:-1;}
+function gPlotSheet(n){const G=gS(),p=gAdv(gPlot(n));
+  if(!p.crop){if(gWeed(p)){gSave(Object.assign({},gPlot(n),{wc:ymd()}));gXp(1);sfx('undo');toast('🌿 Erva daninha arrancada');render();return;}return gSeedSheet(n);}
+  const C=CROPS[p.crop],pct=Math.round(p.g*100),left=p.g>=1?0:(1-p.g)/gRate(p,G),wl=C.wall&&!p.wd&&p.g>=.6?WALLS[C.wall]:null,bug=gBug(p,G);
+  modal(`<div class="phead"><h2>${C.e} ${esc(C.n).toUpperCase()}</h2><button class="ghost" data-act="close">✕</button></div>
+   <div class="gstat"><div><small>CRESCIMENTO</small><div class="gbar"><i style="width:${pct}%"></i></div><b>${pct}%${p.g>=1?' · MADURA!':' · faltam ~'+gFmtH(left)}</b></div>
+   <div><small>ÁGUA</small><div class="gbar w"><i style="width:${Math.round(p.w)}%"></i></div><b>${Math.round(p.w)}%</b></div>
+   <div><small>QUALIDADE</small><b>${'★'.repeat(gStars(p.q))}${'☆'.repeat(3-gStars(p.q))}</b></div></div>
+   ${!gInSeason(C)&&!G.tools.estufa?'<p class="note">❄️ Fora de época: cresce a metade da velocidade (a estufa resolve).</p>':''}
+   ${bug?'<p class="note" style="color:#ef7d57">🐛 Tem pragas: cresce a metade e perde qualidade.</p>':''}
+   ${wl?`<p class="note" style="color:var(--honey)">${wl[0]} BARREIRA: ${wl[2]}</p>`:''}
+   <div class="gacts">${p.g>=1?`<button class="gold" data-act="gharvest" data-n="${n}">🧺 COLHER</button>`:''}
+   ${p.g<1?`<button class="green" data-act="gwater" data-n="${n}">💧 REGAR</button>`:''}
+   ${bug?`<button class="ghost" data-act="gbug" data-n="${n}">🐛 TIRAR PRAGAS</button>`:''}
+   ${wl?`<button class="gold" data-act="gwall" data-n="${n}">${wl[0]} ${wl[1].toUpperCase()} (ARCADE)</button><button class="ghost" data-act="gwallsun" data-n="${n}" ${gSuns()<2?'disabled':''}>${wl[0]} ${wl[1]} com ☀️2</button>`:''}
+   ${p.g<1&&!wl?`<button class="ghost" data-act="gboost" data-n="${n}" ${gSuns()<1?'disabled':''}>☀️ ACELERAR +20% (1 sol)</button>`:''}
+   <button class="red" data-act="gdig" data-n="${n}">⛏ ARRANCAR</button></div>
+   <small class="note">${C.per?'🔁 Perene: depois de colhida volta a dar.':''} Dá ${C.y}× ${C.e} · vende a ${C.sell}🍯 cada (×1,25 com ★★, ×1,6 com ★★★).</small>`);}
+function gSeedSheet(n){const G=gS(),lv=gLv(G.gxp);
+  modal(`<div class="phead"><h2>🌱 SEMEAR</h2><button class="ghost" data-act="close">✕</button></div><div class="gseeds">${Object.entries(CROPS).map(([k,C])=>{const lock=C.lv>lv,can=!lock&&honeyOf(me)>=C.seed,ins=gInSeason(C);
+    return `<button class="gseed px ${lock?'lockd':''}" data-act="gplant" data-n="${n}" data-v="${k}" ${can?'':'disabled'}><span class="ge">${C.e}</span><b>${esc(C.n)}</b><small>${lock?'🔒 nível '+C.lv:`⏱ ${gFmtH(gHours(C,G))}${ins?'':' ❄️'} · ${C.y}×${C.sell}🍯${C.per?' · 🔁':''}${C.wall?' · '+WALLS[C.wall][0]:''}`}</small><em>${C.seed}🍯</em></button>`;}).join('')}</div>
+   <small class="note">❄️ fora de época (metade da velocidade) · 🔁 perene · 🪵✂️🐝 tem uma barreira a meio.</small>`);}
+function gXp(n){const G=gS();put('items',{id:'gd_state',gxp:(G.gxp||0)+n});}
+function gBarn(){const inv=gInv(),G=gS(),ks=Object.keys(inv).filter(k=>inv[k]>0&&CROPS[k.split('~')[0]]);
+  modal(`<div class="phead"><h2>🧺 CELEIRO</h2><button class="ghost" data-act="close">✕</button></div>
+   ${ks.length?ks.map(k=>{const [c,st]=k.split('~'),C=CROPS[c],m=st==='3'?1.6:st==='2'?1.25:1,v=Math.round(C.sell*m*10)/10;
+     return `<div class="gbarn px"><span class="ge">${C.e}</span><div style="flex:1"><b>${esc(C.n)} ${'★'.repeat(+st||1)}</b><small>${inv[k]} no celeiro · ${hf(v)}🍯 cada</small></div><button class="gold fit" data-act="gsell" data-k="${k}" data-q="1">1</button><button class="gold fit" data-act="gsell" data-k="${k}" data-q="${inv[k]}">TUDO ${hf(v*inv[k])}🍯</button></div>`;}).join(''):'<div class="empty">Ainda não há colheitas. 🌱</div>'}
+   <h3>📖 ÁLBUM DE COLHEITAS</h3><div class="galb">${Object.entries(CROPS).map(([k,C])=>`<span class="${G.alb[k]?'':'off'}" title="${esc(C.n)}">${C.e}<small>${G.alb[k]||0}</small></span>`).join('')}</div>`);}
+function gShop(){const G=gS(),np=G.plots<36?(G.plots<16?16:G.plots+(G.plots<24?8:12)):0,pc=Math.round(40*Math.pow(1.6,(G.plots-16)/4));
+  modal(`<div class="phead"><h2>🛠 LOJA DO JARDIM</h2><button class="ghost" data-act="close">✕</button></div>
+   ${Object.entries(GTOOLS).map(([k,t])=>`<div class="gbarn px"><span class="ge">${t.e}</span><div style="flex:1"><b>${t.n}</b><small>${t.d}</small></div>${G.tools[k]?'<b class="fit" style="color:var(--lime)">✓</b>':`<button class="gold fit" data-act="gtool" data-v="${k}" ${honeyOf(me)>=t.p?'':'disabled'}>${t.p}🍯</button>`}</div>`).join('')}
+   ${np?`<div class="gbarn px"><span class="ge">🟫</span><div style="flex:1"><b>Mais terreno</b><small>Passa de ${G.plots} para ${np} talhões.</small></div><button class="gold fit" data-act="gland" data-v="${np}" data-p="${pc}" ${honeyOf(me)>=pc?'':'disabled'}>${pc}🍯</button></div>`:''}`);}
+
+/* ---------- ⚡ ARCADE: caça às pragas (dá sóis ou desbloqueia uma barreira) ---------- */
+let gAr=null;
+function gArcade(wallN){clearInterval(gAr&&gAr.iv);gAr={score:0,t:25,wall:wallN??null,cells:Array(9).fill(0),combo:0};
+  modal(`<div class="phead"><h2>⚡ CAÇA ÀS PRAGAS</h2><button class="ghost" data-act="garstop">✕</button></div>
+   <p class="note">Esmaga as lagartas 🐛 antes que fujam. Não toques nas joaninhas 🐞 — são amigas! ${wallN!=null?'<b style="color:var(--honey)">10 pontos desbloqueiam a barreira.</b>':'Cada 6 pontos = ☀️ 1 sol.'}</p>
+   <div class="garhud"><b id="gar_s">0</b><span id="gar_t">25s</span></div><div class="gargrid">${Array.from({length:9},(_,i)=>`<button class="garc" data-act="garhit" data-i="${i}" id="garc${i}"></button>`).join('')}</div>`);
+  gAr.iv=setInterval(()=>{if(!document.getElementById('garc0')){clearInterval(gAr.iv);return;}gAr.t-=.5;const tt=document.getElementById('gar_t');if(tt)tt.textContent=Math.ceil(gAr.t)+'s';
+    gAr.cells=gAr.cells.map(v=>v>0?v-1:v<0?v+1:0);const free=gAr.cells.map((v,i)=>v?-1:i).filter(i=>i>=0);
+    for(let k=0;k<(gAr.t<10?2:1);k++)if(free.length){const i=free.splice(Math.random()*free.length|0,1)[0];gAr.cells[i]=Math.random()<.18?-3:3;}
+    gAr.cells.forEach((v,i)=>{const b=document.getElementById('garc'+i);if(b){b.textContent=v>0?'🐛':v<0?'🐞':'';b.classList.toggle('on',!!v);}});
+    if(gAr.t<=0)gArEnd();},500);}
+function gArEnd(){clearInterval(gAr.iv);const s=gAr.score,G=gS();let msg;
+  if(gAr.wall!=null){if(s>=10){const p=gPlot(gAr.wall);gSave(Object.assign(gAdv(p),{wd:1}));gXp(5);msg='✅ Barreira desbloqueada! A planta volta a crescer.';}else msg='😅 Faltaram pontos ('+s+'/10). Tenta outra vez!';}
+  else{const sun=Math.floor(s/6);if(sun)put('items',{id:'gd_state',sa:(G.sa||0)+sun});msg=`☀️ +${sun} ${sun===1?'sol':'sóis'} para o jardim`;}
+  modal(`<div style="text-align:center"><h2>⚡ FIM!</h2><div class="pf" style="font-size:26px;color:var(--honey);margin:10px 0">${s} pts</div><p>${msg}</p><button class="gold bigadd" data-act="close">VOLTAR AO JARDIM</button></div>`);sfx(s>=10?'coin':'undo');gAr=null;}
+
+function vHive(){return `<div class="subtabs">${[['garden','🌱 JARDIM'],['decide','🪙 DECIDIR'],['wheel','🎡 ROLETA'],['shop','🛍 LOJA'],['goals','🎯 METAS'],['tree','🌳 ÁRVORE'],['log','📜 REGISTO']].map(([k,n])=>`<button class="${hiveSub==k?'on':''}" data-act="hs" data-v="${k}">${n}</button>`).join('')}</div>`+(({garden:vGarden,decide:vDecide,wheel:vWheel,shop:vShop,goals:vGoals,tree:vTree,log:vLog})[hiveSub]||vShop)();}
 /* ===== 0.16: banners da Loja do Mel — cenas com os bonecos =====
    Quem compra (tu) aparece a aproveitar; o teu par aparece a entregar.
    Cada cena tem 3 versões (grande plano, plano médio, plano geral): toca no banner para trocar. */
@@ -3398,6 +3563,35 @@ const ACTS={
   acceq:b=>{const k=b.dataset.v;if(k&&!accHas(me,k))return;put('profiles',{id:'p_'+me,user:me,acc:k});sfx('blip');if(k)doCheer(me);render();if($('#modal .psheet'))profSheet(me);},
   bjump:()=>{const e=document.getElementById('boutique');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},
   version:()=>changelog(),
+  gstart:()=>{put('items',{id:'gd_state',start:now(),speed:1.5,plots:16,gxp:0,sa:0,ss:0,tools:{},alb:{}});sfx('coin');celebrate('wallet','🌱 Jardim!');render();},
+  gtap:(b,e)=>{const n=gTile(e);if(n>=0){sfx('blip');gPlotSheet(n);}},
+  gplant:b=>{const n=+b.dataset.n,k=b.dataset.v,C=CROPS[k];if(!C||honeyOf(me)<C.seed)return;put('ledger',{id:'gd_seed_'+uid(),user:me,honey:-C.seed,xp:0,reason:'🌱 Sementes: '+C.n,ts:now()});
+    gSave({id:'gd_p_'+n,crop:k,g:0,w:100,q:100,wd:0,t0:now(),by:me});sfx('blip');closeModal();toast(C.e+' '+C.n+' semeado!');render();},
+  gwater:b=>{const n=+b.dataset.n,p=gAdv(gPlot(n));gSave(Object.assign(p,{w:100,q:Math.min(100,(p.q??100)+2)}));sfx('blip');closeModal();render();},
+  gwaterall:()=>{const G=gS();if(!G.tools.regador){toast('💧 Toca num talhão para regar, ou compra o 🚿 Regador grande na 🛠 LOJA');return;}
+    for(let n=0;n<G.plots;n++){const p=gPlot(n);if(p.crop)gSave(Object.assign(gAdv(p),{w:100}));}sfx('coin');toast('🚿 Jardim todo regado!');render();},
+  gbug:b=>{const n=+b.dataset.n;gSave(Object.assign(gAdv(gPlot(n)),{bc:ymd()}));gXp(1);sfx('undo');toast('🐛 Pragas fora!');closeModal();render();},
+  gwall:b=>{gArcade(+b.dataset.n);},
+  gwallsun:b=>{const n=+b.dataset.n,G=gS();if(gSuns()<2)return;put('items',{id:'gd_state',ss:(G.ss||0)+2});gSave(Object.assign(gAdv(gPlot(n)),{wd:1}));gXp(3);sfx('coin');closeModal();render();},
+  gboost:b=>{const n=+b.dataset.n,G=gS();if(gSuns()<1)return;const p=gAdv(gPlot(n)),C=CROPS[p.crop],cap=C.wall&&!p.wd?.6:1;put('items',{id:'gd_state',ss:(G.ss||0)+1});
+    gSave(Object.assign(p,{g:Math.min(cap,(p.g||0)+.2)}));sfx('coin');closeModal();render();},
+  gharvest:b=>{const n=+b.dataset.n,p=gAdv(gPlot(n)),C=CROPS[p.crop];if(!C||p.g<1)return;const st=gStars(p.q),inv=gInv(),key=p.crop+'~'+st,G=gS();
+    inv[key]=(inv[key]||0)+C.y;put('items',{id:'gd_inv',inv});const alb=Object.assign({},G.alb);alb[p.crop]=(alb[p.crop]||0)+C.y;
+    put('items',{id:'gd_state',alb,gxp:(G.gxp||0)+Math.round(C.h/6)+C.y,sa:(G.sa||0)+(C.fl&&G.tools.colmeia?1:0)});
+    if(C.per)gSave(Object.assign(p,{g:.5,q:100}));else gSave({id:p.id,crop:'',g:0,w:0,q:100,wd:0});
+    sfx('coin');celebrate('wallet',C.e+' +'+C.y+' '+C.n);closeModal();render();},
+  gdig:b=>{const n=+b.dataset.n;if(!confirm('Arrancar esta planta? Perde-se o que já cresceu.'))return;gSave({id:'gd_p_'+n,crop:'',g:0,w:0,q:100,wd:0});sfx('undo');closeModal();render();},
+  gbarn:()=>gBarn(),gshop:()=>gShop(),
+  gsell:b=>{const k=b.dataset.k,inv=gInv(),q=Math.min(+b.dataset.q,inv[k]||0);if(!q)return;const [c,st]=k.split('~'),C=CROPS[c],v=Math.round(C.sell*(st==='3'?1.6:st==='2'?1.25:1)*q*10)/10;
+    inv[k]-=q;put('items',{id:'gd_inv',inv});put('ledger',{id:'gd_sell_'+uid(),user:me,honey:v,xp:0,reason:'🧺 Venda: '+q+'× '+C.n,ts:now()});sfx('coin');toast('+'+hf(v)+'🍯');gBarn();},
+  gtool:b=>{const k=b.dataset.v,t=GTOOLS[k],G=gS();if(!t||G.tools[k]||honeyOf(me)<t.p)return;if(!confirm(`Comprar ${t.n} por ${t.p}🍯?`))return;
+    put('ledger',{id:'gd_tool_'+k,user:me,honey:-t.p,xp:0,reason:t.e+' '+t.n,ts:now()});put('items',{id:'gd_state',tools:Object.assign({},G.tools,{[k]:1})});sfx('buy');gShop();},
+  gland:b=>{const v=+b.dataset.v,pc=+b.dataset.p;if(honeyOf(me)<pc)return;if(!confirm(`Comprar mais terreno por ${pc}🍯?`))return;put('ledger',{id:'gd_land_'+v,user:me,honey:-pc,xp:0,reason:'🟫 Mais terreno',ts:now()});put('items',{id:'gd_state',plots:v});sfx('buy');closeModal();render();},
+  gspeed:b=>{const G=gS();for(let n=0;n<G.plots;n++){const p=gPlot(n);if(p.crop)gSave(gAdv(p));}put('items',{id:'gd_state',speed:+b.dataset.v});sfx('blip');render();},
+  garcade:()=>gArcade(),
+  garhit:b=>{if(!gAr)return;const i=+b.dataset.i,v=gAr.cells[i];if(v>0){gAr.combo++;gAr.score+=1+(gAr.combo>=4?1:0);gAr.cells[i]=0;sfx('blip');}else if(v<0){gAr.score=Math.max(0,gAr.score-3);gAr.combo=0;gAr.cells[i]=0;sfx('undo');}else gAr.combo=0;
+    b.textContent='';b.classList.remove('on');const e=document.getElementById('gar_s');if(e)e.textContent=gAr.score;},
+  garstop:()=>{if(gAr)clearInterval(gAr.iv);gAr=null;closeModal();render();},
   updopen:()=>{sfx('blip');updSheet();},
   updseen:()=>{try{localStorage.setItem('everyday.seenVer',CHANGELOG[0].v);}catch(e){}sfx('buy');closeModal();render();},
   csub:b=>{cSub=b.dataset.v;sfx('blip');render();if($('#modal .psheet'))profSheet(me);},
