@@ -310,6 +310,32 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .avgbox{margin-top:8px;padding:8px 10px;background:#12131f;border:3px solid #000;font-family:'VT323',monospace;font-size:20px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .avgbox b{font-family:'Press Start 2P';font-size:11px;color:var(--honey)}
 .tile .pp{font-size:14px;color:var(--honey)}
+.bchips{margin:6px 0 4px;display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;overflow:visible}.bchips button{min-width:0;padding:8px 2px;font-size:7px;white-space:normal}.bhead{font-family:'Press Start 2P';font-size:9px;margin:12px 0 6px;color:var(--honey)}.bhead small{font-family:'VT323',monospace;font-size:16px;color:var(--mute)}
+.acard .dprev{height:64px;display:flex;align-items:flex-end;justify-content:center;position:relative;width:100%;overflow:hidden}
+.gsw{display:block;width:90%;height:22px;border:3px solid #000;border-top-width:4px}
+.fxdemo{font-size:30px;font-family:system-ui}.anim .fxdemo{animation:fxbob 1.6s ease-in-out infinite}@keyframes fxbob{50%{transform:translateY(-6px)}}
+.stage .deco{position:absolute;bottom:11px;z-index:1;pointer-events:none;line-height:0}
+.anim .stage .deco.flick svg{animation:flick .35s steps(2) infinite}@keyframes flick{50%{transform:scaleY(1.06) translateY(-1px)}}
+.lights{position:absolute;left:0;right:0;top:0;height:14px;z-index:2;pointer-events:none;border-top:2px solid #1a1c2c}
+.lights.demo{position:relative;display:block;width:100%;height:40px;border-top:0;background:linear-gradient(#1a1c2c,#1a1c2c) 0 6px/100% 2px no-repeat}
+.lights i{position:absolute;top:2px;width:4px;height:6px;background:var(--c);border:1px solid #1a1c2c;box-shadow:0 0 6px var(--c)}
+.lights.demo i{top:8px;width:6px;height:9px}
+.anim .lights i{animation:blink 1.4s steps(2) infinite;animation-delay:var(--d)}@keyframes blink{50%{opacity:.35;box-shadow:none}}
+.fxl{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.fxl i{position:absolute;display:block}
+.fx-pirilampos i{width:3px;height:3px;background:#fff2be;box-shadow:0 0 5px 2px #ffcd75aa}
+.anim .fx-pirilampos i{animation:fxfly 6s ease-in-out infinite,blink 1.2s steps(2) infinite;animation-delay:var(--d)}
+.fx-coracoes i::before{content:'♥';color:#ef7da8;font-size:12px;text-shadow:1px 1px 0 #1a1c2c}
+.fx-bolhas i{width:7px;height:7px;border:1px solid #f4f4f4;border-radius:50%;background:#a6e3ff33}
+.anim .fx-coracoes i,.anim .fx-bolhas i{animation:fxup 6s linear infinite;animation-delay:var(--d)}
+.fx-confetes i{width:3px;height:5px;background:var(--c)}.fx-folhas i{width:5px;height:4px;background:#ef7d57;box-shadow:1px 1px 0 #a05b3b}
+.anim .fx-confetes i,.anim .fx-folhas i{animation:fxfall 5s linear infinite;animation-delay:var(--d)}
+.fx-estrelas i{width:14px;height:2px;background:linear-gradient(90deg,transparent,#fff);top:10%!important}
+.anim .fx-estrelas i{animation:fxshoot 6s linear infinite;animation-delay:var(--d)}
+@keyframes fxfly{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-6px)}50%{transform:translate(-4px,-12px)}75%{transform:translate(-9px,-3px)}}
+@keyframes fxup{0%{transform:translateY(60px);opacity:0}15%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+@keyframes fxfall{0%{transform:translateY(-80px) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(70px) rotate(360deg);opacity:.2}}
+@keyframes fxshoot{0%,80%{transform:translate(0,0);opacity:0}82%{opacity:1}100%{transform:translate(90px,30px);opacity:0}}
 .pxi{width:1em;height:1em;image-rendering:pixelated;vertical-align:-.12em;display:inline-block}
 .slinks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
 .slinks a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:6px;border:3px solid #000;background:var(--panel2);color:var(--ink);text-decoration:none;font-family:'Press Start 2P';font-size:8px;text-align:center;line-height:1.4}
@@ -998,7 +1024,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.25.0-alpha';
+const VERSION='0.26.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1296,15 +1322,15 @@ function avPixels(a,fr){const W=18,H=22,g=Array.from({length:H},()=>Array(W).fil
   return o;}
 function avRects(grid){let r='';grid.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(!c){x++;continue;}let n=1;while(row[x+n]===c)n++;r+=`<rect x="${x}" y="${y}" width="${n}" height="1" fill="${c}"/>`;x+=n;}});return r;}
 let avKey='';
-function avDefs(){const k=JSON.stringify([avOf('paulo'),avOf('luna'),outfitOf('paulo'),outfitOf('luna'),wearOf('paulo'),wearOf('luna')]);if(k===avKey)return;avKey=k;
-  let h='';for(const u of ['paulo','luna']){const a=avOf(u);for(const fr of ['i0','i1','w0','w1','h0','h1'])h+=`<symbol id="av-${u}-${fr}" viewBox="0 0 18 22">${avRects(wearGrid(avPixels(a,fr),a,outfitOf(u),u))}</symbol>`;}
+function avDefs(){const k=JSON.stringify([avOf('paulo'),avOf('luna'),outfitOf('paulo'),outfitOf('luna'),wearOf('paulo'),wearOf('luna'),dressKey('paulo'),dressKey('luna')]);if(k===avKey)return;avKey=k;
+  let h='';for(const u of ['paulo','luna']){const a=avOf(u);for(const fr of ['i0','i1','w0','w1','h0','h1'])h+=`<symbol id="av-${u}-${fr}" viewBox="0 0 18 22">${avRects(dressGrid(wearGrid(avPixels(a,fr),a,outfitOf(u),u),a,u))}</symbol>`;}
   document.getElementById('avdefs').innerHTML=h+catDefs();}
 function av(u,sc=2,mode='idle',cls=''){if(!USERS[u])return sprite('hive',sc*.8);const ak=accOf(u),pose=POSE[mode]||mode;
   if(!ak||!ACC[ak]||pose==='dormir')return avBase(u,sc,mode,cls);
   const inner=avBase(u,sc,mode,'').replace(/class="av happy /,'class="av ');const hp=mode==='happy'||pose==='festejar'?'happy':'';
   return `<span class="av avw ${hp} ${cls}">${inner}${accSvg(ak,sc,(u==='luna'?1:0)+(pose==='sentar'?2:0))}</span>`;}
 function avBase(u,sc=2,mode='idle',cls=''){
-  const pose=POSE[mode]||mode;if(AV_POSES.includes(pose)&&avIsDef(u)&&asHas('c/'+u,pose)){const o=AVO||outfitOf(u),key=o!=='normal'&&pose!=='dormir'?(wearSheet(u,o)||'c/'+u):'c/'+u;return `<span class="av ${mode==='happy'||pose==='festejar'?'happy':''} ${cls}" aria-label="${USERS[u].name}">${asImg(key,Math.round(18*sc),pose)}</span>`;}
+  const pose=POSE[mode]||mode;if(AV_POSES.includes(pose)&&avIsDef(u)&&asHas('c/'+u,pose)){const o=AVO||outfitOf(u),key=(o!=='normal'||dressKey(u)!=='/')&&pose!=='dormir'?(wearSheet(u,o)||'c/'+u):'c/'+u;return `<span class="av ${mode==='happy'||pose==='festejar'?'happy':''} ${cls}" aria-label="${USERS[u].name}">${asImg(key,Math.round(18*sc),pose)}</span>`;}
   if(!POSE[mode])mode='happy';const m=mode[0];
   return `<svg class="av ${mode==='happy'?'happy':''} ${cls}" width="${Math.round(18*sc)}" height="${Math.round(22*sc)}" viewBox="0 0 18 22" shape-rendering="crispEdges" style="--ad:-${(Math.random()*3.6).toFixed(2)}s" aria-label="${USERS[u].name}"><use class="f1 ${m}" href="#av-${u}-${m}0"/><use class="f2 ${m}" href="#av-${u}-${m}1"/></svg>`;}
 const whoAv=(w,sc=1.1,mode='idle')=>w==='team'||w==='each'||w==='both'?`<span class="duo">${av('paulo',sc,mode)}${av('luna',sc,mode)}</span>`:av(w,sc,mode);
@@ -1318,7 +1344,7 @@ function stage(){const mom=stageMoment();const mk=(u,dur,x)=>{const ch=cheer&&ch
     const umb=outfitOf(u)==='chuva'&&pose!=='dormir';
     return `<div class="walker ${ch?'cheer':''} ${still?'pose':''} ${umb?'umbw':''}" style="--dur:${dur}s;--dl:${dl}s;--x:${still?(u==='paulo'?'30%':'52%'):x};--sd:${u==='paulo'?-1:-7}s"><span class="say">${esc(say)}</span>${moodOf(u)&&!ch?`<span class="mood">${moodOf(u)}</span>`:''}${umb?umbrella(u,2.4):''}${av(u,2.4,still?pose:ch?'happy':'walk')}</div>`;};
   const sky=wxOn()?stageSky():{cls:'',html:'<span class="moon"></span>'};
-  bgPrep();return `<div class="stage ${sky.cls} ${BG.cur?'hasbg':''}">${bgId()?'<canvas class="bgcv stbg" width="108" height="234" aria-hidden="true"></canvas>':''}<button class="ssbtn" data-act="ss" title="Ecrã de sonho" aria-label="Ecrã de sonho">⛶</button>${sky.html}<span class="hv">${sprite('hive',2)}</span>${stagePot()}${mk('paulo',19,'18%')}${mk('luna',23,'62%')}${tissotStage()}${cpStage()}<span class="ground"></span></div>`;}
+  bgPrep();return `<div class="stage ${sky.cls} ${BG.cur?'hasbg':''}">${bgId()?'<canvas class="bgcv stbg" width="108" height="234" aria-hidden="true"></canvas>':''}<button class="ssbtn" data-act="ss" title="Ecrã de sonho" aria-label="Ecrã de sonho">⛶</button>${sky.html}${decoStage()}<span class="hv">${sprite('hive',2)}</span>${stagePot()}${mk('paulo',19,'18%')}${mk('luna',23,'62%')}${tissotStage()}${cpStage()}<span class="ground" style="${groundCss()}"></span></div>`;}
 
 let potSeen=null;
 function stagePot(){const sp=superPot(),pct=Math.min(100,sp/SUPER_GOAL*100),full=sp>=SUPER_GOAL;
@@ -1396,12 +1422,12 @@ function wearGrid(g,b,o,u){if(!o||o==='normal')return g;const H=g.length,W=g[0].
   return out;}
 /* folhas do pacote vestidas no browser (uma vez por roupa) */
 const WEARC={};
-function wearSheet(u,o){const key='c/'+u,vk=key+'~'+o+'~'+Object.values(wearOf(u)).join('');if(window.AS&&AS[vk])return vk;if(WEARC[vk]||!window.AS||!AS[key])return null;WEARC[vk]=1;
+function wearSheet(u,o){const dr=Object.assign({},dressOf(u)),key='c/'+u,vk=key+'~'+o+'~'+Object.values(wearOf(u)).join('')+'~'+(dr.top||'')+'/'+(dr.bot||'');if(window.AS&&AS[vk])return vk;if(WEARC[vk]||!window.AS||!AS[key])return null;WEARC[vk]=1;
   const S_=AS[key],img=new Image();img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const x=cv.getContext('2d');x.drawImage(img,0,0);
     const id=x.getImageData(0,0,cv.width,cv.height),d=id.data,b=AVDEF[u],skip=S_.a.dormir?S_.a.dormir[0]:-1,hx=v=>v.toString(16).padStart(2,'0');
     for(let r=0;r<S_.r;r++){if(r===skip)continue;for(let c=0;c<S_.c;c++){const at=(y,xx)=>((r*S_.h+y)*cv.width+c*S_.w+xx)*4;const g=[];let any=false;
       for(let y=0;y<S_.h;y++){const row=[];for(let xx=0;xx<S_.w;xx++){const i=at(y,xx);if(d[i+3]>128){any=true;row.push('#'+hx(d[i])+hx(d[i+1])+hx(d[i+2]));}else row.push(null);}g.push(row);}
-      if(!any)continue;const o2=wearGrid(g,b,o,u);
+      if(!any)continue;const o2=dressGrid(wearGrid(g,b,o,u),b,u,dr);
       for(let y=0;y<S_.h;y++)for(let xx=0;xx<S_.w;xx++){const i=at(y,xx),v=o2[y][xx];if(!v)d[i+3]=0;else{d[i]=parseInt(v.slice(1,3),16);d[i+1]=parseInt(v.slice(3,5),16);d[i+2]=parseInt(v.slice(5,7),16);d[i+3]=255;}}}}
     x.putImageData(id,0,0);AS[vk]=Object.assign({},S_,{s:cv.toDataURL()});if(!$('#modal').innerHTML)render();else if(profU&&$('#modal .psheet'))profSheet(profU);}catch(e){console.warn('wear',e);}};img.src=S_.s;return null;}
 const UMB=['......XXXX......','....XXccccXX....','..XXcchcccccXX..','.Xcch'+'c'.repeat(9)+'X.','XcchcccccccccccX','XXXXXXXXXXXXXXXX','.......XX.......','.......XX.......','.......XX.......'];
@@ -2390,6 +2416,83 @@ function accSvg(k,sc,dy=0){const ck=k+'|'+dy;if(!ACCSVG[ck]){const m=new Map();f
     let r='';for(const [key,c] of o){const [x,y]=key.split(',');r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`;}ACCSVG[ck]=r;}
   return `<svg class="acc" width="${Math.round(18*sc)}" height="${Math.round(22*sc)}" viewBox="0 0 18 22" shape-rendering="crispEdges">${ACCSVG[ck]}</svg>`;}
 function accPrev(u,k,sc=1.8){ACCO=k;const h=av(u,sc,'parado');ACCO=null;return h;}
+const DECO_PX={"arvore":[".....y.....","....yyy....",".....y.....",".....g.....","....ggg....","...ggrgg...","....ggg....","...ggggg...","..ggyggbg..","...ggggg...","..ggggggg..",".ggbgggrgg.","..ggggggg..",".gggggyggg.","ggrggggbggg","....ttt...."],"vaso":["..g.g..",".ggGgg.","gGgggGg",".ggGgg.","..gGg..","...g...",".ooooo.",".onnno.","..ooo.."],"candeeiro":[".ddd.","dyyyd","dyyyd",".ddd.","..d..","..d..","..d..","..d..","..d..","..d..","..d..","..d..","..d..","..d..","..d..","..d..",".ddd.","ddddd"],"banco":["nnnnnnnnnnnnnn","tttttttttttttt","nnnnnnnnnnnnnn","tttttttttttttt",".d..........d.",".d..........d.","dd..........dd"],"galo":["...rr....","..rrd....",".ydwd..dd","..rdd.ddd","..dddddd.",".dddpddyd",".ddyddrdd","..dddddd.","...dddd..","....y.y..","....y.y..","...yy.yy."],"flores":[".p...y...r..","pyp.yoy.rwr.",".p...y...r..",".g...g...g..","nnnnnnnnnnnn","nnnnnnnnnnnn"],"caixa":[".rrrr.","rrrrrr","rddddr","rrrrrr","rrwwrr","rrrrrr","rrrrrr",".rrrr.","..SS..","..SS..","..SS..",".SSSS."],"bandeira":["Sgggrrrrr.","Sgggyrrrr.","Sggyyyrrr.","Sgggyrrrr.","Sgggrrrrr.","S.........","S.........","S.........","S.........","S.........","S.........","S.........","S.........","S.........","S.........","SS........"],"fogueira":["....y....","...yoy...","..yoroy..","..orrro..",".oryyro..","..orrro..","ntnntnntn",".nn...nn."],"cogumelo":["..rrr..",".rwrrr.","rrrrwrr","rwrrrrr","..ccc..","..ccc..",".ccccc."],"boneco":["...ddd...","...ddd...","..ddddd..","...www...","..wdwdw..","..wwoww..","...www...","..rrrrr..",".wwwwwww.",".wwwdwww.","wwwwwwwww","wwwwdwwww",".wwwwwww.","..wwwww.."]};
+/* ================= BOUTIQUE DO MEL: vestuário, cenário e extras ================= */
+/* Vestuário: cada peça troca as cores da camisola (top) ou das calças (bot) do boneco, com um padrão. Compra-se por pessoa. */
+const CLO={
+  top:{t_branca:{n:'T-shirt branca',i:'👕',price:8,c:['#f4f4f4']},t_preta:{n:'T-shirt preta',i:'🖤',price:8,c:['#333c57']},t_verde:{n:'Camisola verde',i:'💚',price:10,c:['#38b764']},
+    t_mar:{n:'Riscas marinheiro',i:'⚓',price:15,pat:'stripe',c:['#f4f4f4','#3b5dc9']},t_bolas:{n:'Bolinhas',i:'🌸',price:15,pat:'dots',c:['#ef7da8','#f4f4f4']},
+    t_hoodie:{n:'Hoodie roxo',i:'🟣',price:16,pat:'hood',c:['#5d275d','#b55088']},t_xadrez:{n:'Flanela xadrez',i:'🪵',price:18,pat:'check',c:['#b13e53','#1a1c2c']},
+    t_mel:{n:'Camisola Abelha',i:'🐝',price:20,pat:'stripe',c:['#ffcd75','#1a1c2c']},t_nata:{n:'T-shirt Nata',i:'🥮',price:22,pat:'logo',c:['#fff2be','#c08a3e']},
+    t_mim:{n:'Made in Maia',i:'🧡',price:30,pat:'logo',c:['#ef7d57','#f4f4f4']},
+    t_ouro:{n:'Camisa dourada',i:'✨',pat:'shine',c:['#f4b41b','#fff2be'],lock:u=>levelOf(xpOf(u)).lv>=10,ld:'Chega ao nível 10'}},
+  bot:{b_preta:{n:'Calças pretas',i:'🖤',price:8,c:['#333c57']},b_jeans:{n:'Jeans',i:'👖',price:10,pat:'seam',c:['#3b5dc9','#29366f']},b_caqui:{n:'Caqui',i:'🟫',price:10,c:['#a07850']},
+    b_verm:{n:'Calças vermelhas',i:'❤️',price:12,c:['#b13e53']},b_branca:{n:'Calças brancas',i:'🤍',price:12,pat:'seam',c:['#f4f4f4','#c2c3c7']},b_xadrez:{n:'Calças xadrez',i:'🟩',price:15,pat:'check',c:['#38b764','#257179']}}};
+const cloFind=k=>CLO.top[k]?['top',CLO.top[k]]:CLO.bot[k]?['bot',CLO.bot[k]]:[null,null];
+const cloHas=(u,k)=>{const [,c]=cloFind(k);if(!c)return false;if(c.lock)return c.lock(u);return live('items').some(i=>i.id==='it_'+u+'_'+k);};
+let DRO=null;
+function dressOf(u){if(DRO&&DRO.u===u)return DRO;const p=profOf(u);const d={top:p&&p.top||'',bot:p&&p.bot||''};if(d.top&&!cloHas(u,d.top))d.top='';if(d.bot&&!cloHas(u,d.bot))d.bot='';return d;}
+const dressKey=u=>{const d=dressOf(u);return (d.top||'')+'/'+(d.bot||'');};
+function cloPat(c,x,y,w,h){const [a,b]=c.c;switch(c.pat){case 'stripe':return y%2?b:a;case 'check':return ((x>>1)+(y>>1))%2?b:a;case 'dots':return x%3===1&&y%2===1?b:a;
+  case 'logo':return y===1&&(x===(w>>1)||x===(w>>1)-1)?b:a;case 'hood':return y===0?b:a;case 'shine':return (x+y)%4===0?b:a;case 'seam':return x===(w>>1)?b:a;default:return a;}}
+function dressGrid(g,b,u,dd){const d=dd||dressOf(u);if(!d.top&&!d.bot)return g;const H=g.length,W=g[0].length,eq=(c,x)=>!!c&&!!x&&c.toLowerCase()===x.toLowerCase();
+  let sT=-1,sB=-1;for(let y=Math.floor(H*.35);y<H;y++){let n=0;for(let x=0;x<W;x++)if(eq(g[y][x],b.shirt))n++;if(n>=3){if(sT<0)sT=y;sB=y;}}
+  const s=g.map(r=>r.slice());
+  const paint=(test,c,y0,y1)=>{let x0=W,x1=-1;for(let y=y0;y<=y1;y++)for(let x=0;x<W;x++)if(test(s[y][x])){x0=Math.min(x0,x);x1=Math.max(x1,x);}
+    if(x1<0)return;for(let y=y0;y<=y1;y++)for(let x=0;x<W;x++)if(test(s[y][x]))s[y][x]=cloPat(c,x-x0,y-y0,x1-x0+1,y1-y0+1);};
+  if(d.top&&sT>=0)paint(v=>eq(v,b.shirt),CLO.top[d.top],sT,sB);
+  if(d.bot&&b.pants){let p0=-1,p1=-1;for(let y=(sB>=0?sB+1:Math.floor(H*.5));y<H;y++)if(s[y].some(v=>eq(v,b.pants))){if(p0<0)p0=y;p1=y;}if(p0>=0)paint(v=>eq(v,b.pants),CLO.bot[d.bot],p0,p1);}
+  return s;}
+function cloPrev(u,k,sc=2.2){const [slot]=cloFind(k);const cur=dressOf(u);DRO={u,top:cur.top,bot:cur.bot};if(slot)DRO[slot]=k;let h;
+  try{if(avIsDef(u)&&asHas('c/'+u,'parado')){AVO='normal';h=av(u,sc,'parado');AVO=null;}else{const a=avOf(u);h=`<svg width="${Math.round(18*sc)}" height="${Math.round(22*sc)}" viewBox="0 0 18 22" shape-rendering="crispEdges">${avRects(dressGrid(avPixels(a,'i0'),a,u))}</svg>`;}}finally{DRO=null;AVO=null;}return h;}
+function cloGrid(u,shop){const cur=dressOf(u);let h='';
+  for(const [slot,title] of [['top','👕 CAMISOLAS'],['bot','👖 CALÇAS']]){const list=Object.entries(CLO[slot]).filter(([k])=>shop||cloHas(u,k));if(!list.length)continue;
+    h+=`<h4 class="bhead">${title}</h4><div class="accg">${list.map(([k,c])=>{const has=cloHas(u,k),on=cur[slot]===k,can=!c.lock&&honeyOf(u)>=c.price;
+      return `<div class="acard px ${on?'on':''} ${has?'':'lockd'}">${cloPrev(u,k)}<b>${c.i} ${c.n}</b>${has?`<button class="${on?'ghost':'gold'}" data-act="cloeq" data-s="${slot}" data-v="${on?'':k}">${on?'TIRAR':'VESTIR'}</button>`:c.lock?`<small>🔒 ${c.ld}</small>`:`<button class="${can?'gold':'ghost'}" data-act="clobuy" data-v="${k}" ${can?'':'disabled'}>${c.price}🍯</button>`}</div>`;}).join('')}</div>`;}
+  return h||'<p class="note">Ainda não tens roupa comprada. Vai à 🛍 Loja › Boutique.</p>';}
+
+/* Cenário: decorações em pixel art no palco (são da colmeia: aparecem aos dois) */
+const DPAL={g:'#38b764',G:'#257179',t:'#a05b3b',y:'#ffcd75',o:'#ef7d57',r:'#b13e53',p:'#ef7da8',w:'#f4f4f4',s:'#94b0c2',S:'#566c86',b:'#3b5dc9',B:'#29366f',n:'#7a4a2a',c:'#fff2be',d:'#1a1c2c'};
+const DECO={arvore:{n:'Árvore de Natal',i:'🎄',price:40,x:3},luzes:{n:'Luzes de Natal',i:'💡',price:25,top:1},boneco:{n:'Boneco de neve',i:'⛄',price:30,x:14},
+  vaso:{n:'Vaso com planta',i:'🪴',price:12,x:44},flores:{n:'Canteiro de flores',i:'🌷',price:15,x:23},cogumelo:{n:'Cogumelos',i:'🍄',price:10,x:37},
+  banco:{n:'Banco de jardim',i:'🪑',price:25,x:48},candeeiro:{n:'Candeeiro de rua',i:'🏮',price:30,x:31},galo:{n:'Galo de Barcelos',i:'🐓',price:35,x:58},
+  fogueira:{n:'Fogueira',i:'🔥',price:20,x:67,fx:'flick'},caixa:{n:'Caixa do correio',i:'📮',price:18,x:1},bandeira:{n:'Bandeira de Portugal',i:'🇵🇹',price:20,x:75}};
+const DSVG={};
+function decoSvg(k,sc=2){const g=DECO_PX[k];if(!g)return '';if(!DSVG[k]){const H=g.length,W=g[0].length,on=(x,y)=>y>=0&&y<H&&x>=0&&x<W&&g[y][x]!=='.';let r='';
+    for(let y=-1;y<=H;y++)for(let x=-1;x<=W;x++){const ch=on(x,y)?g[y][x]:null;let c=ch?DPAL[ch]:null;if(!c&&(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)))c='#1a1c2c';if(c)r+=`<rect x="${x+1}" y="${y+1}" width="1" height="1" fill="${c}"/>`;}
+    DSVG[k]={r,W:W+2,H:H+2};}
+  const v=DSVG[k];return `<svg width="${v.W*sc}" height="${v.H*sc}" viewBox="0 0 ${v.W} ${v.H}" shape-rendering="crispEdges">${v.r}</svg>`;}
+/* Extras: chão do palco (um de cada vez) e efeitos animados */
+const GROUNDS={calcada:{n:'Calçada portuguesa',i:'⬜',price:30,css:'background:repeating-radial-gradient(circle at 0 100%,#f4f4f4 0 3px,#333c57 3px 4.5px) 0 0/12px 12px;border-top-color:#c2c3c7'},
+  praia:{n:'Areia de praia',i:'🏖',price:25,css:'background:radial-gradient(#c08a3e 1px,transparent 1.5px) 0 0/7px 5px,#ffcd75;border-top-color:#fff2be'},
+  neve:{n:'Neve',i:'❄️',price:25,css:'background:radial-gradient(#a6e3ff 1px,transparent 1.5px) 0 0/9px 6px,#f4f4f4;border-top-color:#ffffff'},
+  madeira:{n:'Deck de madeira',i:'🪵',price:20,css:'background:repeating-linear-gradient(90deg,#a05b3b 0 10px,#7a4a2a 10px 11px);border-top-color:#c08a5a'},
+  flores:{n:'Prado florido',i:'🌼',price:22,css:'background:radial-gradient(#ffcd75 1px,transparent 1.5px) 3px 2px/11px 6px,radial-gradient(#ef7da8 1px,transparent 1.5px) 0 0/9px 7px,#38b764'}};
+const FX={pirilampos:{n:'Pirilampos',i:'✨',price:30,nn:9},coracoes:{n:'Corações',i:'💕',price:25,nn:6},bolhas:{n:'Bolhas de sabão',i:'🫧',price:20,nn:7},
+  confetes:{n:'Confetes',i:'🎊',price:25,nn:14},estrelas:{n:'Estrelas cadentes',i:'🌠',price:35,nn:3},folhas:{n:'Folhas a cair',i:'🍂',price:20,nn:7}};
+const hiveItem=k=>live('items').find(i=>i.id==='it_hive_'+k);
+const hiveHas=k=>!!hiveItem(k);
+const hiveOn=k=>{const i=hiveItem(k);return !!i&&i.on!==false;};
+const hiveCat=k=>DECO[k]?'deco':GROUNDS[k.replace(/^g_/,'')]&&k.startsWith('g_')?'ground':FX[k.replace(/^fx_/,'')]&&k.startsWith('fx_')?'fx':null;
+function groundCss(){for(const k of Object.keys(GROUNDS))if(hiveOn('g_'+k))return GROUNDS[k].css;return '';}
+function decoStage(){let h='';for(const [k,d] of Object.entries(DECO)){if(!hiveOn(k))continue;
+    if(d.top){h+=`<span class="lights">${Array.from({length:18},(_,i)=>`<i style="left:${i*5.6+1}%;--c:${['#b13e53','#ffcd75','#38b764','#41a6f6'][i%4]};--d:${(i%4)*.35}s"></i>`).join('')}</span>`;continue;}
+    h+=`<span class="deco ${d.fx||''}" style="left:${d.x}%">${decoSvg(k,2)}</span>`;}
+  for(const [k,f] of Object.entries(FX)){if(!hiveOn('fx_'+k))continue;
+    h+=`<span class="fxl fx-${k}" aria-hidden="true">${Array.from({length:f.nn},(_,i)=>`<i style="left:${(i*37+11)%96}%;top:${(i*23+7)%70}%;--d:${-((i*1.7)%6).toFixed(1)}s;--c:${['#ef7da8','#ffcd75','#41a6f6','#38b764','#b13e53','#f4f4f4'][i%6]}"></i>`).join('')}</span>`;}
+  return h;}
+let bTab='clo';
+function hiveCard(k,name,ic,price,prev){const has=hiveHas(k),on=hiveOn(k),can=honeyOf(me)>=price;const it=hiveItem(k);
+  return `<div class="acard px ${on?'on':''} ${has?'':'lockd'}"><div class="dprev">${prev}</div><b>${ic} ${name}</b>${has?`<small>de ${USERS[it.by]?USERS[it.by].name:'?'}</small><button class="${on?'ghost':'gold'}" data-act="hivetog" data-v="${k}">${on?'✓ NO PALCO':'PÔR NO PALCO'}</button>`:`<button class="${can?'gold':'ghost'}" data-act="hivebuy" data-v="${k}" ${can?'':'disabled'}>${price}🍯</button>`}</div>`;}
+function boutique(){const chips=[['clo','👕 ROUPA'],['acc','👒 ACESS.'],['deco','🏡 CENÁRIO'],['ext','✨ EXTRAS']].map(([k,l])=>`<button class="${bTab===k?'on':''}" data-act="btab" data-v="${k}">${l}</button>`).join('');
+  let body='';
+  if(bTab==='clo')body=`<small class="note">Roupa só tua: compra e veste. O tempo ainda manda no casaco, no impermeável e no pijama.</small>${cloGrid(me,true)}`;
+  else if(bTab==='acc')body=`<small class="note">Compra com mel e veste no teu perfil (⚙). Alguns só se desbloqueiam com conquistas.</small>${accGrid(me,true)}`;
+  else if(bTab==='deco')body=`<small class="note">Decoração da colmeia: quem compra paga, mas aparece no palco dos dois. Podes tirar e voltar a pôr.</small><div class="accg">${Object.entries(DECO).map(([k,d])=>hiveCard(k,d.n,d.i,d.price,d.top?'<span class="lights demo">'+Array.from({length:6},(_,i)=>`<i style="left:${i*16+4}%;--c:${['#b13e53','#ffcd75','#38b764','#41a6f6'][i%4]};--d:${(i%4)*.35}s"></i>`).join('')+'</span>':decoSvg(k,3))).join('')}</div>`;
+  else body=`<h4 class="bhead">🟫 CHÃO DO PALCO <small>(um de cada vez)</small></h4><div class="accg">${Object.entries(GROUNDS).map(([k,g])=>hiveCard('g_'+k,g.n,g.i,g.price,`<span class="gsw" style="${g.css}"></span>`)).join('')}</div>
+    <h4 class="bhead">🎆 EFEITOS NO PALCO</h4><div class="accg">${Object.entries(FX).map(([k,f])=>hiveCard('fx_'+k,f.n,f.i,f.price,`<span class="fxdemo">${f.i}</span>`)).join('')}</div>`;
+  return `<h3 id="boutique">👗 BOUTIQUE DO MEL</h3><div class="chips bchips">${chips}</div>${body}`;}
+
 function accGrid(u,shop){const cur=accOf(u);
   return `<div class="accg">${shop?'':`<button class="acard px ${!cur?'on':''}" data-act="acceq" data-v="">${accPrev(u,'')}<b>Nada</b></button>`}${Object.entries(ACC).map(([k,a])=>{const has=accHas(u,k),can=!a.lock&&honeyOf(u)>=a.price;
     return `<div class="acard px ${cur===k?'on':''} ${has?'':'lockd'}">${accPrev(u,k)}<b>${a.i} ${a.n}</b>${has?`<button class="${cur===k?'ghost':'gold'}" data-act="acceq" data-v="${cur===k?'':k}">${cur===k?'TIRAR':'VESTIR'}</button>`:a.lock?`<small>🔒 ${a.ld}</small>`:`<button class="${can?'gold':'ghost'}" data-act="accbuy" data-v="${k}" ${can?'':'disabled'}>${a.price}🍯</button>`}</div>`;}).join('')}</div>`;}
@@ -2497,7 +2600,7 @@ const OUTFITS=[['auto','🌦','Automático'],['normal','👕','Normal'],['fresco
 const WEARK=[['coat','🧥 Casaco'],['scarf','🧣 Cachecol'],['hat','🧢 Gorro'],['rain','🟨 Impermeável'],['pj','🌙 Pijama'],['umb','☂️ Guarda-chuva']];
 const WPAL=['#a05b3b','#b13e53','#5d275d','#3b5dc9','#41a6f6','#1fb5a6','#38b764','#ffcd75','#ef7da8','#f4f4f4','#333c57'];
 const POSES_UI=[['parado','🧍'],['feliz','😄'],['festejar','🎉'],['acenar','👋'],['beijo','😘'],['cozinhar','🍳'],['varrer','🧹'],['sentar','🪑'],['dormir','💤'],['andar','🚶']];
-function wearPrev(u,k){if(avIsDef(u)&&asHas('c/'+u,'parado')){AVO=k;const h=av(u,2,'parado');AVO=null;return h;}const a=avOf(u);return `<svg width="36" height="44" viewBox="0 0 18 22" shape-rendering="crispEdges">${avRects(wearGrid(avPixels(a,'i0'),a,k,u))}</svg>`;}
+function wearPrev(u,k){if(avIsDef(u)&&asHas('c/'+u,'parado')){AVO=k;const h=av(u,2,'parado');AVO=null;return h;}const a=avOf(u);return `<svg width="36" height="44" viewBox="0 0 18 22" shape-rendering="crispEdges">${avRects(dressGrid(wearGrid(avPixels(a,'i0'),a,k,u),a,u))}</svg>`;}
 function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),pr=profOf(u),of=(pr&&pr.outfit)||'auto';
   const tabs=[['stats','📊 FICHA'],...(mine?[['wear','👗 ROUPA']]:[]),['items','🎒 ITENS']];if(!tabs.some(t=>t[0]===profTab))profTab='stats';
   const pose=profPose||'parado';let body='';
@@ -2510,6 +2613,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
      <div class="wgrid">${OUTFITS.map(([k,i,n])=>`<button class="wcard px ${of===k?'on':''}" data-act="outfit" data-v="${k}">${k==='auto'?`<span class="wauto">${WXI[(wxNow()||{}).k]?WXI[wxNow().k][0]:'🌦'}</span>`:wearPrev(u,k)}<small>${i} ${n}</small></button>`).join('')}</div>
      <h3>🎨 CORES</h3>${WEARK.map(([k,n])=>`<div class="wcol"><span>${n}</span><div>${WPAL.map(c=>`<button class="swatch ${w[k]===c?'on':''}" style="background:${c}" data-act="wearc" data-k="${k}" data-v="${c}" aria-label="${c}"></button>`).join('')}</div></div>`).join('')}
      <button class="ghost" data-act="wearreset">↺ CORES ORIGINAIS</button>
+     <h3>👕 VESTUÁRIO</h3>${cloGrid(u)}
      <h3>👒 ACESSÓRIOS</h3>${accGrid(u)}`;}
   else{const reds=live('redemptions').filter(r=>r.by===u).sort((a,b)=>b.ts-a.ts);
     const tro=live('achs').filter(a=>a.user===u).sort((a,b)=>b.ts-a.ts).map(a=>({x:a,d:ACH.find(z=>z.id===a.ach)})).filter(o=>o.d);
@@ -2526,6 +2630,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.26.0',d:'14 dez 2026',t:['👗 Boutique do Mel na Loja: vestuário, acessórios, cenário e extras','👕 Vestuário: 11 camisolas (riscas, xadrez, bolinhas, Abelha, Nata, Made in Maia…) e 6 calças — cada um compra e veste a sua; a camisa dourada desbloqueia no nível 10','🏡 Cenário: 12 decorações em pixel art para o palco (árvore e luzes de Natal, boneco de neve, galo de Barcelos, candeeiro, banco, fogueira…), compradas para a colmeia','✨ Extras: chão do palco (calçada portuguesa, praia, neve, deck, prado) e efeitos (pirilampos, corações, bolhas, confetes, estrelas cadentes, folhas)']},
   {v:'0.25.0',d:'14 dez 2026',t:['🔎 Nos detalhes de cada produto: PROCURAR PREÇO E ONDE COMPRAR — abre a pesquisa do Continente, do Auchan, a comparação de preços e as lojas perto','💡 Preço sugerido nos detalhes, com botão USAR para repor o preço de referência','🥛 Leite com chocolate: ícone novo em pixel art e preço sugerido (Ucal 1 L: 3,15€ Continente · 3,23€ Auchan)','🖼 Os produtos podem ter ícones em pixel art (escolhe-se nos detalhes)']},
   {v:'0.24.0',d:'14 dez 2026',t:['📱 iPad ao alto: a app ocupa o ecrã todo — missões em 2 colunas, palco maior, menu com botões maiores e janelas mais largas','🖥 iPad deitado: menu numa barra à esquerda e uma coluna fixa com o teu cartão, a colmeia e o palco sempre à vista; o conteúdo fica à direita','Agenda, Painel, Mural, Baú, Compras, Colmeia e Apps arrumados em grelhas para ecrãs grandes; o chat ocupa a altura toda']},
   {v:'0.23.1',d:'14 dez 2026',t:['🔒 App privada: sem a chave da colmeia não se vê nada — nem a app, nem o manual, nem fotos ou áudios. Cada aparelho entra uma vez com a chave','🤖 Bloqueio de robôs: motores de busca, IAs, scrapers e pré-visualizações de links levam “Privado.”','🚪 ⚙ › SAIR DESTE APARELHO fecha a app num aparelho']},
@@ -2721,14 +2826,14 @@ function rBanner(r){const sc=rScene(r),n=sc.v.length,vi=(rHash(r.id)+(RVER[r.id]
   const p=me==='paulo'?'luna':'paulo',ic=esc(r.icon||'🎁');
   return `<div class="rban s-${s} sh-${shot}" data-act="rver" data-id="${r.id}" title="Toca para outra versão"><div class="bgz">${RDECO[s]||''}</div>${fn(me,p,ic)}<b class="vig"></b><span class="shot">${RSHOT[shot]}<i>${'●'.repeat(vi+1)}${'○'.repeat(n-vi-1)}</i></span>`;}
 function vShop(){const rs=live('rewards').sort((a,b)=>a.cost-b.cost);const red=live('redemptions').filter(r=>!r.delivered).sort((a,b)=>b.ts-a.ts);const bal=honeyOf(me);
-  return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/wallet.png" alt="" style="width:48px"> LOJA DO MEL ${infoB('loja')}</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small>
+  return `<h2 style="display:flex;align-items:center;gap:8px"><img class="pix floaty" src="img/wallet.png" alt="" style="width:48px"> LOJA DO MEL ${infoB('loja')}</h2><small class="note">Gasta o teu mel em recompensas da vida real. O teu par entrega-as.</small><button class="gold bigadd" data-act="bjump">👗 BOUTIQUE: ROUPA, CENÁRIO E EXTRAS ↓</button>
   ${red.length?`<h3>📦 POR ENTREGAR</h3>${red.map(r=>`<div class="rw px"><span class="ic">${esc(r.icon||'🎁')}</span><div style="flex:1"><b>${esc(r.title)}</b><br><small>${USERS[r.by].name} trocou · ${fmtWhen(r.ts)}</small></div>${r.by!==me?`<button class="green fit" data-act="deliver" data-id="${r.id}">ENTREGUE ✓</button>`:`<small class="fit">à espera…</small>`}</div>`).join('')}`:''}
   <div class="shopkeep px">${pIco('shopping',56)||'<span style="font-size:44px">🛍</span>'}<div class="say2">Bem-vind${me==='luna'?'a':'o'}! Tens <b>${hf(bal)}🍯</b> para gastar.<br><small>${rs.filter(r=>bal>=r.cost).length} de ${rs.length} recompensas ao teu alcance</small></div></div>
   <div class="rgrid">${rs.map((r,ix)=>{const ok=bal>=r.cost,pc=Math.min(100,bal/r.cost*100),hue=[ '#b13e53','#3b5dc9','#38b764','#ef7d57','#5d275d','#1fb5a6','#a05b3b','#29366f'][ix%8];
     return `<div class="rcard px ${ok?'ok':''}" style="--rc:${hue}">${rBanner(r)}<span class="rprice">${r.cost}🍯</span><button class="rx2" data-act="edit" data-k="rewards" data-id="${r.id}" aria-label="editar">✎</button></div>
      <b class="rt">${esc(r.title)}</b>${ok?'':`<div class="rbar"><i style="width:${pc}%"></i></div><small class="rmiss">faltam ${hf(r.cost-bal)}🍯</small>`}
      <div class="rbtns"><button class="${ok?'gold':'ghost'}" data-act="redeem" data-id="${r.id}" ${ok?'':'disabled'}>${ok?'COMPRAR':'🔒'}</button><button class="x" data-act="dr" data-id="${r.id}" aria-label="apagar">✕</button></div></div>`;}).join('')}</div>
-  <h3>👒 ACESSÓRIOS PARA O TEU BONECO</h3><small class="note">Compra com mel e veste no teu perfil (⚙). Alguns só se desbloqueiam com conquistas.</small>${accGrid(me,true)}
+  ${boutique()}
   <div class="form px"><b class="pf" style="font-size:9px">+ NOVA RECOMPENSA</b><div class="row"><input id="nr_i" data-keep placeholder="🎁" maxlength="4" class="fit" style="width:64px;text-align:center"><input id="nr_t" data-keep placeholder="ex.: Dormir até tarde ao domingo" maxlength="60"></div><input id="nr_c" data-keep type="number" min="1" max="10000" placeholder="preço em 🍯"><button class="gold" data-act="ar">ADICIONAR RECOMPENSA</button></div>`;}
 function vStats(){const hiveXP=xpOf('paulo')+xpOf('luna');const hl=levelOf(hiveXP/2);const cells=24,fill=Math.round(hl.pct*cells);
   const col=u=>{const L=levelOf(xpOf(u)),s=stats(u),t=s.tok;return `<div class="card px">${sprite(u,5,'bob')}<b class="pf" style="font-size:10px">${USERS[u].name}</b><div class="big">${hf(honeyOf(u))}🍯</div><small>NV ${L.lv} ${titleOf(L.lv)}<br>${s.quests} missões · 🔥${s.streak}<br>${live('achs').filter(a=>a.user===u).length} conquistas</small><div style="margin-top:6px;font-size:15px">${Object.keys(CATS).map(c=>`${CATS[c].i}${t[c]}`).join(' ')}</div></div>`;};
@@ -3193,6 +3298,17 @@ const ACTS={
   wearreset:()=>{put('profiles',{id:'p_'+me,user:me,wear:{}});avKey='';render();profSheet(me);},
   achd:b=>achSheet(b.dataset.id),
   acceq:b=>{const k=b.dataset.v;if(k&&!accHas(me,k))return;put('profiles',{id:'p_'+me,user:me,acc:k});sfx('blip');if(k)doCheer(me);render();if($('#modal .psheet'))profSheet(me);},
+  bjump:()=>{const e=document.getElementById('boutique');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},
+  btab:b=>{bTab=b.dataset.v;sfx('blip');render();},
+  cloeq:b=>{const k=b.dataset.v,sl=b.dataset.s;if(k&&!cloHas(me,k))return;put('profiles',{id:'p_'+me,user:me,[sl]:k});avKey='';sfx('blip');if(k)doCheer(me);render();if($('#modal .psheet'))profSheet(me);},
+  clobuy:b=>{const k=b.dataset.v,[sl,c]=cloFind(k);if(!c||c.lock||cloHas(me,k))return;if(honeyOf(me)<c.price){toast('Mel insuficiente');return;}if(!confirm(`Comprar ${c.n} por ${c.price}🍯?`))return;
+    put('items',{id:'it_'+me+'_'+k,user:me,item:k,ts:now()});put('ledger',{id:'clo_'+me+'_'+k,user:me,honey:-c.price,xp:0,reason:'👕 '+c.n,ts:now()});put('profiles',{id:'p_'+me,user:me,[sl]:k});avKey='';sfx('buy');celebrate('wallet','👕 '+c.n+'!');render();},
+  hivebuy:b=>{const k=b.dataset.v,cat=hiveCat(k);if(!cat||hiveHas(k))return;const o=cat==='deco'?DECO[k]:cat==='ground'?GROUNDS[k.slice(2)]:FX[k.slice(3)];
+    if(honeyOf(me)<o.price){toast('Mel insuficiente');return;}if(!confirm(`Comprar ${o.n} por ${o.price}🍯 para a colmeia?`))return;
+    if(cat==='ground')for(const g of Object.keys(GROUNDS))if(hiveOn('g_'+g))put('items',{id:'it_hive_g_'+g,on:false});
+    put('items',{id:'it_hive_'+k,user:'hive',by:me,item:k,on:true,ts:now()});put('ledger',{id:'hive_'+k,user:me,honey:-o.price,xp:0,reason:'🏡 '+o.n,ts:now()});sfx('buy');celebrate('wallet',o.i+' '+o.n+'!');render();},
+  hivetog:b=>{const k=b.dataset.v;if(!hiveHas(k))return;const on=!hiveOn(k);if(on&&hiveCat(k)==='ground')for(const g of Object.keys(GROUNDS))if('g_'+g!==k&&hiveOn('g_'+g))put('items',{id:'it_hive_g_'+g,on:false});
+    put('items',{id:'it_hive_'+k,on});sfx(on?'blip':'undo');render();},
   accbuy:b=>{const k=b.dataset.v,a=ACC[k];if(!a||a.lock||accHas(me,k))return;if(honeyOf(me)<a.price){toast('Mel insuficiente');return;}if(!confirm(`Comprar ${a.n} por ${a.price}🍯?`))return;
     put('items',{id:'it_'+me+'_'+k,user:me,item:k,ts:now()});put('ledger',{id:'acc_'+me+'_'+k,user:me,honey:-a.price,xp:0,reason:'👒 '+a.n,ts:now()});put('profiles',{id:'p_'+me,user:me,acc:k});sfx('buy');celebrate('wallet','👒 '+a.n+'!');render();if($('#modal .psheet'))profSheet(me);},
   mood:b=>{put('moods',{id:'md_'+me+'_'+ymd(),user:me,e:b.dataset.v,day:ymd(),ts:now()});sfx('blip');toast(b.dataset.v+' '+moodName(b.dataset.v));render();},
