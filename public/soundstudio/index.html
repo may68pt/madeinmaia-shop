@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/soundstudio/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14112b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sound Studio">
+<title>MiM Sound Studio 16</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%2314112b%22/%3E%3Cpath d=%22M2 8h2V5h2v6h2V3h2v10h2V6h2v2%22 stroke=%22%23ff4f1f%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14112b;--panel:#2d2660;--panel2:#231d4d;--ink:#f4f0e6;--dim:#a9a2d6;--edge:#0a0818;--hi:#3a3178;--acc:#ff4f1f;--acc2:#ffd23f;--ok:#3ee08f;--line:#4b40a0}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(circle at 15% -10%,#3b2a7a 0,transparent 45%),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px),var(--bg);background-attachment:fixed;color:var(--ink);font:21px/1.15 VT323,ui-monospace,monospace;-webkit-tap-highlight-color:transparent}
+main{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 14px 130px}
+h1{font:15px/1.5 "Press Start 2P",monospace;margin:6px 0 2px;text-shadow:3px 3px 0 var(--acc),6px 6px 0 var(--edge);letter-spacing:.5px}
+h2{font:10px/1.6 "Press Start 2P",monospace;margin:0 0 12px;color:var(--acc2)}
+.sub{color:var(--dim);margin:6px 0 18px}
+.card{background:var(--panel);padding:16px;margin:0 0 18px;box-shadow:0 -4px 0 var(--edge),0 4px 0 var(--edge),-4px 0 0 var(--edge),4px 0 0 var(--edge),inset 4px 4px 0 var(--hi)}
+.btn{font:10px/1.4 "Press Start 2P",monospace;color:#fff;background:var(--acc);border:0;padding:14px 14px;cursor:pointer;box-shadow:inset 0 -5px 0 #b8330f,inset 0 4px 0 #ff8a5c;touch-action:manipulation}
+.btn:active{transform:translateY(2px)}
+.btn.alt{background:#4b40a0;box-shadow:inset 0 -5px 0 #2d2660,inset 0 4px 0 #6d60c8}
+.btn.ok{background:#1f9e62;box-shadow:inset 0 -5px 0 #136b41,inset 0 4px 0 #4fd492}
+.btn[disabled]{opacity:.45;pointer-events:none}
+#drop{display:block;text-align:center;padding:34px 16px;border:3px dashed var(--line);cursor:pointer;transition:background .15s}
+#drop.over{background:#3a3178}
+#drop .big{font:12px/1.8 "Press Start 2P",monospace;color:var(--acc2);display:block;margin-bottom:8px}
+#drop input{display:none}
+.note{color:var(--dim);font-size:18px;margin:10px 0 0}
+#progress{display:none}
+.bar{height:16px;background:var(--edge);box-shadow:0 0 0 3px var(--line);margin:10px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--acc) 0 12px,#ff7a4f 12px 16px);transition:width .2s}
+#studio{display:none}
+#stage{position:relative;background:var(--edge);margin:0 0 10px}
+#stage video{display:block;width:100%;max-height:52vh;background:#000}
+#wave{display:block;width:100%;height:120px;cursor:pointer;touch-action:none}
+#seek{width:100%;margin:6px 0 2px;accent-color:var(--acc)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.chip{background:var(--panel2);padding:4px 10px;box-shadow:0 0 0 2px var(--line);font-size:19px}
+.chip b{color:var(--ok);font-weight:normal}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.preset{font:9px/1.5 "Press Start 2P",monospace;color:var(--ink);background:var(--panel2);border:0;padding:12px 8px;cursor:pointer;box-shadow:0 0 0 3px var(--line);text-align:left}
+.preset small{display:block;font:17px/1 VT323,monospace;color:var(--dim);margin-top:6px}
+.preset.on{box-shadow:0 0 0 3px var(--acc2);background:#3a3178}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0 0 12px}
+.ctl label{color:var(--ink)}
+.ctl output{color:var(--acc2);min-width:70px;text-align:right}
+.ctl input{grid-column:1/-1;width:100%;accent-color:var(--acc);height:26px}
+.ctl .hint{grid-column:1/-1;color:var(--dim);font-size:17px;margin-top:-2px}
+.group{margin:4px 0 14px;padding-top:8px;border-top:2px dashed var(--line)}
+.group:first-child{border:0;padding-top:0}
+select{font:20px VT323,monospace;background:var(--edge);color:var(--ink);border:0;padding:6px 8px;box-shadow:0 0 0 3px var(--line)}
+.toggle{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--acc)}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(10,8,24,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 -4px 0 var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none}
+#dock .in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+#play{width:54px;height:48px;padding:0;font-size:14px}
+#time{min-width:92px;color:var(--dim)}
+#ab{display:flex;flex:1;justify-content:flex-end}
+#ab button{font:9px/1.3 "Press Start 2P",monospace;border:0;padding:13px 10px;background:var(--panel2);color:var(--dim);cursor:pointer;box-shadow:0 0 0 3px var(--line)}
+#ab button.on{background:var(--acc);color:#fff}
+#ab button.on.orig{background:#6d60c8}
+#busy{position:absolute;top:8px;right:8px;font:8px "Press Start 2P",monospace;background:var(--acc2);color:var(--edge);padding:6px 8px;display:none}
+#exports .row{margin-top:6px}
+#exportBar{display:none}
+.err{color:#ff3b5c}
+footer{color:var(--dim);font-size:17px;text-align:center;margin-top:20px}
+@media (max-width:420px){h1{font-size:12px}#time{min-width:70px;font-size:18px}#ab button{padding:13px 7px;font-size:8px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>MiM SOUND STUDIO 16</h1>
+  <p class="sub">Phone recording → studio voice. Noise removal, voice tone, leveling and loudness. Everything runs on your device; your files are never uploaded.</p>
+
+  <section class="card" id="pick">
+    <label id="drop">
+      <span class="big">▶ CHOOSE VIDEO OR AUDIO</span>
+      tap here or drop a file · mp4 · mov · m4a · mp3 · wav
+      <input type="file" id="file" accept="video/*,audio/*,.mov,.mp4,.m4a,.mp3,.wav,.aac,.webm,.mkv">
+    </label>
+    <p class="note">Best for voice: talking to camera, voice-overs, interviews and podcasts. Clips of up to about 10 minutes work best on a phone.</p>
+  </section>
+
+  <section class="card" id="progress">
+    <h2 id="progTitle">LOADING…</h2>
+    <div class="bar"><i id="progBar"></i></div>
+    <div class="note" id="progNote"></div>
+  </section>
+
+  <div id="studio">
+    <section class="card">
+      <div id="stage"><span id="busy">RENDERING…</span></div>
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Position">
+      <div class="chips" id="stats"></div>
+    </section>
+
+    <section class="card">
+      <h2>PRESETS</h2>
+      <div class="presets" id="presets"></div>
+    </section>
+
+    <section class="card">
+      <h2>FINE TUNING</h2>
+      <div id="controls"></div>
+      <div class="row" style="justify-content:space-between;margin-top:6px">
+        <button class="btn alt" id="reset">RESET</button>
+        <button class="btn alt" id="another">NEW FILE</button>
+      </div>
+    </section>
+
+    <section class="card" id="exports">
+      <h2>EXPORT</h2>
+      <div class="row">
+        <button class="btn ok" id="exVideo" style="display:none">⬇ VIDEO + STUDIO AUDIO</button>
+        <button class="btn" id="exWav">⬇ STUDIO WAV</button>
+      </div>
+      <div id="exportBar"><div class="bar"><i id="exBar"></i></div><div class="note" id="exNote"></div></div>
+      <div class="row" id="shareRow" style="margin-top:12px"></div>
+      <p class="note">Video export keeps the original picture untouched (no re-encode) and swaps in the studio audio. On iPhone, use SHARE → Save Video to put it in Photos.</p>
+    </section>
+  </div>
+
+  <footer>Made in Maia · Sound Studio 16 · RNNoise + FFmpeg (open source)</footer>
+</main>
+
+<div id="dock"><div class="in">
+  <button class="btn" id="play" aria-label="Play">▶</button>
+  <span id="time">0:00 / 0:00</span>
+  <div id="ab"><button class="orig" data-m="orig">ORIGINAL</button><button data-m="studio" class="on">STUDIO</button></div>
+</div></div>
+
+<script type="module">
+import { DEFAULTS } from './dsp.js';
+
+const $ = (id) => document.getElementById(id);
+const SR = 48000;
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+
+// ---------- presets & controls ----------
+const PRESETS = {
+  studio:  { name: 'STUDIO VOICE', d: 'phone → mic sound', p: { ...DEFAULTS } },
+  podcast: { name: 'PODCAST', d: 'warm, close, steady', p: { lowCut: 80, noise: 92, deep: 45, silence: 12, leveler: true, warmth: 2.5, clarity: 3, presence: 2.5, air: 2.5, deess: 55, comp: 70, target: -16 } },
+  reel:    { name: 'SOCIAL REEL', d: 'bright & loud for IG/TikTok', p: { lowCut: 90, noise: 92, deep: 40, silence: 10, leveler: true, warmth: 2, clarity: 3, presence: 4, air: 4, deess: 55, comp: 75, target: -14 } },
+  outdoor: { name: 'OUTDOOR', d: 'wind, traffic, crowds', p: { lowCut: 150, noise: 100, deep: 70, silence: 14, leveler: true, warmth: 1, clarity: 2, presence: 4, air: 2, deess: 40, comp: 60, target: -14 } },
+  light:   { name: 'LIGHT TOUCH', d: 'already decent audio', p: { lowCut: 70, noise: 55, deep: 0, silence: 4, leveler: true, warmth: 0.5, clarity: 1.5, presence: 1.5, air: 1.5, deess: 30, comp: 30, target: -16 } },
+};
+const CONTROLS = [
+  { g: 'CLEAN' },
+  { k: 'noise', label: 'Noise removal', min: 0, max: 100, step: 1, unit: '%', hint: 'AI voice isolation: removes fans, hum, traffic and background chatter' },
+  { k: 'deep', label: 'Deep clean', min: 0, max: 100, step: 1, unit: '%', hint: 'learns the leftover hiss from the pauses and cuts it out' },
+  { k: 'silence', label: 'Silence cleanup', min: 0, max: 24, step: 1, unit: 'dB', hint: 'quiets the room between sentences' },
+  { g: 'VOICE TONE' },
+  { k: 'lowCut', label: 'Low cut', min: 40, max: 200, step: 5, unit: 'Hz', hint: 'removes rumble, handling noise and wind thumps' },
+  { k: 'warmth', label: 'Warmth', min: -3, max: 6, step: 0.5, unit: 'dB', hint: 'radio-voice body' },
+  { k: 'clarity', label: 'Clarity', min: 0, max: 8, step: 0.5, unit: 'dB', hint: 'removes the boxy, muddy phone sound' },
+  { k: 'presence', label: 'Presence', min: -3, max: 8, step: 0.5, unit: 'dB', hint: 'puts the voice up front' },
+  { k: 'air', label: 'Air', min: -3, max: 8, step: 0.5, unit: 'dB', hint: 'studio sparkle on top' },
+  { k: 'deess', label: 'De-ess', min: 0, max: 100, step: 1, unit: '%', hint: 'tames harsh S and SH sounds' },
+  { g: 'DYNAMICS & LOUDNESS' },
+  { k: 'comp', label: 'Compression', min: 0, max: 100, step: 1, unit: '%', hint: 'even, punchy voice' },
+];
+const TARGETS = [[-14, '−14 LUFS · Instagram / TikTok / YouTube'], [-16, '−16 LUFS · Podcast / voice-over'], [-19, '−19 LUFS · quiet & dynamic'], [-23, '−23 LUFS · TV broadcast']];
+
+let params = load() || { ...DEFAULTS }, preset = 'studio';
+function load() { try { const s = JSON.parse(localStorage.getItem('mimSoundStudio') || 'null'); if (s && s.p) { preset = s.preset || 'custom'; return { ...DEFAULTS, ...s.p }; } } catch {} return null; }
+function save() { try { localStorage.setItem('mimSoundStudio', JSON.stringify({ p: params, preset })); } catch {} }
+
+function buildUI() {
+  const pr = $('presets'); pr.innerHTML = '';
+  for (const [k, v] of Object.entries(PRESETS)) {
+    const b = document.createElement('button'); b.className = 'preset' + (k === preset ? ' on' : ''); b.innerHTML = `${v.name}<small>${v.d}</small>`;
+    b.onclick = () => { preset = k; params = { ...v.p }; buildUI(); changed(); }; pr.append(b);
+  }
+  const c = $('controls'); c.innerHTML = ''; let grp;
+  for (const d of CONTROLS) {
+    if (d.g) { grp = document.createElement('div'); grp.className = 'group'; grp.innerHTML = `<h2>${d.g}</h2>`; c.append(grp); continue; }
+    const w = document.createElement('div'); w.className = 'ctl';
+    const fmt = (v) => (d.unit === 'dB' && d.k !== 'silence' && v > 0 ? '+' : '') + v + ' ' + d.unit;
+    w.innerHTML = `<label for="c_${d.k}">${d.label}</label><output id="o_${d.k}">${fmt(params[d.k])}</output><input type="range" id="c_${d.k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${params[d.k]}"><span class="hint">${d.hint}</span>`;
+    const inp = w.querySelector('input');
+    inp.oninput = () => { params[d.k] = +inp.value; w.querySelector('output').textContent = fmt(+inp.value); markCustom(); changed(); };
+    grp.append(w);
+  }
+  const lv = document.createElement('label'); lv.className = 'toggle';
+  lv.innerHTML = `<input type="checkbox" ${params.leveler ? 'checked' : ''}> Auto leveler <span class="hint" style="color:var(--dim);font-size:17px">evens out near/far and loud/soft parts</span>`;
+  lv.querySelector('input').onchange = (e) => { params.leveler = e.target.checked; markCustom(); changed(); }; grp.append(lv);
+  const t = document.createElement('div'); t.className = 'ctl';
+  t.innerHTML = `<label>Loudness target</label><span></span><select style="grid-column:1/-1">${TARGETS.map(([v, l]) => `<option value="${v}" ${v === params.target ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  t.querySelector('select').onchange = (e) => { params.target = +e.target.value; markCustom(); changed(); }; grp.append(t);
+}
+function markCustom() { if (preset !== 'custom') { preset = 'custom'; document.querySelectorAll('.preset').forEach((b) => b.classList.remove('on')); } }
+$('reset').onclick = () => { preset = 'studio'; params = { ...DEFAULTS }; buildUI(); changed(); };
+
+// ---------- worker ----------
+const worker = new Worker(new URL('worker.js', document.baseURI), { type: 'module' });
+let renderId = 0, rendering = false, pendingRender = false, onAnalyzed = null;
+worker.onmessage = (e) => {
+  const m = e.data;
+  if (m.type === 'progress') setProg('AI NOISE REMOVAL', 20 + m.p * 70, 'separating your voice from the noise…');
+  else if (m.type === 'analyzed') onAnalyzed && onAnalyzed();
+  else if (m.type === 'rendered') {
+    rendering = false;
+    if (m.id === renderId) { enh = m.out; bufE = toBuffer(enh); showStats(m.stats); if (firstRender) firstRender(); else { drawWave(); if (playing) restartAudio(); } }
+    if (pendingRender) { pendingRender = false; render(); } else $('busy').style.display = 'none';
+  } else if (m.type === 'error') fail(m.message);
+};
+let debounce;
+function changed() { save(); if (!orig) return; clearTimeout(debounce); debounce = setTimeout(render, 250); }
+function render() {
+  if (rendering) { pendingRender = true; return; }
+  rendering = true; $('busy').style.display = 'block';
+  worker.postMessage({ type: 'render', id: ++renderId, params: { ...params } });
+}
+
+// ---------- loading ----------
+let file = null, isVideo = false, orig = null, enh = null, bufO = null, bufE = null, firstRender = null, videoEl = null, duration = 0;
+const fileInput = $('file'), drop = $('drop');
+fileInput.onchange = () => fileInput.files[0] && open(fileInput.files[0]);
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => e.dataTransfer.files[0] && open(e.dataTransfer.files[0]));
+$('another').onclick = () => { stop(); $('studio').style.display = 'none'; $('dock').style.display = 'none'; $('pick').style.display = 'block'; fileInput.value = ''; orig = enh = null; window.scrollTo(0, 0); };
+
+function setProg(title, pct, note) { $('progTitle').textContent = title; $('progBar').style.width = Math.round(pct) + '%'; if (note != null) $('progNote').textContent = note; }
+function fail(msg) { $('progress').style.display = 'block'; setProg('SOMETHING WENT WRONG', 0, ''); $('progNote').innerHTML = `<span class="err">${msg}</span>`; $('pick').style.display = 'block'; }
+
+async function open(f) {
+  ensureCtx();
+  file = f; isVideo = f.type.startsWith('video') || /\.(mp4|mov|m4v|webm|mkv|3gp)$/i.test(f.name);
+  $('pick').style.display = 'none'; $('studio').style.display = 'none'; $('progress').style.display = 'block';
+  $('shareRow').innerHTML = '';
+  setProg('READING FILE', 4, f.name);
+  try {
+    orig = await decode(f);
+  } catch (e) { return fail('Could not read the audio in this file. (' + (e.message || e) + ')'); }
+  duration = orig.length / SR;
+  setProg('AI NOISE REMOVAL', 20, 'loading the voice model…');
+  await new Promise((res) => { onAnalyzed = res; worker.postMessage({ type: 'analyze', samples: orig.slice() }); });
+  setProg('MASTERING', 92, 'tone, dynamics and loudness…');
+  bufO = toBuffer(orig);
+  await new Promise((res) => { firstRender = res; render(); });
+  firstRender = null;
+  setupStage();
+  $('progress').style.display = 'none'; $('studio').style.display = 'block'; $('dock').style.display = 'block';
+  $('exVideo').style.display = isVideo ? '' : 'none';
+  drawWave();
+}
+
+async function decode(f) {
+  if (f.size < 700e6) {
+    try {
+      setProg('READING FILE', 8, 'decoding audio…');
+      const ab = await f.arrayBuffer();
+      const oc = new OfflineAudioContext(1, 1, SR);
+      const buf = await oc.decodeAudioData(ab);
+      if (buf.length > SR * 0.2) return mixdown(buf);
+    } catch {}
+  }
+  setProg('READING FILE', 10, 'opening the video with FFmpeg (first time downloads ~30 MB)…');
+  const ff = await getFF();
+  await mountInput(ff, f);
+  setProg('READING FILE', 14, 'extracting audio…');
+  const code = await ff.exec(['-i', '/in/' + f.name, '-vn', '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-c:a', 'pcm_f32le', 'audio.raw']);
+  const data = await ff.readFile('audio.raw');
+  await ff.deleteFile('audio.raw').catch(() => {}); await ff.unmount('/in').catch(() => {});
+  if (code !== 0 || !data.length) throw new Error('no audio track found');
+  return new Float32Array(data.buffer, data.byteOffset, data.byteLength >> 2).slice();
+}
+function mixdown(buf) {
+  if (buf.numberOfChannels === 1) return buf.getChannelData(0).slice();
+  const out = new Float32Array(buf.length), ch = buf.numberOfChannels;
+  for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < out.length; i++) out[i] += d[i] / ch; }
+  return out;
+}
+function toBuffer(x) { const b = new AudioBuffer({ length: x.length, numberOfChannels: 1, sampleRate: SR }); b.copyToChannel(x, 0); return b; }
+
+// ---------- ffmpeg (loaded only when needed) ----------
+let ffPromise = null;
+function getFF() {
+  ffPromise ??= (async () => {
+    const { FFmpeg } = await import('./vendor/ffmpeg/index.js');
+    const ff = new FFmpeg();
+    await ff.load({ coreURL: new URL('vendor/ffmpeg-core/ffmpeg-core.js', document.baseURI).href, wasmURL: new URL('vendor/ffmpeg-core/ffmpeg-core.wasm', document.baseURI).href });
+    return ff;
+  })();
+  ffPromise.catch(() => { ffPromise = null; });
+  return ffPromise;
+}
+async function mountInput(ff, f) {
+  await ff.createDir('/in').catch(() => {});
+  await ff.unmount('/in').catch(() => {});
+  await ff.mount('WORKERFS', { files: [f] }, '/in');
+}
+
+// ---------- playback (video muted + Web Audio for instant A/B) ----------
+let ctx = null, gO, gE, srcO = null, srcE = null, playing = false, mode = 'studio', startCtx = 0, startPos = 0, pos = 0, raf = 0;
+function ensureCtx() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  gO = ctx.createGain(); gE = ctx.createGain(); gO.connect(ctx.destination); gE.connect(ctx.destination);
+  gO.gain.value = 0; gE.gain.value = 1;
+}
+function setupStage() {
+  const st = $('stage'); st.querySelectorAll('video,canvas').forEach((n) => n.remove());
+  if (videoEl) { URL.revokeObjectURL(videoEl.src); videoEl = null; }
+  if (isVideo) {
+    videoEl = document.createElement('video'); videoEl.src = URL.createObjectURL(file); videoEl.muted = true; videoEl.playsInline = true; videoEl.preload = 'auto';
+    videoEl.setAttribute('playsinline', ''); videoEl.onclick = toggle;
+    videoEl.addEventListener('error', () => { videoEl.remove(); videoEl = null; addWave(); }); // codec the browser can't show: audio-only preview
+    st.prepend(videoEl);
+  }
+  addWave(); pos = 0; updateTime();
+}
+function addWave() { if ($('wave')) return; const c = document.createElement('canvas'); c.id = 'wave'; $('stage').append(c); c.onpointerdown = (e) => { const r = c.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * duration); }; drawWave(); }
+function current() { return playing ? startPos + (ctx.currentTime - startCtx) : pos; }
+function startAudio(at) {
+  stopSources();
+  srcO = ctx.createBufferSource(); srcO.buffer = bufO; srcO.connect(gO);
+  srcE = ctx.createBufferSource(); srcE.buffer = bufE; srcE.connect(gE);
+  const t = ctx.currentTime + 0.03; srcO.start(t, at); srcE.start(t, at);
+  startCtx = t; startPos = at;
+  srcE.onended = () => { if (playing && current() >= duration - 0.05) { stop(); pos = 0; if (videoEl) videoEl.currentTime = 0; updateTime(); } };
+}
+function stopSources() { for (const s of [srcO, srcE]) if (s) { s.onended = null; try { s.stop(); } catch {} } srcO = srcE = null; }
+function restartAudio() { if (playing) startAudio(Math.min(current(), duration - 0.01)); }
+async function play() {
+  ensureCtx(); await ctx.resume();
+  if (pos >= duration - 0.05) pos = 0;
+  playing = true; $('play').textContent = '❚❚';
+  if (videoEl) { videoEl.currentTime = pos; videoEl.play().catch(() => {}); }
+  startAudio(pos); loop();
+}
+function stop() { if (!ctx) return; pos = Math.min(current(), duration); playing = false; stopSources(); if (videoEl) videoEl.pause(); $('play').textContent = '▶'; cancelAnimationFrame(raf); updateTime(); }
+function toggle() { playing ? stop() : play(); }
+function seek(t) { t = Math.max(0, Math.min(duration - 0.01, t)); if (playing) { if (videoEl) videoEl.currentTime = t; startAudio(t); } else { pos = t; if (videoEl) videoEl.currentTime = t; } updateTime(); }
+function loop() {
+  raf = requestAnimationFrame(loop);
+  const t = current();
+  if (videoEl && !videoEl.paused && !videoEl.seeking && Math.abs(videoEl.currentTime - t) > 0.2) videoEl.currentTime = t; // keep picture locked to sound
+  updateTime();
+}
+const fmt = (s) => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+let seeking = false;
+function updateTime() { const t = current(); $('time').textContent = fmt(t) + ' / ' + fmt(duration); if (!seeking) $('seek').value = duration ? Math.round((t / duration) * 1000) : 0; drawHead(t); }
+$('seek').addEventListener('input', () => { seeking = true; seek(($('seek').value / 1000) * duration); });
+$('seek').addEventListener('change', () => { seeking = false; });
+$('play').onclick = toggle;
+document.addEventListener('keydown', (e) => { if (e.code === 'Space' && orig && e.target.tagName !== 'SELECT') { e.preventDefault(); toggle(); } if (e.key === 'a' && orig) setMode(mode === 'studio' ? 'orig' : 'studio'); });
+document.querySelectorAll('#ab button').forEach((b) => b.onclick = () => setMode(b.dataset.m));
+function setMode(m) {
+  mode = m; document.querySelectorAll('#ab button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  if (!ctx) return; const t = ctx.currentTime;
+  gO.gain.setTargetAtTime(m === 'orig' ? 1 : 0, t, 0.015); gE.gain.setTargetAtTime(m === 'studio' ? 1 : 0, t, 0.015);
+}
+
+// ---------- waveform ----------
+let waveImg = null;
+function drawWave() {
+  const c = $('wave'); if (!c || !orig) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr); if (!W || !H) return; c.width = W; c.height = H;
+  const off = document.createElement('canvas'); off.width = W; off.height = H;
+  const g = off.getContext('2d'); g.fillStyle = '#0a0818'; g.fillRect(0, 0, W, H);
+  const draw = (x, color, scale) => {
+    if (!x) return; g.fillStyle = color; const step = x.length / W;
+    for (let px = 0; px < W; px++) { let m = 0; const s = Math.floor(px * step), e = Math.min(x.length, Math.floor((px + 1) * step)); for (let i = s; i < e; i += 4) { const a = Math.abs(x[i]); if (a > m) m = a; } const h = Math.max(1, m * scale * H / 2); g.fillRect(px, H / 2 - h, 1, 2 * h); }
+  };
+  let pk = 1e-6; for (let i = 0; i < orig.length; i += 64) pk = Math.max(pk, Math.abs(orig[i]));
+  draw(orig, 'rgba(169,162,214,.35)', Math.min(1 / pk, 8)); draw(enh, '#ff4f1f', 1);
+  waveImg = off;
+  drawHead(current());
+}
+function drawHead(t) {
+  const c = $('wave'); if (!c || !waveImg || !duration) return;
+  const g = c.getContext('2d'); g.drawImage(waveImg, 0, 0);
+  const x = (t / duration) * c.width; g.fillStyle = '#ffd23f'; g.fillRect(x - 1, 0, 3, c.height);
+}
+addEventListener('resize', () => drawWave());
+
+function showStats(s) {
+  const chips = [];
+  if (s.floorIn != null && s.floorOut != null) chips.push(`Background noise ${Math.round(s.floorIn)} → <b>${Math.round(s.floorOut)} dB</b>`);
+  chips.push(`Loudness <b>${s.lufsOut.toFixed(1)} LUFS</b>`, `Peak <b>${s.peakDb.toFixed(1)} dB</b>`);
+  $('stats').innerHTML = chips.map((c) => `<span class="chip">${c}</span>`).join('');
+}
+
+// ---------- export ----------
+function wavBytes(x) {
+  const n = x.length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, SR, true); v.setUint32(28, SR * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 4, true);
+  for (let i = 0, o = 44; i < n; i++, o += 4) { const s = Math.max(-1, Math.min(1, x[i])) * 32767 | 0; v.setInt16(o, s, true); v.setInt16(o + 2, s, true); }
+  return new Uint8Array(buf);
+}
+const baseName = () => file.name.replace(/\.[^.]+$/, '');
+function deliver(blob, name) {
+  const url = URL.createObjectURL(blob), row = $('shareRow'); row.innerHTML = '';
+  const a = document.createElement('a'); a.href = url; a.download = name; a.className = 'btn ok'; a.textContent = '⬇ SAVE ' + name.split('.').pop().toUpperCase(); a.style.textDecoration = 'none'; row.append(a);
+  const f = new File([blob], name, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    const s = document.createElement('button'); s.className = 'btn alt'; s.textContent = '↗ SHARE'; s.onclick = () => navigator.share({ files: [f], title: name }).catch(() => {}); row.append(s);
+  }
+  a.click();
+}
+$('exWav').onclick = () => { if (enh) deliver(new Blob([wavBytes(enh)], { type: 'audio/wav' }), baseName() + '-studio.wav'); };
+$('exVideo').onclick = async () => {
+  if (!enh) return;
+  const btns = [$('exVideo'), $('exWav')]; btns.forEach((b) => b.disabled = true);
+  $('exportBar').style.display = 'block'; const bar = $('exBar'), note = $('exNote'); bar.style.width = '3%'; note.textContent = 'loading FFmpeg (first time ~30 MB)…';
+  const onProg = ({ progress }) => { bar.style.width = Math.max(5, Math.min(99, progress * 100)) + '%'; };
+  let ff;
+  try {
+    ff = await getFF();
+    note.textContent = 'swapping in the studio audio…'; bar.style.width = '8%';
+    ff.on('progress', onProg);
+    await mountInput(ff, file);
+    await ff.writeFile('studio.wav', wavBytes(enh));
+    const ext = (file.name.match(/\.(\w+)$/) || [, 'mp4'])[1].toLowerCase(), outExt = ['mov', 'mp4', 'm4v'].includes(ext) ? ext : 'mp4';
+    const out = 'out.' + outExt;
+    const code = await ff.exec(['-i', '/in/' + file.name, '-i', 'studio.wav', '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ac', '2', '-movflags', '+faststart', out]);
+    if (code !== 0) throw new Error('FFmpeg could not write the video (code ' + code + ')');
+    const data = await ff.readFile(out);
+    await ff.deleteFile(out).catch(() => {}); await ff.deleteFile('studio.wav').catch(() => {}); await ff.unmount('/in').catch(() => {});
+    bar.style.width = '100%'; note.textContent = 'done ✓';
+    deliver(new Blob([data], { type: outExt === 'mov' ? 'video/quicktime' : 'video/mp4' }), baseName() + '-studio.' + outExt);
+  } catch (e) {
+    note.innerHTML = `<span class="err">${e.message || e}. Try STUDIO WAV and replace the audio in your editor.</span>`;
+  } finally { if (ff) ff.off('progress', onProg); btns.forEach((b) => b.disabled = false); }
+};
+
+buildUI();
+</script>
+</body>
+</html>

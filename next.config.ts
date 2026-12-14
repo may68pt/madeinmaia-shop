@@ -1,5 +1,14 @@
 import type { NextConfig } from "next";
 
+// Private project pages: reachable by link/QR, but never indexed, archived or used by search engines and AI crawlers.
+// They are deliberately NOT listed in robots.txt (that file is public and would reveal the addresses).
+const PRIVATE_PROJECTS = [
+  "soundstudio", "maker", "everydaylife-app", "everyday", "petz", "badsamaritan", "outrunning-portugal", "rota-do-sol",
+  "oracle", "magic-8-ball", "magic-8-ball-classic", "coin-flip", "chakras", "snake", "snake-nokia-5510",
+  "studio", "catalogo", "mimbo-the-good-stuff-machine", "charm-bar-selector",
+].join("|");
+const NO_INDEX = { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai" };
+
 const nextConfig: NextConfig = {
   // Uploaded designs are served from their pre-crunched WebP copies (lib/image-loader.ts),
   // so the server no longer resizes images on each request.
@@ -38,6 +47,8 @@ const nextConfig: NextConfig = {
       {source:"/maker",destination:"/maker/index.html"},
       // "Maker Animate" — face-tracked cartoon character, lip sync, cartoon voice, recording (static file in public/maker/animate/)
       {source:"/maker/animate",destination:"/maker/animate/index.html"},
+      // "Sound Studio 16" — phone recording → studio voice, runs fully in the browser (static files in public/soundstudio/)
+      {source:"/soundstudio",destination:"/soundstudio/index.html"},
     ],
     afterFiles:[],
     fallback:[],
@@ -59,6 +70,13 @@ const nextConfig: NextConfig = {
       {key:"Cache-Control",value:"no-cache"},
       {key:"Content-Type",value:"application/javascript; charset=utf-8"},
     ]},
+    // Private projects: no search engines, no AI crawlers (see PRIVATE_PROJECTS above).
+    {source:`/:project(${PRIVATE_PROJECTS})`,headers:[NO_INDEX]},
+    {source:`/:project(${PRIVATE_PROJECTS})/:path*`,headers:[NO_INDEX]},
+    {source:"/badsamaritan-sw.js",headers:[NO_INDEX]},
+    {source:"/api/:path*",headers:[NO_INDEX]},
+    {source:"/soundstudio/index.html",headers:[NO_INDEX,{key:"Cache-Control",value:"no-cache"}]},
+    {source:"/soundstudio/vendor/:path*",headers:[NO_INDEX,{key:"Cache-Control",value:"public, max-age=31536000, immutable"}]},
     {source:"/mockup-templates/:asset*.avif",headers:[
       {key:"Cache-Control",value:"public, max-age=31536000, immutable"},
     ]},
