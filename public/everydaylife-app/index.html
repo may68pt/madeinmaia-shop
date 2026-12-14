@@ -927,6 +927,49 @@ nav button span{font-size:clamp(15px,5vw,19px)}
 .otd{padding:8px;margin:8px 0;border-left:6px solid var(--org);background:linear-gradient(90deg,#4a2a2a,var(--panel))}
 .otdl{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.otdl button{flex:0 0 96px;height:96px;padding:0;background:#000 center/cover no-repeat;position:relative}
 .otdl em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:13px;background:rgba(0,0,0,.7);padding:1px}
+
+.subtabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.subtabs::-webkit-scrollbar{display:none}.subtabs>button{flex-shrink:0}
+/* ===== iPad e ecrãs grandes (0.24) — telemóvel (<700px) fica igual ===== */
+@media (min-width:700px){
+  #app{max-width:1100px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+  .hud{margin:14px 10px 10px;padding:12px 14px}
+  .stage{height:136px}
+  .quests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:start}
+  .msg{max-width:72%}
+  #modal .box{max-width:600px;padding:24px}
+  .apps{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important;gap:14px!important}
+  nav{gap:6px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  nav button{flex:1 1 0;max-width:100px;font-size:8px;padding:8px 2px 9px;gap:6px;letter-spacing:0}
+  nav .nav-as{height:34px}
+  nav button span{font-size:25px}
+}
+@media (min-width:1024px) and (orientation:landscape){
+  #app{max-width:1480px;display:grid;grid-template-columns:clamp(300px,28vw,390px) minmax(0,1fr);column-gap:22px;align-items:start;
+    padding-left:calc(108px + env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px));padding-bottom:28px}
+  #app>.side{grid-column:1;position:sticky;top:0;max-height:100vh;overflow-y:auto;scrollbar-width:none;padding-bottom:16px}
+  #app>.side::-webkit-scrollbar{display:none}
+  #app>main{grid-column:2;min-width:0;padding:14px 0 0}
+  .side .hud{margin:14px 0 10px}
+  .side .stage{height:190px;margin:0 0 10px}
+  .side .hivebar{flex-wrap:wrap;row-gap:6px}
+  .side .syncwarn{margin-left:0;margin-right:0}
+  nav{top:0;bottom:0;left:0;right:auto;width:calc(92px + env(safe-area-inset-left,0px));flex-direction:column;justify-content:flex-start;align-items:stretch;
+    padding:calc(14px + env(safe-area-inset-top,0px)) 8px 14px calc(8px + env(safe-area-inset-left,0px));gap:7px;overflow-y:auto;overflow-x:hidden;border-right:3px solid #000}
+  nav button{flex:0 0 auto;max-width:none;width:100%;font-size:7px;padding:9px 2px 10px}
+  nav .nav-as{height:32px}
+}
+
+@media (min-width:700px){
+  .nears{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}
+  .monus{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+}
+@media (min-width:1024px) and (orientation:landscape){
+  .side .hud{flex-direction:column;align-items:stretch;gap:10px}
+  .side .hud .stats{display:flex;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;flex-wrap:wrap;gap:6px 10px}
+  .side .hud .bar{width:100%;max-width:none}
+  .side .hud .who>div{flex:1;min-width:0}
+  .apps{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important}
+}
 </style>
 </head>
 <body>
@@ -947,7 +990,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.23.1-alpha';
+const VERSION='0.24.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1529,7 +1572,7 @@ function render(){const y0=scrollY;
   if(!me){$('#app').innerHTML=vLogin();return;}
   if(tab==='notif'&&lastTab!=='notif')nSeen=readTs();
   if(tab==='chat'&&lastChat!=='chat')chatLim=40;
-  $('#app').innerHTML=hud()+(localStorage.getItem('everyday.stage')!=='0'?stage():'')+`<main class="${tab!==lastTab?'enter':''}">${(VIEWS[tab]||vQuests)()}</main>`+nav();lastTab=tab;
+  $('#app').innerHTML=`<aside class="side">${hud()}${localStorage.getItem('everyday.stage')!=='0'?stage():''}</aside>`+`<main class="${tab!==lastTab?'enter':''}">${(VIEWS[tab]||vQuests)()}</main>`+nav();lastTab=tab;
   for(const id in keep){const el=document.getElementById(id);if(el)el.value=keep[id];}
   if(aid){const el=document.getElementById(aid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
   const m=document.getElementById('msgs');if(m){const enter=lastChat!=='chat';fitChat(enter);if(!enter&&Math.abs(scrollY-y0)>2)window.scrollTo(0,y0);if(atBottom||enter)m.scrollTop=m.scrollHeight;}lastChat=tab;
@@ -1942,7 +1985,7 @@ function qotdSheet(){const s=qotdState(),p=partner(),P=USERS[p].name,o=p==='luna
 function fitChat(enter){const m=document.getElementById('msgs');if(!m)return;
   const vh=window.visualViewport?visualViewport.height:innerHeight,nv=document.querySelector('nav');
   let after=0;for(let el=m.nextElementSibling;el;el=el.nextElementSibling){const cs=getComputedStyle(el);after+=el.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom);}
-  const ch=document.querySelector('.chead'),pbh=ch?Math.max(0,m.getBoundingClientRect().top-ch.getBoundingClientRect().top):0,navh=nv&&getComputedStyle(nv).position==='fixed'?nv.offsetHeight:0;
+  const ch=document.querySelector('.chead'),pbh=ch?Math.max(0,m.getBoundingClientRect().top-ch.getBoundingClientRect().top):0,navh=nv&&getComputedStyle(nv).position==='fixed'&&nv.getBoundingClientRect().top>innerHeight/2?nv.offsetHeight:0;
   const h=Math.max(200,Math.round(vh-navh-after-pbh-22));m.style.height=h+'px';chatH=h;
   if(enter){chatTouched=0;const top=(ch||m).getBoundingClientRect().top+scrollY-8;window.scrollTo(0,Math.max(0,top));
     const down=()=>{const b=document.getElementById('msgs');if(b&&!chatTouched)b.scrollTop=b.scrollHeight;};
@@ -1984,7 +2027,7 @@ function vWall(){
   return `<div class="wallhdr stone"><span class="chis">⚒</span><h2 class="engr">MURAL DE CONQUISTAS</h2>${infoB('mural')}</div>
   <div class="frieze stone">${['paulo','luna'].map(u=>`<div>${av(u,1.6,'feliz')}<b class="engr g">${cnt(u)}</b><small class="engr2">${USERS[u].name}</small></div>`).join('')}<div class="fz"><b class="engr g">${got}/${ACH.length}</b><small class="engr2">placas gravadas</small><div class="progress"><i style="width:${got/ACH.length*100}%"></i></div></div></div>
   ${today?`<div class="dchal px" data-act="achd" data-id="${today.id}"><span class="tic">${today.art&&icoSrc(today.art)?artImg(today.art,30):today.i}</span><div style="flex:1"><b class="pf" style="font-size:8px;color:var(--honey)">⚒ PLACA DO DIA</b><br>${esc(today.n)}<small> — ${esc(today.d)}</small></div><span class="pf" style="font-size:9px;color:var(--lime)">+${Math.round(today.h*ACH_X)}🍯</span></div>`:''}
-  ${near.length?`<h3>🔨 QUASE GRAVADAS · ${USERS[me].name.toUpperCase()}</h3>${near.map(({a,p})=>`<div class="near px" data-act="achd" data-id="${a.id}"><span class="tic">${a.art&&icoSrc(a.art)?artImg(a.art,28):a.i}</span><div style="flex:1"><b>${esc(a.n)}</b><div class="progress"><i style="width:${p[0]/p[1]*100}%"></i></div><small>${p[1]>1?p[0]+' / '+p[1]+' · ':''}${esc(a.d)}</small></div><span class="pf" style="font-size:8px;color:var(--honey)">+${Math.round(a.h*ACH_X)}🍯</span></div>`).join('')}`:''}
+  ${near.length?`<h3>🔨 QUASE GRAVADAS · ${USERS[me].name.toUpperCase()}</h3><div class="nears">${near.map(({a,p})=>`<div class="near px" data-act="achd" data-id="${a.id}"><span class="tic">${a.art&&icoSrc(a.art)?artImg(a.art,28):a.i}</span><div style="flex:1"><b>${esc(a.n)}</b><div class="progress"><i style="width:${p[0]/p[1]*100}%"></i></div><small>${p[1]>1?p[0]+' / '+p[1]+' · ':''}${esc(a.d)}</small></div><span class="pf" style="font-size:8px;color:var(--honey)">+${Math.round(a.h*ACH_X)}🍯</span></div>`).join('')}</div>`:''}
   ${pendingForMe.length?`<h3>⚖️ PRECISA DA TUA VERIFICAÇÃO</h3>${pendingForMe.map(c=>`<div class="trophy px">${av(c.by,1.6)}<div style="flex:1"><b>${catIc(c.cat,18)} ${esc(c.title)}</b><br><small>${USERS[c.by].name} reclama isto · +${c.honey}🍯</small></div><button class="green fit" data-act="verify" data-id="${c.id}">VERIFICAR</button></div>`).join('')}`:''}
   ${lifeDone.length||verified.length||seasons.length?`<h3>🏛 MONUMENTOS DE VIDA</h3><div class="monus">`:''}
   ${lifeDone.map(c=>`<div class="monu stone"><span class="tic">👑</span><b class="engr">${esc(qm.get(c.questId).title)}</b><small class="engr2">${USERS[c.user].name} · ${fmtDate(c.day)}</small></div>`).join('')}
@@ -2453,6 +2496,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.24.0',d:'14 dez 2026',t:['📱 iPad ao alto: a app ocupa o ecrã todo — missões em 2 colunas, palco maior, menu com botões maiores e janelas mais largas','🖥 iPad deitado: menu numa barra à esquerda e uma coluna fixa com o teu cartão, a colmeia e o palco sempre à vista; o conteúdo fica à direita','Agenda, Painel, Mural, Baú, Compras, Colmeia e Apps arrumados em grelhas para ecrãs grandes; o chat ocupa a altura toda']},
   {v:'0.23.1',d:'14 dez 2026',t:['🔒 App privada: sem a chave da colmeia não se vê nada — nem a app, nem o manual, nem fotos ou áudios. Cada aparelho entra uma vez com a chave','🤖 Bloqueio de robôs: motores de busca, IAs, scrapers e pré-visualizações de links levam “Privado.”','🚪 ⚙ › SAIR DESTE APARELHO fecha a app num aparelho']},
   {v:'0.23.0',d:'13 dez 2026',t:['📷 Fotos no chat (botão 📷 ao lado da caixa de escrever). Vão também para o Baú, com +3🍯','🎤 Mensagens de voz até 60 segundos: toca em 🎤, fala e ➤ ENVIAR','✓✓ Vistos: as tuas mensagens ficam com ✓✓ dourado quando o par já as leu','✍️ "A escrever…": vês quando o par está a escrever, no chat e no palco','⏰ Lembretes a partir de uma mensagem: para ti, para o par ou para os dois. Chegam como notificação à hora certa, mesmo com a app fechada','🔍 Procurar no chat, com filtros: fotos, voz, fixadas e mensagens da app','💡 Pergunta do dia: cada um responde e só vê a resposta do outro depois de responder. +2🍯 para cada um','🃏 As mensagens da app (prendas, loja, moeda, super pote, roleta…) são agora cartões com botões: ir ao sítio certo ou agradecer com 💛']},
   {v:'0.22.0',d:'13 dez 2026',t:['🛒 Lista de compras editável: ✎ em cada item abre os detalhes — nome, ícone, quantidade, preços, unidade, nota e lista','➖➕ Quantidade rápida: botões − e + em cada linha (toca, toca, toca); nos detalhes há também atalhos 1 · 2 · 3 · 4 · 6 · 12','💶 Preço esperado por item: preço Continente e Auchan e a média dos dois; o total da linha e a estimativa da lista contam com a quantidade','🔎 45 produtos do supermercado já vêm com preços de referência pesquisados no Continente e no Auchan (dez 2026); os outros podem ganhar preço nos detalhes','🧺 O carrinho mostra quanto já vai em €']},
