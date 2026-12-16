@@ -1080,7 +1080,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.32.0-alpha';
+const VERSION='0.33.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1108,13 +1108,13 @@ const COLS=['quests','completions','events','messages','achs','claims','votes','
 let TREE_COST=[3,10,25], TREE_BONUS=[0,2,5,10], VOTES_PER_SEASON=5, SEASON_GOAL=10, FOCUS_X=2, SEASON_BONUS=50, LVL=25, ACH_X=1, GIFT=10, MEM_H=3, SHOP_CAP=10, TOK_CAD={daily:1,weekly:1,monthly:2,yearly:5,life:10}, CF={};
 const CFG_DEF={h_daily:5,h_weekly:15,h_monthly:40,h_yearly:100,h_life:250,k_daily:1,k_weekly:1,k_monthly:2,k_yearly:5,k_life:10,
   seasonOn:'1',focusX:2,votes:5,seasonGoal:10,seasonBonus:50,treeOn:'1',t1:3,t2:10,t3:25,b1:2,b2:5,b3:10,
-  lvl:25,achOn:'1',achX:1,achPop:'1',gift:10,memH:3,shopOn:'1',shopCap:10,floatOn:'1',penOn:'1',penX:2,penH:24};
+  lvl:25,achOn:'1',achX:1,achPop:'1',gift:10,memH:3,shopOn:'1',shopCap:10,floatOn:'1',penOn:'1',penX:2,penH:24,priceX:5};
 function cfg(){const c=typeof S!=='undefined'&&S.config?S.config.find(x=>x.id==='cfg'&&!x.del):null;return Object.assign({},CFG_DEF,c||{});}
 function applyCfg(){const c=cfg();CF=c;const n=(k,d)=>{const v=+c[k];return isFinite(v)?v:d;};
   for(const k in CADS)CADS[k].h=n('h_'+k,CFG_DEF['h_'+k]);for(const k in TOK_CAD)TOK_CAD[k]=n('k_'+k,CFG_DEF['k_'+k]);
   FOCUS_X=n('focusX',2);VOTES_PER_SEASON=n('votes',5);SEASON_GOAL=n('seasonGoal',10);SEASON_BONUS=n('seasonBonus',50);
   TREE_COST=[n('t1',3),n('t2',10),n('t3',25)];TREE_BONUS=c.treeOn==='0'?[0,0,0,0]:[0,n('b1',2),n('b2',5),n('b3',10)];
-  LVL=Math.max(5,n('lvl',25));ACH_X=n('achX',1);GIFT=n('gift',10);MEM_H=n('memH',3);SHOP_CAP=c.shopOn==='0'?0:n('shopCap',10);}
+  LVL=Math.max(5,n('lvl',25));if(typeof applyPrices==='function')applyPrices(n('priceX',5));ACH_X=n('achX',1);GIFT=n('gift',10);MEM_H=n('memH',3);SHOP_CAP=c.shopOn==='0'?0:n('shopCap',10);}
 const TITLES=['Larva','Abelha Obreira','Forrageira','Mestre do Mel','Construtor de Favos','Guarda da Colmeia','Geleia Real','Lenda das Abelhas','Monarca da Colmeia'];
 
 /* ---------- helpers ---------- */
@@ -1145,7 +1145,7 @@ function mergeState(a,b){const out={};for(const k of COLS){const m=new Map();for
 function sig(s){return COLS.map(k=>{let mx=0;for(const x of s[k])if((x.u||0)>mx)mx=x.u;return s[k].length+':'+mx;}).join('|');}
 function put(col,item){item.u=Math.max(now(),...S[col].filter(x=>x.id===item.id).map(x=>(x.u||0)+1));const a=S[col];const i=a.findIndex(x=>x.id===item.id);if(i>=0)a[i]=Object.assign({},a[i],item);else a.push(item);save();Sync.dirty();}
 function del(col,id){if(S[col].some(x=>x.id===id))put(col,{id,del:true});}
-const live=col=>S[col].filter(x=>!x.del);
+const live=col=>S[col].filter(x=>!x.del&&!(col==='items'&&window.raidHeld&&raidHeld(x.id)));
 
 let S=load();
 let me=localStorage.getItem('everyday.me');if(!USERS[me])me=null;
@@ -1626,7 +1626,7 @@ const T_NEED_ICO={q_tissot_feed:'tissot-food',q_tissot_water:'tissot-water',q_ti
 function tNeedDone(id){const q=live('quests').find(x=>x.id===id&&!x.paused);if(!q)return null;return !!(doneFor(q,'paulo')||doneFor(q,'luna'));}
 function tissotMood(){const st=T_NEEDS.map(([id])=>tNeedDone(id)).filter(v=>v!==null);const ok=st.filter(Boolean).length;const pet=live('ledger').some(l=>String(l.id).startsWith('pet_')&&String(l.id).endsWith(ymd()));
   if(st.length&&ok===st.length)return['😻','Felicíssimo',ok,st.length];if(ok>=Math.ceil(st.length/2)||pet)return['😺','Contente',ok,st.length];return['😿','Precisa de mimos',ok,st.length];}
-const tissotOn=()=>localStorage.getItem('everyday.tissot')!=='0';
+const tissotOn=()=>localStorage.getItem('everyday.tissot')!=='0'&&!(window.tissotTaken&&tissotTaken());
 function tissotSay(){if(tNeedDone('q_tissot_feed')===false&&new Date().getHours()>=8)return '🍽️ Miau! Fome!';if(tNeedDone('q_tissot_water')===false)return '💧 Miau?';
   const L=['Miau!','Purrr…','😺','🐟?','Festinhas?','Miau miau','💤?'];return L[Math.floor(Date.now()/40000)%L.length];}
 let tPurr=0;
@@ -2340,7 +2340,7 @@ const ED={
       {hdr:'🗳 TEMPORADA & FOCO'},{k:'seasonOn',l:'Votação e foco ativos',sel:YN},N('focusX','Multiplicador do foco (x)',1,5,'0.1'),N('votes','Votos por pessoa por mês',1,20),N('seasonGoal','Missões do foco para serem campeões',1,100),N('seasonBonus','Bónus de campeões 🍯',0,1000),
       {hdr:'🌳 ÁRVORE DA VIDA'},{k:'treeOn',l:'Bónus da árvore ativo',sel:YN},N('t1','Custo nível I (fichas)',1,500),N('t2','Custo nível II (fichas)',1,500),N('t3','Custo nível III (fichas)',1,1000),N('b1','Bónus nível I 🍯/missão',0,100),N('b2','Bónus nível II 🍯/missão',0,100),N('b3','Bónus nível III 🍯/missão',0,200),
       {hdr:'⬆️ NÍVEIS & CONQUISTAS'},N('lvl','Dificuldade dos níveis (XP base)',5,200),{k:'achOn',l:'Conquistas ativas',sel:YN},N('achX','Multiplicador do mel das conquistas',0,5,'0.1'),{k:'achPop',l:'Mostrar pop-up de conquista',sel:YN},
-      {hdr:'🎁 OUTROS'},N('gift','Oferta no chat 🍯',1,500),N('memH','Mel por memória',0,50),{k:'shopOn',l:'Mel por fazer as compras',sel:YN},N('shopCap','Máximo de mel por compras',0,100),{k:'floatOn',l:'Números a flutuar (+5🍯)',sel:YN},
+      {hdr:'🛍 PREÇOS DA BOUTIQUE',note:'Roupa, cenário e extras custam o preço base vezes este número (5 = cinco vezes mais caro do que no início).'},N('priceX','Multiplicador dos preços (x)',1,20,'0.5'),{hdr:'🎁 OUTROS'},N('gift','Oferta no chat 🍯',1,500),N('memH','Mel por memória',0,50),{k:'shopOn',l:'Mel por fazer as compras',sel:YN},N('shopCap','Máximo de mel por compras',0,100),{k:'floatOn',l:'Números a flutuar (+5🍯)',sel:YN},
       {hdr:'⚖️ PENALIZAÇÕES',note:'Diárias e semanais que ficam por fazer: o par escolhe entre perder mel, perder uma perk ou ficar a dever uma recompensa.'},{k:'penOn',l:'Penalizações ativas',sel:YN},N('penX','Mel perdido (x a recompensa)',1,5,'0.5'),N('penH','Horas para o par decidir',1,72)];}},
   memories:{t:'memória',col:'memories',fields:()=>[{k:'caption',l:'Legenda'},{k:'date',l:'Data',type:'date'}],label:x=>[x.type==='video'?'🎬':'📷',x.caption||'(sem legenda)',x.date?fmtDate(x.date):''],sort:(a,b)=>(b.date||'').localeCompare(a.date||''),noNew:1}
 };
@@ -2587,6 +2587,8 @@ const GROUNDS={calcada:{n:'Calçada portuguesa',i:'⬜',price:30,css:'background
   flores:{n:'Prado florido',i:'🌼',price:22,css:'background:radial-gradient(#ffcd75 1px,transparent 1.5px) 3px 2px/11px 6px,radial-gradient(#ef7da8 1px,transparent 1.5px) 0 0/9px 7px,#38b764'}};
 const FX={pirilampos:{n:'Pirilampos',i:'✨',price:30,nn:9},coracoes:{n:'Corações',i:'💕',price:25,nn:6},bolhas:{n:'Bolhas de sabão',i:'🫧',price:20,nn:7},
   confetes:{n:'Confetes',i:'🎊',price:25,nn:14},estrelas:{n:'Estrelas cadentes',i:'🌠',price:35,nn:3},folhas:{n:'Folhas a cair',i:'🍂',price:20,nn:7}};
+/* preços da boutique = preço base × priceX (⚙ › Gestores › Gamificação › 🛍 PREÇOS); o base fica guardado em _p */
+function applyPrices(x){x=Math.max(.1,+x||5);try{for(const o of [ACC,OVER,BACK,DECO,GROUNDS,FX,...Object.values(CLO)])for(const d of Object.values(o)){if(!d||typeof d!=='object'||typeof d.price!=='number')continue;if(d._p==null)d._p=d.price;d.price=Math.max(1,Math.round(d._p*x));}}catch(e){}}
 const hiveItem=k=>live('items').find(i=>i.id==='it_hive_'+k);
 const hiveHas=k=>!!hiveItem(k);
 const hiveOn=k=>{const i=hiveItem(k);return !!i&&i.on!==false;};
@@ -2764,6 +2766,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.33.0',d:'15 dez 2026',h:'O Bad Samaritan anda por aí',t:['💸 Boutique mais cara: roupa, cenário e extras custam agora 5× o preço antigo (ajusta-se em ⚙ › Gestores › Gamificação › 🛍 PREÇOS DA BOUTIQUE)','💨 Assaltos: de vez em quando o Bad Samaritan passa pela colmeia de noite e leva mel, uma peça de roupa (nunca a que está vestida), uma decoração do palco ou, muito raramente, o Tissot','🎞 Painéis ilustrados com a arte do jogo: a chegada, o que ele levou, o desafio; e depois a vitória ou a toca','🕹 RECUPERAR abre o Bad Samaritan no nível onde ele se esconde: chega ao saco no fim e o que ele levou volta, com juros do fumo em mel. Bate o teu fumo-fantasma (a tua melhor corrida) para juros extra','🗝️ Colmeia › 💨 TOCA: o que foi para a toca, o histórico e o contra-assalto (uma vez por semana, nos Túneis do Mercado) para trazer tudo de volta','🐈‍⬛ Se ele levar o Tissot, os cuidados ficam em pausa e não há penalizações. O Tissot nunca se perde: se ninguém o for buscar, foge sozinho','⚙ Regras em ⚙ › Gestores › Gamificação › 💨 BAD SAMARITAN (frequência, teto de mel, horas, juros, Tissot sim/não)']},
   {v:'0.32.0',d:'15 dez 2026',h:'A quinta completa',t:['💧 Depósito de água: regar gasta 1 litro; o depósito enche sozinho (poço) e fica cheio quando chove na Maia. Indicadores no topo: água, sóis amealhados, celeiro, ovos ou adubo','🐔 Galinheiro: constrói-o, compra galinhas e dá-lhes ração (ou colheitas: o milho vale 3); põem ovos que vão para o celeiro e aparecem a passear no caminho','🐈‍⬛ O Tissot é traquinas: de vez em quando cava um talhão (−15% e pegadas na terra). Se tiver comida e brincadeira nesse dia, porta-se melhor','🍳 O que fazer com as colheitas: vender (com preço do dia), cozinhar 11 receitas (salada, sopa de abóbora, caldo verde, pesto, azeite, bolo de cenoura…), comer os pratos (+3 sóis), compostar em adubo (+25% num talhão), dar às galinhas ou usar na lista de compras','🏗 Expansões: terreno, depósito de água (até 150 L), poço (até 16 L/hora) e galinheiro (até 10 galinhas)','🖼 Tudo em cards grandes com miniatura e banner: sementes, celeiro, receitas, loja e expansões, com painéis de detalhe e botões grandes','🎮 Arcade novo: sprites pixel, contagem 3-2-1, barra de tempo, combos, pontos a saltar, ecrã a tremer, abelha a voar na Polinização, medalhas 🥉🥈🥇 e recordes']},
   {v:'0.31.0',d:'15 dez 2026',h:'Jardim ainda mais vivo',t:['🌅 Céu à SNES: degradé em 8 faixas com dither para dia, madrugada, fim de tarde, noite e chuva; sol com raios a rodar e nuvens com sombra','🏔 Serra ao longe, colinas em camadas, pinheiros com volume e um moinho português com as velas a girar','🏡 Casinha com mais detalhe: azulejos com padrão, telhas com relevo, vasos e floreira na janela; em dezembro tem luzes de Natal a piscar no telhado','🌑 Sombras debaixo das plantas, das árvores, dos canteiros, da casa, da vedação e das personagens','🐈‍⬛ O Tissot anda em cima da vedação (à noite dorme enrolado) e há galinhas a debicar no caminho; toca-lhes para ouvir miau e có-có','🪧 Painel RPG por cima do talhão escolhido, com barras de crescimento e de água','✨ Pólen a voar, lanterna de rua que acende à noite e chuva a cair no lago']},
   {v:'0.30.0',d:'15 dez 2026',h:'Jardim com cara de jogo dos anos 90',t:['🎮 Jardim redesenhado: uma quinta 16-bit inteira, com céu que muda com a hora (sol, nuvens, pássaros; estrelas e lua à noite), colinas, casinha portuguesa com azulejos e chaminé, vedação, lago com nenúfar e caminho em calçada portuguesa','🚶 O Paulo e a Luna passeiam pelo caminho do jardim com a roupa que têm vestida','🌿 Plantas maiores e com mais detalhe (24 px, três tons, contorno): girassóis com pétalas, tomates em cachos, abóboras com gomos, milho com maçarocas, limões, azeitonas…; as maduras balançam e brilham','🦋 Bicharada: borboletas de dia, pirilampos à noite e uma rã no lago; lagartas a rastejar nas plantas com pragas, balões de sede e de barreira','💦 Efeitos: salpicos ao regar, terra ao semear e colheitas que saltam com "+n"; cursor dourado no talhão escolhido','🛠 As compras da loja aparecem no jardim: estufa de vidro, espantalho, colmeia com abelhas, aspersor a girar e regador']},
@@ -4307,7 +4310,7 @@ function penScan(){if(!me||!penOn())return;
   const per=[];for(let i=2;i<=4;i++){const d=new Date(today);d.setDate(d.getDate()-i);per.push(['daily',ymd(d),ymd(d),d]);}
   {const d=new Date(today);d.setDate(d.getDate()-7);const k=isoWeek(d);if(k!==isoWeek(today)&&k!==isoWeek(yday())){const end=new Date(d);end.setDate(end.getDate()+(7-((end.getDay()+6)%7))-1);per.push(['weekly',k,ymd(end),end]);}}
   for(const q of activeQ()){if(q.cad!=='daily'&&q.cad!=='weekly'||q.noPen)continue;
-    for(const [cad,key,endDay,endD] of per){if(cad!==q.cad||endDay<st)continue;
+    for(const [cad,key,endDay,endD] of per){if(cad!==q.cad||endDay<st)continue;if(window.raidNoPen&&raidNoPen(q,endDay))continue;
       const born=q.ts?ymd(new Date(q.ts)):'0000';if(cad==='daily'&&born>=endDay)continue;if(cad==='weekly'&&born>endDay)continue;
       const who=q.who==='each'||q.who==='team'?['paulo','luna']:[q.who];
       if(q.who==='team'&&doneIn(q,'paulo',key))continue;
@@ -4474,5 +4477,6 @@ setTimeout(()=>{if(me&&verNew().length&&seenVer())toast('✨ Every Day atualizad
 setTimeout(()=>{if(me&&Sync.mode!=='init'){penScan();penAuto();try{seedPrices();}catch(e){console.warn(e)}}},6000);
 setInterval(()=>{wxLoad();if(me){touchDevice();try{penScan();penAuto();}catch(e){console.warn(e)}if(!$('#modal').innerHTML&&!PC.busy)render();}},60000); // rolls quests over at midnight
 </script>
+<script src="raids.js?v=0.33.0"></script>
 </body>
 </html>

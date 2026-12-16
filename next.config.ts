@@ -59,6 +59,11 @@ const nextConfig: NextConfig = {
       {key:"Cache-Control",value:"no-cache"},
       {key:"Content-Type",value:"application/javascript; charset=utf-8"},
     ]},
+    // A Ponte (Every Day x Bad Samaritan raids): shared panels/art, never indexed; scripts revalidate so fixes land at once
+    {source:"/ponte/:path*",headers:[
+      {key:"X-Robots-Tag",value:"noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai"},
+      {key:"Cache-Control",value:"no-cache"},
+    ]},
     {source:"/mockup-templates/:asset*.avif",headers:[
       {key:"Cache-Control",value:"public, max-age=31536000, immutable"},
     ]},
