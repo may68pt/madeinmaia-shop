@@ -10,7 +10,7 @@ import type { NavigationItem } from "@/lib/site-navigation";
 const COPY = {
   pt: {
     title: "Um negócio à medida de uma pessoa.",
-    lead: "A Made in Maia nasceu do recomeço de alguém que decidiu que o principal objetivo da vida é ser feliz.",
+    lead: "A Made in Maia nasceu de um reboot: o de alguém que decidiu que o principal objetivo da vida é ser feliz.",
     turnTitle: "Primeiro a pessoa. Depois o negócio.",
     turn: [
       "O habitual é a pessoa moldar-se a um modelo de negócio que já existe e que nunca para de mudar, como a operação comercial de uma agência de marketing digital.",
@@ -19,7 +19,24 @@ const COPY = {
     usual: "O costume: a pessoa encaixa no negócio.",
     ours: "Made in Maia: o negócio cresce à volta da pessoa.",
     paulo: "O Paulo Sá Ferreira vive na Maia desde “sempre”.",
-    pauloNote: "Mais precisamente, desde 1982.",
+    pauloNote: "Nasceu em 1981. Em 1982, com cerca de seis meses, tornou-se maiato, com os pais e o irmão Pedro, quase três anos mais velho.",
+    homeTitle: "Cresceu num sítio chamado Novo Rumo.",
+    home: [
+      "A Urbanização Novo Rumo foi um projeto pioneiro de habitação cooperativa. Nos anos a seguir ao 25 de Abril, as pessoas juntavam-se em cooperativas para construir as casas onde iam viver.",
+      "Havia eventos da comunidade, e o São João era incrível.",
+    ],
+    houses: "A cooperativa construiu 297 moradias na Maia. Numa delas cresceu o Paulo.",
+    source: "Número de moradias: estudo sobre habitação cooperativa no Grande Porto, Revista da Faculdade de Letras, Universidade do Porto",
+    pathTitle: "Começou o 10.º ano quatro vezes, em três escolas.",
+    path: [
+      { title: "O infantário na Rua de Miguel Bombarda", text: "No Porto, na que é hoje a rua das galerias de arte. Foi lá que aprendeu inglês, muito cedo para a época." },
+      { title: "Torrinha e Gomes Teixeira", text: "A primária ali perto, na Torrinha. Depois, a Escola Preparatória Gomes Teixeira." },
+      { title: "De volta à Maia", text: "O 6.º ano na Preparatória da Maia. Do 7.º ao 9.º, na escola ao lado, a Secundária da Maia. O primeiro 10.º ano durou dois meses." },
+      { title: "INED", text: "Desenho, engenharia e arquitetura. No primeiro ano chumbou, com a cabeça em todo o lado menos na escola. No segundo teve ótimas notas e, mesmo assim, decidiu mudar de curso." },
+      { title: "Árvore", text: "Mais um 10.º ano, agora em Artes Gráficas, na Escola Artística e Profissional Árvore. Fez um curso de três anos em quatro. A culpa foi do amor." },
+      { title: "XL Ideias", text: "O primeiro trabalho, numa pequena agência de comunicação e branding." },
+      { title: "Árvore, outra vez", text: "Um ano depois voltou à escola, à noite, na primeira turma de sempre do curso de autor de produtos multimédia. As aulas acabavam à meia-noite. Foi um ano incrível." },
+    ],
     todayTitle: "O que fazemos",
     today: [
       { title: "Peças com ideias", text: "T-shirts, long sleeves, hoodies e totes com designs originais, cheios de referências e humor local." },
@@ -41,7 +58,24 @@ const COPY = {
     usual: "The usual way: the person fits into the business.",
     ours: "Made in Maia: the business grows around the person.",
     paulo: "Paulo Sá Ferreira has “always” lived in Maia.",
-    pauloNote: "Since 1982, to be precise.",
+    pauloNote: "He was born in 1981. In 1982, at around six months old, he became a citizen of Maia, with his parents and his brother Pedro, almost three years older.",
+    homeTitle: "He grew up in a place called New Direction.",
+    home: [
+      "In Portuguese, Novo Rumo. Urbanização Novo Rumo was a pioneering cooperative housing project. In the years after the 1974 revolution, people joined together in cooperatives to build the homes they would live in.",
+      "There were community events, and São João was awesome.",
+    ],
+    houses: "The cooperative built 297 houses in Maia. Paulo grew up in one of them.",
+    source: "Number of houses: study of cooperative housing in Greater Porto, Revista da Faculdade de Letras, University of Porto",
+    pathTitle: "He started year 10 four times, in three schools.",
+    path: [
+      { title: "Nursery on Rua de Miguel Bombarda", text: "In Porto, on what is now the art gallery street. He learned English there, very early for the time." },
+      { title: "Torrinha and Gomes Teixeira", text: "Primary school close by, at Torrinha. Then Escola Preparatória Gomes Teixeira." },
+      { title: "Back to Maia", text: "Year 6 at Escola Preparatória da Maia. Years 7 to 9 at the school next door, Escola Secundária da Maia. The first year 10 lasted two months." },
+      { title: "INED", text: "Drawing, engineering and architecture. He failed the first year, with his head everywhere but in school. The second time he got really good grades, and still decided to change course." },
+      { title: "Árvore", text: "Another year 10, now in Graphic Arts, at Escola Artística e Profissional Árvore. He did a three-year course in four. Blame love." },
+      { title: "XL Ideias", text: "The first job, at a small communication and branding agency." },
+      { title: "Árvore, again", text: "A year later he went back to school at night, in the first ever class of the multimedia products author course. Lessons ended at midnight. It was an amazing year." },
+    ],
     todayTitle: "What we make",
     today: [
       { title: "Pieces with ideas", text: "T-shirts, long sleeves, hoodies and totes with original designs, full of local references and humour." },
@@ -75,6 +109,14 @@ function OurWay({ label }: { label: string }) {
   </svg>;
 }
 
+/** One small house for each of the 297 the cooperative built in Maia. The orange one stands for Paulo's. */
+function Houses({ label }: { label: string }) {
+  return <svg viewBox="0 0 810 352" role="img" aria-label={label} className="w-full">
+    {Array.from({ length: 297 }, (_, index) => <path key={index} transform={`translate(${(index % 27) * 30 + 4} ${Math.floor(index / 27) * 32 + 4})`} d="M11 0 22 10V24H0V10Z" fill={index === 154 ? "var(--brand)" : "var(--foreground)"} />)}
+  </svg>;
+}
+
+const STUDY_URL = "https://ler.letras.up.pt/uploads/ficheiros/1589.pdf";
 const HEADING = "text-balance font-black uppercase tracking-[-.05em]";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current";
 
@@ -105,7 +147,22 @@ export function BrandStory({ navigation }: { navigation: NavigationItem[] }) {
     <section className="bg-[var(--foreground)] text-[var(--ink)]">
       <div className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-28">
         <h2 className={`${HEADING} max-w-[18ch] text-[clamp(2.5rem,7vw,6rem)] leading-none`}>{copy.paulo}</h2>
-        <p className="mt-6 text-xl sm:text-2xl">{copy.pauloNote}</p>
+        <p className="mt-8 max-w-[48ch] text-xl leading-snug sm:text-2xl">{copy.pauloNote}</p>
+      </div>
+    </section>
+
+    <section className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-32">
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+        <h2 className={`${HEADING} max-w-[14ch] text-4xl leading-none sm:text-6xl`}>{copy.homeTitle}</h2>
+        <div className="grid max-w-[60ch] content-start gap-5 text-lg leading-relaxed text-white/75 sm:text-xl">{copy.home.map((text) => <p key={text}>{text}</p>)}</div>
+      </div>
+      <figure className="mt-14 lg:mt-20"><Houses label={copy.houses} /><figcaption className="mt-6 text-lg font-semibold">{copy.houses}<a href={STUDY_URL} target="_blank" rel="noopener noreferrer" className={`mt-2 block max-w-[70ch] text-sm font-normal text-white/60 underline underline-offset-4 hover:text-white ${FOCUS}`}>{copy.source}</a></figcaption></figure>
+    </section>
+
+    <section className="bg-[var(--accent-brand)] text-[var(--ink)]">
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-20 lg:grid-cols-2 lg:gap-16 lg:px-10 lg:py-28">
+        <h2 className={`${HEADING} max-w-[12ch] self-start text-[clamp(2.5rem,6vw,5.5rem)] leading-none lg:sticky lg:top-32`}>{copy.pathTitle}</h2>
+        <ol className="grid gap-9">{copy.path.map((step) => <li key={step.title}><h3 className="text-2xl font-black tracking-[-.03em]">{step.title}</h3><p className="mt-2 max-w-[52ch] text-lg leading-relaxed">{step.text}</p></li>)}</ol>
       </div>
     </section>
 
