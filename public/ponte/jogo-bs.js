@@ -20,7 +20,8 @@
 #ponteOv .pmsg{font:400 18px/1.1 PonteVT,monospace;color:#f4ecd8;text-align:center;max-width:520px}
 #ponteOv .pmsg b{color:#ffcf6a}
 #ponteOv h1{font:400 12px/1.4 PontePS,monospace;color:#ff7850;margin:4px 0 0;text-align:center}
-#ponteBtn{position:fixed;z-index:40;left:calc(50% + 34px);top:max(6px,env(safe-area-inset-top));font:400 9px/1 PontePS,monospace;background:#14101e;color:#ffcf6a;border:2px solid #ffcf6a;padding:7px 8px;opacity:.85}`;
+#ponteBtn{position:fixed;z-index:40;left:calc(50% + 34px);top:max(6px,env(safe-area-inset-top));font:400 9px/1 PontePS,monospace;background:#14101e;color:#ffcf6a;border:2px solid #ffcf6a;padding:7px 8px;opacity:.85}
+#ponteBtn.inslot{position:static;opacity:1;padding:8px 10px;box-shadow:0 0 0 3px #0b0a12}`;
   document.head.appendChild(css);
   const ov = document.createElement('div'); ov.id = 'ponteOv';
   const stop = (e) => e.stopPropagation(); // the game swallows every touch on window; keep ours
@@ -80,6 +81,8 @@
     const lines = (raid.falas.roubo || raid.falas.chegada || []).concat(raid.falas.desafio || []).concat(ghostOld && raid.falas.fantasma ? raid.falas.fantasma : []).slice(0, 4)
       .map((f) => ({ who: 'bs', emo: f.emo, text: { pt: plain(f.t), en: plain(f.t) } }));
     if (lines.length) setTimeout(() => { if (app.game === game) game.openDialog(lines); }, 400);
+    const slot = document.getElementById('hhSlot');
+    if (slot && document.body.classList.contains('hh')) { slot.appendChild(btn); btn.classList.add('inslot'); }
     btn.style.display = 'block';
   }
   function patchGame(g) {
