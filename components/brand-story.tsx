@@ -19,7 +19,7 @@ const COPY = {
     usual: "O costume: a pessoa encaixa no negócio.",
     ours: "Made in Maia: o negócio cresce à volta da pessoa.",
     paulo: "O Paulo Sá Ferreira vive na Maia desde “sempre”.",
-    pauloNote: "Nasceu em 1981. Em 1982, com cerca de seis meses, tornou-se maiato, com os pais e o irmão Pedro, quase três anos mais velho.",
+    pauloNote: "Nasceu em 1981. Em 1982, com cerca de seis meses, tornou-se maiato, com os pais e o irmão Pedro, quase três anos mais velho. O “sempre” tem aspas por causa dos dez anos em Inglaterra.",
     homeTitle: "Cresceu num sítio chamado Novo Rumo.",
     home: [
       "A Urbanização Novo Rumo foi um projeto pioneiro de habitação cooperativa. Nos anos a seguir ao 25 de Abril, as pessoas juntavam-se em cooperativas para construir as casas onde iam viver.",
@@ -36,6 +36,29 @@ const COPY = {
       { title: "Árvore", text: "Mais um 10.º ano, agora em Artes Gráficas, na Escola Artística e Profissional Árvore. Fez um curso de três anos em quatro. A culpa foi do amor." },
       { title: "XL Ideias", text: "O primeiro trabalho, numa pequena agência de comunicação e branding." },
       { title: "Árvore, outra vez", text: "Um ano depois voltou à escola, à noite, na primeira turma de sempre do curso de autor de produtos multimédia. As aulas acabavam à meia-noite. Foi um ano incrível." },
+    ],
+    norwichTitle: "Foi ser pai para uma cidade de que nunca tinha ouvido falar.",
+    norwich: [
+      "Em 2004, o Paulo mudou-se para Norwich, em Inglaterra. O filho, Rodrigo, nasceu lá nesse ano, e foi por ele que o Paulo ficou.",
+      "Estudou Games Art and Design na Norwich School of Art and Design, hoje Norwich University of the Arts. Trabalhou em alguns jogos, mas foi com o design gráfico e o webdesign que ganhou a vida.",
+    ],
+    pedroTitle: "Pedro",
+    pedro: [
+      "Em 2008, o Paulo perdeu o irmão num acidente de automóvel, em Portugal. Parou o último ano do curso para fazer o luto. Mais tarde voltou e acabou-o.",
+      "Com amigos do Pedro fez a Bad Samaritans, uma empresa que queria lançar um jogo, o Smallgodz. Não o conseguiram acabar.",
+    ],
+    rebootTitle: "Voltou a casa. Veio o trabalho, e depois o reboot.",
+    reboot: [
+      { title: "Purplematter", text: "Uma empresa com o Miguel, grande amigo dele e do Pedro. Durou até 2016." },
+      { title: "euDigital", text: "A seguir, o marketing digital. Ao fim de dois anos, o sócio seguiu o seu caminho e o Paulo ficou com o barco." },
+      { title: "Janeiro de 2020", text: "No primeiro dia de trabalho do ano, o Paulo acabou com a equipa. Pouco depois chegou a covid. Continuou com branding, consultoria e formação." },
+      { title: "O burnout", text: "Veio depois da covid. Foi durante esse tempo que tudo o resto começou." },
+    ],
+    bornTitle: "E assim nasceu a Made in Maia.",
+    born: [
+      "O fascínio pelas t-shirts já vinha de trás: eram uma forma de viver do design e de ter ideias livres. O Paulo comprou uma prensa, aprendeu como a tecnologia funcionava e começou a fazer t-shirts para ele e para os amigos. Um dia montou uma banca e foi vendê-las nas festas da Maia.",
+      "O amigo Ferna, artesão e ourives, tinha os dias livres, e os dois passavam muito tempo juntos. O Paulo fez-lhe um site. Entre t-shirts e quimonos, resolveram criar uma marca.",
+      "São os dois filhos da Maia e queriam celebrar as coisas fixes da terra. O nome só podia ser este.",
     ],
     todayTitle: "O que fazemos",
     today: [
@@ -58,7 +81,7 @@ const COPY = {
     usual: "The usual way: the person fits into the business.",
     ours: "Made in Maia: the business grows around the person.",
     paulo: "Paulo Sá Ferreira has “always” lived in Maia.",
-    pauloNote: "He was born in 1981. In 1982, at around six months old, he became a citizen of Maia, with his parents and his brother Pedro, almost three years older.",
+    pauloNote: "He was born in 1981. In 1982, at around six months old, he became a citizen of Maia, with his parents and his brother Pedro, almost three years older. The quotation marks are for the ten years in England.",
     homeTitle: "He grew up in a place called New Direction.",
     home: [
       "In Portuguese, Novo Rumo. Urbanização Novo Rumo was a pioneering cooperative housing project. In the years after the 1974 revolution, people joined together in cooperatives to build the homes they would live in.",
@@ -75,6 +98,29 @@ const COPY = {
       { title: "Árvore", text: "Another year 10, now in Graphic Arts, at Escola Artística e Profissional Árvore. He did a three-year course in four. Blame love." },
       { title: "XL Ideias", text: "The first job, at a small communication and branding agency." },
       { title: "Árvore, again", text: "A year later he went back to school at night, in the first ever class of the multimedia products author course. Lessons ended at midnight. It was an amazing year." },
+    ],
+    norwichTitle: "He became a father in a city he had never heard of.",
+    norwich: [
+      "In 2004, Paulo moved to Norwich, in England. His son Rodrigo was born there that year, and Rodrigo is why he stayed.",
+      "He studied Games Art and Design at Norwich School of Art and Design, now Norwich University of the Arts. He worked on a few games, but graphic design and web design are how he made a living.",
+    ],
+    pedroTitle: "Pedro",
+    pedro: [
+      "In 2008, Paulo lost his brother in a car accident in Portugal. He stopped his final year to grieve. Later he went back and finished it.",
+      "With Pedro's friends he made Bad Samaritans, a company that set out to release a game called Smallgodz. They never managed to finish it.",
+    ],
+    rebootTitle: "He came home. Work followed, and then the reboot.",
+    reboot: [
+      { title: "Purplematter", text: "A company with Miguel, a great friend of his and of Pedro's. It lasted until 2016." },
+      { title: "euDigital", text: "Next came digital marketing. After two years his business partner went his own way, and Paulo kept the ship." },
+      { title: "January 2020", text: "On the first working day of the year, Paulo let the whole team go. Covid arrived soon after. He carried on with branding, consulting and training." },
+      { title: "Burnout", text: "It came after covid. That is when everything else began." },
+    ],
+    bornTitle: "And so Made in Maia was born.",
+    born: [
+      "The fascination with T-shirts went back years: they were a way to make a living from design and keep ideas free. Paulo bought a heat press, learned how the technology worked and started making T-shirts for himself and his friends. One day he set up a stall and went to sell them at Maia's town festivities.",
+      "His friend Ferna, a craftsman and goldsmith, had his days free, and the two spent a lot of time together. Paulo built him a website. Between T-shirts and kimonos, they decided to start a brand.",
+      "Both are sons of Maia, and they wanted to celebrate the cool things about the place. It could only have this name.",
     ],
     todayTitle: "What we make",
     today: [
@@ -163,6 +209,31 @@ export function BrandStory({ navigation }: { navigation: NavigationItem[] }) {
       <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-20 lg:grid-cols-2 lg:gap-16 lg:px-10 lg:py-28">
         <h2 className={`${HEADING} max-w-[12ch] self-start text-[clamp(2.5rem,6vw,5.5rem)] leading-none lg:sticky lg:top-32`}>{copy.pathTitle}</h2>
         <ol className="grid gap-9">{copy.path.map((step) => <li key={step.title}><h3 className="text-2xl font-black tracking-[-.03em]">{step.title}</h3><p className="mt-2 max-w-[52ch] text-lg leading-relaxed">{step.text}</p></li>)}</ol>
+      </div>
+    </section>
+
+    <section className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-32">
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+        <h2 className={`${HEADING} max-w-[16ch] text-4xl leading-none sm:text-6xl`}>{copy.norwichTitle}</h2>
+        <div className="grid max-w-[60ch] content-start gap-5 text-lg leading-relaxed text-white/75 sm:text-xl">{copy.norwich.map((text) => <p key={text}>{text}</p>)}</div>
+      </div>
+      <div className="mt-20 max-w-[60ch] lg:ml-[calc(50%+2rem)] lg:mt-28">
+        <h3 className="text-2xl font-semibold">{copy.pedroTitle}</h3>
+        <div className="mt-4 grid gap-5 text-lg leading-relaxed text-white/75 sm:text-xl">{copy.pedro.map((text) => <p key={text}>{text}</p>)}</div>
+      </div>
+    </section>
+
+    <section className="bg-[var(--foreground)] text-[var(--ink)]">
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-20 lg:grid-cols-2 lg:gap-16 lg:px-10 lg:py-28">
+        <h2 className={`${HEADING} max-w-[14ch] self-start text-4xl leading-none sm:text-6xl`}>{copy.rebootTitle}</h2>
+        <ol className="grid gap-9">{copy.reboot.map((step) => <li key={step.title}><h3 className="text-2xl font-black tracking-[-.03em]">{step.title}</h3><p className="mt-2 max-w-[52ch] text-lg leading-relaxed">{step.text}</p></li>)}</ol>
+      </div>
+    </section>
+
+    <section className="bg-[var(--accent-brand)] text-[var(--ink)]">
+      <div className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-32">
+        <h2 className={`${HEADING} max-w-[12ch] text-[clamp(2.8rem,9vw,8rem)] leading-[.98]`}>{copy.bornTitle}</h2>
+        <div className="mt-12 grid max-w-[62ch] gap-6 text-lg leading-relaxed sm:text-xl lg:mt-16">{copy.born.map((text) => <p key={text}>{text}</p>)}</div>
       </div>
     </section>
 
