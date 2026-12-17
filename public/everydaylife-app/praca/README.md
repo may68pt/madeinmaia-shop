@@ -30,3 +30,9 @@ Ids e estados: `tree` normal/ramo · `wheel` · `shop` normal/entregar · `goals
 
 ## Títulos (`letreiros.js`)
 Todos os nomes usam o mesmo alfabeto em pixel (12 px de altura, traço de 3). Cada função veste-o à sua maneira em `S`: `f` cor da letra, `h` contorno colorido, `e` profundidade, `luz` reflexo a passar, `pulo` letras desalinhadas, `folga` espaço à direita, `fim` enfeites. Um pote novo sem estilo recebe um a partir da sua cor. Carrega antes de `praca.js`.
+
+## A gruta e o Bad Samaritan
+`entrada` (a rocha no chão), `caverna` (túnel, esconderijo e escada até à Toca) e `malandro` (ele). Só aparecem quando a Toca existe. Os 10 loops vêm de `public/ponte/art/bs-loops.png`, feitos por `scripts/bad_samaritan_loops.py` a partir dos sprites do jogo; o mesmo script grava a folha `idle_loops` na pasta de sprites do jogo. A tabela `BS` (linha e duração de cada frame) tem de bater certo com o JSON.
+
+## Escolher vários talhões (`jardim-multi.js`)
+Arrastar faz a caixa, toque duplo junta, toque num escolhido larga. Um toque simples num talhão abre a folha de sempre (com 0,28 s de espera, para distinguir do toque duplo).

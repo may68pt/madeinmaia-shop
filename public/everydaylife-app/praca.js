@@ -78,7 +78,7 @@
   let FILA = [], ANDARES = [], NIVEIS = []; // jars from top to bottom; y of each floor from the garden up
   function arruma() {
     const novos = LUGARES.filter((p) => !ORDEM.includes(p.id)).map((p) => p.id), ids = [ORDEM[0], ...novos, ...ORDEM.slice(1)]; FILA = ids.map(byId).filter((p) => p && vis(p)); 
-    const g = FILA.indexOf(byId('garden')), base = TOPO + g * PASSO, sub = base + PISO + HORTA + 46; TERRA = base + PISO + HORTA; // left and right in turn, each jar half a jar higher than the one before
+    const g = FILA.indexOf(byId('garden')), base = TOPO + g * PASSO, sub = base + PISO + HORTA + 74; TERRA = base + PISO + HORTA; // left and right in turn, each jar half a jar higher than the one before
     NIVEIS = []; for (let n = 0; n <= g; n++) NIVEIS.push({ y: base - n * PASSO, terraco: n % 2 ? 1 : -1 }); // terraco: the open side, where the stairs are (−1 left, 1 right)
     FILA.forEach((p, i) => { const n = g - i; p.i = i; p.piso = p.cave ? -1 : n; p.dir = Math.abs(n) % 2 === 0; p.y = p.cave ? sub + (i - g - 1) * 66 : base - n * PASSO; p.x = p.dir ? 109 : 1; p.cx = p.x + 35; p.px = p.x + 14; p.box = [p.x, p.y, JW, JH]; });
     ANDARES = NIVEIS.map((q) => q.y); G = base + 102; const h = byId('garden'), t = byId('toca'), m = byId('pote'), c = base + PISO;
@@ -146,8 +146,8 @@
   }
   const GIRO = 44, usada = (n) => ['paulo', 'luna'].some((u) => (casal[u].esc || []).includes(n)), gira = (n) => { if (giro[n] || usada(n) || !esq(n) || n >= NIVEIS.length - 1) return false; giro[n] = GIRO; return true; };
   function quintal(P) { // under the first walkway: Tissot's rug and coffee for two
-    const D = feet(0) - 4; let x = 20; oval(P, x, D - 2, 18, 4, '#b13e53'); oval(P, x, D - 2, 15, 3, '#ff8a96'); oval(P, x, D - 2, 9, 2, '#fff2be');
-    x = 56; P(x - 7, D - 13, K, 15, 4); P(x - 6, D - 12, '#fff', 13, 2); for (let i = 0; i < 3; i++) P(x - 6 + i * 5, D - 12, '#ff6ab0', 2, 2); P(x - 1, D - 9, K, 3, 10); P(x - 4, D - 18, K, 4, 6); P(x - 3, D - 17, '#41c8f6', 2, 4); P(x + 2, D - 18, K, 4, 6); P(x + 3, D - 17, '#ffcd3a', 2, 4); for (const a of [-13, 10]) { P(x + a, D - 8, K, 5, 9); P(x + a + 1, D - 7, '#c98a5a', 3, 3); }
+    const D = feet(0) - 4; let x = gatoX(); oval(P, x, D - 2, 18, 4, '#b13e53'); oval(P, x, D - 2, 15, 3, '#ff8a96'); oval(P, x, D - 2, 9, 2, '#fff2be');
+    if (gruta()) return; x = 56; P(x - 7, D - 13, K, 15, 4); P(x - 6, D - 12, '#fff', 13, 2); for (let i = 0; i < 3; i++) P(x - 6 + i * 5, D - 12, '#ff6ab0', 2, 2); P(x - 1, D - 9, K, 3, 10); P(x - 4, D - 18, K, 4, 6); P(x - 3, D - 17, '#41c8f6', 2, 4); P(x + 2, D - 18, K, 4, 6); P(x + 3, D - 17, '#ffcd3a', 2, 4); for (const a of [-13, 10]) { P(x + a, D - 8, K, 5, 9); P(x + a + 1, D - 7, '#c98a5a', 3, 3); }
   }
   function patamar(P, y, i) { // the walkway: boards you look down on, then the edge; as wide as the world
     const x0 = -OX, w = MW; if (i === 0) { P(x0, y + 103, '#b3a890', w, 1); P(x0, y + 104, '#e9dfc9', w, 18); for (let k = 0; k < 90; k++) { const a = x0 + rnd(k) * w, b = y + 106 + rnd(k + 9) * 13; P(a, b, k % 2 ? '#cfc4ae' : '#fffaf0', 6, 1); } P(x0, y + 121, '#b3a890', w, 1); return; }
@@ -195,9 +195,27 @@
     const c = TERRA; for (let x = -OX; x < MW - OX; x++) { const h = G - 3 + Math.round(Math.sin(x / 13) * 2); P(x, h, K); P(x, h + 1, '#a7f070', 1, 3); P(x, h + 4, '#6cc860', 1, c - h); P(x, c - 4 + ((x + 700) * 7 % 3), '#2f8a56', 1, 4); P(x, c, K, 1, 1); P(x, c + 1, '#8a5634', 1, WH); P(x, c + 1, '#6a3f22', 1, 3 + ((x + 700) * 5 % 4)); }
     for (let i = 0; i < 150; i++) P(rnd(i + 3) * MW - OX, G + 24 + rnd(i + 60) * (c - G - 30), i % 3 ? '#4fb058' : '#a7f070', 3, 1);
     for (let i = 0; i < 520; i++) { const x = rnd(i) * MW - OX, y = c + 10 + rnd(i + 300) * (WH - c); P(x, y, i % 4 ? '#7a4a2a' : '#a56c42', 4, 2); } for (let i = 0; i < 26; i++) { const x = rnd(i + 40) * MW - OX, y = c + 18 + rnd(i + 11) * (WH - c - 24); oval(P, x, y, 5, 3, K); oval(P, x, y, 4, 2, i % 2 ? '#b4a890' : '#d8ccb0'); P(x - 2, y - 1, '#fff2dc', 3, 1); }
-    for (const [x0, dir, len] of [[70, -1, 110], [112, 1, 110], [66, -.35, 78]]) for (const m of [0, 1]) for (let k = 0; k < len; k++) { const w = Math.max(2, Math.round(8 - k / len * 6)), x = x0 + dir * k + Math.sin(k / 9) * 4, y = c + 2 + k * (Math.abs(dir) > .9 ? .22 : .95); if (m) { P(x - w, y, '#6a3f22', w * 2, 3); P(x - w, y, '#b4764a', w, 2); } else P(x - w - 1, y - 1, K, w * 2 + 2, 5); }
+    for (const [x0, dir, len] of [[70, -1, 110], [112, 1, 110]]) for (const m of [0, 1]) for (let k = 0; k < len; k++) { const w = Math.max(2, Math.round(8 - k / len * 6)), x = x0 + dir * k + Math.sin(k / 9) * 4, y = c + 2 + k * (Math.abs(dir) > .9 ? .22 : .95); if (m) { P(x - w, y, '#6a3f22', w * 2, 3); P(x - w, y, '#b4764a', w, 2); } else P(x - w - 1, y - 1, K, w * 2 + 2, 5); }
     for (const m of [0, 1]) for (const q of raizes()) for (let k = 0; k <= 60; k++) { const t = k / 60, [x, y] = raiz(q, t), w = Math.max(3, Math.round(q.g * (1 - t * .72))); if (m) { P(x - w, y, '#6a3f22', w * 2, 2); P(x - w, y, '#b4764a', w, 2); P(x - 1, y, '#f4a81b', 3, 2); P(x - 1, y, '#ffe08a', 1, 2); } else P(x - w - 1, y - 1, K, w * 2 + 2, 4); } // with a vein of honey
+    caverna(P);
     for (const x of [-72, -50, 196, 224, 246]) { P(x, G - 26, K, 8, 28); P(x + 1, G - 26, '#8a5634', 6, 27); copa(P, x + 4, G - 38, 19, 17, LEAF); }
+  }
+  /* The Bad Samaritan's way in: a hole in the rock on the ground, a tunnel under the garden, his hangout, and a ladder down to the Toca */
+  const gruta = () => { const t = byId('toca'); return t && vis(t); }, BOCA = 17, CHAO = 88; // x of the entrance; the floor of the hangout below the cut
+  function caverna(P) {
+    if (!gruta()) return; const c = TERRA, E = '#4a3668', L = '#5d4682', Q = []; // Q: half width of the carved space at each depth
+    const tubo = (y) => (y < 30 ? [BOCA + Math.round(Math.sin(y / 7) * 4), 9] : y < 38 ? [BOCA + Math.round((y - 30) * 2.4), 10 + Math.round((y - 30) * 2.7)] : y <= CHAO ? [37, 33 + (y % 9 < 4 ? 1 : 0)] : [66, 6]);
+    for (let y = 0; y < CHAO + 34; y++) { const [x, w] = tubo(y); Q.push([x, w]); P(x - w - 3, c + y, '#5c3a20', w * 2 + 7, 1); } for (let y = 0; y < Q.length; y++) { const [x, w] = Q[y]; P(x - w - 1, c + y, K, w * 2 + 3, 1); P(x - w, c + y, E, w * 2 + 1, 1); }
+    for (let i = 0; i < 46; i++) { const a = 6 + rnd(i + 70) * 62, b = c + 42 + rnd(i + 150) * 42; P(a, b, L, 5, 2); P(a, b, '#7a60a4', 3, 1); } for (let y = 4; y < 30; y += 6) { const [x, w] = Q[y]; P(x - w, c + y, '#6a4a30', w * 2 - 2, 2); P(x - w, c + y, '#9a7048', w * 2 - 2, 1); } // steps cut in the earth
+    for (let x = 4; x < 71; x++) { P(x, c + CHAO - 2, '#6a4a30', 1, 5); P(x, c + CHAO - 2, x % 7 ? '#8a6240' : '#a87c50', 1, 1); } for (const x of [61, 71]) { P(x, c + CHAO - 4, K, 3, 36); P(x + 1, c + CHAO - 4, '#b87c4c', 1, 36); } for (let y = CHAO; y < CHAO + 32; y += 5) { P(62, c + y, K, 11, 3); P(62, c + y + 1, '#e0a468', 11, 1); } // ladder
+    for (const [x, h] of [[9, 7], [24, 5], [47, 8], [60, 5]]) for (let k = 0; k < h; k++) P(x - ((h - k) >> 1), c + 39 + k, '#5c3a20', Math.max(1, h - k), 1);
+    P(6, c + 52, K, 13, 17); P(7, c + 53, '#f0dcb0', 11, 15); P(8, c + 54, '#a07848', 9, 1); oval(P, 12, c + 60, 3, 3, '#1a1024'); P(11, c + 59, '#fff', 2, 2); P(13, c + 59, '#fff', 2, 2); P(8, c + 65, '#c81e3c', 9, 2); // wanted
+    P(56, c + 70, K, 14, 17); P(57, c + 71, '#b06a44', 12, 15); P(57, c + 71, '#d89460', 12, 1); P(57, c + 78, '#6a3f22', 12, 1); P(60, c + 73, '#ffcd3a', 5, 3); P(59, c + 64, K, 8, 7); P(60, c + 65, '#ffb82e', 6, 5); P(59, c + 63, '#fff', 8, 2); // a crate of "borrowed" things
+  }
+  function entrada(P) { // the hole in the rock
+    if (!gruta()) return; const c = feet(0) - 2, m = BOCA; for (const s of [0, 1]) for (let y = 0; y < 34; y++) { const w = Math.round(19 * Math.sqrt(1 - ((33 - y) / 35) ** 2)) + (y % 5 === 0 ? 1 : 0); if (!s) { P(m - w - 1, c - 34 + y, K, w * 2 + 3, 3); continue; } P(m - w, c - 33 + y, '#8a86a0', w * 2 + 1, 1); P(m - w, c - 33 + y, '#b8b4c8', Math.max(2, w - 4), 1); P(m + w - 5, c - 33 + y, '#5e5a78', 6, 1); }
+    for (const [a, b, w] of [[3, -24, 5], [26, -27, 4], [1, -9, 4], [30, -12, 5], [13, -31, 7]]) P(a, c + b, '#6a6684', w, 1); for (let y = 0; y < 25; y++) { const w = y < 11 ? Math.round(11 * Math.sqrt(1 - ((11 - y) / 12) ** 2)) : 11; P(m - w - 1, c - 24 + y, K, w * 2 + 3, 1); P(m - w, c - 24 + y, '#120a1c', w * 2 + 1, 1); } P(m - 10, c - 2, '#4a3426', 21, 1); P(m - 8, c - 6, '#2e2030', 17, 1); // steps going down
+    P(m - 21, c - 8, '#55bd62', 4, 3); P(m - 19, c - 10, '#a7f070', 2, 3); P(m + 16, c - 4, '#55bd62', 6, 3); P(m + 18, c - 6, '#a7f070', 2, 3);
   }
   const fundo = (P, tod, wet, win) => {
     const C = skyC(tod, wet), hz = C[C.length - 2]; sky(P, tod, wet); for (let a = -OX; a < MW - OX; a++) { const h = G - 96 + Math.round(Math.sin(a / 29) * 12 + Math.sin(a / 8) * 2); P(a, h, mix('#2f8a56', hz, .5), 1, 100); } ponte(P, hz, G - 56);
@@ -205,7 +223,7 @@
     const T = { night: 'rgba(20,16,80,.38)', dusk: 'rgba(120,40,70,.14)', dawn: 'rgba(120,60,130,.12)' }[tod]; if (T) P(-OX, 0, T, MW, WH);
     if (tod === 'night' || tod === 'dusk') win.forEach(([x, y, w, h], n) => { if (rnd(n * 7.3 + 2) > .4) { P(x, y, '#ffcd75', w, h - 2); P(x, y, '#fff2be', 3, 4); } });
     copas(P); tronco(P); chao(P); coroa(P); if (T) P(-OX, 0, tod === 'night' ? 'rgba(20,16,80,.26)' : T, MW, WH);
-    cordas(P); ANDARES.forEach((y, i) => patamar(P, y - 10, i)); for (let n = 0; n < NIVEIS.length - 1; n += 2) volta(P, n); quintal(P); bandeiras(P, 4, TOPO - 14, 176, TOPO - 14, 8);
+    cordas(P); ANDARES.forEach((y, i) => patamar(P, y - 10, i)); for (let n = 0; n < NIVEIS.length - 1; n += 2) volta(P, n); quintal(P); entrada(P); bandeiras(P, 4, TOPO - 14, 176, TOPO - 14, 8);
     if (tod === 'night' || tod === 'dusk') ANDARES.forEach((y, i) => { if (i) for (const x of [esq(i) ? 38 : 142]) for (const [q, al] of [[18, .10], [10, .18]]) oval(P, x, y + 100, q, q, `rgba(255,215,120,${al})`); });
   };
 
@@ -440,12 +458,12 @@
   /* ---------- scene ---------- */
   const backs = new Map(), icons = new Map();
   function backOf(tod, wet, frente) { // the still parts of the world for this time of day: behind the jars, or the handrails in front of everybody
-    const k = tod + wet + WH + !!frente; let r = backs.get(k); if (r) return r;
+    const k = tod + wet + WH + !!frente + !!gruta(); let r = backs.get(k); if (r) return r;
     const c = mk(MW, WH), x = c.getContext('2d'), a = ART.fundos && ART.fundos[frente ? 'corrimao' : 'arvore'], i = a && img(a[wet ? 'chuva' : tod] || a.day); x.translate(OX, 0); const P = pen(x);
     if (i) x.drawImage(i, -OX, 0, MW, WH); else if (frente) { ANDARES.forEach((y, n) => corrimao(P, y - 10, n)); if (tod === 'night') { x.globalCompositeOperation = 'source-atop'; P(-OX, 0, 'rgba(20,16,80,.22)', MW, WH); } } else fundo(P, tod, wet, []);
     if (backs.size > 5) backs.clear(); backs.set(k, c); return c;
   }
-  let gatoPulo = 0; const gatoX = () => 20;
+  let gatoPulo = 0; const gatoX = () => (gruta() ? 128 : 20);
   const tis = new Image(); tis.src = 'anim/c/tissot.png';
   const outl = new Map(); // avatars with a dark outline, so they read on any ground
   function boneco(u, fr) {
@@ -456,7 +474,7 @@
   /* Paulo and Luna are the bees of the house: they live near the part of the tree you are looking at, walk the decks, climb round the trunk and go into the jars */
   const casal = { paulo: {}, luna: {} }, feet = (n) => ANDARES[n] + PISO;
   const perto = () => ANDARES.map((y, n) => n).filter((n) => feet(n) > sy + 34 && feet(n) < sy + vh + 4);
-  const beira = (n) => (n === 0 ? [X0 + 9, X0 + W - 9] : esq(n) ? [X0 + 9, 66] : [114, X0 + W - 9]); // they use the whole of their walkway
+  const beira = (n) => (n === 0 ? [gruta() ? 70 : X0 + 9, X0 + W - 9] : esq(n) ? [X0 + 9, 66] : [114, X0 + W - 9]); // they use the whole of their walkway
   function destino(n) { const J = FILA.filter((p) => p.piso === n && p.id !== 'garden'), [a, b] = beira(n); if (Math.random() < .36 && J.length) { const p = J[Math.floor(Math.random() * J.length)]; return { n, x: p.px, p }; } let x = a + Math.random() * (b - a); if (Math.abs(x - 90) < 18) x += x < 90 ? -18 : 18; return { n, x }; }
   function pousa(v, n) { const d = destino(n); v.n = n; v.x = d.x; v.y = feet(n); v.rota = []; v.dentro = d.p || null; v.lift = v.parado = v.oculto = false; v.esc = null; v.t = 30 + Math.random() * 60 | 0; v.dir = 1; }
   function degraus(b) { // the way from floor b to the next one: [x, y, hidden until the next point]
@@ -527,7 +545,7 @@
   }
   function horta(x, f) { // two long beds as wide as the screen, with your own plants in them
     const P = pen(x), p = byId('garden'), st = state.garden || {}, c = feet(0), L = st.pl || [], t = toca(p), j = t ? Math.round(Math.sin(t * 3.14) * 5) : 0, q = calm() ? 0 : f;
-    for (const [a, h, cor] of [[124, 20, '#ffcd3a'], [139, 14, '#ff8a5a'], [171, 19, '#ffcd3a']]) { const w = Math.round(Math.sin(q / 9 + a)); P(a, c - 10 - h, '#2f8a56', 2, h); P(a + 2, c - 10 - h * .5, '#55bd62', 5, 2); P(a - 5, c - 10 - h * .35, '#55bd62', 5, 2); oval(P, a + w, c - 12 - h, 7, 7, K); oval(P, a + w, c - 12 - h, 6, 6, cor); oval(P, a + w, c - 12 - h, 3, 3, '#7a4a2a'); } // sunflowers
+    for (const [a, h, cor] of (gruta() ? [[171, 19, '#ffcd3a'], [162, 13, '#ff8a5a']] : [[124, 20, '#ffcd3a'], [139, 14, '#ff8a5a'], [171, 19, '#ffcd3a']])) { const w = Math.round(Math.sin(q / 9 + a)); P(a, c - 10 - h, '#2f8a56', 2, h); P(a + 2, c - 10 - h * .5, '#55bd62', 5, 2); P(a - 5, c - 10 - h * .35, '#55bd62', 5, 2); oval(P, a + w, c - 12 - h, 7, 7, K); oval(P, a + w, c - 12 - h, 6, 6, cor); oval(P, a + w, c - 12 - h, 3, 3, '#7a4a2a'); } // sunflowers
     P(153, c - 40, K, 4, 32); P(154, c - 40, '#b06a44', 2, 31); // the post of the sign
     for (let r = 0; r < 2; r++) { const y = c + 25 + r * 29; P(4, y - 1, K, 172, 18); P(5, y, '#e0b080', 170, 2); P(5, y + 2, '#6a3f22', 170, 9); P(5, y + 11, '#b87c4c', 170, 4); P(5, y + 15, '#8a5634', 170, 1);
       for (let i = 0; i < 6; i++) { const o = L[r * 6 + i], X = 6 + i * 28; if (i) P(X - 1, y, '#e0b080', 2, 11); for (const v of [4, 8]) P(X + 2, y + v, o && o.crop && o.w > 15 ? '#4e2f1a' : '#8a5a36', 23, 1); if (o && o.crop) { const s0 = gStageOf(o.g), b = gPlantBuf(o.crop, s0, s0 === 3 && !calm() ? ((f >> 2) + i) % 4 === 0 ? 1 : 0 : 0); x.drawImage(b, X + 1, y + 10 - 43 - (s0 === 3 ? j + ((q >> 2) + i) % 8 % 2 * (o.g >= 1 ? 1 : 0) : 0)); if (o.g >= 1) spark(P, X + 4, y - 14, q + i * 3, '#fff'); if (o.w < 20 && (f >> 2) % 2) { P(X + 1, y - 10, K, 8, 8); P(X + 2, y - 9, '#fff', 6, 6); P(X + 4, y - 8, '#41a6f6', 2, 4); } } else if (o) { P(X + 11, y + 3, '#a7f070', 1, 3); P(X + 13, y + 4, '#55bd62', 1, 2); } } }
@@ -547,6 +565,23 @@
     for (let y = 34; y < 100; y++) P(X - 45, Y + y, 'rgba(255,255,255,.8)', y < 86 ? 4 : 3, 1); P(X - 45, Y + 105, 'rgba(255,255,255,.8)', 3, 8); for (let k = 0; k < 10; k++) P(X - 42 + k, Y + 30 - k, 'rgba(255,255,255,.85)', 3, 2);
     if (full) for (let i = 0; i < 7; i++) spark(P, X - 40 + i * 13, Y + 10 + (i % 3) * 30, f + i * 3, '#fff'); if (tp) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, l = 16 + tp * 44; P(X + Math.cos(a) * l, Y + 78 + Math.sin(a) * l, i % 3 ? '#ffe08a' : '#fff', 2, 2); }
   }
+  /* The Bad Samaritan at home. His loops come from his own game's sprites (public/ponte/art/bs-loops.png, made by scripts/bad_samaritan_loops.py).
+     Every nine seconds he finds something else to do, up at the entrance or down in the hangout, and goes from one to the other in a puff of smoke. */
+  const BS = { carioca: [0, [260, 260, 160, 260, 260, 300, 300, 200]], samba: [1, [130, 130, 130, 130, 130, 130, 130, 130]], bronze: [2, [240, 240, 240, 240, 240, 240, 240, 240]], soneca: [3, [280, 280, 280, 280, 280, 280, 280, 280]], selfie: [4, [320, 120, 320, 120, 320, 120, 300, 300]], moeda: [5, [180, 110, 110, 160, 160, 110, 300, 500]], pente: [6, [150, 150, 150, 150, 150, 150, 350, 350]], bola: [7, [130, 110, 150, 110, 130, 110, 160, 380]], break: [8, [180, 70, 70, 70, 70, 70, 70, 600]], saque: [9, [260, 260, 260, 260, 110, 110, 110, 110]] };
+  const bsI = new Image(); bsI.src = '/ponte/art/bs-loops.png'; const bs = { toque: 0, n: -1 }, VIDA = 9000;
+  function samaritano() { // → what he is doing now
+    const t = calm() ? 0 : performance.now(), i = Math.floor(t / VIDA), r = window.raidInfo ? raidInfo() : {}, N = Object.keys(BS).filter((k) => k !== 'saque'), q = (i * 7 + 3) % 10; let em = q === 4 ? 'espreita' : q % 3 === 0 ? 'toca' : 'porta';
+    let k = N[(i * 4 + (i / 9 | 0)) % N.length]; if ((r.on || r.toca) && i % 2) k = 'saque'; const ri = t - bs.toque < 2600 && bs.toque; if (ri) { k = 'saque'; if (em === 'espreita') em = 'porta'; }
+    const t0 = ri ? t - bs.toque : t % VIDA, [row, D] = BS[k], tot = D.reduce((a, b) => a + b, 0); let u = t0 % tot, c = ri ? 4 : 0; if (ri) c = 4 + Math.floor(t0 / 110) % 4; else while (u >= D[c]) u -= D[c++]; return { em, k, row, c, t0, t, fim: VIDA - t % VIDA };
+  }
+  const bsPos = (em) => (em === 'toca' ? [36, TERRA + CHAO - 1] : [48, feet(0) + 1]);
+  function malandro(x, P, f) {
+    if (!gruta()) return; const a = samaritano(), [X, Y] = bsPos(a.em), d = calm() ? 0 : Math.round(Math.sin(f / 9)); // the bulb swings a little
+    { const bx = 46 + d, by = TERRA + 47; P(46, TERRA + 39, K, 1, 8); for (const [r, o] of [[32, .10], [22, .13], [11, .2]]) oval(P, bx, by + 6, r, r, `rgba(255,210,110,${o})`); oval(P, bx, by + 2, 3, 3, K); oval(P, bx, by + 2, 2, 2, '#fff2a0'); P(bx - 1, by - 2, '#8a86a0', 3, 2); }
+    if (a.em === 'espreita') { const c = feet(0) - 2, p = Math.min(1, a.t0 / 900, a.fim / 900), h = Math.round(p * 15), o = a.t % 3400 < 130; if (h > 1 && bsI.naturalWidth) { x.save(); x.beginPath(); x.rect(BOCA - 10, c - 22, 21, 22); x.clip(); for (const s of [-5, 4]) { const l = calm() ? 0 : Math.round(Math.sin(a.t / 700) * 2); P(BOCA + s + l - 2, c - h, '#fdf0df', 6, o ? 1 : 8); if (!o) P(BOCA + s + l + 1, c - h + 2, K, 2, 4); } x.restore(); } return; } // only his eyes, in the dark of the entrance
+    if (bsI.complete && bsI.naturalWidth) { oval(P, X, Y, 13, 2, 'rgba(10,6,20,.35)'); x.drawImage(bsI, a.c * 64, a.row * 64, 64, 64, X - 32, Y - 57, 64, 64); }
+    const q = Math.min(a.t0, a.fim); if (!calm() && q < 520 && !(bs.toque && a.t - bs.toque < 2600)) for (let i = 0; i < 9; i++) { const g = i * .7, e = q / 520, R = Math.round(8 - e * 6); if (R > 0) oval(P, X + Math.cos(g) * (6 + e * 16), Y - 22 + Math.sin(g) * (10 + e * 12) - e * 8, R, R, i % 2 ? '#8e8aa4' : '#c8c4d8'); } // puff
+  }
   function balao(P, x, y, a, b) { x = Math.round(x); y = Math.round(y); oval(P, x, y, 13, 14, K); oval(P, x, y, 12, 13, a); oval(P, x, y, 7, 13, b); oval(P, x, y, 2, 13, a); P(x - 8, y - 6, 'rgba(255,255,255,.6)', 3, 7); P(x - 6, y + 13, K, 1, 8); P(x + 6, y + 13, K, 1, 8); P(x - 6, y + 20, K, 13, 8); P(x - 5, y + 21, '#c98a5a', 11, 6); P(x - 5, y + 23, '#8a5634', 11, 1); }
   function regiao(x, x0, y0, w, h, f) { // paints the window (x0, y0, w, h) of the world at the canvas origin
     const tod = wxTod(), wet = gRain(), P = pen(x), ve = (a, b) => b > y0 && a < y0 + h;
@@ -563,6 +598,7 @@
       for (let i = 0; i < 3; i++) { const a = 30 + i * 55 + Math.sin(f / 11 + i * 2) * 16, b = G - 22 - i * 5 + Math.sin(f / 5 + i) * 5, o = f % 2; if (ve(b - 4, b + 4)) { const c = ['#ff6ab0', '#41c8f6', '#ffcd3a'][i]; P(a - 2 - o, b - 1, c, 2 + o, 3); P(a + 1, b - 1, c, 2 + o, 3); P(a, b - 1, K, 1, 4); } }
       if (tod === 'night') for (let i = 0; i < 14; i++) if ((f + i * 5) % 16 < 9) { const a = x0 + rnd(i) * w, b = y0 + rnd(i + 30) * h; P(a + Math.sin(f / 9 + i) * 5, b, '#e8ff8a', 2, 2); }
     }
+    if (ve(feet(0) - 66, TERRA + CHAO + 4)) malandro(x, P, f);
     const naEscada = (u) => { const v = casal[u]; return !!v.esc && !ANDARES.some((y, n) => Math.abs(feet(n) - v.y) < 1); }, gente = ['luna', 'paulo'];
     gente.filter(naEscada).forEach((u) => mora(x, u, f)); for (let n = 0; n < NIVEIS.length - 1; n++) if (ve(feet(n) - PASSO - 24, feet(n) + 12)) (esq(n) ? movel : volta)(P, n, true); // on the stairs, behind the rail
     if (window.LETREIRO && ve(TOPO - 44, TOPO)) { const a = LETREIRO.arte('colmeia', 'COLMEIA', { f: calm() ? null : f }); if (a) x.drawImage(a, 90 - (a.width >> 1), TOPO - 43); }
@@ -658,6 +694,7 @@
     for (const u of ['luna', 'paulo']) { const v = casal[u]; if (v.n == null || v.oculto || v.dentro) continue; if (Math.abs(x - v.x) < 11 && y > v.y - 27 && y < v.y + 5) { v.pulo = 16; sfx('blip'); return true; } }
     for (let n = 1; n < NIVEIS.length - 1; n += 2) { const t = (x - DE) / (ATE - DE); if (t > 0 && t < 1 && Math.abs(y - (feet(n) - 4 - t * (PASSO - 8))) < 11 && Math.abs(y - elev.y + 18) > 22 && gira(n)) { sfx('blip'); return true; } } // ask a staircase to move
     if (Math.abs(x - 90) < 19) { const n = ANDARES.reduce((a, q, i) => (Math.abs(feet(i) - 20 - y) < Math.abs(feet(a) - 20 - y) ? i : a), 0); if (!elev.dono) { elev.alvo = n; sfx('blip'); } return true; } // call the lift
+    if (gruta()) { const a = samaritano(), [X, Y] = bsPos(a.em); if (a.em !== 'espreita' && Math.abs(x - X) < 20 && y > Y - 46 && y < Y + 3) { bs.toque = performance.now(); sfx('undo'); return true; } if ((x > BOCA - 20 && x < BOCA + 20 && y > feet(0) - 36 && y < feet(0) + 6) || (x < 74 && y > TERRA && y < TERRA + CHAO + 14)) { go('toca'); return true; } } // he laughs at you; the cave takes you to the Toca
     if (tissotOn() && Math.abs(x - gatoX()) < 15 && y > feet(0) - 26 && y < feet(0) + 4) { gatoPulo = 20; sfx('blip'); return true; }
     return false;
   }
