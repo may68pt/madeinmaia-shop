@@ -47,6 +47,7 @@
     return (heldMemo = s);
   }
   window.raidHeld = (id) => held().has(id);
+  window.raidInfo = () => { const n = (e) => raids().filter((r) => r.estado === e).length; return { on: n('assaltado'), toca: n('na_toca') }; }; // for the Praça
   window.tissotTaken = () => raids().some((r) => r.kind === 'raid' && r.estado === 'assaltado' && r.saque && r.saque.tipo === 'tissot');
   window.raidNoPen = (q, day) => {
     if (!q || !String(q.id).startsWith('q_tissot_')) return false;
