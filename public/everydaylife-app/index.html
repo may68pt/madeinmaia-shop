@@ -1077,7 +1077,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.35.0-alpha';
+const VERSION='0.36.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -2765,6 +2765,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.36.0',d:'17 dez 2026',h:'Nomes com estilo',t:['🔤 Cada pote da Colmeia tem agora um título grande, todos com a mesma letra e cada um com o seu estilo: néon no Arcade, mel a pingar no Super Pote, luzes no Cinema, flores no Jardim','🎯 O título das Metas enche-se de ouro à medida que juntam','🏷 Os mesmos títulos no mapa e no topo de cada página, e etiquetas mais fáceis de ler']},
   {v:'0.35.0',d:'17 dez 2026',h:'A vossa casa na árvore',t:['🌳 A Colmeia é agora uma casa na árvore com potes de vidro dos dois lados do tronco, sempre em níveis alternados. Desliza com o dedo para subir e descer. Toca num pote: a tampa salta, a porta abre e entras','🪜 Uma escada dá a volta ao tronco, do jardim até à copa. Alguns lances mexem-se sozinhos: toca-lhes e vê','🛗 Um elevador de madeira, aberto e puxado a cordas, sobe pelo meio. O Paulo e a Luna andam nele, e se tocares nas cordas ele vem a esse andar','🌻 O jardim ocupa o chão todo, com as vossas plantas verdadeiras','🍯 O mel da casa escorre pelas raízes e pinga no Super Pote, agora enorme, debaixo da terra','👆 Toca no Paulo, na Luna ou no Tissot e vê o que acontece','✨ O pote que precisa de vocês brilha, e o 🗺 Mapa leva a todo o lado']},
   {v:'0.34.0',d:'17 dez 2026',h:'Chat só para falar, e cinema em casa',t:['💬 Chat só para falar: moeda, penalizações, autorizações, loja, roleta e super pote deixaram o chat; estão no 🔔 e no diário do dia. O recado de uma prenda continua a chegar ao chat','📏 Mensagens mais compactas: hora na mesma linha, mensagens seguidas juntas, um separador por dia e emojis numa só fila. O ☺ ao lado do balão abre reagir e ↩ responder; arrastar e toque duplo continuam iguais','🎬 Filmes: lista nova no 📷 Baú. Procura pelo título (em português ou no original) e a app preenche capa, ano, realizador, género, atores e pontuação IMDb','🏷 Estado do filme: por ver ou visto, adquirido e descarregado, com filtros','▶ Leitor de vídeo: lê do Google Drive, de links diretos, YouTube, Vimeo, listas .m3u8 e ficheiros do aparelho, com legendas, velocidade e continuar onde ficaste','🟠 Abrir no VLC: para MKV, AVI e outros formatos que o browser não lê','🎤 Mensagens de voz: o site bloqueava o microfone nesta app; já está corrigido']},
   {v:'0.33.0',d:'15 dez 2026',h:'O Bad Samaritan anda por aí',t:['💸 Boutique mais cara: roupa, cenário e extras custam agora 5× o preço antigo (ajusta-se em ⚙ › Gestores › Gamificação › 🛍 PREÇOS DA BOUTIQUE)','💨 Assaltos: de vez em quando o Bad Samaritan passa pela colmeia de noite e leva mel, uma peça de roupa (nunca a que está vestida), uma decoração do palco ou, muito raramente, o Tissot','🎞 Painéis ilustrados com a arte do jogo: a chegada, o que ele levou, o desafio; e depois a vitória ou a toca','🕹 RECUPERAR abre o Bad Samaritan no nível onde ele se esconde: chega ao saco no fim e o que ele levou volta, com juros do fumo em mel. Bate o teu fumo-fantasma (a tua melhor corrida) para juros extra','🗝️ Colmeia › 💨 TOCA: o que foi para a toca, o histórico e o contra-assalto (uma vez por semana, nos Túneis do Mercado) para trazer tudo de volta','🐈‍⬛ Se ele levar o Tissot, os cuidados ficam em pausa e não há penalizações. O Tissot nunca se perde: se ninguém o for buscar, foge sozinho','⚙ Regras em ⚙ › Gestores › Gamificação › 💨 BAD SAMARITAN (frequência, teto de mel, horas, juros, Tissot sim/não)']},
@@ -4479,6 +4480,7 @@ setInterval(()=>{wxLoad();if(me){touchDevice();try{penScan();penAuto();}catch(e)
 </script>
 <script src="raids.js?v=0.35.0"></script>
 <script src="films.js?v=0.34.0"></script>
-<script src="praca.js?v=0.35.0"></script>
+<script src="letreiros.js?v=0.36.0"></script>
+<script src="praca.js?v=0.36.0"></script>
 </body>
 </html>

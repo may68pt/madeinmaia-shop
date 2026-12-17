@@ -27,3 +27,6 @@ Guardar os PNG aqui e indicá-los em `art.json`. O que faltar continua desenhado
 ```
 Tamanhos nativos: interior do pote 70×100 por frame (a app recorta o vidro e põe brilho, tampa e porta), banner 160×58, ícone 16×16. O fundo depende do número de andares: deixar para o fim.
 Ids e estados: `tree` normal/ramo · `wheel` · `shop` normal/entregar · `goals` normal/novo · `decide` normal/encher/cheio · `log` · `toca` normal/assalto/cheia · `garden` normal/colheita/sede · `pote` normal/cheio · `r_films` `r_wall` `r_vault` `r_apps` `r_obra`.
+
+## Títulos (`letreiros.js`)
+Todos os nomes usam o mesmo alfabeto em pixel (12 px de altura, traço de 3). Cada função veste-o à sua maneira em `S`: `f` cor da letra, `h` contorno colorido, `e` profundidade, `luz` reflexo a passar, `pulo` letras desalinhadas, `folga` espaço à direita, `fim` enfeites. Um pote novo sem estilo recebe um a partir da sua cor. Carrega antes de `praca.js`.

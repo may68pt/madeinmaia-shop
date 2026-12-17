@@ -565,6 +565,7 @@
     }
     const naEscada = (u) => { const v = casal[u]; return !!v.esc && !ANDARES.some((y, n) => Math.abs(feet(n) - v.y) < 1); }, gente = ['luna', 'paulo'];
     gente.filter(naEscada).forEach((u) => mora(x, u, f)); for (let n = 0; n < NIVEIS.length - 1; n++) if (ve(feet(n) - PASSO - 24, feet(n) + 12)) (esq(n) ? movel : volta)(P, n, true); // on the stairs, behind the rail
+    if (window.LETREIRO && ve(TOPO - 44, TOPO)) { const a = LETREIRO.arte('colmeia', 'COLMEIA', { f: calm() ? null : f }); if (a) x.drawImage(a, 90 - (a.width >> 1), TOPO - 43); }
     elevador(x, f); gente.filter((u) => !naEscada(u)).forEach((u) => mora(x, u, f)); if (ve(G - 60, TERRA)) horta(x, f); x.drawImage(backOf(tod, wet, true), 0, y0, MW, h, -OX, y0, MW, h);
     if (wet) for (let i = 0; i < 70; i++) { const a = x0 + (rnd(i) * (w + 20) + f * 3) % (w + 20) - 10, d = y0 + (rnd(i + 200) * h + f * 19) % h; if (d < G) P(a, d, 'rgba(214,236,255,.55)', 1, 6); }
     x.restore();
@@ -587,7 +588,12 @@
     const m = sy + vh * .5, p = FILA.reduce((a, q) => (Math.abs(q.y + 60 - m) < Math.abs(a.y + 60 - m) ? q : a), FILA[0]); let i = zonaDe(p); if (sy >= WH - vh - 4) i = ZONAS.length - 1; if (sy <= 4) i = 0; cur = i;
     const b = document.querySelector('.pzdir b'); if (b) { b.firstChild.nodeValue = ZONAS[i].n; b.querySelectorAll('u').forEach((u, k) => u.classList.toggle('on', k === i)); document.querySelector('.pzdir [data-v="-1"]').disabled = i === 0; document.querySelector('.pzdir [data-v="1"]').disabled = i === ZONAS.length - 1; }
   }
+  function letreiros(todos) { // every title on screen, a little alive
+    const L = window.LETREIRO; if (!L) return; for (const c of document.querySelectorAll('canvas.pzt')) { const p = byId(c.dataset.t); if (!p) continue; if (!todos && c._a && c.closest('.pzh') && (p.y > sy + vh + 20 || p.y + BH < sy - 60)) continue;
+      const m = p.id === 'goals' && p.info ? /(\d+)%/.exec(p.info().join(' ')) : null; L.pinta(c, p.id, p.n, { cor: p.c, f: calm() ? null : frame, val: m ? m[1] / 100 : 0 }); }
+  }
   function paint() {
+    letreiros();
     const cv = document.getElementById('pzcv'), bn = document.getElementById('pzbn');
     if (cv) { if (!casal.paulo.p) anda(); const y0 = Math.max(0, Math.floor(sy) - 24), h = Math.min(WH - y0, Math.ceil(vh) + 48); regiao(cv.getContext('2d'), X0, y0, W, h, frame); }
     if (bn) {
@@ -609,6 +615,7 @@
     if (!icons.has(p.id)) { const c = mk(16, 16); p.icon(pen(c.getContext('2d'))); icons.set(p.id, c.toDataURL()); } return icons.get(p.id);
   }
   const icoH = (p, s) => `<img class="pzi" src="${ico(p)}" width="${s}" height="${s}" alt="">`;
+  const titulo = (p, cls = '') => { const L = window.LETREIRO, w = L && L.largura(p.id, p.n); return w ? `<canvas class="pzt ${cls}" data-t="${p.id}" width="${w}" height="${L.ALT}" style="--w:${w};--h:${L.ALT}" aria-hidden="true"></canvas>` : `<b>${p.n}</b>`; }; // the name of the place, as a logo
   const bdg = (p) => { const s = state[p.id]; return s && s.badge !== '' && s.badge != null ? `<i class="pzbdg ${s.pr >= 8 ? 'hot' : ''}">${s.badge}</i>` : ''; };
 
   /* ---------- views ---------- */
@@ -616,7 +623,7 @@
   function vPraca() {
     const al = alerts(), n = unreadN(), t = al[Math.floor(now() / 8000) % Math.max(1, Math.min(3, al.length))];
     return `<div class="pz" id="pz"><div class="pzsc" id="pzsc" tabindex="0" aria-label="A casa na árvore: desliza para subir e descer"><div class="pzin"><canvas id="pzcv" width="${W}" height="${WH}" role="img" aria-label="Uma casa na árvore feita de colmeias"></canvas>
-      ${FILA.map((p) => { const [x, y, w, h] = p.box, q = p.info ? p.info() : ['', '']; return `<button class="pzh j ${p.id === 'garden' ? 'g' : p.id === 'pote' ? 'p' : ''}" style="--bx:${x};--by:${y};--bw:${w};--bh:${h};--c:${p.cave ? '#d8d4ee' : p.c}" data-act="pzgo" data-v="${p.id}" aria-label="${p.n}: ${esc((state[p.id] || {}).msg || q.slice(0, 2).join(' ') || p.d)}"><span>${icoH(p, 20)}<em><b>${p.n}${bdg(p)}</b><small>${esc((q[0] + ' ' + q[1]).trim())}</small></em></span></button>`; }).join('')}</div></div>
+      ${FILA.map((p) => { const [x, y, w, h] = p.box, q = p.info ? p.info() : ['', '']; return `<button class="pzh j ${p.id === 'garden' ? 'g' : p.id === 'pote' ? 'p' : ''}" style="--bx:${x};--by:${y};--bw:${w};--bh:${h};--c:${p.cave ? '#d8d4ee' : p.c}" data-act="pzgo" data-v="${p.id}" aria-label="${p.n}: ${esc((state[p.id] || {}).msg || q.slice(0, 2).join(' ') || p.d)}"><span>${titulo(p)}<em><small>${esc((q[0] + ' ' + q[1]).trim())}</small>${bdg(p)}</em></span></button>`; }).join('')}</div></div>
       <div class="pzbar"><button class="mel" data-act="wallet" aria-label="O teu mel: ${hf(honeyOf(me))}">🍯 ${hf(Math.floor(honeyOf(me)))}</button>
         <div class="pzdir"><button data-act="pzb" data-v="-1" aria-label="Subir">▲</button><b aria-live="polite">${ZONAS[cur].n}<i>${ZONAS.map((q, i) => `<u class="${i === cur ? 'on' : ''}${al.some((p) => p.z === q.id) ? ' al' : ''}"></u>`).join('')}</i></b><button data-act="pzb" data-v="1" aria-label="Descer">▼</button></div>
         ${Sync.mode !== 'remote' && Sync.mode !== 'init' ? '<button class="sq red" data-act="tab" data-v="set" aria-label="Não sincronizado: toca para resolver">⚠</button>' : ''}<button class="sq bell" data-act="tab" data-v="notif" aria-label="Notificações">${pIco('notifications', 24) || '🔔'}${n ? `<i class="pzbdg">${n > 99 ? '99' : n}</i>` : ''}</button></div></div>
@@ -625,7 +632,7 @@
   const inside = () => FILA.filter((p) => !p.abre);
   function vDentro(p, body) {
     const L = inside(), i = L.indexOf(p), prev = L[(i + L.length - 1) % L.length], next = L[(i + 1) % L.length], left = ladoE(p);
-    return `<div class="pzhd" style="--c:${p.c}"><canvas id="pzbn" data-p="${p.id}" width="160" height="58" aria-hidden="true"></canvas><div class="${left ? 'r' : 'l'}"><b class="pf">${p.n}</b><small>${p.d}</small></div></div>
+    return `<div class="pzhd" style="--c:${p.c}"><canvas id="pzbn" data-p="${p.id}" width="160" height="58" aria-hidden="true"></canvas><div class="${left ? 'r' : 'l'}">${titulo(p)}<small>${p.d}</small></div></div>
     <div class="pznav"><button class="gold" data-act="hs" data-v="">◀ COLMEIA</button><button class="ghost" data-act="hs" data-v="${prev.id}" aria-label="${prev.n}">‹ ${icoH(prev, 16)}</button><button class="ghost" data-act="hs" data-v="${next.id}" aria-label="${next.n}">${icoH(next, 16)} ›</button></div>${body}`;
   }
   const vHive1 = vHive;
@@ -637,7 +644,7 @@
   };
   VIEWS.hive = () => vHive();
   function mapa() {
-    modal(`<div class="phead"><h2>🗺 MAPA DA COLMEIA</h2><button class="ghost" data-act="close">✕</button></div><div class="pzm">${alerts().length ? `<h3>❗ AGORA</h3>${alerts().map((p) => `<button class="pzal" data-act="pzgo" data-v="${p.id}" style="--c:${p.c}">${icoH(p, 24)}<span>${esc(state[p.id].msg)}</span><em>▶</em></button>`).join('')}` : ''}${ZONAS.map((b) => `<h3>${b.n} · <small>${b.sub}</small></h3><div class="pzmap">${FILA.filter((p) => p.z === b.id).map((p) => `<button data-act="pzgo" data-v="${p.id}" style="--c:${p.c}">${icoH(p, 32)}<span><b>${p.n}</b><small>${esc((state[p.id] || {}).msg || p.d)}</small></span>${bdg(p)}</button>`).join('')}</div>`).join('')}</div>`);
+    modal(`<div class="phead"><h2>🗺 MAPA DA COLMEIA</h2><button class="ghost" data-act="close">✕</button></div><div class="pzm">${alerts().length ? `<h3>❗ AGORA</h3>${alerts().map((p) => `<button class="pzal" data-act="pzgo" data-v="${p.id}" style="--c:${p.c}">${icoH(p, 24)}<span>${esc(state[p.id].msg)}</span><em>▶</em></button>`).join('')}` : ''}${ZONAS.map((b) => `<h3>${b.n} · <small>${b.sub}</small></h3><div class="pzmap">${FILA.filter((p) => p.z === b.id).map((p) => `<button data-act="pzgo" data-v="${p.id}" style="--c:${p.c}">${icoH(p, 32)}<span>${titulo(p)}<small>${esc((state[p.id] || {}).msg || p.d)}</small></span>${bdg(p)}</button>`).join('')}</div>`).join('')}</div>`); letreiros(true);
   }
   function enter(id) { const p = byId(id); if (!p) return; markSeen(id); if (p.abre) { p.abre(); return; } sy = p.y + 40 - vh / 2; hiveSub = id; window.scrollTo(0, 0); render(); }
   function go(id) {
@@ -679,7 +686,11 @@
   .pzh{position:absolute;left:calc((var(--bx) + var(--x))*var(--s)*1px);top:calc((var(--by) + var(--y))*var(--s)*1px);width:calc(var(--bw)*var(--s)*1px);height:calc(var(--bh)*var(--s)*1px);background:none!important;border:0;box-shadow:none!important;padding:0}.pzh:active{transform:none}
   .pzh>span{position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:10px;line-height:1;color:#0d0b1e;background:var(--c);border:3px solid #0d0b1e;padding:4px 7px 5px 5px;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.2),0 3px 0 #0d0b1e}.pzh>span{transform:translate(calc(-50% + var(--dx,0px)),var(--dy,0px))}.pzh.b>span{bottom:-5px}.pz.sm .pzh>span{font-size:9px;gap:4px;padding:3px 5px 4px 4px}.pz.sm .pzh .pzi{width:16px;height:16px}.pzh:active>span{transform:translate(calc(-50% + var(--dx,0px)),calc(var(--dy,0px) + 3px));box-shadow:inset 0 2px 0 rgba(0,0,0,.25)}.pzh:focus-visible>span{outline:3px solid #fff}
   .pzh .pzbdg{margin:0 -3px 0 1px;font-size:9px;padding:4px;border:0;background:#0d0b1e;color:#fff}.pzh .pzbdg.hot{background:#e43b54;animation:none}
-  .pzh.j>span{bottom:auto;top:calc(1px*var(--s)*-1);padding:4px 7px 5px 5px;gap:6px;max-width:calc(76*var(--s)*1px)}.pzh.j em{font-style:normal;display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}.pzh.j em b{font-weight:normal;display:flex;align-items:center;gap:4px}.pzh.g>span{left:87%;top:calc(-64px*var(--s))}.pzh.p>span{top:calc(106px*var(--s))}.pzh.j small{font-family:'VT323',monospace;font-size:16px;line-height:.8;color:#2a1c3a;overflow:hidden;text-overflow:ellipsis}.pz.sm .pzh.j small{font-size:14px}.pzh.j .pzbdg{padding:3px 4px;font-size:8px}.pzh.j.abre>span{animation:pztampa .46s steps(6)}@keyframes pztampa{40%{transform:translate(calc(-50% + var(--dx,0px)),calc(var(--s)*-7px)) rotate(-4deg)}}
+  .pzt{display:block;image-rendering:pixelated;width:calc(var(--w)*var(--s,2)*1px);height:calc(var(--h)*var(--s,2)*1px)}
+  .pzh.j>span{bottom:auto;top:calc(-13px*var(--s));padding:0;gap:0;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none}.pzh.j:active>span{box-shadow:none}.pzh.j em{font-style:normal;display:flex;align-items:center;gap:5px;margin-top:calc(-5px*var(--s));position:relative;background:#fff8e6;border:3px solid #0d0b1e;padding:3px 7px 4px;box-shadow:inset 0 -3px 0 var(--c),0 2px 0 #0d0b1e;max-width:calc(80*var(--s)*1px)}
+  .pzh.g>span{left:82%;top:calc(-76px*var(--s))}.pzh.p>span{top:calc(94px*var(--s))}.pzh.j small{font-family:'VT323',monospace;font-size:max(19px,calc(8.2px*var(--s)));line-height:.8;color:#1a1030;overflow:hidden;text-overflow:ellipsis}.pz.sm .pzh.j small{font-size:17px}.pz.sm .pzh.j em{padding:3px 5px 4px;gap:3px}.pzh.j .pzbdg{padding:3px 4px;font-size:9px;margin:0 -2px 0 0}
+  .pzhd>div{gap:2px;align-items:flex-start}.pzhd small{font-size:17px;line-height:.9}.pzhd .pzt{--s:2;flex:none;width:min(100%,calc(var(--w)*2px));margin-left:-6px;height:auto;aspect-ratio:var(--w)/var(--h)}.pzmap .pzt{--s:1.5;margin:-4px 0 -4px -6px;max-width:calc(100% + 6px);height:auto;aspect-ratio:var(--w)/var(--h)}
+  .pzh.j.abre>span{animation:pztampa .46s steps(6)}@keyframes pztampa{40%{transform:translate(calc(-50% + var(--dx,0px)),calc(var(--s)*-7px)) rotate(-4deg)}}
   .pzbar{position:absolute;left:0;right:0;top:0;display:flex;align-items:stretch;gap:6px;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 0;z-index:2}.pzbar button{min-height:44px;border:3px solid #0d0b1e;font-size:10px}
   .pzbar .mel{background:#ffcd75;color:#0d0b1e;font-size:11px;white-space:nowrap;padding:0 9px}.pzbar .sq{flex:0 0 46px;padding:0;display:grid;place-items:center;position:relative;background:#3b5dc9}.pzbar .sq.red{background:#e43b54;font-size:15px}.pzbar .sq .pzbdg{position:absolute;top:-4px;right:-4px;border:2px solid #0d0b1e;margin:0;font-size:8px}
   .pzdir{flex:1;min-width:0;display:flex;align-items:stretch;background:#0d0b1e;border:3px solid #0d0b1e;box-shadow:inset 0 0 0 2px #f4f4f4}.pzdir button{border:0;background:none;box-shadow:none;padding:0;min-height:0;flex:0 0 28px;color:#ffcd75;font-size:12px}.pzdir b{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:'Press Start 2P';font-weight:normal;font-size:10px;line-height:1;color:#fff}.pzdir button:disabled{opacity:.25}.pzdir i{display:flex;gap:5px}.pzdir u{width:7px;height:5px;background:#566c86}.pzdir u.on{background:#ffcd75;width:14px}.pzdir u.al:not(.on){background:#ff4fd8}
