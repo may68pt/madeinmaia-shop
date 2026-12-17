@@ -55,6 +55,10 @@ const nextConfig: NextConfig = {
     // Maker Animate also needs the microphone (lip sync + cartoon voice changer).
     {source:"/maker/animate",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(self), geolocation=()"},{key:"Cache-Control",value:"no-cache"}]},
     {source:"/maker/animate/:path*",headers:[{key:"Permissions-Policy",value:"camera=(self), microphone=(self), geolocation=()"}]},
+    // Every Day records voice notes in the chat.
+    {source:"/everydaylife-app",headers:[{key:"Permissions-Policy",value:"camera=(), microphone=(self), geolocation=()"}]},
+    {source:"/everydaylife-app/:path*",headers:[{key:"Permissions-Policy",value:"camera=(), microphone=(self), geolocation=()"}]},
+    {source:"/everyday",headers:[{key:"Permissions-Policy",value:"camera=(), microphone=(self), geolocation=()"}]},
     {source:"/badsamaritan-sw.js",headers:[
       {key:"Cache-Control",value:"no-cache"},
       {key:"Content-Type",value:"application/javascript; charset=utf-8"},

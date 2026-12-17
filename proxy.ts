@@ -12,6 +12,7 @@ const OPEN = [
   /^\/everydaylife-app\/entrar\/?$/,
   /^\/everydaylife-app\/api\/login\/?$/,
   /^\/everydaylife-app\/api\/push\/pending\/?$/, // service worker; authenticated by device token
+  /^\/everydaylife-app\/api\/stream\/?$/, // films in VLC, which has no cookie; authenticated by the signed link
   /^\/everydaylife-app\/fonts\//,
   /^\/everydaylife-app\/(sw\.js|manifest\.webmanifest|icon-\d+\.png)$/,
   /^\/everydaylife-app\/icons\//,

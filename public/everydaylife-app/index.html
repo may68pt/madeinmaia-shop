@@ -91,21 +91,25 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .ev{display:flex;gap:10px;align-items:center;padding:8px;margin:6px 0;border-left:8px solid var(--c)}
 .ev time{font-family:'Press Start 2P';font-size:8px;color:var(--honey);min-width:42px}
 /* chat */
-#msgs{height:calc(100vh - 440px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:220px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.msg{display:flex;gap:6px;align-items:flex-end;max-width:85%}
+#msgs{height:calc(100vh - 440px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:220px;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:3px;margin-top:5px}
+.msg{display:flex;gap:5px;align-items:flex-start;max-width:96%;margin-top:5px}.msg.cont{margin-top:0}
+.mav{width:21px;flex:none;display:flex;justify-content:center}
+.dsep{text-align:center;margin:6px 0 1px;line-height:1}.dsep span{font-family:'Press Start 2P';font-size:7px;color:var(--mute)}
 .msg.mine{align-self:flex-end;flex-direction:row-reverse}
-.bub{padding:8px 10px;border:3px solid #000;background:var(--panel2);box-shadow:3px 3px 0 #000;overflow-wrap:anywhere}
+.bub{display:flow-root;padding:3px 7px 4px;border:2px solid #000;background:var(--panel2);box-shadow:2px 2px 0 #000;overflow-wrap:anywhere}
 .msg.mine .bub{background:var(--blue)}
 .msg.luna .bub{background:#7a3b4a}.msg.mine.luna .bub{background:#7a3b4a}
 .msg.paulo.mine .bub,.msg.paulo .bub{background:#2b4f8f}
 .bub small{display:block;font-size:14px;margin-top:3px}
+#msgs .bub small{float:right;margin:5px 0 0 9px;line-height:1;opacity:.85;white-space:nowrap}
+#msgs .bub.pic small{margin:3px 0 0}
 .mcol{display:flex;flex-direction:column;gap:3px;min-width:0;align-items:flex-start}.msg.mine .mcol{align-items:flex-end}
 .bub{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.bub:active{transform:translate(1px,1px);box-shadow:2px 2px 0 #000}
+.bub:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #000}
 .rq{display:block;border-left:4px solid var(--gold);background:rgba(0,0,0,.28);padding:3px 6px;margin:0 0 5px;font-size:15px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;cursor:pointer}
 .rq b{color:var(--honey);font-weight:normal}
 .edt{color:var(--honey);cursor:pointer;text-decoration:underline dotted}
-.mrx{display:flex;gap:3px;flex-wrap:wrap;margin-top:-6px;padding:0 4px;position:relative;z-index:1}
+.mrx{display:flex;gap:3px;flex-wrap:wrap;margin-top:-4px;padding:0 4px;position:relative;z-index:1}
 .mrx .rxc{font-size:13px;padding:1px 5px;min-height:22px;box-shadow:2px 2px 0 #000}
 .msg.flash .bub{animation:mflash 1.2s steps(6)}
 @keyframes mflash{0%,40%,80%{outline:3px solid var(--gold)}20%,60%,100%{outline:3px solid transparent}}
@@ -120,7 +124,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .msheet .emo.more button{font-size:20px;padding:3px 6px}
 .mcol{position:relative;min-width:0}
 .chead{display:flex;flex-direction:column}
-.ctools{display:flex;gap:4px;margin-top:8px;align-items:stretch}
+.ctools{display:flex;gap:4px;margin-top:4px;align-items:stretch}
 .ctools button{font-size:8px;padding:6px 8px;position:relative}
 .ctools .qbtn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctools .dot{display:inline-block;width:7px;height:7px;background:var(--gold);margin-left:5px;vertical-align:middle;animation:blinkd 1s steps(2) infinite}
@@ -144,7 +148,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .recbar .rdot{width:12px;height:12px;background:#e04848;border-radius:50%;animation:blinkd 1s steps(2) infinite;flex:none}
 .recbar b{font-family:'Press Start 2P';font-size:10px;color:var(--honey)}
 .recbar .rnote{flex:1;min-width:0;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bub.pic{padding:4px 4px 6px}
+.bub.pic{padding:3px}
 .mimg{display:block;width:min(230px,58vw);height:auto;border:2px solid #000;background:#111;cursor:zoom-in}
 .bub .cap{display:block;padding:5px 4px 0}
 .bub.pic small{padding:0 4px}
@@ -156,18 +160,11 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .aud em{font-style:normal;font-size:15px;min-width:30px;text-align:right}
 .tick{font-family:system-ui,sans-serif;font-size:11px;color:var(--mute);letter-spacing:-2px;margin-left:2px}
 .tick.on{color:var(--honey)}
-.msg.typing .bub{padding:7px 10px}
+.msg.typing .bub{padding:6px 10px}
 .dots{display:inline-flex;gap:4px;align-items:center;height:12px}
 .dots i{width:6px;height:6px;background:var(--ink);display:block;animation:tydot 1.2s steps(2) infinite}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes tydot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
-.bub.card{border-left:6px solid var(--gold);background:var(--panel2)!important;min-width:200px}
-.bub.card .chd{display:flex;align-items:center;gap:6px;margin-bottom:4px}
-.bub.card .ci{font-family:system-ui,sans-serif;font-size:20px}
-.bub.card .chd b{font-family:'Press Start 2P';font-size:8px;color:var(--honey);font-weight:normal}
-.bub.card .ctx{display:block}
-.bub.card .cbt{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.bub.card .cbt button{font-size:7px;padding:6px 8px}
 .pview img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border:3px solid #000;background:#000;margin:8px 0}
 .rsheet input{width:100%;margin:2px 0 8px}
 .rchips{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 8px}
@@ -181,7 +178,7 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .qsheet .qpast small{display:block;font-size:14px;color:var(--mute)}
 .qsheet .qpast b{display:block;font-weight:normal;color:var(--honey);margin-bottom:3px}
 .moreold{align-self:center;font-size:8px;padding:6px 10px;margin-bottom:4px}
-.pinbar{display:flex;align-items:stretch;gap:4px;margin-top:8px;border-left:6px solid var(--gold)}
+.pinbar{display:flex;align-items:stretch;gap:4px;margin-top:5px;border-left:6px solid var(--gold)}
 .pinbar .pb{flex:1;min-width:0;display:flex;gap:8px;align-items:center;text-align:left;background:var(--panel2);border:0;box-shadow:none;padding:6px 8px;font-family:'VT323';font-size:16px;color:var(--ink);text-transform:none}
 .pinbar .pb b{font-family:system-ui,sans-serif;font-size:14px;color:var(--honey);white-space:nowrap}
 .pinbar .pb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -192,10 +189,9 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .bub{position:relative;touch-action:pan-y}
 .bub.swr{box-shadow:3px 3px 0 var(--gold)}
 .bub.swr::before{content:'↩';position:absolute;left:-30px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--gold)}
-.mact{display:flex;gap:4px;margin-top:3px;padding:0 2px;opacity:.75}
-.msg.mine .mact{justify-content:flex-end}
-.mact button{font-family:system-ui,sans-serif;font-size:13px;line-height:1;padding:3px 8px;min-height:24px;background:#12131f;border:2px solid #000;box-shadow:2px 2px 0 #000;color:var(--ink)}
-.mact button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #000}
+.mact{align-self:center;flex:none;font-family:system-ui,sans-serif;font-size:15px;line-height:1;width:30px;min-height:28px;padding:0;background:none;border:0;box-shadow:none;color:var(--mute)}
+.mact:active{transform:scale(.85);box-shadow:none}
+.rxbar .mre{font-size:18px;color:var(--gold);padding:2px 5px}
 .rxbar{position:absolute;bottom:calc(100% + 4px);left:0;z-index:5;display:flex;gap:2px;padding:4px;background:var(--panel);border:3px solid #000;box-shadow:3px 3px 0 #000;animation:rxin .12s steps(3)}
 .msg.mine .rxbar{left:auto;right:0}
 .rxbar button{font-family:system-ui,sans-serif;font-size:20px;padding:2px 3px;background:none;border:0;box-shadow:none;min-height:0}
@@ -209,8 +205,9 @@ nav button.on{background:var(--gold);color:#1a1c2c}
 .vers .v.cur{border-color:var(--gold)}
 .vers .v small{display:block;font-size:14px;color:var(--mute);margin-bottom:3px}
 .vers .v s{opacity:.75}
-.quick{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
-.quick button{font-size:16px;font-family:system-ui;padding:4px 8px;background:var(--panel)}
+.quick{display:flex;gap:4px;margin:6px 0 5px}
+.quick button{flex:1;min-width:0;font-size:16px;font-family:system-ui;line-height:1;padding:4px 0;min-height:32px;background:var(--panel)}
+.quick button.giftbtn{justify-content:center;font-size:17px;background:linear-gradient(#ffe08a,#f4b41b 55%,#c98a10)}
 /* wall */
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .bdg{padding:10px;text-align:center;position:relative}
@@ -1080,7 +1077,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.33.0-alpha';
+const VERSION='0.34.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -1104,7 +1101,7 @@ const CATS={
   mind:{n:'Mente',i:'🧘',c:'#73eff7',t:['Calma','Foco','Zen']},
   family:{n:'Família',i:'👨‍👩‍👧‍👦',c:'#ef7da8',t:['Laços','Clã','Dinastia']}
 };
-const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config','reacts','comments','reads','decisions','penalties','unlocks','moods','goals','deposits','ideas','items','recaps','reminders','answers'];
+const COLS=['quests','completions','events','messages','achs','claims','votes','tree','rewards','redemptions','memories','ledger','profiles','shopCats','shopProds','lists','listItems','devices','config','reacts','comments','reads','decisions','penalties','unlocks','moods','goals','deposits','ideas','items','recaps','reminders','answers','films'];
 let TREE_COST=[3,10,25], TREE_BONUS=[0,2,5,10], VOTES_PER_SEASON=5, SEASON_GOAL=10, FOCUS_X=2, SEASON_BONUS=50, LVL=25, ACH_X=1, GIFT=10, MEM_H=3, SHOP_CAP=10, TOK_CAD={daily:1,weekly:1,monthly:2,yearly:5,life:10}, CF={};
 const CFG_DEF={h_daily:5,h_weekly:15,h_monthly:40,h_yearly:100,h_life:250,k_daily:1,k_weekly:1,k_monthly:2,k_yearly:5,k_life:10,
   seasonOn:'1',focusX:2,votes:5,seasonGoal:10,seasonBonus:50,treeOn:'1',t1:3,t2:10,t3:25,b1:2,b2:5,b3:10,
@@ -1755,7 +1752,7 @@ function ulBanner(){return ulToJudge().map(x=>`<div class="pastbar px judge">�
 function ulAsk(c,key){const id=ulId(me,c,key),d=qDate(c);put('unlocks',{id,user:me,judge:partner(),cad:c,period:key,label:periodLabel(c).replace(/^[^·]*·\s*/,''),status:'pending',ts:now(),del:false});sfx('blip');toast('⏳ Pedido enviado '+(partner()==='luna'?'à':'ao')+' '+USERS[partner()].name);render();}
 function ulDecide(id,ok){const x=live('unlocks').find(y=>y.id===id);if(!x||x.status!=='pending')return;
   put('unlocks',{id,status:ok?'ok':'no',by:me,at:now(),exp:ok?now()+86400000:0});
-  put('messages',{id:uid(),from:me,text:ok?`🔓 Autorizei-te a editar ${ulWhat(x)} (24h).`:`🔒 Não autorizei editar ${ulWhat(x)}.`,ts:now()});sfx(ok?'coin':'undo');render();}
+  put('messages',{id:uid(),from:me,sys:1,text:ok?`🔓 Autorizei-te a editar ${ulWhat(x)} (24h).`:`🔒 Não autorizei editar ${ulWhat(x)}.`,ts:now()});sfx(ok?'coin':'undo');render();}
 function vQuests(){
   const vk=viewKey(questFilter),past=offOf(questFilter)<0,pend=past?periodBounds(questFilter,qDate(questFilter))[1]:null;
   const list=activeQ().filter(q=>q.cad===questFilter&&(!past||!q.ts||ymd(new Date(q.ts))<=pend)).sort((a,b)=>{const ad=!!doneFor(a,me,vk),bd=!!doneFor(b,me,vk);return ad-bd||(a.ts||0)-(b.ts||0);});
@@ -1812,7 +1809,7 @@ function dayLog(k){const L=[],qm=new Map(S.quests.map(q=>[q.id,q])),qt=id=>{cons
     add({ts:c.ts,who:c.user,ic:'✔️',art:q?questArt(q):null,txt:`${nm(c.user)} completou "${qt(c.questId)}"${l&&l.honey?` · +${l.honey}🍯`:''}`,go:'q:'+c.questId});}
   for(const r of live('reacts'))if(day(r.ts)){if(r.msg){const m=S.messages.find(x=>x.id===r.msg);add({ts:r.ts,who:r.user,ic:r.e,txt:`${nm(r.user)} reagiu ${r.e} a "${m?snip(m.text,40):'mensagem'}"`,go:'chat'});}else add({ts:r.ts,who:r.user,ic:r.e,txt:`${nm(r.user)} reagiu ${r.e} a "${qt(r.quest)}"`,go:'q:'+r.quest});}
   for(const c of live('comments'))if(day(c.ts))add(c.mem?{ts:c.ts,who:c.user,ic:'🗨️',txt:`${nm(c.user)} comentou uma memória: ${c.text}`,go:'vault'}:{ts:c.ts,who:c.user,ic:'🗨️',txt:`${nm(c.user)} comentou "${qt(c.quest)}": ${c.text}`,go:'q:'+c.quest});
-  for(const m of live('messages'))if(day(m.ts))add({ts:m.ts,who:m.from,ic:'💬',txt:`${nm(m.from)}: ${m.text}`,go:'chat'});
+  for(const m of live('messages'))if(day(m.ts)){const y=isSys(m)?sysOf(m):{ic:'💬',txt:m.text,go:'chat'};add({ts:m.ts,who:m.from,ic:y.ic,txt:`${nm(m.from)}: ${y.txt}`,go:y.go});}
   for(const e of live('events'))if(day(e.ts)&&USERS[e.by])add({ts:e.ts,who:e.by,ic:'📅',txt:`${nm(e.by)} agendou "${e.title}"`,go:'ev:'+e.id});
   const pm=prodMap();for(const i of live('listItems'))if(day(i.ts)&&USERS[i.by])add({ts:i.ts,who:i.by,ic:'🛒',txt:`${nm(i.by)} pôs na lista: ${itemInfo(i,pm).name}`,go:'buy'});
   for(const m of live('memories'))if(day(m.ts))add({ts:m.ts,who:m.by,ic:m.type==='video'?'🎬':'📷',txt:`${nm(m.by)} guardou no Baú${m.caption?': '+m.caption:''}`,go:'mem:'+m.id});
@@ -1867,7 +1864,7 @@ function newEvent(k){modal(`<h2>+ NOVO EVENTO</h2><div class="form" style="paddi
 
 /* ---- chat ---- */
 const readKey=()=>'everyday.read.'+me;
-function unread(){if(!me)return 0;const t=+localStorage.getItem(readKey())||0;return live('messages').filter(m=>m.from!==me&&m.ts>t).length;}
+function unread(){if(!me)return 0;const t=+localStorage.getItem(readKey())||0;return talk().filter(m=>m.from!==me&&m.ts>t).length;}
 function markRead(){const ms=live('messages');const mx=ms.reduce((a,m)=>Math.max(a,m.ts),0);if(mx)localStorage.setItem(readKey(),mx);
   if(mx&&me&&!document.hidden){const cur=S.reads.find(r=>r.id==='cr_'+me);if(!cur||(cur.ts||0)<mx)put('reads',{id:'cr_'+me,user:me,ts:mx});}}
 const seenTs=()=>{const r=S.reads.find(x=>x.id==='cr_'+partner()&&!x.del);return r?r.ts||0:0;};
@@ -1886,22 +1883,30 @@ function giftSheet(){const p=partner(),bal=honeyOf(me),A=giftAmts();if(giftAmt==
   setTimeout(()=>{const a=document.activeElement;if(a&&a.blur)a.blur();},80);}
 const msgById=id=>live('messages').find(m=>m.id===id);
 const msgRx=id=>live('reacts').filter(r=>r.msg===id);
-const autoMsg=t=>/^(🎁 enviei|🛍 Acabei|🪙|🔨|⚖️|🔓|🔒|🏁|🎡|🎯)/.test(t||'');
+/* o chat é só para falar: avisos escritos pela app levam sys:1 e vivem no 🔔 e no diário. SYS_OLD reconhece os de antes da 0.34
+   (uma prenda com recado continua no chat, porque o recado é conversa) */
+const SYS_OLD=/^(🎁 enviei-te [\d.,]+ de mel!\s*$|🛍 Acabei de trocar "|🪙 (A moeda decidiu: |.* → )|🔨 Parti o super pote!|⚖️ .* falhada: "|🔓 Autorizei-te a editar |🔒 Não autorizei editar |🏁 Ganhei a semana!|🎡 A roleta escolheu )/;
+const isSys=m=>!!(m.sys||SYS_OLD.test(m.text||''));
+const talk=()=>live('messages').filter(m=>!isSys(m));
+const SYS_GO=[['🪙','hive:decide'],['🔨','hive:log'],['⚖️','quests'],['🔓','quests'],['🔒','quests'],['🏁','hive:shop'],['🎡','hive:wheel'],['🎁','hive:log'],['🛍','hive:shop']];
+function sysOf(m){const c=SYS_GO.find(x=>String(m.text).startsWith(x[0]));return {ic:c?c[0]:'🐝',go:c?c[1]:'notif',txt:c?m.text.slice(c[0].length).trim():m.text};}
 const snip=(t,n=60)=>{t=String(t||'').replace(/\s+/g,' ');return t.length>n?t.slice(0,n)+'…':t;};
 const nmU=u=>USERS[u]?USERS[u].name:'';
-function vChat(){qotdAward();if(chatQ)return vChatSearch();const all=live('messages').sort((a,b)=>a.ts-b.ts),ms=all.slice(-chatLim),older=all.length-ms.length,seen=seenTs(),remM=new Set(live('reminders').filter(r=>!r.sent&&r.msg).map(r=>r.msg));
+const dayLabel=k=>{const y=new Date();y.setDate(y.getDate()-1);return k===ymd()?'HOJE':k===ymd(y)?'ONTEM':fmtDate(k).toUpperCase();};
+function vChat(){qotdAward();if(chatQ)return vChatSearch();const all=talk().sort((a,b)=>a.ts-b.ts),ms=all.slice(-chatLim),older=all.length-ms.length,seen=seenTs(),remM=new Set(live('reminders').filter(r=>!r.sent&&r.msg).map(r=>r.msg));
   const bar=chatEd&&msgById(chatEd)?`<div class="cbar"><span>✏️ A editar a mensagem — o original fica guardado</span><button class="ghost fit" data-act="mcancel">✕</button></div>`
     :chatRe&&msgById(chatRe)?(()=>{const r=msgById(chatRe);return `<div class="cbar"><span>↩ A responder ${r.from==='luna'?'à':'ao'} ${nmU(r.from)}: «${esc(snip(r.text,50))}»</span><button class="ghost fit" data-act="mcancel">✕</button></div>`;})():'';
-  return `<div class="chead">${chatTools()}${pinBar()}</div><div id="msgs" class="px" ${chatH?`style="height:${chatH}px"`:''}>${older>0?`<button class="ghost moreold" data-act="mold">⬆ MENSAGENS ANTERIORES (${older})</button>`:''}${ms.map(m=>{
+  return `<div class="chead">${chatTools()}${pinBar()}</div><div id="msgs" class="px" ${chatH?`style="height:${chatH}px"`:''}>${older>0?`<button class="ghost moreold" data-act="mold">⬆ MENSAGENS ANTERIORES (${older})</button>`:''}${ms.map((m,i)=>{
+    const pv=ms[i-1],dk=ymd(new Date(m.ts)),nd=!pv||ymd(new Date(pv.ts))!==dk,cont=!nd&&pv.from===m.from&&m.ts-pv.ts<6e5;
     const re=m.re?S.messages.find(x=>x.id===m.re):null;
     const q=m.re?`<span class="rq" data-act="mjump" data-id="${m.re}">↩ ${re&&!re.del?`<b>${esc(nmU(re.from))}:</b> ${esc(snip(re.text,50))}`:'<i>mensagem apagada</i>'}</span>`:'';
     const g={};msgRx(m.id).forEach(r=>{(g[r.e]=g[r.e]||[]).push(r.user);});
     const rx=Object.keys(g).length?`<div class="mrx">${Object.entries(g).map(([e,us])=>`<button class="rxc ${us.includes(me)?'on':''}" data-act="mrx" data-id="${m.id}" data-e="${e}" title="${esc(us.map(nmU).join(', '))}">${e}${us.length>1?`<i>${us.length}</i>`:''}</button>`).join('')}</div>`:'';
     const ed=m.edits&&m.edits.length?` · <span class="edt" data-act="mvers" data-id="${m.id}">editada${m.edits.length>1?' ×'+m.edits.length:''}</span>`:'';
     const tk=m.from===me?` <span class="tick ${m.ts<=seen?'on':''}" title="${m.ts<=seen?'Vista':'Enviada'}">${m.ts<=seen?'✓✓':'✓'}</span>`:'';
-    return `<div class="msg ${m.from} ${m.from===me?'mine':''}" id="m_${m.id}">${sprite(m.from,2)}<div class="mcol"><div class="bub ${m.img?'pic':''} ${cardOf(m)?'card':''}" data-act="mmenu" data-id="${m.id}">${q}${mBody(m)}<small>${m.pin?'📌 ':''}${remM.has(m.id)?'⏰ ':''}${nmU(m.from)} · ${fmtWhen(m.ts)}${ed}${tk}</small></div>${rx}<div class="mact"><button data-act="mreply" data-id="${m.id}" aria-label="Responder">↩</button><button data-act="mpick" data-id="${m.id}" aria-label="Reagir">☺</button></div></div></div>`;}).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}${ptyping()?typingHTML():''}</div>
+    return `${nd?`<div class="dsep"><span>${dayLabel(dk)}</span></div>`:''}<div class="msg ${m.from} ${m.from===me?'mine':''} ${cont?'cont':''}" id="m_${m.id}"><span class="mav">${cont?'':sprite(m.from,1.5)}</span><div class="mcol"><div class="bub ${m.img?'pic':''}" data-act="mmenu" data-id="${m.id}">${q}${mBody(m)}<small>${m.pin?'📌 ':''}${remM.has(m.id)?'⏰ ':''}${fmtTime(m.ts)}${ed}${tk}</small></div>${rx}</div><button class="mact" data-act="mpick" data-id="${m.id}" aria-label="Responder ou reagir">☺</button></div>`;}).join('')||`<div class="empty"><img class="pix floaty" src="img/kiss.png" alt="" style="width:130px"><br>Diz olá ${partner()==='luna'?'à':'ao'} ${USERS[partner()].name}! 🐝</div>`}${ptyping()?typingHTML():''}</div>
   ${bar}
-  <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="giftbtn" data-act="gift"><span class="gb">🎁</span><span>OFERECER MEL</span></button></div>
+  <div class="quick">${['❤️','😘','🐝','🍯','💪','🎉','☕','🛒'].map(e=>`<button data-act="qe" data-v="${e}">${e}</button>`).join('')}<button class="giftbtn" data-act="gift" aria-label="Oferecer mel">🎁</button></div>
   ${rec?`<div class="row recbar px"><span class="rdot"></span><b id="rec_t">${mmss((now()-rec.t0)/1000)}</b><span class="rnote">A gravar… máx. ${REC_MAX}s</span><button class="ghost fit" data-act="recx" aria-label="Cancelar">✕</button><button class="gold fit" data-act="recok">➤ ENVIAR</button></div>`
   :`<div class="row ccomp">${chatEd?'':`<button class="ghost fit cbtn" data-act="mphoto" aria-label="Enviar foto">📷</button><button class="ghost fit cbtn" data-act="mrec" aria-label="Gravar voz">🎤</button>`}<input id="msg_in" data-keep placeholder="${chatEd?'Corrige a mensagem…':`Mensagem para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name}…`}" maxlength="1000" autocomplete="off"><button class="gold fit" data-act="send">${chatEd?'GUARDAR':'ENVIAR'}</button></div>`}`;}
 function sendMsg(text){text=(text||'').trim();if(!text)return;
@@ -1917,7 +1922,7 @@ function saveEdit(id,text){const m=msgById(id);chatEd=null;
 function toggleMsgReact(mid,e){if(!mid||!e)return;const id='mx_'+mid+'_'+me+'_'+rxKey(e);const x=S.reacts.find(r=>r.id===id);
   if(x&&!x.del)del('reacts',id);else{put('reacts',{id,msg:mid,user:me,e,ts:now(),del:false});sfx('blip');}}
 function msgMenu(id){const m=msgById(id);if(!m)return;const mine=new Set(msgRx(id).filter(r=>r.user===me).map(r=>r.e));
-  const canEd=m.from===me&&!autoMsg(m.text)&&!m.img&&!m.aud;
+  const canEd=m.from===me&&!m.img&&!m.aud;
   modal(`<div class="msheet"><div class="phead"><h2>💬 MENSAGEM</h2><button class="ghost" data-act="close">✕</button></div>
    <div class="prev">${esc(m.text)}<br><small style="font-size:14px;color:var(--mute)">${nmU(m.from)} · ${fmtWhen(m.ts)}</small></div>
    <div class="emo">${MRX.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxm" data-id="${id}" data-e="${e}">${e}</button>`).join('')}</div>
@@ -1935,7 +1940,7 @@ function rxBarClose(){document.querySelectorAll('.rxbar').forEach(x=>x.remove())
 function rxBar(id){const open=document.querySelector('.rxbar[data-id="'+id+'"]');rxBarClose();if(open)return;
   const col=document.querySelector('#m_'+CSS.escape(id)+' .mcol');if(!col)return;const mine=new Set(msgRx(id).filter(r=>r.user===me).map(r=>r.e));
   const d=document.createElement('div');d.className='rxbar';d.dataset.id=id;
-  d.innerHTML=MRX.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxq" data-id="${id}" data-e="${e}">${e}</button>`).join('')+`<button class="mx" data-act="mmore" data-id="${id}" aria-label="Mais">⋯</button>`;
+  d.innerHTML=`<button class="mre" data-act="mreply" data-id="${id}" aria-label="Responder">↩</button>`+MRX.map(e=>`<button class="${mine.has(e)?'on':''}" data-act="mrxq" data-id="${id}" data-e="${e}">${e}</button>`).join('')+`<button class="mx" data-act="mmore" data-id="${id}" aria-label="Mais">⋯</button>`;
   col.prepend(d);sfx('blip');}
 function rxPop(id,e){const b=document.querySelector('#m_'+CSS.escape(id)+' .bub');if(!b)return;const s=document.createElement('span');s.className='rxpop';s.textContent=e;b.appendChild(s);setTimeout(()=>s.remove(),900);}
 /* toque simples = menu; toque duplo = ❤️ */
@@ -2004,20 +2009,14 @@ function auUi(reset){document.querySelectorAll('.aud').forEach(el=>{const on=!!(
   if(reset){const b=document.getElementById('ab_'+reset);if(b)b.style.width='0';const m=msgById(reset),t=document.getElementById('at_'+reset);if(t&&m&&m.aud)t.textContent=mmss(m.aud.d);}}
 function photoView(id){const m=msgById(id);if(!m||!m.img)return;
   modal(`<div class="pview"><div class="phead"><h2>📷 ${esc(nmU(m.from).toUpperCase())}</h2><button class="ghost" data-act="close">✕</button></div><img src="${esc(mUrl(m.img.u))}" alt="">${m.cap?`<p>${esc(m.cap)}</p>`:''}<p class="note">${fmtWhen(m.ts)} · guardada no 📷 Baú</p></div>`);}
-/* cartões das mensagens da app */
-const CARDS=[['🎁','PRENDA','hive:log','📜 REGISTO',1],['🛍','LOJA DO MEL','hive:shop','🛍 LOJA',1],['🪙','MOEDA','hive:decide','🪙 DECIDIR',0],['🔨','SUPER POTE','hive:log','📜 REGISTO',1],['⚖️','PENALIZAÇÃO','quests','⚔️ MISSÕES',0],['🔓','DESBLOQUEIO','quests','⚔️ MISSÕES',0],['🔒','DESBLOQUEIO','quests','⚔️ MISSÕES',0],['🏁','DUELO DA SEMANA','hive:shop','🛍 LOJA',1],['🎡','ROLETA','hive:wheel','🎡 ROLETA',1],['🎯','METAS','hive:goals','🎯 METAS',1]];
-function cardOf(m){if(!m||!autoMsg(m.text))return null;return CARDS.find(c=>m.text.startsWith(c[0]))||null;}
-function cardHTML(m,c){const body=m.text.slice(c[0].length).trim(),thx=c[4]&&m.from!==me,done=thx&&live('messages').some(x=>x.re===m.id&&x.from===me);
-  return `<span class="chd"><span class="ci">${c[0]}</span><b>${c[1]}</b></span><span class="ctx">${esc(body)}</span><span class="cbt"><button class="ghost" data-act="ngo" data-go="${c[2]}">${c[3]}</button>${thx?`<button class="${done?'ghost':'gold'}" data-act="mthx" data-id="${m.id}" ${done?'disabled':''}>${done?'💛 AGRADECIDO':'💛 OBRIGAD'+(me==='luna'?'A':'O')}</button>`:''}</span>`;}
 function mBody(m){
   if(m.img)return `<img class="mimg" src="${esc(mUrl(m.img.u))}" alt="Foto" loading="lazy" style="aspect-ratio:${+m.img.w||4}/${+m.img.h||3}" data-act="mview" data-id="${m.id}">${m.cap?`<span class="cap">${esc(m.cap)}</span>`:''}`;
   if(m.aud){const on=!!(AU&&auId===m.id&&!AU.paused);return `<span class="aud ${on?'on':''}" data-act="aplay" data-id="${m.id}"><b class="ap">${on?'❚❚':'▶'}</b><i class="abar"><i id="ab_${m.id}"></i></i><em id="at_${m.id}">${mmss(m.aud.d)}</em></span>`;}
-  const c=cardOf(m);if(c)return cardHTML(m,c);
   return esc(m.text);}
 /* a escrever… (api/presence, só em memória no servidor) */
 let tyP=0,tyPost=0;
 const ptyping=()=>!!(tyP&&now()-tyP<7000);
-function typingHTML(){return `<div class="msg ${partner()} typing" id="typing">${sprite(partner(),2)}<div class="mcol"><div class="bub"><span class="dots"><i></i><i></i><i></i></span><small>${esc(USERS[partner()].name)} está a escrever…</small></div></div></div>`;}
+function typingHTML(){return `<div class="msg ${partner()} typing" id="typing"><span class="mav">${sprite(partner(),1.5)}</span><div class="mcol"><div class="bub"><span class="dots"><i></i><i></i><i></i></span></div></div></div>`;}
 function tyPing(on){if(Sync.mode!=='remote'||!me)return;if(on&&now()-tyPost<2500)return;if(!on&&!tyPost)return;tyPost=on?now():0;
   fetch(BASE+'api/presence',{method:'POST',headers:Sync.hdr(),body:JSON.stringify({user:me,typing:on?1:0})}).catch(()=>{});}
 function tyUi(){if(tab==='chat'&&!chatQ){const box=document.getElementById('msgs');if(!box)return;const el=document.getElementById('typing'),bot=box.scrollHeight-box.scrollTop-box.clientHeight<80;
@@ -2062,11 +2061,11 @@ const normS=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'
 function hl(t,q){t=String(t||'');if(!q)return esc(t);const nt=normS(t),nq=normS(q);if(nt.length!==t.length)return esc(t);let out='',i=0,j;
   while(nq&&(j=nt.indexOf(nq,i))>=0){out+=esc(t.slice(i,j))+'<mark>'+esc(t.slice(j,j+nq.length))+'</mark>';i=j+nq.length;}return out+esc(t.slice(i));}
 function chatHits(){const q=normS(chatQ.q.trim()),f=chatQ.f;
-  return live('messages').filter(m=>(f==='img'?m.img:f==='aud'?m.aud:f==='pin'?m.pin:f==='app'?autoMsg(m.text):true)&&(!q||normS(m.text).includes(q))).sort((a,b)=>a.ts-b.ts);}
+  return talk().filter(m=>(f==='img'?m.img:f==='aud'?m.aud:f==='pin'?m.pin:true)&&(!q||normS(m.text).includes(q))).sort((a,b)=>a.ts-b.ts);}
 function searchHTML(){const h=chatHits(),q=chatQ.q.trim();
   if(!h.length)return `<div class="empty">${q||chatQ.f!=='all'?'Nada encontrado 🔍':'Escreve para procurar 🔍'}</div>`;
   return `<div class="note scount">${h.length} mensage${h.length===1?'m':'ns'}${h.length>150?' · as 150 mais recentes':''}</div>`+h.slice(-150).map(m=>`<div class="sres px" data-act="mjumps" data-id="${m.id}">${m.img?`<img class="sthumb" src="${esc(mUrl(m.img.u))}" alt="" loading="lazy">`:''}<div><small>${esc(nmU(m.from))} · ${fmtWhen(m.ts)}${m.pin?' · 📌':''}</small>${hl(snip(m.text,140),q)}</div></div>`).join('');}
-function vChatSearch(){const F=[['all','TUDO'],['img','📷 FOTOS'],['aud','🎤 VOZ'],['pin','📌 FIXADAS'],['app','🃏 APP']];
+function vChatSearch(){const F=[['all','TUDO'],['img','📷 FOTOS'],['aud','🎤 VOZ'],['pin','📌 FIXADAS']];
   return `<div class="chead"><div class="ctools srch"><input id="chat_q" data-keep placeholder="Procurar nas mensagens…" value="${esc(chatQ.q)}" autocomplete="off"><button class="ghost fit" data-act="csearchx" aria-label="Fechar">✕</button></div>
   <div class="cflt">${F.map(([k,n])=>`<button class="ghost ${chatQ.f===k?'on':''}" data-act="cflt" data-v="${k}">${n}</button>`).join('')}</div></div><div id="msgs" class="px sbox" ${chatH?`style="height:${chatH}px"`:''}>${searchHTML()}</div>`;}
 function chatTools(){const rp=live('reminders').filter(r=>!r.sent&&((r.to||[]).includes(me)||r.by===me)).length,qa=qotdState();
@@ -2092,7 +2091,7 @@ function fitChat(enter){const m=document.getElementById('msgs');if(!m)return;
   const vh=window.visualViewport?visualViewport.height:innerHeight,nv=document.querySelector('nav');
   let after=0;for(let el=m.nextElementSibling;el;el=el.nextElementSibling){const cs=getComputedStyle(el);after+=el.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom);}
   const ch=document.querySelector('.chead'),pbh=ch?Math.max(0,m.getBoundingClientRect().top-ch.getBoundingClientRect().top):0,navh=nv&&getComputedStyle(nv).position==='fixed'&&nv.getBoundingClientRect().top>innerHeight/2?nv.offsetHeight:0;
-  const h=Math.max(200,Math.round(vh-navh-after-pbh-22));m.style.height=h+'px';chatH=h;
+  const h=Math.max(200,Math.round(vh-navh-after-pbh-14));m.style.height=h+'px';chatH=h;
   if(enter){chatTouched=0;const top=(ch||m).getBoundingClientRect().top+scrollY-8;window.scrollTo(0,Math.max(0,top));
     const down=()=>{const b=document.getElementById('msgs');if(b&&!chatTouched)b.scrollTop=b.scrollHeight;};
     down();requestAnimationFrame(down);setTimeout(down,150);setTimeout(down,500);setTimeout(down,1200);}}
@@ -2100,7 +2099,7 @@ document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest
 document.addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#msgs'))chatTouched=1;},{passive:true});
 (window.visualViewport||window).addEventListener('resize',()=>{if(tab!=='chat')return;const m=document.getElementById('msgs');if(!m)return;const bot=m.scrollHeight-m.scrollTop-m.clientHeight<60;fitChat(false);if(bot)m.scrollTop=m.scrollHeight;});
 /* fixar */
-const pinned=()=>live('messages').filter(m=>m.pin).sort((a,b)=>(b.pinTs||0)-(a.pinTs||0));
+const pinned=()=>talk().filter(m=>m.pin).sort((a,b)=>(b.pinTs||0)-(a.pinTs||0));
 function togglePin(id){const m=msgById(id);if(!m)return;
   if(m.pin){put('messages',{id,pin:0,pinBy:null,pinTs:null});toast('📌 Desafixada');}
   else{put('messages',{id,pin:1,pinBy:me,pinTs:now()});sfx('blip');toast('📌 Fixada no topo do chat');}}
@@ -2110,7 +2109,7 @@ function pinList(){const ps=pinned();
   modal(`<div class="msheet"><div class="phead"><h2>📌 FIXADAS (${ps.length})</h2><button class="ghost" data-act="close">✕</button></div>
    ${ps.map(m=>`<div class="pinit px"><div class="pt" data-act="mjumpc" data-id="${m.id}"><small>${esc(nmU(m.from))} · ${fmtWhen(m.ts)} · fixada por ${esc(nmU(m.pinBy))}</small>${esc(snip(m.text,160))}</div><button class="ghost fit" data-act="mpinl" data-id="${m.id}" aria-label="Desafixar">✕</button></div>`).join('')||'<p class="note">Nenhuma mensagem fixada.</p>'}</div>`);}
 function msgJump(id){let el=document.getElementById('m_'+id);
-  if(!el&&msgById(id)){const all=live('messages').sort((a,b)=>a.ts-b.ts),i=all.findIndex(m=>m.id===id);if(i>=0){chatLim=Math.max(chatLim,all.length-i+5);chatTouched=1;render();el=document.getElementById('m_'+id);}}
+  if(!el&&msgById(id)){const all=talk().sort((a,b)=>a.ts-b.ts),i=all.findIndex(m=>m.id===id);if(i>=0){chatLim=Math.max(chatLim,all.length-i+5);chatTouched=1;render();el=document.getElementById('m_'+id);}}
   if(!el){toast('Essa mensagem já não existe');return;}
   const box=document.getElementById('msgs');chatTouched=1;if(box){const d=el.getBoundingClientRect().top-box.getBoundingClientRect().top-(box.clientHeight-el.offsetHeight)/2;box.scrollTo({top:box.scrollTop+d,behavior:'smooth'});}else el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
 
@@ -2392,7 +2391,7 @@ function metrics(u,st){const L=live('ledger').filter(l=>l.user===u&&(l.ts||0)>=s
     mems:live('memories').filter(m=>m.by===u&&(m.ts||0)>=st).length,events:live('events').filter(e=>e.by===u&&(e.ts||0)>=st).length};}
 function feedItems(){const F=[];const pm=prodMap();
   for(const l of live('ledger')){if(String(l.id).startsWith('g2_'))continue;F.push({who:USERS[l.user]?l.user:'hive',ts:l.ts||0,txt:l.reason||'',h:l.honey||0});}
-  for(const m of live('messages'))F.push({who:m.from,ts:m.ts,txt:'💬 '+String(m.text).slice(0,60)});
+  for(const m of live('messages'))F.push({who:m.from,ts:m.ts,txt:(isSys(m)?'':'💬 ')+String(m.text).slice(0,60)});
   for(const e of live('events'))if(USERS[e.by])F.push({who:e.by,ts:e.ts||0,txt:'📅 Agendou: '+e.title});
   for(const i of live('listItems'))if(USERS[i.by])F.push({who:i.by,ts:i.ts||0,txt:'🛒 Pôs na lista: '+itemInfo(i,pm).name});
   for(const c of live('claims'))if(USERS[c.by])F.push({who:c.by,ts:c.ts||0,txt:'📜 Reclamou: '+c.title});
@@ -2766,6 +2765,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.34.0',d:'17 dez 2026',h:'Chat só para falar, e cinema em casa',t:['💬 Chat só para falar: moeda, penalizações, autorizações, loja, roleta e super pote deixaram o chat; estão no 🔔 e no diário do dia. O recado de uma prenda continua a chegar ao chat','📏 Mensagens mais compactas: hora na mesma linha, mensagens seguidas juntas, um separador por dia e emojis numa só fila. O ☺ ao lado do balão abre reagir e ↩ responder; arrastar e toque duplo continuam iguais','🎬 Filmes: lista nova no 📷 Baú. Procura pelo título (em português ou no original) e a app preenche capa, ano, realizador, género, atores e pontuação IMDb','🏷 Estado do filme: por ver ou visto, adquirido e descarregado, com filtros','▶ Leitor de vídeo: lê do Google Drive, de links diretos, YouTube, Vimeo, listas .m3u8 e ficheiros do aparelho, com legendas, velocidade e continuar onde ficaste','🟠 Abrir no VLC: para MKV, AVI e outros formatos que o browser não lê','🎤 Mensagens de voz: o site bloqueava o microfone nesta app; já está corrigido']},
   {v:'0.33.0',d:'15 dez 2026',h:'O Bad Samaritan anda por aí',t:['💸 Boutique mais cara: roupa, cenário e extras custam agora 5× o preço antigo (ajusta-se em ⚙ › Gestores › Gamificação › 🛍 PREÇOS DA BOUTIQUE)','💨 Assaltos: de vez em quando o Bad Samaritan passa pela colmeia de noite e leva mel, uma peça de roupa (nunca a que está vestida), uma decoração do palco ou, muito raramente, o Tissot','🎞 Painéis ilustrados com a arte do jogo: a chegada, o que ele levou, o desafio; e depois a vitória ou a toca','🕹 RECUPERAR abre o Bad Samaritan no nível onde ele se esconde: chega ao saco no fim e o que ele levou volta, com juros do fumo em mel. Bate o teu fumo-fantasma (a tua melhor corrida) para juros extra','🗝️ Colmeia › 💨 TOCA: o que foi para a toca, o histórico e o contra-assalto (uma vez por semana, nos Túneis do Mercado) para trazer tudo de volta','🐈‍⬛ Se ele levar o Tissot, os cuidados ficam em pausa e não há penalizações. O Tissot nunca se perde: se ninguém o for buscar, foge sozinho','⚙ Regras em ⚙ › Gestores › Gamificação › 💨 BAD SAMARITAN (frequência, teto de mel, horas, juros, Tissot sim/não)']},
   {v:'0.32.0',d:'15 dez 2026',h:'A quinta completa',t:['💧 Depósito de água: regar gasta 1 litro; o depósito enche sozinho (poço) e fica cheio quando chove na Maia. Indicadores no topo: água, sóis amealhados, celeiro, ovos ou adubo','🐔 Galinheiro: constrói-o, compra galinhas e dá-lhes ração (ou colheitas: o milho vale 3); põem ovos que vão para o celeiro e aparecem a passear no caminho','🐈‍⬛ O Tissot é traquinas: de vez em quando cava um talhão (−15% e pegadas na terra). Se tiver comida e brincadeira nesse dia, porta-se melhor','🍳 O que fazer com as colheitas: vender (com preço do dia), cozinhar 11 receitas (salada, sopa de abóbora, caldo verde, pesto, azeite, bolo de cenoura…), comer os pratos (+3 sóis), compostar em adubo (+25% num talhão), dar às galinhas ou usar na lista de compras','🏗 Expansões: terreno, depósito de água (até 150 L), poço (até 16 L/hora) e galinheiro (até 10 galinhas)','🖼 Tudo em cards grandes com miniatura e banner: sementes, celeiro, receitas, loja e expansões, com painéis de detalhe e botões grandes','🎮 Arcade novo: sprites pixel, contagem 3-2-1, barra de tempo, combos, pontos a saltar, ecrã a tremer, abelha a voar na Polinização, medalhas 🥉🥈🥇 e recordes']},
   {v:'0.31.0',d:'15 dez 2026',h:'Jardim ainda mais vivo',t:['🌅 Céu à SNES: degradé em 8 faixas com dither para dia, madrugada, fim de tarde, noite e chuva; sol com raios a rodar e nuvens com sombra','🏔 Serra ao longe, colinas em camadas, pinheiros com volume e um moinho português com as velas a girar','🏡 Casinha com mais detalhe: azulejos com padrão, telhas com relevo, vasos e floreira na janela; em dezembro tem luzes de Natal a piscar no telhado','🌑 Sombras debaixo das plantas, das árvores, dos canteiros, da casa, da vedação e das personagens','🐈‍⬛ O Tissot anda em cima da vedação (à noite dorme enrolado) e há galinhas a debicar no caminho; toca-lhes para ouvir miau e có-có','🪧 Painel RPG por cima do talhão escolhido, com barras de crescimento e de água','✨ Pólen a voar, lanterna de rua que acende à noite e chuva a cair no lago']},
@@ -3491,7 +3491,7 @@ function socSheet(refresh){const q=live('quests').find(x=>x.id===socQ);if(!q){so
 const readTs=()=>{const r=S.reads.find(x=>x.id==='nr_'+me&&!x.del);return r?+r.ts||0:0;};
 function notifs(){const N=[],p=partner(),P=USERS[p].name;const qm=new Map(S.quests.map(q=>[q.id,q]));const qt=id=>{const q=qm.get(id);return q?q.title:'missão';};const qa=id=>{const q=qm.get(id);return q?questArt(q):null;};
   const cut=now()-30*864e5;const add=o=>{if((o.ts||0)>cut)N.push(o);};
-  for(const m of live('messages'))if(m.from===p)add({ts:m.ts,who:p,k:'msg',ic:'💬',txt:`${P}: ${m.text}`,go:'chat'});
+  for(const m of live('messages'))if(m.from===p){if(!isSys(m)){add({ts:m.ts,who:p,k:'msg',ic:'💬',txt:`${P}: ${m.text}`,go:'chat'});continue;}if(/^(🎁|🛍)/.test(m.text))continue;const y=sysOf(m);add({ts:m.ts,who:p,k:'other',ic:y.ic,txt:`${P}: ${y.txt}`,go:y.go});}
   for(const m of live('moods'))if(m.user===p)add({ts:m.ts,who:p,k:'social',ic:m.e,txt:`${P} está ${m.e} hoje`,go:'dash'});
   for(const d of live('deposits'))if(d.user===p){const g=S.goals.find(x=>x.id===d.goal);add({ts:d.ts,who:p,k:'other',ic:'🎯',txt:`${P} juntou ${eur2(d.amt)} para "${g?g.title:'meta'}"`,go:'hive'});}
   for(const m of onThisDay())add({ts:new Date(ymd()+'T08:00').getTime(),who:m.by,k:'other',ic:'📅',txt:`Neste dia, há ${+ymd().slice(0,4)-+m.date.slice(0,4)} ano(s): uma memória no Baú`,go:'vault'});
@@ -3997,14 +3997,14 @@ const ACTS={
     put('ledger',{id:'wh_'+uid(),user:me,honey:-FLIP_COST,xp:0,flip:true,reason:'🎡 Roleta de encontros',ts:now()});
     wheelRot=wheelRot+360*6+((360-(idx*seg+seg/2))-(wheelRot%360)+360)%360;wheelBusy=true;wheelLast=null;sfx('blip');
     const w=document.getElementById('wheel');if(w){w.style.transition='transform 4s cubic-bezier(.17,.67,.21,1)';w.style.transform=`rotate(${wheelRot}deg)`;}
-    setTimeout(()=>{wheelBusy=false;wheelLast=I[idx];sfx('coin');celebrate('date','🎡 '+I[idx][1]);put('messages',{id:uid(),from:me,text:`🎡 A roleta escolheu o nosso próximo encontro: ${I[idx][0]} ${I[idx][1]}!`,ts:now()});render();},4100);},
+    setTimeout(()=>{wheelBusy=false;wheelLast=I[idx];sfx('coin');celebrate('date','🎡 '+I[idx][1]);put('messages',{id:uid(),from:me,sys:1,text:`🎡 A roleta escolheu o nosso próximo encontro: ${I[idx][0]} ${I[idx][1]}!`,ts:now()});render();},4100);},
   wcal:()=>{if(!wheelLast)return;const t=wheelLast[0]+' '+wheelLast[1];newEvent(ymd());setTimeout(()=>{const i=document.getElementById('ne_t');if(i)i.value=t;},60);},
   inew:()=>{const t=val('ni_t');if(!t)return;put('ideas',{id:uid(),title:t,icon:val('ni_i')||'💡',by:me,ts:now()});clear('ni_t','ni_i');render();},
   idel:b=>{if(b.dataset.id)del('ideas',b.dataset.id);else put('ideas',{id:'hide_'+rxKey(b.dataset.v),title:b.dataset.v,hide:true,ts:now()});render();},
   recap:()=>recapSheet(),
   rprize:b=>{const wk=b.dataset.wk,R=recapOf();if(R.wk!==wk||R.win!==me||R.rec)return;const t=b.dataset.t,i=b.dataset.i;
     put('recaps',{id:'rc_'+wk,wk,winner:me,prize:t,icon:i,ts:now()});put('redemptions',{id:'rp_'+wk,title:'🏁 '+t,icon:i,cost:0,by:me,ts:now(),delivered:false,prize:wk});
-    put('messages',{id:uid(),from:me,text:`🏁 Ganhei a semana! O meu prémio: ${i} ${t} 😎`,ts:now()});sfx('ach');celebrate('wallet','🏁 '+t);recapSheet();render();},
+    put('messages',{id:uid(),from:me,sys:1,text:`🏁 Ganhei a semana! O meu prémio: ${i} ${t} 😎`,ts:now()});sfx('ach');celebrate('wallet','🏁 '+t);recapSheet();render();},
   shield:()=>shieldSheet(),
   shbuy:b=>{const k=b.dataset.v;if(honeyOf(me)<SHIELD_COST)return;if(shieldsOf(me).some(l=>l.shield===k))return;
     put('ledger',{id:'sh_'+me+'_'+k,user:me,honey:-SHIELD_COST,xp:0,shield:k,reason:'🛡 Seguro de sequência · '+fmtDate(k),ts:now()});sfx('coin');toast('🛡 Sequência protegida!');closeModal();render();},
@@ -4088,7 +4088,6 @@ const ACTS={
   mrec:()=>recStart(),recx:()=>{recStop(false);tyPing(false);},recok:()=>recStop(true),
   aplay:(b,e)=>{if(e)e.stopPropagation();auPlay(b.dataset.id);},
   mview:(b,e)=>{if(e)e.stopPropagation();if(performance.now()-mSwiped<400)return;photoView(b.dataset.id);},
-  mthx:(b,e)=>{if(e)e.stopPropagation();const m=msgById(b.dataset.id);if(!m)return;chatRe=m.id;sendMsg('💛 Obrigad'+(me==='luna'?'a':'o')+'!');},
   mrem:b=>{closeModal();remSheet(b.dataset.id);},
   rmw:b=>{remW=b.dataset.v;document.querySelectorAll('[data-act=rmw]').forEach(x=>x.classList.toggle('on',x===b));const i=document.getElementById('rm_at');if(i)i.value=dtLocal(remAt(remW));},
   rmto:b=>{remTo=b.dataset.v;document.querySelectorAll('[data-act=rmto]').forEach(x=>x.classList.toggle('on',x===b));},
@@ -4120,7 +4119,7 @@ const ACTS={
   gsend:()=>{const v=Math.round(+val('g_amt')||giftAmt||0),note=val('g_note').slice(0,80),p=partner();
     if(!(v>0)){toast('Escolhe quanto mel');return;}if(honeyOf(me)<v){toast(`Só tens ${hf(honeyOf(me))}🍯`);return;}const id=uid();
     put('ledger',{id:'g1_'+id,user:me,honey:-v,xp:0,gift:true,reason:'🎁 Oferta para '+USERS[p].name,ts:now()});put('ledger',{id:'g2_'+id,user:p,honey:v,xp:0,gift:true,reason:'🎁 Oferta de '+USERS[me].name+(note?' · '+note:''),ts:now()});
-    put('messages',{id:uid(),from:me,text:`🎁 enviei-te ${v} de mel!${note?' '+note:''}`,ts:now()});closeModal();sfx('buy');celebrate('kiss',`🎁 +${v}🍯 para ${USERS[p].name}`);checkAch();render();},
+    if(note)put('messages',{id:uid(),from:me,text:'🎁 '+note,ts:now()});closeModal();sfx('buy');celebrate('kiss',`🎁 +${v}🍯 para ${USERS[p].name}`);checkAch();render();},
   wf:b=>{wallFilter=b.dataset.v;render();},
   claim:()=>{const t=val('cl_t');if(!t){toast('O que conseguiste?');return;}const h=Math.min(500,Math.max(5,parseInt(val('cl_h'))||50));
     put('claims',{id:uid(),by:me,title:t,cat:val('cl_k')||'mind',honey:h,verified:false,ts:now()});clear('cl_t','cl_h');toast(`Enviado para ${partner()==='luna'?'a':'o'} ${USERS[partner()].name} verificar ⚖️`);render();},
@@ -4139,7 +4138,7 @@ const ACTS={
   hs:b=>{hiveSub=b.dataset.v;render();},
   redeem:b=>{const r=live('rewards').find(x=>x.id===b.dataset.id);if(!r||honeyOf(me)<r.cost)return;if(!confirm(`Gastar ${r.cost}🍯 em "${r.title}"?`))return;const id=uid();
     celebrate(/jantar|encontro|date|cinema|surpresa/i.test(r.title)?'date':'wallet','🛍 '+r.title);put('redemptions',{id,rewardId:r.id,title:r.title,icon:r.icon,cost:r.cost,by:me,ts:now(),delivered:false});put('ledger',{id:'r_'+id,user:me,honey:-r.cost,xp:0,reason:'🛍 '+r.title,ts:now()});
-    put('messages',{id:uid(),from:me,text:`🛍 Acabei de trocar "${r.title}" — agora é contigo! 😄`,ts:now()});sfx('buy');checkAch();render();},
+    sfx('buy');checkAch();render();},
   deliver:b=>{put('redemptions',{id:b.dataset.id,delivered:true,deliveredBy:me});sfx('coin');render();},
   rver:b=>{RVER[b.dataset.id]=(RVER[b.dataset.id]||0)+1;render();},
   dr:b=>{if(confirm('Tirar esta recompensa da loja?')){del('rewards',b.dataset.id);render();}},
@@ -4327,7 +4326,7 @@ function penApply(p,kind,ref){if(!p||p.status!=='pending')return;const P=USERS[p
   else if(kind==='reward'){const r=live('rewards').find(x=>x.id===ref);if(!r)return;put('redemptions',{id:'pr_'+p.id,rewardId:r.id,title:r.title,icon:r.icon,cost:0,by:p.judge,owedBy:p.user,penalty:p.id,ts:now(),delivered:false});txt=`fica a dever "${r.title}" ${p.judge==='luna'?'à':'ao'} ${J}`;}
   else if(kind==='pardon'){txt='foi perdoad'+(p.user==='luna'?'a':'o')+' 🕊';}
   put('penalties',{id:p.id,status:kind,ref:ref||null,txt,decidedAt:now(),decidedBy:kind==='auto'?'auto':me});
-  put('messages',{id:uid(),from:kind==='auto'?p.user:p.judge,text:`⚖️ ${CADS[p.cad].n.replace(/s$/,'')} falhada: "${p.title}" → ${P} ${txt}.`,ts:now()});}
+  put('messages',{id:uid(),from:kind==='auto'?p.user:p.judge,sys:1,text:`⚖️ ${CADS[p.cad].n.replace(/s$/,'')} falhada: "${p.title}" → ${P} ${txt}.`,ts:now()});}
 /* o par não decidiu a tempo → aplica o mel */
 function penAuto(){for(const p of live('penalties'))if(p.status==='pending'&&now()>p.due){penApply(p,'honey');put('penalties',{id:p.id,decidedBy:'auto'});}}
 const penToJudge=()=>live('penalties').filter(p=>p.status==='pending'&&p.judge===me).sort((a,b)=>a.ts-b.ts);
@@ -4391,8 +4390,8 @@ async function flipCoin(a,b,label,questId){
   sfx('coin');
   decLast={a,b,res,label};decBusy=false;
   const out=res==='a'?a:b;floatText('🪙 '+out);
-  if(questId){const q=live('quests').find(x=>x.id===questId);if(q){put('quests',{id:q.id,who:winner,decided:id});put('messages',{id:uid(),from:me,text:`🪙 A moeda decidiu: "${q.title}" fica para ${USERS[winner].name}! O pote das decisões (${f1(decidePot())}🍯) é de quem a cumprir.`,ts:now()});}}
-  else if(label)put('messages',{id:uid(),from:me,text:`🪙 ${label} → ${out}`,ts:now()});
+  if(questId){const q=live('quests').find(x=>x.id===questId);if(q){put('quests',{id:q.id,who:winner,decided:id});put('messages',{id:uid(),from:me,sys:1,text:`🪙 A moeda decidiu: "${q.title}" fica para ${USERS[winner].name}! O pote das decisões (${f1(decidePot())}🍯) é de quem a cumprir.`,ts:now()});}}
+  else if(label)put('messages',{id:uid(),from:me,sys:1,text:`🪙 ${label} → ${out}`,ts:now()});
   checkAch&&checkAch();render();return res;}
 /* the decision pot pays out when a mission chosen by the coin is done by the person it chose */
 function payDecidePot(q,cid,user){if(!q.decided||q.who!==user)return;const p=Math.floor(decidePot());if(p<1)return;
@@ -4407,13 +4406,13 @@ Object.assign(ACTS,{
     await PC.flip(res);
     const sel=$('#ed_who');if(sel)sel.value=winner;if(edState){edState.decided=id;edState.decidedWho=winner;}
     $('#edcres').innerHTML=`<b class="pf">${USERS[winner].name}!</b><small>Fica com a missão. Ao cumpri-la leva o pote das decisões (${f1(decidePot())}🍯). Carrega em GUARDAR.</small>`;
-    put('messages',{id:uid(),from:me,text:`🪙 A moeda decidiu: "${title}" fica para ${USERS[winner].name}!`,ts:now()});
+    put('messages',{id:uid(),from:me,sys:1,text:`🪙 A moeda decidiu: "${title}" fica para ${USERS[winner].name}!`,ts:now()});
     decBusy=false;b.disabled=false;b.textContent='🪙 OUTRA VEZ';},
   dcflip:()=>{const m=decMode,a=m==='write'?(val('dc_a').trim()||'Opção A'):m==='duo'?'Paulo':'CARA',b=m==='write'?(val('dc_b').trim()||'Opção B'):m==='duo'?'Luna':'COROA';flipCoin(a,b,val('dc_q').trim());},
   dcquest:()=>{const id=val('dc_mq'),q=live('quests').find(x=>x.id===id);if(!q)return;decMode='duo';render();setTimeout(()=>flipCoin('Paulo','Luna','Quem faz: '+q.title,id),60);},
   dcsuper:()=>{const sp=Math.floor(superPot());if(sp<SUPER_GOAL)return;if(!confirm(`Partir o super pote e dividir ${sp}🍯 pelos dois?`))return;const h=Math.floor(sp/2),id=uid();
     for(const u of ['paulo','luna'])put('ledger',{id:'sp_'+id+'_'+u,user:u,honey:h,xp:h,pot:'super',reason:'🔨 Super pote partido!',ts:now()});
-    celebrate('wallet','🔨 SUPER POTE: +'+h+'🍯 cada');sfx('ach');put('messages',{id:uid(),from:me,text:`🔨 Parti o super pote! ${h}🍯 para cada um 🎉`,ts:now()});render();}
+    celebrate('wallet','🔨 SUPER POTE: +'+h+'🍯 cada');sfx('ach');put('messages',{id:uid(),from:me,sys:1,text:`🔨 Parti o super pote! ${h}🍯 para cada um 🎉`,ts:now()});render();}
 });
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACTS[b.dataset.act];if(f){f(b,e);}});
@@ -4440,12 +4439,12 @@ const Sync={mode:'local',key:localStorage.getItem('everyday.key')||'',t:null,bus
       const j=await r.json();if(!j||!('state' in j))return;this.mode='remote';this.err='';this.last=now();this.apply(j.state);await this.push();
       if(!this.poll)this.poll=setInterval(()=>this.pull(),4000);if(was!=='remote')toast('● Sincronizado com a colmeia');touchDevice();render();}
     catch(e){this.mode='offline';this.err='Sem ligação à internet.';if(was!=='offline')render();}},
-  apply(remote){if(!remote)return;const before=sig(S);const prevMsgs=live('messages').length;const pc=me?new Set(live('completions').filter(c=>c.user===partner()).map(c=>c.id)):new Set();const pr=new Set(S.reacts.concat(S.comments).map(x=>x.id));S=mergeState(S,normalize(remote));
-    if(sig(S)!==before){save();const newMsgs=live('messages').length>prevMsgs;checkAch();
+  apply(remote){if(!remote)return;const before=sig(S);const prevMsgs=talk().length;const pc=me?new Set(live('completions').filter(c=>c.user===partner()).map(c=>c.id)):new Set();const pr=new Set(S.reacts.concat(S.comments).map(x=>x.id));S=mergeState(S,normalize(remote));
+    if(sig(S)!==before){save();const newMsgs=talk().length>prevMsgs;checkAch();
       if(newMsgs&&me){const lm=live('messages').filter(m=>m.from===partner()).sort((a,b)=>b.ts-a.ts)[0];if(lm&&isLove(lm.text)&&now()-lm.ts<60000&&!localStorage.getItem('everyday.lm.'+lm.id)){localStorage.setItem('everyday.lm.'+lm.id,'1');celebrate('kiss',`${USERS[partner()].name} mandou-te um beijinho!`);}}
       if(newMsgs&&me&&tab!=='chat'&&unread()&&np().msg!=='0'){sfx('blip');toast('💬 Nova mensagem d'+(partner()==='luna'?'a ':'o ')+USERS[partner()].name);}
-      if(me){const nc=live('completions').filter(c=>c.user===partner()&&!pc.has(c.id)&&(c.ts||0)>now()-180000);if(nc.length&&pc.size+nc.length>0&&before!==''){const q=S.quests.find(x=>x.id===nc[nc.length-1].questId);doCheer(partner(),poseFor(q));if(q&&np().quests!=='0')toast(`🎉 ${USERS[partner()].name}: ✔ ${q.title}`);}}
-      if(me){const nn=S.reacts.concat(S.comments).filter(x=>!x.del&&x.user===partner()&&!pr.has(x.id)&&(x.ts||0)>now()-180000);if(nn.length&&np().social!=='0'){const x=nn[nn.length-1];const q=S.quests.find(y=>y.id===x.quest);sfx('blip');toast(x.e?`${x.e} ${USERS[partner()].name} reagiu a "${q?q.title:'uma missão'}"`:`🗨️ ${USERS[partner()].name} comentou: ${String(x.text).slice(0,60)}`);}}
+      if(me){const nc=live('completions').filter(c=>c.user===partner()&&!pc.has(c.id)&&(c.ts||0)>now()-180000);if(nc.length&&pc.size+nc.length>0&&before!==''){const q=S.quests.find(x=>x.id===nc[nc.length-1].questId);doCheer(partner(),poseFor(q));if(q&&np().quests!=='0'&&tab!=='chat')toast(`🎉 ${USERS[partner()].name}: ✔ ${q.title}`);}}
+      if(me){const nn=S.reacts.concat(S.comments).filter(x=>!x.del&&x.user===partner()&&!pr.has(x.id)&&(x.ts||0)>now()-180000);if(nn.length&&np().social!=='0'&&tab!=='chat'){const x=nn[nn.length-1];const q=S.quests.find(y=>y.id===x.quest);sfx('blip');toast(x.e?`${x.e} ${USERS[partner()].name} reagiu a "${q?q.title:'uma missão'}"`:`🗨️ ${USERS[partner()].name} comentou: ${String(x.text).slice(0,60)}`);}}
       render();}},
   async pull(){if(this.busy||document.hidden)return;try{const r=await fetch(API,{headers:this.hdr(),cache:'no-store'});
       if(r.status===401){this.mode='locked';this.err='A chave da colmeia mudou ou está errada.';render();return;}if(r.ok){const j=await r.json();this.last=now();this.err='';if(this.mode!=='remote'){this.mode='remote';render();}this.apply(j.state);}}catch(e){if(this.mode!=='offline'){this.mode='offline';render();}}},
@@ -4478,5 +4477,6 @@ setTimeout(()=>{if(me&&Sync.mode!=='init'){penScan();penAuto();try{seedPrices();
 setInterval(()=>{wxLoad();if(me){touchDevice();try{penScan();penAuto();}catch(e){console.warn(e)}if(!$('#modal').innerHTML&&!PC.busy)render();}},60000); // rolls quests over at midnight
 </script>
 <script src="raids.js?v=0.33.0"></script>
+<script src="films.js?v=0.34.0"></script>
 </body>
 </html>

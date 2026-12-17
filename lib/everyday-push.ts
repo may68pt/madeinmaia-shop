@@ -171,7 +171,12 @@ export async function notifyDiff(prevIn: unknown, nextIn: unknown): Promise<void
     };
     const nm = (u: unknown) => NAMES[str(u)] || "";
 
-    for (const m of fresh("messages")) add(m.from, "msg", m.re ? `↩ ${nm(m.from)} respondeu` : `💬 ${nm(m.from)}`, str(m.text).slice(0, 140), "chat", "msg");
+    for (const m of fresh("messages")) {
+      // written by the app, not by a person: never announced as a chat message
+      if (m.sys) { if (!str(m.text).startsWith("🏁")) add(m.from, "verify", `🐝 ${nm(m.from)}`, str(m.text).slice(0, 140), "notif"); continue; }
+      add(m.from, "msg", m.re ? `↩ ${nm(m.from)} respondeu` : `💬 ${nm(m.from)}`, str(m.text).slice(0, 140), "chat", "msg");
+    }
+    for (const f of fresh("films")) add(f.by, "social", `🎬 ${nm(f.by)} juntou um filme`, `${str(f.pt) || str(f.title)}${f.year ? ` (${str(f.year)})` : ""}`, "films");
     const quests = new Map((next.quests || []).map((q) => [q.id, q]));
     for (const c of fresh("completions")) {
       const q = quests.get(str(c.questId));

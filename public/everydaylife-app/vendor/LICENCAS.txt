@@ -1,0 +1,5 @@
+Leitor de vídeo do Every Day — software aberto usado:
+- ArtPlayer 5.4.0 — MIT — https://github.com/zhw2590582/ArtPlayer
+- hls.js 1.7.5 (light) — Apache-2.0 — https://github.com/video-dev/hls.js
+Dados dos filmes: Cinemeta (addon aberto do Stremio) e Wikidata (CC0).
+O botão VLC abre a app VLC instalada no aparelho (VideoLAN, GPL/LGPL); não há código do VLC aqui.

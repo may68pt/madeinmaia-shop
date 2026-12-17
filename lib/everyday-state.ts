@@ -6,7 +6,7 @@ import path from "node:path";
    merges are a union by id where the newest `u` wins, so two phones never overwrite each other.
    Used by the state route and by the reminder timer, so both share one in-memory copy. */
 
-export const COLS = ["quests", "completions", "events", "messages", "achs", "claims", "votes", "tree", "rewards", "redemptions", "memories", "ledger", "profiles", "shopCats", "shopProds", "lists", "listItems", "devices", "config", "reacts", "comments", "reads", "decisions", "penalties", "unlocks", "moods", "goals", "deposits", "ideas", "items", "recaps", "reminders", "answers"] as const;
+export const COLS = ["quests", "completions", "events", "messages", "achs", "claims", "votes", "tree", "rewards", "redemptions", "memories", "ledger", "profiles", "shopCats", "shopProds", "lists", "listItems", "devices", "config", "reacts", "comments", "reads", "decisions", "penalties", "unlocks", "moods", "goals", "deposits", "ideas", "items", "recaps", "reminders", "answers", "films"] as const;
 
 export type Item = { id: string; u?: number; [k: string]: unknown };
 export type State = Record<(typeof COLS)[number], Item[]>;
