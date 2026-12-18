@@ -503,8 +503,8 @@
   function anda() {
     sobe(); for (const n in giro) if (!--giro[n]) delete giro[n]; if (!calm() && Math.random() < .006) { const N = perto(), n = N[Math.floor(Math.random() * N.length)]; if (n != null) gira(n); } // now and then a staircase changes its mind
     for (const u of ['paulo', 'luna']) {
-      const v = casal[u], o = casal[u === 'paulo' ? 'luna' : 'paulo'], N = perto(); if (!N.length) continue;
-      if (v.n == null || v.n >= ANDARES.length || (v.dentro && !FILA.includes(v.dentro)) || (!v.lift && (v.y < sy - 160 || v.y > sy + vh + 160))) { if (elev.dono === u) elev.dono = null; pousa(v, N[Math.floor(Math.random() * N.length)]); continue; } // you scrolled away: they are already there
+      const v = casal[u], o = casal[u === 'paulo' ? 'luna' : 'paulo'], N = perto(), seg = u !== me && PALCO.segue(u); if (!N.length) continue; if (seg && v.n == null) continue;
+      if (!seg && (v.n == null || v.n >= ANDARES.length || (v.dentro && !FILA.includes(v.dentro)) || (!v.lift && (v.y < sy - 160 || v.y > sy + vh + 160)))) { if (elev.dono === u) elev.dono = null; pousa(v, N[Math.floor(Math.random() * N.length)]); continue; } // you scrolled away: they are already there
       if (v.pulo > 0) { v.pulo--; continue; }
       if (v.rota.length) {
         const R = v.rota[0]; v.oculto = false;
@@ -514,7 +514,7 @@
         }
         const [a, b, oculto] = R, dx = a - v.x, dy = b - v.y, L = Math.hypot(dx, dy), q = oculto ? 3 : 1.7; v.oculto = !!oculto; if (Math.abs(dx) > .5) v.dir = dx > 0 ? 1 : -1; if (L <= q) { v.x = a; v.y = b; v.rota.shift(); if (!v.rota.length) { if (v.chama) { v.chama = false; v.pulo = 16; } v.esc = null; v.t = 70 + Math.random() * 130 | 0; v.oculto = false; if (v.vai) { v.dentro = v.vai; v.vai = null; v.t += 60; } } } else { v.x += dx / L * q; v.y += dy / L * q; } continue;
       }
-      if (--v.t > 0) continue;
+      if (seg || --v.t > 0) continue;
       const junto = o.n != null && Math.random() < .35 && N.includes(o.n) && !o.rota.length && !o.dentro, d = junto ? { n: o.n, x: o.x + (o.x > 90 ? -20 : 20) } : destino(N[Math.floor(Math.random() * N.length)]);
       v.dentro = null; v.vai = d.p || null; v.rota = rota(v, d); v.n = d.n;
     }
@@ -585,7 +585,7 @@
   const BS = { carioca: [0, [260, 260, 160, 260, 260, 300, 300, 200]], samba: [1, [130, 130, 130, 130, 130, 130, 130, 130]], bronze: [2, [240, 240, 240, 240, 240, 240, 240, 240]], soneca: [3, [280, 280, 280, 280, 280, 280, 280, 280]], selfie: [4, [320, 120, 320, 120, 320, 120, 300, 300]], moeda: [5, [180, 110, 110, 160, 160, 110, 300, 500]], pente: [6, [150, 150, 150, 150, 150, 150, 350, 350]], bola: [7, [130, 110, 150, 110, 130, 110, 160, 380]], break: [8, [180, 70, 70, 70, 70, 70, 70, 600]], saque: [9, [260, 260, 260, 260, 110, 110, 110, 110]] };
   const bsI = new Image(); bsI.src = '/ponte/art/bs-loops.png'; const bs = { toque: 0, n: -1 }, VIDA = 9000;
   function samaritano() { // → what he is doing now
-    const t = calm() ? 0 : performance.now(), i = Math.floor(t / VIDA), r = window.raidInfo ? raidInfo() : {}, N = Object.keys(BS).filter((k) => k !== 'saque'), q = (i * 7 + 3) % 10; let em = q === 4 ? 'espreita' : q % 3 === 0 ? 'toca' : 'porta';
+    const t = calm() ? 0 : Date.now(), i = Math.floor(t / VIDA), r = window.raidInfo ? raidInfo() : {}, N = Object.keys(BS).filter((k) => k !== 'saque'), q = (i * 7 + 3) % 10; let em = q === 4 ? 'espreita' : q % 3 === 0 ? 'toca' : 'porta';
     let k = N[(i * 4 + (i / 9 | 0)) % N.length]; if ((r.on || r.toca) && i % 2) k = 'saque'; const ri = t - bs.toque < 2600 && bs.toque; if (ri) { k = 'saque'; if (em === 'espreita') em = 'porta'; }
     const t0 = ri ? t - bs.toque : t % VIDA, [row, D] = BS[k], tot = D.reduce((a, b) => a + b, 0); let u = t0 % tot, c = ri ? 4 : 0; if (ri) c = 4 + Math.floor(t0 / 110) % 4; else while (u >= D[c]) u -= D[c++]; return { em, k, row, c, t0, t, fim: VIDA - t % VIDA };
   }
@@ -658,7 +658,7 @@
   let tique = 0;
   function loop(t) {
     raf = 0; const on = document.getElementById('pzcv') || document.getElementById('pzbn'); if (!on || document.hidden) return;
-    if (t - last >= 1000 / 12) { last = t; if (++tique % 3) frame++; if (document.getElementById('pz')) anda(); const r = (document.getElementById('pz') || on).getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) paint(); }
+    if (t - last >= 1000 / 12) { last = t; if (++tique % 3) frame++; if (document.getElementById('pz')) { anda(); PALCO.tique(); } const r = (document.getElementById('pz') || on).getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) paint(); }
     if (!calm()) raf = requestAnimationFrame(loop);
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
@@ -705,21 +705,57 @@
     const abre = () => { zooming = true; el.style.transformOrigin = `${(p.px - X0) / W * 100}% ${(p.y + 82) / WH * 100}%`; el.classList.add('zoom'); setTimeout(() => { zooming = false; toque = null; if (tab === 'hive') enter(id); }, 260); };
     toque = { id, ms: performance.now() }; const bt = document.querySelector(`.pzh[data-v="${id}"]`); if (bt) bt.classList.add('abre'); kick(); setTimeout(() => { if (tab === 'hive' && document.getElementById('pz')) abre(); else toque = null; }, 420);
   }
+  /* ---------- one stage for both phones (api/palco) ----------
+     Each phone drives its own character and sends where it is going; the other phone follows it. Taps, jumps and the rest go both ways.
+     Only while the Colmeia is on screen, and only with the hive synced. When the other phone is quiet for a while, its character wanders on its own again. */
+  const PALCO = (() => {
+    const on = () => typeof Sync !== 'undefined' && Sync.mode === 'remote' && !!me && !!document.getElementById('pz') && !document.hidden;
+    let seq = -1, corre = false, viu = {}, ultimo = '', envio = 0, batida = 0;
+    const manda = (k, d) => { if (!on()) return; fetch(BASE + 'api/palco', { method: 'POST', headers: Sync.hdr(), body: JSON.stringify({ user: me, k, d: d || null }) }).catch(() => {}); };
+    const plano = (v) => ({ n: v.n, x: Math.round(v.x * 10) / 10, y: Math.round(v.y * 10) / 10, dir: v.dir || 1, rota: v.rota.map((R) => (R.lift != null ? { lift: R.lift } : [Math.round(R[0] * 10) / 10, Math.round(R[1] * 10) / 10, !!R[2]])), dentro: v.dentro ? v.dentro.id : null, vai: v.vai ? v.vai.id : null, esc: v.esc || null, lift: !!v.lift, parado: !!v.parado, t: v.t | 0 });
+    function aplica(u, d) { // the other phone says where its character is and where it is going
+      const v = casal[u]; if (!d || d.n == null || d.n >= ANDARES.length) return; Object.assign(v, { n: d.n, x: d.x, y: d.y, dir: d.dir, rota: d.rota.map((R) => (Array.isArray(R) ? R : { lift: R.lift })), dentro: byId(d.dentro) || null, vai: byId(d.vai) || null, esc: d.esc, lift: false, parado: false, oculto: false, t: d.t || 60 });
+      if (d.lift && v.rota[0] && v.rota[0].lift == null) v.rota.unshift({ lift: d.n }); if (elev.dono === u) elev.dono = null;
+    }
+    function chega(e) {
+      if (e.user === me) return; const d = e.d || {}; viu[e.user] = Date.now();
+      if (e.k === 'pos') aplica(e.user, d);
+      else if (e.k === 'tap') pancada(d.x, d.y, e.user, true);
+      else if (e.k === 'pulo' && casal[d.u]) casal[d.u].pulo = 16;
+      else if (e.k === 'gira') gira(d.n);
+      else if (e.k === 'elev' && !elev.dono) elev.alvo = d.n;
+      else if (e.k === 'gato') gatoPulo = 20;
+      else if (e.k === 'bs') bs.toque = Date.now();
+    }
+    async function ouve() {
+      if (corre) return; corre = true;
+      try { while (on()) { const r = await fetch(BASE + 'api/palco?since=' + seq, { headers: Sync.hdr(), cache: 'no-store' }); if (!r.ok) { await new Promise((ok) => setTimeout(ok, 4000)); continue; } const j = await r.json(), novo = seq < 0;
+          if (novo) { for (const u of ['paulo', 'luna']) { const p = j.pos && j.pos[u]; if (p && u !== me && Date.now() - p.t < 60000) { viu[u] = p.t; aplica(u, p.d); } } } else for (const e of j.ev || []) chega(e);
+          seq = j.seq; } }
+      catch (_) { await new Promise((ok) => setTimeout(ok, 4000)); }
+      corre = false;
+    }
+    function tique() { // every frame: send my character's plan when it changes, and a heartbeat now and then
+      if (!on()) return; ouve(); const v = casal[me]; if (!v || v.n == null) return; const P = plano(v), sig = JSON.stringify([P.n, P.rota, P.dentro, P.vai, P.lift, P.parado]), t = Date.now();
+      if ((sig !== ultimo && t - envio > 250) || t - batida > 9000) { ultimo = sig; envio = batida = t; manda('pos', P); }
+    }
+    return { manda, tique, segue: (u) => on() && Date.now() - (viu[u] || 0) < 45000 };
+  })();
   /* ---------- a tap anywhere: the nearest of the two walks there, the place shakes a little around it, birds fly off, and whoever is close reacts ---------- */
   let imp = null; const R_IMP = 70, forca = (x, y) => { if (!imp) return 0; const t = (performance.now() - imp.t) / 1000, d = Math.hypot(x - imp.x, y - imp.y); return d > R_IMP * 1.6 || t > 1 ? 0 : Math.exp(-d / R_IMP) * Math.max(0, 1 - t); };
   const AVES = [[22, TOPO - 2], [150, TOPO - 6], [-30, 0], [205, 0], [118, 0], [60, 0], [-60, 0], [230, 0], [10, 0], [170, 0]].map(([x, y], i) => ({ x0: x, y0: y, x, y, voo: 0, vx: 0, vy: 0, i }));
   const poleiro = (a) => (a.y0 ? a.y0 : feet(Math.max(0, Math.min(ANDARES.length - 1, Math.round((a.i - 1.5) / 8 * ANDARES.length)))) - 24); // on the crown, or on a handrail
-  function pancada(x, y) {
-    imp = { x, y, t: performance.now() }; sfx('blip');
+  function pancada(x, y, quem = me, longe) {
+    imp = { x, y, t: performance.now(), quem }; sfx('blip'); if (!longe) PALCO.manda('tap', { x: Math.round(x), y: Math.round(y) });
     const n = ANDARES.map((q, i) => i).filter((i) => feet(i) >= y - 8).sort((a, b) => feet(a) - feet(b))[0] ?? 0, [a, b] = beira(n), alvo = { n, x: Math.max(a, Math.min(b, x)) };
-    const livre = ['paulo', 'luna'].filter((u) => { const v = casal[u]; return v.n != null && !v.lift && !v.parado && !(v.rota[0] && v.rota[0].lift != null); }).sort((u, w) => Math.hypot(casal[u].x - x, casal[u].y - y) - Math.hypot(casal[w].x - x, casal[w].y - y));
-    if (livre[0]) { const v = casal[livre[0]], o = casal[livre[0] === 'paulo' ? 'luna' : 'paulo']; v.dentro = null; v.vai = null; v.oculto = false; v.rota = rota(v, alvo); v.n = n; v.chama = true; v.t = 999; v.ex = 18; if (o.n != null && !o.dentro) { o.ex = 18; o.dir = x > o.x ? 1 : -1; } }
+    const livre = [USERS[quem] ? quem : 'paulo'].filter((u) => { const v = casal[u]; return v.n != null && !v.lift; });
+    if (livre[0]) { if (elev.dono === livre[0]) elev.dono = null; casal[livre[0]].parado = false; const v = casal[livre[0]], o = casal[livre[0] === 'paulo' ? 'luna' : 'paulo']; v.dentro = null; v.vai = null; v.oculto = false; v.rota = rota(v, alvo); v.n = n; v.chama = true; v.t = 999; v.ex = 18; if (o.n != null && !o.dentro) { o.ex = 18; o.dir = x > o.x ? 1 : -1; } }
     for (const q of AVES) { const py = poleiro(q); if (!q.voo && Math.hypot(q.x0 - x, py - y) < 150) { const d = Math.atan2(py - y, q.x0 - x); q.voo = 1; q.x = q.x0; q.y = py; q.vx = Math.cos(d) * 2.4 + (q.x0 < x ? -1 : 1); q.vy = -2.2 - Math.random(); } }
     if (tissotOn() && Math.hypot(gatoX() - x, feet(0) - 10 - y) < R_IMP) gatoPulo = 20;
-    if (gruta()) { const [X, Y] = bsPos(samaritano().em); if (Math.hypot(X - x, Y - 20 - y) < R_IMP) bs.toque = performance.now(); }
+    if (gruta()) { const [X, Y] = bsPos(samaritano().em); if (Math.hypot(X - x, Y - 20 - y) < R_IMP) bs.toque = Date.now(); }
   }
   function reage(x, P, f) { // drawn over everything: the ring, the birds, the surprise marks
-    if (imp) { const t = (performance.now() - imp.t) / 1000; if (t > 1) imp = null; else { const R = 4 + t * 34, a = (1 - t) * .8; for (let k = 0; k < 28; k++) { const g = k / 28 * 6.283; P(imp.x + Math.cos(g) * R, imp.y + Math.sin(g) * R * .45, `rgba(255,255,255,${a.toFixed(2)})`, 2, 1); } if (t < .3) for (let k = 0; k < 6; k++) { const g = k * 1.05; P(imp.x + Math.cos(g) * (3 + t * 30), imp.y - 2 + Math.sin(g) * (2 + t * 12) - t * 10, '#e8dcc0', 2, 2); } } }
+    if (imp) { const t = (performance.now() - imp.t) / 1000; if (t > 1) imp = null; else { const R = 4 + t * 34, a = (1 - t) * .8; for (let k = 0; k < 28; k++) { const g = k / 28 * 6.283; P(imp.x + Math.cos(g) * R, imp.y + Math.sin(g) * R * .45, imp.quem === 'luna' ? `rgba(255,140,200,${a.toFixed(2)})` : `rgba(120,200,255,${a.toFixed(2)})`, 2, 1); } if (t < .3) for (let k = 0; k < 6; k++) { const g = k * 1.05; P(imp.x + Math.cos(g) * (3 + t * 30), imp.y - 2 + Math.sin(g) * (2 + t * 12) - t * 10, '#e8dcc0', 2, 2); } } }
     for (const q of AVES) { if (q.voo) { q.voo++; if (q.voo < 140) { q.x += q.vx; q.y += q.vy; q.vy += .012; } else { const py = poleiro(q), dx = q.x0 - q.x, dy = py - q.y, L = Math.hypot(dx, dy); if (L < 2) { q.voo = 0; q.x = q.x0; q.y = py; } else { q.x += dx / L * 1.6; q.y += dy / L * 1.6; } } } else { q.x = q.x0; q.y = poleiro(q); }
       const w = q.voo ? (f + q.i) % 4 < 2 : 0, X = Math.round(q.x), Y = Math.round(q.y), cor = ['#3b5dc9', '#e43b54', '#5a4a3a', '#ffcd3a', '#3b5dc9', '#ef7d57', '#38b764', '#f4f4f4', '#e43b54', '#5a4a3a'][q.i]; P(X - 3, Y - 2, K, 7, 5); P(X - 2, Y - 1, cor, 5, 3); P(X + 3, Y - 1, '#ffb82e', 2, 1); P(X + 1, Y - 1, '#fff', 1, 1);
       if (q.voo) { P(X - 4, Y - (w ? 4 : -1), K, 4, 2); P(X - 3, Y - (w ? 3 : 0), cor, 3, 1); } else if ((f + q.i * 7) % 40 < 4) P(X + 1, Y - 3, cor, 2, 1); } // hop
@@ -727,11 +763,11 @@
   }
   function mexe(e, solto) { // a tap on Paulo, Luna or Tissot (solto: on the open stage, not on a jar)
     const cv = document.getElementById('pzcv'); if (!cv || !e || e.clientX == null || (!e.clientX && !e.clientY)) return false; const R = cv.getBoundingClientRect(), x = (e.clientX - R.left) / sc + X0, y = (e.clientY - R.top) / sc;
-    for (const u of ['luna', 'paulo']) { const v = casal[u]; if (v.n == null || v.oculto || v.dentro) continue; if (Math.abs(x - v.x) < 11 && y > v.y - 27 && y < v.y + 5) { v.pulo = 16; sfx('blip'); return true; } }
-    for (let n = 1; n < NIVEIS.length - 1; n += 2) { const t = (x - DE) / (ATE - DE); if (t > 0 && t < 1 && Math.abs(y - (feet(n) - 4 - t * (PASSO - 8))) < 11 && Math.abs(y - elev.y + 18) > 22 && gira(n)) { sfx('blip'); return true; } } // ask a staircase to move
-    if (Math.abs(x - 90) < 11) { const n = ANDARES.reduce((a, q, i) => (Math.abs(feet(i) - 20 - y) < Math.abs(feet(a) - 20 - y) ? i : a), 0); if (!elev.dono) { elev.alvo = n; sfx('blip'); } return true; } // call the lift
-    if (gruta()) { const a = samaritano(), [X, Y] = bsPos(a.em); if (a.em !== 'espreita' && Math.abs(x - X) < 20 && y > Y - 46 && y < Y + 3) { bs.toque = performance.now(); sfx('undo'); return true; } if ((x > BOCA - 20 && x < BOCA + 20 && y > feet(0) - 36 && y < feet(0) + 6) || (x < 74 && y > TERRA && y < TERRA + CHAO + 14)) { go('toca'); return true; } } // he laughs at you; the cave takes you to the Toca
-    if (tissotOn() && Math.abs(x - gatoX()) < 15 && y > feet(0) - 26 && y < feet(0) + 4) { gatoPulo = 20; sfx('blip'); return true; }
+    for (const u of ['luna', 'paulo']) { const v = casal[u]; if (v.n == null || v.oculto || v.dentro) continue; if (Math.abs(x - v.x) < 11 && y > v.y - 27 && y < v.y + 5) { v.pulo = 16; sfx('blip'); PALCO.manda('pulo', { u }); return true; } }
+    for (let n = 1; n < NIVEIS.length - 1; n += 2) { const t = (x - DE) / (ATE - DE); if (t > 0 && t < 1 && Math.abs(y - (feet(n) - 4 - t * (PASSO - 8))) < 11 && Math.abs(y - elev.y + 18) > 22 && gira(n)) { sfx('blip'); PALCO.manda('gira', { n }); return true; } } // ask a staircase to move
+    if (Math.abs(x - 90) < 11) { const n = ANDARES.reduce((a, q, i) => (Math.abs(feet(i) - 20 - y) < Math.abs(feet(a) - 20 - y) ? i : a), 0); if (!elev.dono) { elev.alvo = n; sfx('blip'); PALCO.manda('elev', { n }); } return true; } // call the lift
+    if (gruta()) { const a = samaritano(), [X, Y] = bsPos(a.em); if (a.em !== 'espreita' && Math.abs(x - X) < 20 && y > Y - 46 && y < Y + 3) { bs.toque = Date.now(); sfx('undo'); PALCO.manda('bs'); return true; } if ((x > BOCA - 20 && x < BOCA + 20 && y > feet(0) - 36 && y < feet(0) + 6) || (x < 74 && y > TERRA && y < TERRA + CHAO + 14)) { go('toca'); return true; } } // he laughs at you; the cave takes you to the Toca
+    if (tissotOn() && Math.abs(x - gatoX()) < 15 && y > feet(0) - 26 && y < feet(0) + 4) { gatoPulo = 20; sfx('blip'); PALCO.manda('gato'); return true; }
     if (solto && !calm() && y < TERRA) { pancada(x, y); return true; } // anywhere else
     return false;
   }
