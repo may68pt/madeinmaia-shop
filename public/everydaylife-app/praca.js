@@ -118,6 +118,16 @@
     const meia = (y) => 24 + Math.round(Math.sin(y / 37) * 2) + Math.round(Math.max(0, (y - G + 60) / 5) ** 1.3);
     for (let y = 40; y < G + 4; y++) { const h = Math.min(62, meia(y)); P(90 - h - 1, y, K, h * 2 + 3, 1); P(90 - h, y, '#7a4a2a', h * 2 + 1, 1); P(90 - h, y, '#c98a5a', 4, 1); P(90 - h + 4, y, '#a0643c', 9, 1); P(90 + h - 8, y, '#5c3420', 8, 1); if (y % 3 === 0) for (let i = 0; i < 4; i++) { const a = Math.floor(rnd(Math.floor(y / 12) * 9 + i) * (h * 2 - 6)); P(90 - h + 3 + a, y, i % 2 ? '#5c3420' : '#b4764a', 1, 3); } if (y % 2) { P(90 - h + 13, y, '#a0643c', 2, 1); P(90 + h - 11, y, '#5c3420', 2, 1); } if (y % 23 === 0) { P(84 + rnd(y) * 10, y, '#5c3420', 7, 1); P(85 + rnd(y) * 10, y + 1, '#c98a5a', 5, 1); } }
   }
+  function raios(P) { // soft sunbeams through the crown
+    for (const [x, w] of [[-60, 18], [20, 10], [120, 22], [200, 12]]) for (let y = TOPO - 60; y < G - 40; y += 2) { const d = (y - TOPO) * .42; P(x + d, y, 'rgba(255,248,210,.05)', w, 2); }
+  }
+  function casca(P) { // the bark: wavy ridges, knots, moss, and a heart carved by somebody
+    const meia = (y) => Math.min(62, 24 + Math.round(Math.sin(y / 37) * 2) + Math.round(Math.max(0, (y - G + 60) / 5) ** 1.3));
+    for (let k = 0; k < 7; k++) for (let y = 44; y < G; y++) { const h = meia(y), u = -.72 + k * .24, x = 90 + u * h + Math.sin(y / (9 + k * 2) + k * 1.7) * 2.2; if ((y + k * 13) % 41 < 27) { P(x, y, '#4a2a16', 1, 1); P(x + 1, y, u < 0 ? '#b4764a' : '#7a4a2a', 1, 1); } }
+    for (let i = 0; i < 9; i++) { const y = 70 + Math.floor(rnd(i + 91) * (G - 110)), h = meia(y), x = 90 + (rnd(i + 37) - .5) * h * 1.3; oval(P, x, y, 4, 5, '#4a2a16'); oval(P, x, y, 3, 4, '#8a5634'); oval(P, x, y, 2, 2, '#5c3420'); P(x - 1, y - 1, '#c98a5a', 1, 1); }
+    for (let i = 0; i < 14; i++) { const y = 60 + Math.floor(rnd(i + 210) * (G - 80)), h = meia(y), x = 90 - h + 1 + Math.floor(rnd(i + 5) * 3); P(x, y, '#2f8a56', 3, 4 + (i % 3)); P(x, y, '#7cd860', 1, 3); }
+    const hy = G - 42, hx = 76; for (const [a, b, w] of [[1, 0, 3], [6, 0, 3], [0, 1, 10], [0, 2, 10], [1, 3, 8], [2, 4, 6], [3, 5, 4], [4, 6, 2]]) { P(hx + a, hy + b, '#4a2a16', w, 1); } P(hx + 1, hy + 1, '#e8b888', 2, 1); P(hx - 3, hy + 9, '#4a2a16', 1, 4); P(hx - 4, hy + 10, '#4a2a16', 3, 1); P(hx + 4, hy + 9, '#4a2a16', 1, 4); P(hx + 6, hy + 9, '#4a2a16', 1, 4); P(hx + 6, hy + 12, '#4a2a16', 3, 1); // P + L
+  }
   function copas(P) { // foliage behind the jars, thick at the top
     NIVEIS.forEach(({ y, terraco }, i) => { const big = i / Math.max(1, NIVEIS.length - 1); for (const d of [-1, 1]) { const x = 90 + d * 100; if (i === 0) copa(P, x + d * 26, y + 60, 22, 17, LEAF); else if (terraco === d) continue; else { copa(P, x + d * 14, y + 74, 22 + Math.round(big * 10), 17, LEAF); copa(P, x - d * 4, y + 12, 28 + Math.round(big * 12), 16 + Math.round(big * 6), LEAF); } } });
   }
@@ -197,6 +207,8 @@
     for (let i = 0; i < 520; i++) { const x = rnd(i) * MW - OX, y = c + 10 + rnd(i + 300) * (WH - c); P(x, y, i % 4 ? '#7a4a2a' : '#a56c42', 4, 2); } for (let i = 0; i < 26; i++) { const x = rnd(i + 40) * MW - OX, y = c + 18 + rnd(i + 11) * (WH - c - 24); oval(P, x, y, 5, 3, K); oval(P, x, y, 4, 2, i % 2 ? '#b4a890' : '#d8ccb0'); P(x - 2, y - 1, '#fff2dc', 3, 1); }
     for (const [x0, dir, len] of [[70, -1, 110], [112, 1, 110]]) for (const m of [0, 1]) for (let k = 0; k < len; k++) { const w = Math.max(2, Math.round(8 - k / len * 6)), x = x0 + dir * k + Math.sin(k / 9) * 4, y = c + 2 + k * (Math.abs(dir) > .9 ? .22 : .95); if (m) { P(x - w, y, '#6a3f22', w * 2, 3); P(x - w, y, '#b4764a', w, 2); } else P(x - w - 1, y - 1, K, w * 2 + 2, 5); }
     for (const m of [0, 1]) for (const q of raizes()) for (let k = 0; k <= 60; k++) { const t = k / 60, [x, y] = raiz(q, t), w = Math.max(3, Math.round(q.g * (1 - t * .72))); if (m) { P(x - w, y, '#6a3f22', w * 2, 2); P(x - w, y, '#b4764a', w, 2); P(x - 1, y, '#f4a81b', 3, 2); P(x - 1, y, '#ffe08a', 1, 2); } else P(x - w - 1, y - 1, K, w * 2 + 2, 4); } // with a vein of honey
+    for (let y = c + 6; y < WH; y += 3) { const d = (y - c) / (WH - c); P(-OX, y, `rgba(30,12,20,${(d * .34).toFixed(3)})`, MW, 3); } for (const [y, cor] of [[c + 60, '#9a6a42'], [c + 118, '#5e3820'], [c + 182, '#7a4a2a']]) for (let x = -OX; x < MW - OX; x += 2) P(x, y + Math.round(Math.sin(x / 17) * 3), cor, 2, 1);
+    for (const [x, y] of [[150, c + 150], [-40, c + 90], [228, c + 210]]) { for (let k = 0; k < 5; k++) { const a = k * 1.25; P(x + Math.cos(a) * (2 + k), y + Math.sin(a) * (2 + k), '#e8dcc0', 2, 2); } } // little fossils
     caverna(P);
     for (const x of [-72, -50, 196, 224, 246]) { P(x, G - 26, K, 8, 28); P(x + 1, G - 26, '#8a5634', 6, 27); copa(P, x + 4, G - 38, 19, 17, LEAF); }
   }
@@ -222,7 +234,7 @@
     [[-92, 34, '#ffcd75'], [-58, 30, '#73eff7', '#3b5dc9'], [-28, 32, '#ef7d57'], [4, 30, '#f4f4f4', '#3b5dc9'], [146, 32, '#ffcd75'], [178, 30, '#f4b0c0'], [208, 32, '#73eff7', '#3b5dc9'], [240, 32, '#a7e0a0']].forEach(([x, w, c, az], i) => casa(P, x, G - 74 - (i * 17 % 26), w, G, c, hz, win, { azul: az }));
     const T = { night: 'rgba(20,16,80,.38)', dusk: 'rgba(120,40,70,.14)', dawn: 'rgba(120,60,130,.12)' }[tod]; if (T) P(-OX, 0, T, MW, WH);
     if (tod === 'night' || tod === 'dusk') win.forEach(([x, y, w, h], n) => { if (rnd(n * 7.3 + 2) > .4) { P(x, y, '#ffcd75', w, h - 2); P(x, y, '#fff2be', 3, 4); } });
-    copas(P); tronco(P); chao(P); coroa(P); if (T) P(-OX, 0, tod === 'night' ? 'rgba(20,16,80,.26)' : T, MW, WH);
+    copas(P); tronco(P); casca(P); chao(P); coroa(P); if (tod !== 'night') raios(P); if (T) P(-OX, 0, tod === 'night' ? 'rgba(20,16,80,.26)' : T, MW, WH);
     cordas(P); ANDARES.forEach((y, i) => patamar(P, y - 10, i)); for (let n = 0; n < NIVEIS.length - 1; n += 2) volta(P, n); quintal(P); entrada(P); bandeiras(P, 4, TOPO - 14, 176, TOPO - 14, 8);
     if (tod === 'night' || tod === 'dusk') ANDARES.forEach((y, i) => { if (i) for (const x of [esq(i) ? 38 : 142]) for (const [q, al] of [[18, .10], [10, .18]]) oval(P, x, y + 100, q, q, `rgba(255,215,120,${al})`); });
   };
@@ -561,6 +573,9 @@
     for (const q of raizes()) { const n = q.i, ciclo = 34 + n * 5, k = (t + n * 11) % ciclo, [a, b] = raiz(q, 1), alvo = Y + top - 2; for (let m = 0; m < 2; m++) { const [u, v] = raiz(q, ((t * 1.2 + m * 30 + n * 9) % 60) / 60); P(u - 2, v - 1, '#fff2be', 4, 3); } // honey running down the root
       if (k < 12) gota(P, a - 2, b + 1, 2 + (k >> 2)); else { const y = b + 5 + (k - 12) ** 2 * .7; if (y < alvo) { P(a - 1, b + 5, '#ffcd3a', 1, Math.max(0, y - b - 5)); P(a - 2, y, '#ffb82e', 4, 6); P(a - 2, y, '#fff2be', 1, 4); } else if (k < 12 + Math.sqrt((alvo - b) / .7) + 5) for (const d of [-1, 1]) P(a + d * (3 + k % 4), alvo - 4, '#ffe08a', 2, 2); } } // drip, splash
     const e = 72 + (tp ? -Math.round(Math.sin(tp * 3.14) * 5) : 0), B = '#5a2a1a'; if (t % 46 < 2) for (const d of [-19, 11]) P(X + d, Y + e + 4, B, 9, 2); else for (const d of [-19, 11]) { P(X + d, Y + e, B, 9, 11); P(X + d + 1, Y + e + 1, '#fff', 4, 4); } P(X - 8, Y + e + 14, B, 17, 2); P(X - 10, Y + e + 11, B, 3, 3); P(X + 8, Y + e + 11, B, 3, 3); if (tp || full) P(X - 5, Y + e + 16, '#e43b54', 11, 5); P(X - 29, Y + e + 11, '#ff9a8a', 8, 4); P(X + 22, Y + e + 11, '#ff9a8a', 8, 4);
+    for (let r = 0; r < 3; r++) for (let q = -5; q <= 5; q++) { const hx = X + q * 8 + (r % 2) * 4, hy = Y + 136 - r * 7; if (hy < Y + top + 2 || Math.abs(hx - X) > boca(hy - Y) - 8) continue; P(hx - 3, hy - 2, '#e8961c', 7, 1); P(hx - 4, hy - 1, '#e8961c', 1, 3); P(hx + 3, hy - 1, '#e8961c', 1, 3); P(hx - 3, hy + 2, '#e8961c', 7, 1); P(hx - 2, hy - 1, '#ffd76a', 2, 1); } // honeycomb
+    for (let a = -40; a <= 40; a++) { const b = Y + 7 + Math.round(Math.abs(a) * .04); P(X + a, b, K, 1, 4); P(X + a, b + 1, (a + 80) % 6 < 3 ? '#e0b070' : '#b4824a', 1, 2); } for (const d of [-1, 1]) { P(X + d * 41 - 1, Y + 10, K, 3, 12); P(X + d * 41, Y + 11, '#e0b070', 1, 10); }
+    if (!calm()) for (let i = 0; i < 3; i++) { const a = f / 7 + i * 2.1, bx = X + Math.cos(a) * 30, by = Y - 6 + Math.sin(a * 2) * 6, w = (f + i) % 2; P(bx - 3, by - 2, K, 7, 5); P(bx - 2, by - 1, '#ffcd3a', 5, 3); P(bx, by - 1, K, 1, 3); P(bx - 1, by - 3 - w, '#d8f4ff', 3, 2); }
     for (const [g, l] of [[.25, 6], [.5, 10], [.75, 6], [1, 10]]) P(X + 48 - l, Y + 138 - Math.round(112 * g), B, l, 1);
     for (let y = 34; y < 100; y++) P(X - 45, Y + y, 'rgba(255,255,255,.8)', y < 86 ? 4 : 3, 1); P(X - 45, Y + 105, 'rgba(255,255,255,.8)', 3, 8); for (let k = 0; k < 10; k++) P(X - 42 + k, Y + 30 - k, 'rgba(255,255,255,.85)', 3, 2);
     if (full) for (let i = 0; i < 7; i++) spark(P, X - 40 + i * 13, Y + 10 + (i % 3) * 30, f + i * 3, '#fff'); if (tp) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, l = 16 + tp * 44; P(X + Math.cos(a) * l, Y + 78 + Math.sin(a) * l, i % 3 ? '#ffe08a' : '#fff', 2, 2); }
@@ -598,6 +613,7 @@
       for (let i = 0; i < 3; i++) { const a = 30 + i * 55 + Math.sin(f / 11 + i * 2) * 16, b = G - 22 - i * 5 + Math.sin(f / 5 + i) * 5, o = f % 2; if (ve(b - 4, b + 4)) { const c = ['#ff6ab0', '#41c8f6', '#ffcd3a'][i]; P(a - 2 - o, b - 1, c, 2 + o, 3); P(a + 1, b - 1, c, 2 + o, 3); P(a, b - 1, K, 1, 4); } }
       if (tod === 'night') for (let i = 0; i < 14; i++) if ((f + i * 5) % 16 < 9) { const a = x0 + rnd(i) * w, b = y0 + rnd(i + 30) * h; P(a + Math.sin(f / 9 + i) * 5, b, '#e8ff8a', 2, 2); }
     }
+    if (!calm()) for (let i = 0; i < 26; i++) { const yy = y0 + ((rnd(i + 3) * h + f * (.4 + rnd(i) * .5)) % h), xx = -OX + ((rnd(i + 51) * MW + Math.sin(f / 23 + i) * 14) % MW + MW) % MW; if (yy > TERRA) continue; const noite = tod === 'night' || tod === 'dusk', on = (f + i * 5) % 30 < 20; if (noite) { if (on) { P(xx - 1, yy - 1, 'rgba(200,255,120,.35)', 3, 3); P(xx, yy, '#e8ff9a'); } } else P(xx, yy, i % 3 ? 'rgba(255,250,220,.75)' : 'rgba(255,230,140,.8)'); } // pollen in the sun, fireflies at night
     if (ve(feet(0) - 66, TERRA + CHAO + 4)) malandro(x, P, f);
     const naEscada = (u) => { const v = casal[u]; return !!v.esc && !ANDARES.some((y, n) => Math.abs(feet(n) - v.y) < 1); }, gente = ['luna', 'paulo'];
     gente.filter(naEscada).forEach((u) => mora(x, u, f)); for (let n = 0; n < NIVEIS.length - 1; n++) if (ve(feet(n) - PASSO - 24, feet(n) + 12)) (esq(n) ? movel : volta)(P, n, true); // on the stairs, behind the rail
