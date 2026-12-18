@@ -512,7 +512,7 @@
           if (!v.lift) { v.parado = true; if (elev.dono && elev.dono !== u) continue; elev.dono = u; if (Math.abs(elev.y - v.y) < 2 && elev.alvo == null) { v.lift = true; v.parado = false; elev.alvo = R.lift; } else if (elev.alvo == null) elev.alvo = ANDARES.findIndex((q, n) => feet(n) === Math.round(v.y)); }
           else if (elev.alvo == null && Math.abs(elev.y - feet(R.lift)) < 2) { v.lift = false; elev.dono = null; v.x = 90; v.y = feet(R.lift); v.rota.shift(); } continue;
         }
-        const [a, b, oculto] = R, dx = a - v.x, dy = b - v.y, L = Math.hypot(dx, dy), q = oculto ? 3 : 1.7; v.oculto = !!oculto; if (Math.abs(dx) > .5) v.dir = dx > 0 ? 1 : -1; if (L <= q) { v.x = a; v.y = b; v.rota.shift(); if (!v.rota.length) { v.esc = null; v.t = 70 + Math.random() * 130 | 0; v.oculto = false; if (v.vai) { v.dentro = v.vai; v.vai = null; v.t += 60; } } } else { v.x += dx / L * q; v.y += dy / L * q; } continue;
+        const [a, b, oculto] = R, dx = a - v.x, dy = b - v.y, L = Math.hypot(dx, dy), q = oculto ? 3 : 1.7; v.oculto = !!oculto; if (Math.abs(dx) > .5) v.dir = dx > 0 ? 1 : -1; if (L <= q) { v.x = a; v.y = b; v.rota.shift(); if (!v.rota.length) { if (v.chama) { v.chama = false; v.pulo = 16; } v.esc = null; v.t = 70 + Math.random() * 130 | 0; v.oculto = false; if (v.vai) { v.dentro = v.vai; v.vai = null; v.t += 60; } } } else { v.x += dx / L * q; v.y += dy / L * q; } continue;
       }
       if (--v.t > 0) continue;
       const junto = o.n != null && Math.random() < .35 && N.includes(o.n) && !o.rota.length && !o.dentro, d = junto ? { n: o.n, x: o.x + (o.x > 90 ? -20 : 20) } : destino(N[Math.floor(Math.random() * N.length)]);
@@ -605,7 +605,7 @@
     const t = calm() ? 0 : f; if (tod !== 'night') { balao(P, -20 + (t / 3) % 260 - 20, 26 + Math.sin(t / 30) * 4, '#ff6ab0', '#ffe08a'); }
     for (let n = 0; n < NIVEIS.length - 1; n++) if (esq(n) && ve(feet(n) - PASSO - 20, feet(n) + 12)) movel(P, n);
     { if (ve(TOPO, TOPO + 60)) { const X = 152, y = TOPO + 14, d = 1; for (let k = 0; k < 44; k++) P(X - 38 + k, y + 10 + (k < 10 ? (10 - k) >> 2 : 0), K, 2, 5); for (let k = 0; k < 44; k++) P(X - 38 + k, y + 11 + (k < 10 ? (10 - k) >> 2 : 0), '#8a5634', 2, 3); const z = tod !== 'night' && f % 90 > 6; oval(P, X, y + 2, 7, 8, K); oval(P, X, y + 2, 6, 7, '#a0643c'); oval(P, X, y + 5, 4, 4, '#e8b080'); for (const a of [-5, 1]) { P(X + a, y - 3, '#fff6cf', 5, 5); if (!z) P(X + a + 2, y - 2, K, 2, 3); else P(X + a, y - 1, K, 5, 1); } P(X, y + 2, '#ff8a3a', 2, 2); P(X - 6, y - 7, K, 3, 3); P(X + 4, y - 7, K, 3, 3); } } // an owl, awake at night
-    FILA.forEach((p) => { if (p.id === 'garden') return; if (p.id === 'pote') { if (ve(p.y - 50, p.y + BH)) potao(x, p, f); } else if (ve(p.y - 22, p.y + JH + 4)) quarto(x, p, f); });
+    FILA.forEach((p) => { if (p.id === 'garden') return; const fz = imp ? forca(p.cx, p.y + 50) * (1 + Math.min(2, ((state[p.id] || {}).pr || 0) / 2)) : 0, tr = fz > .02; if (tr) { x.save(); x.translate(Math.round(Math.sin(performance.now() / 28) * 3 * fz), Math.round(-Math.abs(Math.sin(performance.now() / 45)) * 2 * fz)); } if (p.id === 'pote') { if (ve(p.y - 50, p.y + BH)) potao(x, p, f); } else if (ve(p.y - 22, p.y + JH + 4)) quarto(x, p, f);  if (tr) x.restore();});
     if (tissotOn() && tis.complete && tis.naturalWidth) { const X = gatoX(), Y = feet(0) - 5; if (ve(Y - 24, Y + 4)) { const slp = calm() || tod === 'night' || f % 400 < 240, n = calm() ? 0 : Math.floor(f / (slp ? 4 : 10)) % (slp ? 6 : 2); x.drawImage(tis, n * 26, (slp ? 2 : 1) * 18, 26, 18, X - 13, Y - 17 - (gatoPulo > 0 ? Math.round(Math.abs(Math.sin(gatoPulo / 4)) * 8) : 0), 26, 18); if (gatoPulo > 0) { gatoPulo--; coracao(P, X - 4, Y - 24 - (20 - gatoPulo)); coracao(P, X + 7, Y - 20 - (20 - gatoPulo)); } } }
     if (!calm()) {
       for (let i = 0; i < 3; i++) { const sp = (f * 1.1 + i * 121) % (h + 60), yy = y0 + (i % 2 ? h + 30 - sp : sp - 30), xx = 90 + Math.sin(yy / 24 + i) * (10 + i * 12); if (yy < G - 8) abelha(P, xx, yy, f + i, Math.cos(yy / 24 + i) * (i % 2 ? -1 : 1) > 0 ? 1 : -1); }
@@ -618,7 +618,7 @@
     const naEscada = (u) => { const v = casal[u]; return !!v.esc && !ANDARES.some((y, n) => Math.abs(feet(n) - v.y) < 1); }, gente = ['luna', 'paulo'];
     gente.filter(naEscada).forEach((u) => mora(x, u, f)); for (let n = 0; n < NIVEIS.length - 1; n++) if (ve(feet(n) - PASSO - 24, feet(n) + 12)) (esq(n) ? movel : volta)(P, n, true); // on the stairs, behind the rail
     if (window.LETREIRO && ve(TOPO - 44, TOPO)) { const a = LETREIRO.arte('colmeia', 'COLMEIA', { f: calm() ? null : f }); if (a) x.drawImage(a, 90 - (a.width >> 1), TOPO - 43); }
-    elevador(x, f); gente.filter((u) => !naEscada(u)).forEach((u) => mora(x, u, f)); if (ve(G - 60, TERRA)) horta(x, f); x.drawImage(backOf(tod, wet, true), 0, y0, MW, h, -OX, y0, MW, h);
+    elevador(x, f); gente.filter((u) => !naEscada(u)).forEach((u) => mora(x, u, f)); if (ve(G - 60, TERRA)) horta(x, f); x.drawImage(backOf(tod, wet, true), 0, y0, MW, h, -OX, y0, MW, h); reage(x, P, f);
     if (wet) for (let i = 0; i < 70; i++) { const a = x0 + (rnd(i) * (w + 20) + f * 3) % (w + 20) - 10, d = y0 + (rnd(i + 200) * h + f * 19) % h; if (d < G) P(a, d, 'rgba(214,236,255,.55)', 1, 6); }
     x.restore();
   }
@@ -705,13 +705,34 @@
     const abre = () => { zooming = true; el.style.transformOrigin = `${(p.px - X0) / W * 100}% ${(p.y + 82) / WH * 100}%`; el.classList.add('zoom'); setTimeout(() => { zooming = false; toque = null; if (tab === 'hive') enter(id); }, 260); };
     toque = { id, ms: performance.now() }; const bt = document.querySelector(`.pzh[data-v="${id}"]`); if (bt) bt.classList.add('abre'); kick(); setTimeout(() => { if (tab === 'hive' && document.getElementById('pz')) abre(); else toque = null; }, 420);
   }
-  function mexe(e) { // a tap on Paulo, Luna or Tissot
+  /* ---------- a tap anywhere: the nearest of the two walks there, the place shakes a little around it, birds fly off, and whoever is close reacts ---------- */
+  let imp = null; const R_IMP = 70, forca = (x, y) => { if (!imp) return 0; const t = (performance.now() - imp.t) / 1000, d = Math.hypot(x - imp.x, y - imp.y); return d > R_IMP * 1.6 || t > 1 ? 0 : Math.exp(-d / R_IMP) * Math.max(0, 1 - t); };
+  const AVES = [[22, TOPO - 2], [150, TOPO - 6], [-30, 0], [205, 0], [118, 0], [60, 0], [-60, 0], [230, 0], [10, 0], [170, 0]].map(([x, y], i) => ({ x0: x, y0: y, x, y, voo: 0, vx: 0, vy: 0, i }));
+  const poleiro = (a) => (a.y0 ? a.y0 : feet(Math.max(0, Math.min(ANDARES.length - 1, Math.round((a.i - 1.5) / 8 * ANDARES.length)))) - 24); // on the crown, or on a handrail
+  function pancada(x, y) {
+    imp = { x, y, t: performance.now() }; sfx('blip');
+    const n = ANDARES.map((q, i) => i).filter((i) => feet(i) >= y - 8).sort((a, b) => feet(a) - feet(b))[0] ?? 0, [a, b] = beira(n), alvo = { n, x: Math.max(a, Math.min(b, x)) };
+    const livre = ['paulo', 'luna'].filter((u) => { const v = casal[u]; return v.n != null && !v.lift && !v.parado && !(v.rota[0] && v.rota[0].lift != null); }).sort((u, w) => Math.hypot(casal[u].x - x, casal[u].y - y) - Math.hypot(casal[w].x - x, casal[w].y - y));
+    if (livre[0]) { const v = casal[livre[0]], o = casal[livre[0] === 'paulo' ? 'luna' : 'paulo']; v.dentro = null; v.vai = null; v.oculto = false; v.rota = rota(v, alvo); v.n = n; v.chama = true; v.t = 999; v.ex = 18; if (o.n != null && !o.dentro) { o.ex = 18; o.dir = x > o.x ? 1 : -1; } }
+    for (const q of AVES) { const py = poleiro(q); if (!q.voo && Math.hypot(q.x0 - x, py - y) < 150) { const d = Math.atan2(py - y, q.x0 - x); q.voo = 1; q.x = q.x0; q.y = py; q.vx = Math.cos(d) * 2.4 + (q.x0 < x ? -1 : 1); q.vy = -2.2 - Math.random(); } }
+    if (tissotOn() && Math.hypot(gatoX() - x, feet(0) - 10 - y) < R_IMP) gatoPulo = 20;
+    if (gruta()) { const [X, Y] = bsPos(samaritano().em); if (Math.hypot(X - x, Y - 20 - y) < R_IMP) bs.toque = performance.now(); }
+  }
+  function reage(x, P, f) { // drawn over everything: the ring, the birds, the surprise marks
+    if (imp) { const t = (performance.now() - imp.t) / 1000; if (t > 1) imp = null; else { const R = 4 + t * 34, a = (1 - t) * .8; for (let k = 0; k < 28; k++) { const g = k / 28 * 6.283; P(imp.x + Math.cos(g) * R, imp.y + Math.sin(g) * R * .45, `rgba(255,255,255,${a.toFixed(2)})`, 2, 1); } if (t < .3) for (let k = 0; k < 6; k++) { const g = k * 1.05; P(imp.x + Math.cos(g) * (3 + t * 30), imp.y - 2 + Math.sin(g) * (2 + t * 12) - t * 10, '#e8dcc0', 2, 2); } } }
+    for (const q of AVES) { if (q.voo) { q.voo++; if (q.voo < 140) { q.x += q.vx; q.y += q.vy; q.vy += .012; } else { const py = poleiro(q), dx = q.x0 - q.x, dy = py - q.y, L = Math.hypot(dx, dy); if (L < 2) { q.voo = 0; q.x = q.x0; q.y = py; } else { q.x += dx / L * 1.6; q.y += dy / L * 1.6; } } } else { q.x = q.x0; q.y = poleiro(q); }
+      const w = q.voo ? (f + q.i) % 4 < 2 : 0, X = Math.round(q.x), Y = Math.round(q.y), cor = ['#3b5dc9', '#e43b54', '#5a4a3a', '#ffcd3a', '#3b5dc9', '#ef7d57', '#38b764', '#f4f4f4', '#e43b54', '#5a4a3a'][q.i]; P(X - 3, Y - 2, K, 7, 5); P(X - 2, Y - 1, cor, 5, 3); P(X + 3, Y - 1, '#ffb82e', 2, 1); P(X + 1, Y - 1, '#fff', 1, 1);
+      if (q.voo) { P(X - 4, Y - (w ? 4 : -1), K, 4, 2); P(X - 3, Y - (w ? 3 : 0), cor, 3, 1); } else if ((f + q.i * 7) % 40 < 4) P(X + 1, Y - 3, cor, 2, 1); } // hop
+    for (const u of ['paulo', 'luna']) { const v = casal[u]; if (v.ex > 0) { v.ex--; if (v.n != null && !v.oculto && !v.dentro && !v.lift) { const X = Math.round(v.x), Y = Math.round(v.y) - 36 - (v.ex > 12 ? 18 - v.ex : 0); P(X - 2, Y, K, 5, 10); P(X - 1, Y + 1, '#ffcd3a', 3, 5); P(X - 2, Y + 11, K, 5, 4); P(X - 1, Y + 12, '#ffcd3a', 3, 2); } } }
+  }
+  function mexe(e, solto) { // a tap on Paulo, Luna or Tissot (solto: on the open stage, not on a jar)
     const cv = document.getElementById('pzcv'); if (!cv || !e || e.clientX == null || (!e.clientX && !e.clientY)) return false; const R = cv.getBoundingClientRect(), x = (e.clientX - R.left) / sc + X0, y = (e.clientY - R.top) / sc;
     for (const u of ['luna', 'paulo']) { const v = casal[u]; if (v.n == null || v.oculto || v.dentro) continue; if (Math.abs(x - v.x) < 11 && y > v.y - 27 && y < v.y + 5) { v.pulo = 16; sfx('blip'); return true; } }
     for (let n = 1; n < NIVEIS.length - 1; n += 2) { const t = (x - DE) / (ATE - DE); if (t > 0 && t < 1 && Math.abs(y - (feet(n) - 4 - t * (PASSO - 8))) < 11 && Math.abs(y - elev.y + 18) > 22 && gira(n)) { sfx('blip'); return true; } } // ask a staircase to move
-    if (Math.abs(x - 90) < 19) { const n = ANDARES.reduce((a, q, i) => (Math.abs(feet(i) - 20 - y) < Math.abs(feet(a) - 20 - y) ? i : a), 0); if (!elev.dono) { elev.alvo = n; sfx('blip'); } return true; } // call the lift
+    if (Math.abs(x - 90) < 11) { const n = ANDARES.reduce((a, q, i) => (Math.abs(feet(i) - 20 - y) < Math.abs(feet(a) - 20 - y) ? i : a), 0); if (!elev.dono) { elev.alvo = n; sfx('blip'); } return true; } // call the lift
     if (gruta()) { const a = samaritano(), [X, Y] = bsPos(a.em); if (a.em !== 'espreita' && Math.abs(x - X) < 20 && y > Y - 46 && y < Y + 3) { bs.toque = performance.now(); sfx('undo'); return true; } if ((x > BOCA - 20 && x < BOCA + 20 && y > feet(0) - 36 && y < feet(0) + 6) || (x < 74 && y > TERRA && y < TERRA + CHAO + 14)) { go('toca'); return true; } } // he laughs at you; the cave takes you to the Toca
     if (tissotOn() && Math.abs(x - gatoX()) < 15 && y > feet(0) - 26 && y < feet(0) + 4) { gatoPulo = 20; sfx('blip'); return true; }
+    if (solto && !calm() && y < TERRA) { pancada(x, y); return true; } // anywhere else
     return false;
   }
   function move(d) { const i = Math.max(0, Math.min(ZONAS.length - 1, cur + d)), sl = document.getElementById('pzsc'); if (!sl || i === cur) return; sfx('blip'); sl.scrollTo({ top: (i === ZONAS.length - 1 ? WH : inicio(i)) * sc, behavior: calm() ? 'auto' : 'smooth' }); }
@@ -725,7 +746,7 @@
     if (document.getElementById('pzcv') || document.getElementById('pzbn')) { paint(); kick(); }
   };
   let sr = 0; document.addEventListener('scroll', (e) => { if (e.target.id !== 'pzsc' || zooming) return; sy = e.target.scrollTop / sc; if (!sr) sr = requestAnimationFrame(() => { sr = 0; zona(); paint(); }); }, { capture: true, passive: true });
-  document.addEventListener('click', (e) => { if (e.target && e.target.id === 'pzcv') mexe(e); });
+  document.addEventListener('click', (e) => { if (e.target && e.target.id === 'pzcv') mexe(e, true); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
   addEventListener('resize', () => { if (document.getElementById('pz')) { layout(); paint(); kick(); } });
 
@@ -758,7 +779,7 @@
   @media (min-width:700px){.pzhd{max-width:640px;margin-left:auto;margin-right:auto}.pzh>span{font-size:12px}}`;
   document.head.appendChild(css);
 
-  window.PRACA = { lugar: (p) => { lugar(p); arruma(); backs.clear(); }, go: enter };
+  window.PRACA = { lugar: (p) => { lugar(p); arruma(); backs.clear(); }, go: enter, estado: () => ({ imp, casal: JSON.parse(JSON.stringify(casal, (k, v) => (k === 'dentro' || k === 'vai' ? (v && v.id) : v))), aves: AVES.map((a) => a.voo) }) };
   if (hiveSub === 'shop') hiveSub = '';
   arruma(); render();
 })();
