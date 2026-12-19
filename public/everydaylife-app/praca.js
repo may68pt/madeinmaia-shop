@@ -72,7 +72,7 @@
      Floors are counted from the garden up, so adding a jar never moves the others. Paulo and Luna walk the decks and stairs and go into the jars.
      A room is drawn in "room coordinates": x 14–83, y −14…58, floor line at y 44; the jar shows it at (−14, +33). */
   const RW = 98, JW = 70, JH = 100, DX = -14, DY = 33;
-  const ORDEM = ['r_obra', 'r_obs', 'r_wall', 'r_films', 'r_vault', 'r_apps', 'wheel', 'goals', 'tree', 'decide', 'shop', 'log', 'garden', 'toca', 'pote'];
+  const ORDEM = ['r_obra', 'r_obs', 'r_miau_diario', 'r_wall', 'r_films', 'r_vault', 'r_apps', 'wheel', 'goals', 'tree', 'r_miau_falar', 'decide', 'shop', 'log', 'r_miau_ouvir', 'garden', 'toca', 'pote'];
   const BW = 102, BH = 146, HORTA = 80; // the big honey pot (7 by 10 too), and how much ground the garden takes below the path
   let TERRA = 800; // where the ground is cut open
   let FILA = [], ANDARES = [], NIVEIS = []; // jars from top to bottom; y of each floor from the garden up
@@ -471,6 +471,87 @@
       mestre(P, 75, 52, f, 'mago');
     },
     icon(P) { for (let k = 0; k < 9; k++) P(2 + k, 10 - k, K, 4, 4); for (let k = 0; k < 9; k++) P(3 + k, 11 - k, k === 3 || k === 6 ? '#ffcd3a' : '#e8ecf4', 2, 2); P(5, 11, K, 1, 5); P(8, 11, K, 1, 5); P(6, 13, K, 2, 1); P(13, 0, '#ffcd3a', 1, 5); P(11, 2, '#ffcd3a', 5, 1); P(13, 2, '#fff'); } });
+  /* 🐈‍⬛ LAB DO TISSOT (Meowlingo, built in at meowlingo/index.html). One app, three jars, one on each level of the tree:
+     ESCUTA (raízes, over Tissot's rug) opens it listening live, FALAR MIAU (casa) on the sounds to play him, DIÁRIO MIAU (copa) on his vocabulary.
+     Meowlingo keeps its own data on this device (localStorage meowlingo-v1, IndexedDB meowlingo-live); the jars only read it for their signs. */
+  const MIAU_V = '0.41.0', MIAU_CAT = ['food', 'attention', 'door', 'play', 'stress', 'relax'];
+  const miau = { t: 0, rev: 0, hoje: 0, ev: 0, vai: 0 };
+  function miauDiario() { try { const d = JSON.parse(localStorage.getItem('meowlingo-v1') || '{}'), p = d.profile || 'Tissot', o = (d.db && Array.isArray(d.db[p]) ? d.db[p] : []); const n = {}; for (const c of MIAU_CAT) n[c] = 0; for (const x of o) if (n[x.label] != null) n[x.label]++; return { p, obs: o.length, et: o.filter((x) => MIAU_CAT.includes(x.label)).length, n }; } catch (e) { return { p: 'Tissot', obs: 0, et: 0, n: {} }; } }
+  function miauEventos() { // how many live events wait to be reviewed (read only; creates the same store Meowlingo would if it isn't there yet)
+    if (miau.vai || now() - miau.t < 60e3 || !window.indexedDB) return; miau.vai = 1; miau.t = now(); const fim = () => { miau.vai = 0; };
+    try { const r = indexedDB.open('meowlingo-live', 1); r.onupgradeneeded = () => r.result.createObjectStore('events', { keyPath: 'id' }); r.onerror = fim;
+      r.onsuccess = () => { try { const db = r.result, q = db.transaction('events', 'readonly').objectStore('events').getAll(); q.onsuccess = () => { const p = miauDiario().p, a = (q.result || []).filter((e) => e.profile === p), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+        const rev = a.filter((e) => !e.label || e.label === 'unknown').length, hoje = a.filter((e) => new Date(e.date) >= d0).length; const mudou = rev !== miau.rev || hoje !== miau.hoje; miau.rev = rev; miau.hoje = hoje; miau.ev = a.length; db.close(); fim(); if (mudou) backs.clear(); }; q.onerror = () => { db.close(); fim(); }; } catch (e) { fim(); } };
+    } catch (e) { fim(); }
+  }
+  function abreMiau(t) {
+    let ov = document.getElementById('miauov'); const src = 'meowlingo/index.html?v=' + MIAU_V + '&tab=' + t;
+    if (!ov) { ov = document.createElement('div'); ov.id = 'miauov'; ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#1a1c2c;display:none';
+      ov.innerHTML = '<iframe title="Lab do Tissot" allow="microphone; camera; autoplay; screen-wake-lock" style="border:0;width:100%;height:100%;display:block;background:#f6f3e9"></iframe>'; document.body.appendChild(ov);
+      addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data || !e.data.miau) return; if (e.data.miau === 'fechar') { ov.style.display = 'none'; document.body.style.overflow = ''; miau.t = 0; miauEventos(); render(); } else if (e.data.miau === 'mudou') { miau.t = 0; } }); }
+    const f = ov.querySelector('iframe'); if (!f.getAttribute('src')) { f.src = src; toast('🐈‍⬛ A abrir o Lab do Tissot…'); } else try { f.contentWindow.postMessage({ miau: 'tab', t }, location.origin); } catch (e) { f.src = src; }
+    ov.style.display = 'block'; document.body.style.overflow = 'hidden'; sfx('blip');
+  }
+  function gatinho(P, x, y, f, o = {}) { // Tissot sitting, about 16 wide; (x, y) = his feet. o.miau: mouth open · o.ouve: ears up and turned · o.d: facing
+    const d = o.d || 1, c0 = calm(), b = c0 ? 0 : (f % 30 < 15 ? 0 : 1), PE = '#22202e', PL = '#3a3650';
+    const tq = c0 ? 0 : Math.round(Math.sin(f / 5) * 2); for (let k = 0; k < 9; k++) { const X = x - d * (7 + Math.round(k * .5)), Y = y - 1 - k + (k > 5 ? tq * (k - 5) / 3 : 0); P(X - 1, Y - 1, K, 3, 3); } for (let k = 0; k < 9; k++) { const X = x - d * (7 + Math.round(k * .5)), Y = y - 1 - k + (k > 5 ? tq * (k - 5) / 3 : 0); P(X, Y, PE); } // the tail
+    oval(P, x, y - 6, 7, 6, K); oval(P, x, y - 6, 6, 5, PE); P(x - 3, y - 9, PL, 3, 5); P(x - 4, y - 1, K, 4, 2); P(x + 1, y - 1, K, 4, 2); // body and paws
+    const hy = y - 15 - b; oval(P, x + d, hy, 6, 5, K); oval(P, x + d, hy, 5, 4, PE); const ea = o.ouve ? -2 : 0; for (const s of [-1, 1]) { const ex = x + d + s * 4; for (let k = 0; k < 4; k++) { P(ex - (2 - k / 2) + (s * ea * k) / 4, hy - 4 - k, K, Math.max(1, 5 - k), 1); } P(ex - 1 + (s > 0 ? 0 : 1), hy - 5, '#ff8a96'); }
+    const blink = !c0 && f % 50 < 2; for (const s of [-1, 1]) { const ex = x + d + s * 2 + d; if (blink) P(ex, hy, '#d5ed86', 2, 1); else { P(ex, hy - 1, '#d5ed86', 2, 2); P(ex + (d > 0 ? 1 : 0), hy - 1, K, 1, 2); } }
+    P(x + d * 2, hy + 2, '#ff8a96'); if (o.miau) { P(x + d * 2 - 1, hy + 3, K, 3, 2); P(x + d * 2, hy + 4, '#e43b54'); } for (const s of [-1, 1]) P(x + d + s * 5 + (s > 0 ? 1 : -2), hy + 2, '#9a96b0', 3, 1);
+  }
+  const ondas = (P, x, y, f, d, c) => { if (calm()) return; for (let i = 0; i < 3; i++) { const r = 3 + ((f + i * 4) % 12); if (r > 12) continue; for (let a = -3; a <= 3; a++) P(x + d * Math.round(r * Math.cos(a / 5)), y + Math.round(r * Math.sin(a / 5)), c); } };
+  const nota = (P, x, y, c) => { P(x, y - 6, K, 3, 8); P(x + 1, y - 5, c, 1, 6); P(x - 2, y, K, 5, 4); P(x - 1, y + 1, c, 3, 2); P(x + 2, y - 6, K, 4, 3); P(x + 3, y - 5, c, 2, 1); };
+  const pata = (P, x, y, c) => { P(x - 1, y, c, 4, 3); P(x - 2, y - 2, c, 1, 1); P(x, y - 3, c, 1, 1); P(x + 2, y - 3, c, 1, 1); P(x + 4, y - 2, c, 1, 1); };
+
+  lugar({ id: 'r_miau_ouvir', z: 'raizes', n: 'ESCUTA', d: 'Ouvir o Tissot ao vivo', c: '#d5ed86', modal: true, abre: () => abreMiau('live'),
+    st() { miauEventos(); const r = miau.rev; return { s: r ? 'rever' : 'normal', badge: r ? String(Math.min(r, 99)) : '', msg: r ? `${pl(r, 'som', 'sons')} do Tissot por rever` : '', pr: r ? 1 : 0 }; },
+    info() { if (miau.rev) return [String(miau.rev), miau.rev === 1 ? 'som por rever' : 'sons por rever']; if (miau.hoje) return [String(miau.hoje), miau.hoje === 1 ? 'som hoje' : 'sons hoje']; return ['ouvir', 'o Tissot']; },
+    fora(P, x, y, f, s, t) { // a brass ear trumpet on the walkway, pointed at the garden, and sound rings coming out of the jar
+      const hx = x + (x > 60 ? -4 : 70), d = x > 60 ? -1 : 1, hy = y + 90; P(hx - 1, hy - 2, K, 3, 14); P(hx, hy - 1, '#8a5a2a', 1, 12); P(hx - 4, hy + 11, K, 9, 3); P(hx - 3, hy + 12, '#c98a5a', 7, 1);
+      for (let k = 0; k < 9; k++) { const w = 1 + Math.round(k * .55), X = hx + d * (k - 1), Y = hy - 4 - k; P(X - w - 1, Y - 1, K, w * 2 + 3, 3); P(X - w, Y, k > 6 ? '#fff2be' : k % 3 ? '#ffcd3a' : '#c9861b', w * 2 + 1, 1); } P(hx + d * 7 - 5, hy - 13, '#3a2410', 11, 2);
+      if (s === 'rever' || t) ondas(P, x + 35, y - 2, f, 1, '#d5ed86'); if (t) spark(P, hx + d * 9, hy - 16, f, '#fff'); },
+    draw(P, s, f) {
+      sala(P, '#24333a', '#5a6a4a', 'grelha'); const c0 = calm();
+      bloco(P, 18, -8, 34, 22, '#35433a'); P(20, -6, '#0e1a12', 30, 18); for (let x = 0; x < 30; x++) { const v = s === 'rever' || f % 40 < 18 ? Math.sin((x + (c0 ? 0 : f * 2)) / 2.2) * Math.sin(x / 9) * 6 : Math.sin((x + f) / 3) * .8; P(20 + x, 3 + Math.round(v), '#d5ed86'); } P(20, 3, 'rgba(213,237,134,.25)', 30, 1); // the oscilloscope
+      P(56, -8, K, 22, 9); P(57, -7, '#f6f3e9', 20, 7); P(58, -6, '#202b23', 3, 1); P(58, -4, '#7a9a32', 8, 1); P(58, -2, '#d5ed86', 13, 1); // a little "meowlingo." sign
+      P(62, 4, K, 3, 41); P(63, 4, '#9aa4c0', 1, 40); oval(P, 63, 2, 4, 5, K); oval(P, 63, 2, 3, 4, '#566c86'); for (let k = -3; k <= 5; k += 2) P(61, k, '#8a96b0', 5, 1); P(58, 44, K, 11, 2); // the microphone on its stand
+      const mia = s === 'rever' ? f % 24 < 12 : f % 70 < 14; gatinho(P, 40, 44, f, { miau: mia, d: 1 }); if (mia) ondas(P, 50, 26, f, 1, '#fff2be');
+      if (s === 'rever') { P(20, 18, K, 14, 9); P(21, 19, '#e43b54', 12, 7); P(26, 20, '#fff', 2, 3); P(26, 24, '#fff', 2, 1); }
+      mestre(P, 76, 52, f, 'fones');
+    },
+    icon(P) { oval(P, 8, 9, 6, 5, K); oval(P, 8, 9, 5, 4, '#22202e'); P(3, 2, K, 3, 4); P(10, 2, K, 3, 4); P(6, 8, '#d5ed86'); P(10, 8, '#d5ed86'); for (const r of [7, 9]) { P(14, 9 - r / 2, '#d5ed86', 1, r); } } });
+
+  lugar({ id: 'r_miau_falar', z: 'casa', n: 'FALAR MIAU', d: 'Sons para dizer coisas ao Tissot', c: '#ffb0d8', modal: true, abre: () => abreMiau('speak'), st: () => ({ s: 'normal' }),
+    info: () => ['4 sons', 'para ele'],
+    fora(P, x, y, f, s, t) { const d = x > 60 ? -1 : 1, gx = x + (x > 60 ? -6 : 72), gy = y + 96; // a gramophone on the walkway, playing notes
+      bloco(P, gx - 6, gy - 6, 13, 8, '#a05b3b'); P(gx - 4, gy - 8, K, 9, 2); P(gx - 3, gy - 8, '#3a3650', 7, 1); P(gx, gy - 14, K, 2, 7); P(gx, gy - 13, '#ffcd3a', 1, 6);
+      for (let k = 0; k < 10; k++) { const w = 1 + Math.round(k * .7), X = gx + d * (2 + k), Y = gy - 15 - k; P(X - w - 1, Y - 1, K, w * 2 + 3, 3); P(X - w, Y, k > 7 ? '#fff2be' : '#ffcd3a', w * 2 + 1, 1); }
+      if (!calm()) for (let i = 0; i < 3; i++) { const q = (f + i * 9) % 27; nota(P, gx + d * (12 + q * .6) + Math.sin(q / 3) * 2, gy - 28 - q, i % 2 ? '#ff4fd8' : '#ffb0d8'); } },
+    draw(P, s, f) {
+      sala(P, '#5a2a4a', '#8a5a3a', 'riscas'); const c0 = calm(), q = c0 ? 0 : (f >> 3) % 4;
+      ['👋', '🐾', '♡', '🧶'].forEach((_, i) => { const X = 18 + i * 16, on = i === q; bloco(P, X, -10, 13, 13, on ? '#ffb0d8' : '#8a4a6a'); }); P(22, -6, '#fff', 4, 1); P(39, -6, K, 3, 3); pata(P, 39, -3, '#fff'); P(54, -6, '#e43b54', 2, 2); P(57, -6, '#e43b54', 2, 2); P(54, -5, '#e43b54', 5, 2); P(55, -3, '#e43b54', 3, 1); P(56, -2, '#e43b54'); oval(P, 72, -4, 3, 3, '#ff8a3a'); P(70, -5, '#ffb07a', 4, 1); // the four sound buttons
+      bloco(P, 20, 14, 22, 26, '#3a3650'); oval(P, 31, 22, 7, 7, K); oval(P, 31, 22, 6, 6, '#1a1c2c'); oval(P, 31, 22, 3, 3, '#566c86'); const pu = c0 ? 0 : (f % 6 < 3 ? 1 : 0); oval(P, 31, 22, 3 + pu, 3 + pu, '#8a96b0'); oval(P, 31, 22, 1, 1, '#ffb0d8'); P(24, 33, '#ff4fd8', 14, 2); // the speaker
+      if (!c0) ondas(P, 40, 22, f, 1, '#ffb0d8');
+      gatinho(P, 62, 44, f, { ouve: true, d: -1 }); if (!c0 && f % 40 < 20) { P(64, 18, K, 7, 7); P(65, 19, '#fff', 5, 5); P(67, 20, '#e43b54', 1, 2); P(66, 21, '#e43b54', 3, 1); }
+      mestre(P, 24, 52, f, 'cartola');
+    },
+    icon(P) { oval(P, 6, 10, 5, 4, K); oval(P, 6, 10, 4, 3, '#ff4fd8'); P(10, 2, K, 2, 9); P(11, 2, '#ffb0d8', 1, 8); P(11, 1, K, 5, 3); P(12, 2, '#ffb0d8', 3, 1); } });
+
+  lugar({ id: 'r_miau_diario', z: 'copa', n: 'DIÁRIO MIAU', d: 'O que o Tissot quer dizer', c: '#7fe0b0', modal: true, abre: () => abreMiau('diary'),
+    st() { const d = miauDiario(); return { s: d.et ? 'normal' : 'vazio', badge: '' }; },
+    info() { const d = miauDiario(), n = MIAU_CAT.filter((c) => d.n[c] >= 3).length; return d.et ? [`${n}/6`, 'palavras'] : ['0', 'palavras']; },
+    atras(P, x, y, f, s, t) { const X = x + (x > 60 ? -2 : 70); for (let i = 0; i < 4; i++) pata(P, X + (i % 2) * 4, y + 88 - i * 11, '#22202e'); }, // paw prints climbing the jar
+    fora(P, x, y, f, s, t) { const qx = x + (x > 60 ? 2 : 64), qy = y + 76 + (calm() ? 0 : Math.round(Math.sin(f / 9))); for (let k = 0; k < 12; k++) { P(qx + k * .5 - 1, qy + k - 1, K, 3, 2); P(qx + k * .5, qy + k, k < 3 ? '#1a1c2c' : '#ffffff'); } for (let k = 0; k < 6; k++) P(qx + 2 + k * .4, qy + 1 + k, '#d8f8ff', 2, 1); if (t) spark(P, qx, qy + 12, f, '#7fe0b0'); }, // a quill
+    draw(P, s, f) {
+      sala(P, '#1f4a40', '#7a4a2a', 'pontos'); const d = miauDiario(), cor = { food: '#ff8a3a', attention: '#ff8a96', door: '#41a6f6', play: '#ffcd3a', stress: '#b13e53', relax: '#7fe0b0' }, mx = Math.max(3, ...MIAU_CAT.map((c) => d.n[c] || 0));
+      madeira(P, 16, 8, 40, 4); MIAU_CAT.forEach((c, i) => { const h = Math.max(2, Math.round(20 * (d.n[c] || 0) / mx)), X = 18 + i * 6; P(X, 8 - h, K, 5, h); P(X + 1, 9 - h, cor[c], 3, h - 1); if ((d.n[c] || 0) >= 3) P(X + 1, 7 - h, '#fff2be', 3, 1); }); // the vocabulary as books on a shelf, as tall as what's been learnt
+      madeira(P, 60, -10, 22, 4); for (let i = 0; i < 4; i++) bloco(P, 61 + i * 5, -22, 5, 12, ['#3b5dc9', '#b13e53', '#ffcd3a', '#3fa04a'][i]);
+      P(22, 24, K, 40, 18); P(23, 25, '#fff6dc', 18, 16); P(42, 25, '#f0e0b0', 19, 16); P(41, 24, K, 1, 18); for (let i = 0; i < 4; i++) P(25, 28 + i * 3, '#c8b890', 13, 1); pata(P, 50, 31, '#22202e'); pata(P, 55, 36, '#22202e'); // the open diary
+      if (!d.et) { P(44, 27, '#c8b890', 14, 1); } gatinho(P, 72, 44, f, { d: -1 }); mestre(P, 30, 52, f, 'oculos');
+    },
+    icon(P) { P(1, 3, K, 14, 11); P(2, 4, '#fff6dc', 6, 9); P(8, 4, '#f0e0b0', 6, 9); P(8, 3, K, 1, 11); pata(P, 10, 9, '#22202e'); P(3, 6, '#c8b890', 4, 1); P(3, 8, '#c8b890', 4, 1); } });
+
   lugar({ id: 'r_obra', z: 'copa', obra: true, modal: true, n: 'EM OBRAS', d: 'As abelhas fazem o próximo quarto', c: '#ffcd75', abre: () => toast('🚧 Espaço guardado para o próximo quarto da colmeia'), st: () => ({ s: 'normal' }),
     info: () => ['uma ideia tua?', ''],
     fora(P, x, y, f, s, t) { P(x + 70, y - 18, K, 5, 124); P(x + 71, y - 17, '#ffcd3a', 3, 122); for (let k = 0; k < 14; k++) P(x + 71, y - 12 + k * 9, '#b07a10', 3, 1); P(x + 14, y - 18, K, 62, 5); P(x + 15, y - 17, '#ffcd3a', 60, 3); for (let k = 0; k < 10; k++) P(x + 18 + k * 6, y - 17, '#b07a10', 2, 3); const q = 2 + Math.abs((f % 40) - 20) / 5 + t * 6; P(x + 18, y - 13, '#fff0c8', 1, q); P(x + 15, y - 13 + q, K, 7, 5); P(x + 16, y - 12 + q, '#ffb82e', 5, 3); for (const [a, b] of [[30, 40], [48, 66]]) abelha(P, x + 66 - Math.sin(f / 7 + a) * 5, y + b, f, -1, 1); },
