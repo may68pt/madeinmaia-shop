@@ -1077,7 +1077,7 @@ nav button span{font-size:clamp(15px,5vw,19px)}
    Data model: every collection is a list of {id, u(updated ms), del?}
    so two devices can merge safely (union by id, newest wins).
    ============================================================ */
-const VERSION='0.39.0-alpha';
+const VERSION='0.40.0-alpha';
 const LS='everyday.v1';
 const BASE=document.querySelector('base')?new URL('.',document.baseURI).pathname:location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
 const API=BASE+'api/state';
@@ -2765,6 +2765,7 @@ function profSheet(u){profU=u;const mine=u===me,Lv=levelOf(xpOf(u)),s=stats(u),p
 
 /* ---- version ---- */
 const CHANGELOG=[
+  {v:'0.40.0',d:'19 dez 2026',h:'O Observatório',t:['🔭 No alto da Colmeia há um pote novo: o Observatório, com cúpula, telescópio, um mapa de Orionte e um planetário com os planetas onde estão hoje','🌌 Lá dentro está o céu da Maia em pixels: mais de 5000 estrelas, os planetas, a Lua com a fase certa, as 88 constelações, a Via Láctea e o céu profundo','🧭 BÚSSOLA e CÂMARA: aponta o telemóvel ao céu e o centro diz-te o que estás a ver; procura um astro e a seta leva-te até ele','⏩ Viaja no tempo, liga e desliga camadas (nuvens a sério, grelha, caminho do Sol, visão noturna) e enche o caderno com o que viste ao vivo']},
   {v:'0.39.0',d:'18 dez 2026',h:'Um palco para os dois',t:['💞 A Colmeia é agora o mesmo palco nos dois telemóveis, ao vivo: o Paulo anda conforme o telemóvel do Paulo e a Luna conforme o da Luna','👆 Os toques de um aparecem no ecrã do outro (azul o Paulo, rosa a Luna) e quem toca vai até lá','💨 O Bad Samaritan faz o mesmo nos dois ecrãs, e os saltos, as escadas, o elevador e o Tissot também']},
   {v:'0.38.0',d:'18 dez 2026',h:'A casa reage',t:['👆 Toca num sítio livre da Colmeia: quem estiver mais perto vai até lá e salta, o outro fica surpreendido','🐦 Os pássaros fogem e voltam, os potes perto abanam (mais os que precisam de vocês), e o Tissot e o Bad Samaritan também reagem']},
   {v:'0.37.0',d:'17 dez 2026',h:'O vizinho de baixo',t:['💨 O Bad Samaritan vive agora debaixo do jardim! Há uma entrada na rocha, um túnel e um esconderijo. Apanha-o a beber uma carioca de limão, a sambar, a tirar selfies, a pentear os picos… e toca-lhe','👆 Jardim: arrasta o dedo sobre os talhões para escolher vários de uma vez. Toque duplo junta um, um toque larga-o','🚿 Com vários escolhidos podes regar, colher, semear, adubar ou tirar pragas a todos ao mesmo tempo','🌳 Retoques na árvore: casca com nós e musgo, raios de sol, pólen no ar e pirilampos à noite, e um favo de mel no fundo do Super Pote']},
@@ -4484,7 +4485,8 @@ setInterval(()=>{wxLoad();if(me){touchDevice();try{penScan();penAuto();}catch(e)
 <script src="raids.js?v=0.35.0"></script>
 <script src="films.js?v=0.34.0"></script>
 <script src="jardim-multi.js?v=0.37.0"></script>
-<script src="letreiros.js?v=0.36.0"></script>
-<script src="praca.js?v=0.39.0"></script>
+<script src="letreiros.js?v=0.40.0"></script>
+<script src="observatorio/astro.js?v=0.40.0"></script>
+<script src="praca.js?v=0.40.0"></script>
 </body>
 </html>
